@@ -30656,6 +30656,21 @@ function indoorVisitLines(venue, info) {
     // detail only once its French is written (the French list), sentence by sentence; the English page keeps it.
     const tailFr = tail ? (visitTextFr(tail) || indoorStalePieces(tail).map((x) => visitTextFr(/[.!?]$/.test(x) ? x : `${x}.`) || visitTextFr(x)).filter(Boolean).join(' ')) : '';
     out.Booking = { en: bl[0] + (tail ? ` ${tail}` : ''), fr: bl[1] + (tailFr ? ` ${tailFr}` : '') };
+    // Codex outdoor round 2 (2026-11-28; Marco's "Book pontoons online; kayaks and paddleboards are walk-up only" sat in
+    // Good to know while the Booking row said "Walk-ups when there’s gear. Book boats and busy days ahead."): when the
+    // owner's own Good to know says what is booked and what is walk-up, the Booking row says it in those words (the
+    // "some of it needs booking" answer only; the French row keeps the kind's line until the French is written).
+    if (t.book === 'busy') {
+      try {
+        const BOOKS = /\b(?:book\w*|reserv\w*)\b/i, WALKS = /\b(?:walk[- ]?(?:ups?|ins?|ons?)|drop[- ]?ins?|first come)\b/i;
+        const own = indoorOwnLines(venue.id, /^good to know$/i).filter((x) => BOOKS.test(x) || WALKS.test(x));
+        if (own.some((x) => BOOKS.test(x)) && own.some((x) => WALKS.test(x))) {
+          const en = own.map((x) => `${x.charAt(0).toUpperCase()}${x.slice(1)}.`).join(' ');
+          const fr = own.map((x) => visitTextFr(`${x}.`) || visitTextFr(x)).filter(Boolean);
+          out.Booking = { en, fr: fr.length === own.length ? fr.join(' ') : out.Booking.fr };
+        }
+      } catch (e) { /* keep the kind's line */ }
+    }
   }
   return out;
 }
@@ -54087,6 +54102,27 @@ function bhStart(){
   var applyBtns = Array.prototype.slice.call(document.querySelectorAll('[data-bh-apply]'));
   ${BROWSE_STRONG_SRC}
   var searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
+  // Codex outdoor round 2 (2026-11-28; "paddleboarding in Peachland" and "kayak rental Peachland" listed 0 of 813 places:
+  // the box matched the whole phrase only). When the phrase itself isn't on a card, every word of it must be, small words
+  // aside, and a word also counts without its ending ("paddleboarding" is "paddleboard", "rentals" is "rental").
+  var BH_SMALL = { 'in': 1, 'at': 1, 'the': 1, 'a': 1, 'an': 1, 'and': 1, 'or': 1, 'of': 1, 'for': 1, 'near': 1, 'on': 1, 'to': 1, 'with': 1, 'around': 1, 'by': 1, 'de': 1, 'du': 1, 'des': 1, 'la': 1, 'le': 1, 'les': 1, 'et': 1, 'au': 1, 'aux': 1, 'en': 1 };
+  function bhWordHit(text, w){
+    if (text.indexOf(w) !== -1) return true;
+    var ends = ['ing', 'es', 's'];
+    for (var i = 0; i < ends.length; i++) {
+      var e = ends[i];
+      if (w.length - e.length >= 4 && w.slice(-e.length) === e && text.indexOf(w.slice(0, -e.length)) !== -1) return true;
+    }
+    return false;
+  }
+  function bhTextHit(card, term){
+    var text = card.__bh || '';
+    if (text.indexOf(term) !== -1) return true;
+    var words = term.replace(/[^a-z0-9àâçéèêëîïôûùüÿœ]+/g, ' ').split(' ').filter(function(w){ return w.length > 1 && !BH_SMALL[w]; });
+    if (words.length < 2) return false;
+    for (var i = 0; i < words.length; i++) if (!bhWordHit(text, words[i])) return false;
+    return true;
+  }
   var openOn = false, favOn = false, cuisine = '', price = '', sortKey = '';
   var ordered = cards;
   ${renderFilterChangeClientSrc('browse')}
@@ -54226,7 +54262,7 @@ function bhStart(){
     }
     var matches = list.filter(function(card){
       var id = card.getAttribute('data-venue-id'), d = dataOf(card);
-      return bhMatches(types, features, regions, cuisine, price, d) && (!openOn || !!OPEN_IDS[id]) && (!favs || !!favs[id]) && (!searchTerm || (card.__bh || '').indexOf(searchTerm) !== -1);
+      return bhMatches(types, features, regions, cuisine, price, d) && (!openOn || !!OPEN_IDS[id]) && (!favs || !!favs[id]) && (!searchTerm || bhTextHit(card, searchTerm));
     });
     var shown = matches.length;
     // Only the current page of MATCHING cards goes into the render tree; the
@@ -54260,7 +54296,7 @@ function bhStart(){
     if (empty) empty.hidden = shown !== 0;
     paintOpenNextList(empty, null, openOn && shown === 0 ? ordered.filter(function(card){
       var id = card.getAttribute('data-venue-id');
-      return NEXT_OPEN[id] && bhMatches(types, features, regions, cuisine, price, dataOf(card)) && (!favs || !!favs[id]) && (!searchTerm || (card.__bh || '').indexOf(searchTerm) !== -1);
+      return NEXT_OPEN[id] && bhMatches(types, features, regions, cuisine, price, dataOf(card)) && (!favs || !!favs[id]) && (!searchTerm || bhTextHit(card, searchTerm));
     }) : [], NEXT_OPEN, openOn && shown === 0, openToggle);
     if (results) results.hidden = shown === 0;
     var next = window.location.pathname + queryFor(types, features, regions) + window.location.hash;

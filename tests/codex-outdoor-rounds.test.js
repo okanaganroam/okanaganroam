@@ -1,0 +1,35 @@
+// Codex outdoor rounds (2026-11-28): a boat rental owner's test rounds. Pure-function checks (no database).
+'use strict';
+require('../test-network-guard').install(); // no real network or email from tests
+const test = require('node:test'), assert = require('node:assert/strict');
+const r = require('../trip-requirements');
+const di = require('../discovery-intent');
+const booking = require('../trip-booking');
+
+const kinds = (x) => x.items.filter((i) => i.kind === 'venue_kind' || i.kind === 'activity').map((i) => `${i.kind}:${i.value}`);
+const named = (text) => r.extractTripRequirements({ text, intent: {}, trip: {}, taxonomy: { venues: [{ id: 814, name: 'Mock Sunset Paddle & Boat Rentals', type: 'outdoor', region: 'peachland' }] } });
+
+test('Round 2: the words of a named listing’s own name are not requests (no paddle tour, no viewpoints)', () => {
+  const x = named('Plan a day in Peachland on July 15, 2027. I want to rent a paddleboard, preferably from Mock Sunset Paddle & Boat Rentals.');
+  assert.ok(x.items.some((i) => i.kind === 'venue' && i.value === 814), 'the named rental is requested');
+  assert.ok(!kinds(x).includes('venue_kind:paddle_tour'), kinds(x).join(', '));
+  assert.ok(!kinds(x).includes('venue_kind:sunset'), kinds(x).join(', '));
+  assert.ok(!kinds(x).includes('activity:viewpoints'), kinds(x).join(', '));
+});
+
+test('Round 2: a kind the request asks for outside the name is kept', () => {
+  const x = named('A day in Peachland with a guided kayak tour, then a stop at Mock Sunset Paddle & Boat Rentals');
+  assert.ok(kinds(x).includes('venue_kind:paddle_tour'), kinds(x).join(', '));
+});
+
+test('Round 1: “rent” and “preferably” are ordinary request words, never searched for', () => {
+  const src = require('node:fs').readFileSync(require.resolve('../discovery-intent'), 'utf8');
+  for (const w of ['rent', 'renting', 'preferably', 'prefer']) assert.ok(new RegExp(`['\\s]${w}[\\s']`).test(src.slice(src.indexOf('const STOPWORDS'), src.indexOf('const STOPWORDS') + 6000)), w);
+  assert.equal(typeof di.normalizeDiscoveryText, 'function');
+});
+
+test('Round 1: a price by the hour, the day or the boat is never a per-person cost', () => {
+  const cfg = { mealPerPerson: {} };
+  assert.equal(booking.stopPerPerson({ type: 'outdoor', cost: { cents: 3000, line: 'Rentals from {x} an hour', perUnit: true } }, cfg), null);
+  assert.deepEqual(booking.stopPerPerson({ type: 'indoor', cost: { cents: 1500, line: 'Admission from {x}' } }, cfg), { low: 1500, high: 1500 });
+});

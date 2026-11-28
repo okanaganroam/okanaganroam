@@ -5560,7 +5560,10 @@
       // Outdoor fresh test (2026-11-23): a tap on the suggested booking answer confirms it too (it took it off, and Save then
       // kept no answer).
       var confirmBook = kt === 'book' && INDOOR && String(S.tour.book) === vt;
-      S.tour[kt] = String(S.tour[kt]) === vt && kt !== 'bookYes' && kt !== 'adultAge' && kt !== 'adultHow' && !confirmAge && !confirmBook ? '' : vt;
+      // Codex outdoor round 2 (2026-11-28; Marco tapped the suggested "1 to 2 hours", Save then said "Please tap how long
+      // most visits last"): a tap on the suggested visit length confirms it too (it took it off).
+      var confirmLen = kt === 'length' && S.tour.lengthGuessed && String(S.tour.length) === vt;
+      S.tour[kt] = String(S.tour[kt]) === vt && kt !== 'bookYes' && kt !== 'adultAge' && kt !== 'adultHow' && !confirmAge && !confirmBook && !confirmLen ? '' : vt;
       if (kt === 'length') S.tour.lengthGuessed = false;
       if (kt === 'book') S.tour.bookGuessed = false;
       if (kt === 'age') S.tour.ageGuessed = false;

@@ -895,6 +895,23 @@ function extractTripRequirements({text,intent={},trip={},taxonomy={},referenceDa
     names.set(alias,[{...v,scopeText:mention.scopeText}]);
   }
   for(const [name,vs] of names){if(vs.length===1)add('venue',vs[0].id,vs[0].scopeText,{venueType:vs[0].type,venueName:vs[0].name});else conflicts.push(`More than one listing is named “${vs[0].name}”; choose a specific venue.`);}
+  // Codex outdoor round 2 (2026-11-28; "rent a paddleboard, preferably from Mock Sunset Paddle & Boat Rentals" planned the
+  // rental, then said no paddle tour and no viewpoint could be fitted in): the words of a named listing's own name
+  // ("Sunset", "Paddle") are not requests. A kind or activity read from the clause that names it is kept only when the
+  // request still asks for it with the name taken out.
+  if(!arguments[0]._nameless){
+    const named=[...names.entries()].filter(([,vs])=>vs.length===1);
+    if(named.length){
+      let bare=String(text);
+      for(const [name] of named){const ws=name.split(' ').map(w=>w.replace(/[^a-z0-9]/gi,'')).filter(Boolean);if(ws.length)bare=bare.replace(new RegExp(ws.join('[^a-z0-9]+'),'ig'),' ');}
+      let other=null;
+      try{other=extractTripRequirements({...arguments[0],text:bare,_nameless:true}).items;}catch(e){other=null;}
+      if(Array.isArray(other)){
+        const scopes=new Set(named.map(([,vs])=>vs[0].scopeText));
+        for(let n=items.length-1;n>=0;n--){const i=items[n];if((i.kind==='venue_kind'||i.kind==='activity')&&scopes.has(i.sourceText)&&!other.some(o=>o.kind===i.kind&&o.value===i.value))items.splice(n,1);}
+      }
+    }
+  }
   // Budget bands guide suggestions; they never verify a total dollar cost.
   if (/\b(?:under|budget of|maximum|max)\s*\$\s*(?:100|[1-9]\d?)\b/i.test(original) || /\b(?:easy|simple|casual) (?:food|meals|dining)\b/.test(normalizedText)) add('price_limit',2,'Prefer lower price bands; total cost remains unverified.');
   if (items.some(i=>i.value==='easy_walk')) {for(let n=items.length-1;n>=0;n--)if(items[n].kind==='venue_kind'&&items[n].value==='walk'&&items.some(i=>i.kind==='venue_kind'&&i.value==='easy_walk'&&i.dayIndex===items[n].dayIndex&&i.weekday===items[n].weekday&&i.strength===items[n].strength))items.splice(n,1);}

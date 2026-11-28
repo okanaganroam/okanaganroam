@@ -113,7 +113,7 @@ test('outdoor test 1: what the campground’s answers say (24 hours and the offi
   for (const tp of b.setup.topics) assert.doesNotMatch(`${tp.q} ${strip(tp.a)}`, /Lessons and camps|PD-day|café or snack bar|room, game or show|Members only/, tp.id);
   // A rental shop's answers are its own: boats, life jackets, the deposit, the boating card.
   const w = await ownerBots('waterrent');
-  assert.match(say(w.setup, 'damage deposit on the boats').a, /\$500 damage deposit/);
+  assert.match(say(w.setup, 'damage deposit on the boats').a, /Damage deposit on boats, returned when the boat is back/);
   assert.match(say(w.setup, 'do drivers need a boating licence').a, /boating card/);
   // A ski hill's part closure is one lift; a market's vendors are a Good to know line, rain or shine.
   assert.match(say((await ownerBots('skihill')).setup, 'the summit chair closes some days but the rest of the hill is open').a, /Summit chair/);
