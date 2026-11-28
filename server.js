@@ -8188,7 +8188,7 @@ function buildTripPlannerFacts(preparePlannerKinds = true, onDate = null) {
       // Sport and golf (2026-11-20): the same owner answers once the owner has given any (kindOwn: the planner reads them as
       // it reads an indoor place's: the price in its kind's words, Free, the minimum age, walk-ins or book ahead).
       // Their kinds are not indoor kinds: they never decide an indoor request (sportKinds carries them).
-      ...(sportSetupType(v) && Object.keys(venueIndoorInfo(v.id)).length ? (() => { const f = indoorPlannerFacts(v.id); delete f.indoorKinds; const bw = indoorKindsModule.SPORT.BOOK_WORDS[(venueIndoorInfo(v.id).kinds || [])[0]]; const note = bw && bw.notes && bw.notes[venueIndoorInfo(v.id).book]; return { ...f, ...(Array.isArray(venueIndoorInfo(v.id).kinds) ? { sportKinds: venueIndoorInfo(v.id).kinds.slice() } : {}), ...sportPlannerCardWords(v), ...(ownerAgePrices(v.id).length ? { agePrices: ownerAgePrices(v.id) } : {}), ...(note ? { indoorBookNote: note[0] } : {}), ...(venueIndoorInfo(v.id).year === 'all' ? { sportYearAll: true } : {}), ...(sportGolfNine(v) ? { golfNine: true } : {}), kindOwn: true }; })() : {}),
+      ...(sportSetupType(v) && Object.keys(venueIndoorInfo(v.id)).length ? (() => { const f = indoorPlannerFacts(v.id); delete f.indoorKinds; const bw = indoorKindsModule.SPORT.BOOK_WORDS[(venueIndoorInfo(v.id).kinds || [])[0]]; const rule0 = ownerBookingRule(v.id); const note = rule0 ? [`${rule0.en.replace(/[.]$/, '')} (the owner’s own answer).`] : bw && bw.notes && bw.notes[venueIndoorInfo(v.id).book]; return { ...f, ...(Array.isArray(venueIndoorInfo(v.id).kinds) ? { sportKinds: venueIndoorInfo(v.id).kinds.slice() } : {}), ...sportPlannerCardWords(v), ...(ownerAgePrices(v.id).length ? { agePrices: ownerAgePrices(v.id) } : {}), ...(note ? { indoorBookNote: note[0] } : {}), ...(venueIndoorInfo(v.id).year === 'all' ? { sportYearAll: true } : {}), ...(sportGolfNine(v) ? { golfNine: true } : {}), kindOwn: true }; })() : {}),
       // Sport test 3 (2026-11-20; Gord: "Mini golf April to mid-October", the range all year): the season of one part of the
       // place, read from the owner's own words (sportPartSeasons), so a mini golf request outside it leaves the place out
       // while a driving range request keeps it.
@@ -30363,6 +30363,20 @@ function indoorBookLine(kinds, book) {
   const w = k && indoorKindsModule.SPORT.BOOK_WORDS[k];
   return (w && w.lines && w.lines[book]) || INDOOR_BOOK_LINES[book];
 }
+// Codex outdoor rounds 2 and 3 (2026-11-28): the owner's own booking rule, when the answer is "some of it needs booking"
+// and her Good to know says what is booked and what is walk-up ("Book jet skis and pontoon online; paddleboards and
+// kayaks walk-up only"). The page's Booking row and Build My Trip's card both say it in those words, never the kind's
+// general sentence beside it. -> { en: 'Book … online. Paddleboards … walk-up only.', pieces: [...] } or null.
+function ownerBookingRule(venueId, t = null) {
+  try {
+    const info = t || venueIndoorInfo(venueId);
+    if (!info || info.book !== 'busy') return null;
+    const BOOKS = /\b(?:book\w*|reserv\w*)\b/i, WALKS = /\b(?:walk[- ]?(?:ups?|ins?|ons?)|drop[- ]?ins?|first come)\b/i;
+    const own = indoorOwnLines(venueId, /^good to know$/i).filter((x) => BOOKS.test(x) || WALKS.test(x));
+    if (!(own.some((x) => BOOKS.test(x)) && own.some((x) => WALKS.test(x)))) return null;
+    return { en: own.map((x) => `${x.charAt(0).toUpperCase()}${x.slice(1)}.`).join(' '), pieces: own };
+  } catch (e) { return null; }
+}
 const INDOOR_AGE_LINES = { all: ['All ages.', 'Tous les âges.'], 5: ['Ages 5 and up.', 'À partir de 5 ans.'], 8: ['Ages 8 and up.', 'À partir de 8 ans.'], 12: ['Ages 12 and up.', 'À partir de 12 ans.'], 16: ['Ages 16 and up.', 'À partir de 16 ans.'], 19: ['19 and over.', '19 ans et plus.'] };
 // Indoor test 1 (2026-11-19; Margaret): by donation says so ("By donation (suggested $5)."), never "Free".
 const INDOOR_FREE_LINES = { free: ['Free entry.', 'Entrée gratuite.'], donation: ['By donation.', 'Contribution volontaire.'] };
@@ -30660,16 +30674,10 @@ function indoorVisitLines(venue, info) {
     // Good to know while the Booking row said "Walk-ups when there’s gear. Book boats and busy days ahead."): when the
     // owner's own Good to know says what is booked and what is walk-up, the Booking row says it in those words (the
     // "some of it needs booking" answer only; the French row keeps the kind's line until the French is written).
-    if (t.book === 'busy') {
-      try {
-        const BOOKS = /\b(?:book\w*|reserv\w*)\b/i, WALKS = /\b(?:walk[- ]?(?:ups?|ins?|ons?)|drop[- ]?ins?|first come)\b/i;
-        const own = indoorOwnLines(venue.id, /^good to know$/i).filter((x) => BOOKS.test(x) || WALKS.test(x));
-        if (own.some((x) => BOOKS.test(x)) && own.some((x) => WALKS.test(x))) {
-          const en = own.map((x) => `${x.charAt(0).toUpperCase()}${x.slice(1)}.`).join(' ');
-          const fr = own.map((x) => visitTextFr(`${x}.`) || visitTextFr(x)).filter(Boolean);
-          out.Booking = { en, fr: fr.length === own.length ? fr.join(' ') : out.Booking.fr };
-        }
-      } catch (e) { /* keep the kind's line */ }
+    const ownRule = ownerBookingRule(venue.id, t);
+    if (ownRule) {
+      const fr = ownRule.pieces.map((x) => visitTextFr(`${x}.`) || visitTextFr(x)).filter(Boolean);
+      out.Booking = { en: ownRule.en, fr: fr.length === ownRule.pieces.length ? fr.join(' ') : out.Booking.fr };
     }
   }
   return out;
@@ -79723,7 +79731,7 @@ function renderOwnerPageHtml(found, token, pending, lang = 'en') {
     const boxes = editKeys.concat(extraKeys.filter((k) => !editKeys.includes(k))).map((k) => `
         <div class="form-field op-visit-field"><label for="${ids[k]}">${escapeHtml(words[k][0])}</label>
           <span class="op-hint" id="${ids[k]}Hint">${escapeHtml(words[k][1])}</span>
-          <textarea id="${ids[k]}" class="op-visit-ta" rows="1" data-visit-key="${k}" maxlength="${VISIT_TEXT_MAX}" aria-describedby="${ids[k]}Hint" placeholder="${escapeHtml(L('e.g. ', 'p. ex. ') + words[k][2])}">${escapeHtml(cur[k] || '')}</textarea></div>`).join('');
+          <textarea id="${ids[k]}" class="op-visit-ta" rows="1" data-visit-key="${k}" maxlength="${visitTextMaxFor(venue.type, k)}" aria-describedby="${ids[k]}Hint" placeholder="${escapeHtml(L('e.g. ', 'p. ex. ') + words[k][2])}">${escapeHtml(cur[k] || '')}</textarea></div>`).join('');
     return `
       <details class="op-fold op-sec" id="visit" data-task="more"${filled < countAll ? ' open' : ''} data-done="${escapeHtml(L('Saved. Your page’s “Plan your visit” box is updated.', 'Enregistré. La case « Planifiez votre visite » de votre page est à jour.'))}" data-wrong="${escapeHtml(L('Sorry, that could not be saved. Please reload the page and try again.', 'Désolé, cela n’a pas pu être enregistré. Rechargez la page et réessayez.'))}">
       <summary><span class="lyv-section-label" id="opVisitLabel">${L('Plan your visit', 'Planifier la visite')}${waitChip('visit_rows')}</span> <span class="op-fold-hint" id="opVisitHint">${filled ? L(`${filled} of ${countAll} lines filled in`, `${filled} ligne${filled === 1 ? '' : 's'} sur ${countAll} remplie${filled === 1 ? '' : 's'}`) : venue.type === 'cafe' ? L('Known for, dietary note and more', 'Connu pour, note alimentaire et plus') : brew ? L('Known for, tastings, food and more', 'Connu pour, dégustations, nourriture et plus') : L('Known for, reservations, takeout and more', 'Connu pour, réservations, à emporter et plus')}</span></summary>

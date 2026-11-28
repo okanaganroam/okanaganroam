@@ -474,6 +474,8 @@ const ACTIVITY_ALIASES = {
   camping: ['camp', 'camping', 'campground', 'campgrounds', 'campsite', 'campsites'],
   nature: ['nature', 'birding', 'bird watching', 'birdwatching', 'wildlife', 'wetland', 'wetlands', 'bear', 'bears', 'bear viewing', 'eagle', 'eagles', 'eagle watching', 'salmon', 'salmon run', 'animals', 'wildlife viewing', 'whales', 'whale watching', 'birds'],
   water: ['paddle', 'paddling', 'paddleboard', 'paddleboarding', 'paddle board', 'sup', 'kayak', 'kayaking', 'canoe', 'canoeing', 'boating', 'boat rental', 'boat rentals',
+      // Codex outdoor round 3 (2026-11-28; "rent a jet ski" was read as skiing and winter): personal watercraft are water activities.
+      'jet ski', 'jet skis', 'jet skiing', 'jetski', 'jetskis', 'sea doo', 'sea doos', 'seadoo', 'seadoos', 'waverunner', 'waverunners', 'watercraft', 'personal watercraft', 'pontoon', 'pontoons', 'pontoon boat', 'pontoon boats',
       // 2026-10-25: "what to do when it's hot" searched for the word "hot".
       'when it s hot', 'when its hot', 'hot day', 'hot days', 'heat wave', 'heatwave', 'beat the heat', 'cool off', 'cool down'],
   viewpoints: ['viewpoint', 'viewpoints', 'lookout', 'lookouts', 'scenic view', 'scenic views', 'view point', 'views', 'best views', 'great views', 'mountain views', 'scenery', 'scenic', 'see the mountains', 'the mountains', 'panorama', 'panoramic', 'vista', 'vistas', 'photo spots', 'photography', 'photography spots', 'photography spot', 'photo spot', 'photo ops', 'photo op', 'instagram spots', 'instagrammable spots', 'instagrammable', 'scenic spots', 'scenic spot'],

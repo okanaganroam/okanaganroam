@@ -33,3 +33,14 @@ test('Round 1: a price by the hour, the day or the boat is never a per-person co
   assert.equal(booking.stopPerPerson({ type: 'outdoor', cost: { cents: 3000, line: 'Rentals from {x} an hour', perUnit: true } }, cfg), null);
   assert.deepEqual(booking.stopPerPerson({ type: 'indoor', cost: { cents: 1500, line: 'Admission from {x}' } }, cfg), { low: 1500, high: 1500 });
 });
+
+test('Round 3: a jet ski is a watercraft, never skiing or a winter activity (both requests)', () => {
+  for (const text of ['Plan a day in Osoyoos on July 15, 2027. I want to rent a jet ski, preferably from Mock Desert Shore Watersports.', 'A day in Osoyoos this weekend with a jet ski rental', 'jet skiing and sea-doos in Osoyoos']) {
+    const said = r.tripRequestSynonyms(text);
+    assert.ok(!/\bski/i.test(said), said);
+    const x = r.extractTripRequirements({ text: said, intent: {}, trip: {}, taxonomy: { venues: [{ id: 814, name: 'Mock Desert Shore Watersports', type: 'outdoor', region: 'osoyoos' }] } });
+    assert.ok(!kinds(x).some((k) => /skiing|winter|ski_/.test(k)), `${text}: ${kinds(x).join(', ')}`);
+  }
+  const src = require('node:fs').readFileSync(require.resolve('../discovery-intent'), 'utf8');
+  assert.match(src, /'jet ski', 'jet skis', 'jet skiing'/);
+});
