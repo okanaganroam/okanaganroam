@@ -11099,6 +11099,13 @@ function runTripPlanRequest(value, staysOn) {
 function tripClosedRentalTidy(plan) {
   try {
     if (!plan || !Array.isArray(plan.warnings)) return plan;
+    // Codex outdoor round 5 (2026-11-28; "kayaking and a jet ski rental" planned Tyler's rental, said the request matched a
+    // listing, and still said "Nothing matching rentals was available in Kelowna"): with a rental its owner set up among
+    // the planned stops, the plan never says the town has no rentals.
+    try {
+      const ids = tripHonestPlan.venueStops(plan).map((x) => x.v && x.v.id).filter(Boolean);
+      if (ids.some((id) => ((venueIndoorInfo(id) || {}).kinds || []).includes('waterrent'))) plan.warnings = plan.warnings.filter((w) => !/^Nothing matching (?:gear )?rentals was available\b/.test(String(w)));
+    } catch (e) { /* keep the lines */ }
     if (!plan.warnings.some((w) => /\bis closed\b[^.]*(?:so (?:it|they) (?:isn’t|aren’t) in this plan|is not in this plan)/.test(String(w)))) return plan;
     plan.warnings = plan.warnings.filter((w) => !/^Nothing matching (?:[a-z ]*rentals|Water Activities) was available\b/.test(String(w)));
   } catch (e) { /* the plan stands as it is */ }
@@ -14349,6 +14356,22 @@ function runTripPlanCore({ text, seed = 0, excludeVenueIds = [], avoidVenueIds =
   // Round 9 (2026-10-19): « soirée spectacle » / "a show on Saturday night" is dinner and a show, like "dinner and a show".
   const showEvening = tripPlannerModule().showEveningText;
   let interpretationText = requirementModule.sportsVenueInterpretationText(showEvening(calendar.cleanText), taxonomy);
+  // Codex outdoor round 5 (2026-11-28; "…rent a jet ski, preferably from Mock Gyro Beach Watersports" planned the rental,
+  // then said "Nothing matching beaches was available" and looked for “gyro”): the words of a listing named in full are
+  // its name, not interests. The name is taken out of the text the interests are read from (the request's own stop for
+  // it comes from requirementsText below, which keeps it); its town stands in when the request names no town.
+  try {
+    const labels = taxonomy.regionLabels || {};
+    for (const v of [...(taxonomy.venues || [])].filter((x) => x && !x.redirect_to && x.name && x.name.length >= 10).sort((a, b) => b.name.length - a.name.length)) {
+      const at = interpretationText.toLowerCase().indexOf(v.name.toLowerCase());
+      if (at < 0) continue;
+      if (Object.values(labels).some((l) => String(l).toLowerCase() === v.name.toLowerCase())) continue;
+      const rest = `${interpretationText.slice(0, at)} ${interpretationText.slice(at + v.name.length)}`;
+      const town = labels[v.region] ? String(labels[v.region]) : '';
+      const hasTown = Object.values(labels).some((l) => new RegExp(`\\b${String(l).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(rest.toLowerCase()));
+      interpretationText = hasTown || !town ? rest : `${interpretationText.slice(0, at)} ${town} ${interpretationText.slice(at + v.name.length)}`;
+    }
+  } catch (e) { /* keep the text as it is */ }
   let requirementsText = showEvening(datedPlanText);
   let namedEventAmbiguity = null;
   const eventChoiceDate = overrides?.startDate || calendar.startDate;
