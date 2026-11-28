@@ -2373,7 +2373,7 @@ en.indoor = {
   tbookSavedLink: 'Your answer is on your page now. We check a new booking link first, usually within a day.',
   // Who can come
   offerQ: 'Who can come?', offerLead: 'Families check this before they visit.',
-  tageQ: 'From what age?', tages: { all: 'All ages', 5: '5+', 6: '6+', 7: '7+', 8: '8+', 10: '10+', 12: '12+', 16: '16+', 19: '19+' }, tadult: 'Under 18s come with an adult',
+  tageQ: 'From what age?', tages: { all: 'All ages', 3: '3+', 4: '4+', 5: '5+', 6: '6+', 7: '7+', 8: '8+', 10: '10+', 12: '12+', 16: '16+', 19: '19+' }, tadult: 'Under 18s come with an adult',
   tageNeed: 'Please tap the youngest age you take (or All ages).',
   // Good to know
   bringQ: 'Good to know', bringLead: 'Anything people should know before they come? Two or three short lines.',
@@ -2463,7 +2463,7 @@ fr.indoor = {
   bookLinkBad: 'Vérifiez le lien, par exemple votreendroit.com/reserver.',
   tbookSavedLink: 'Votre réponse est sur votre page maintenant. Nous vérifions d’abord un nouveau lien de réservation, en général d’ici un jour.',
   offerQ: 'Qui peut venir?', offerLead: 'Les familles le vérifient avant de venir.',
-  tageQ: 'À partir de quel âge?', tages: { all: 'Tous les âges', 5: '5+', 6: '6+', 7: '7+', 8: '8+', 10: '10+', 12: '12+', 16: '16+', 19: '19+' }, tadult: 'Les moins de 18 ans viennent avec un adulte',
+  tageQ: 'À partir de quel âge?', tages: { all: 'Tous les âges', 3: '3+', 4: '4+', 5: '5+', 6: '6+', 7: '7+', 8: '8+', 10: '10+', 12: '12+', 16: '16+', 19: '19+' }, tadult: 'Les moins de 18 ans viennent avec un adulte',
   tageNeed: 'Touchez l’âge minimum que vous acceptez (ou Tous les âges).',
   bringQ: 'Bon à savoir', bringLead: 'Quelque chose à savoir avant de venir? Deux ou trois courtes lignes.',
   bringEx: 'Chaussettes antidérapantes obligatoires (en vente à 3 $). Casiers offerts.',

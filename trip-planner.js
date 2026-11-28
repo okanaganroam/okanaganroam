@@ -327,7 +327,7 @@ function kidsAllowed(v) {
     if (v.indoorMinAge === 'all') return true;
     const youngI = kidsYoungest(ctx);
     if (youngI != null && /^\d+$/.test(v.indoorMinAge)) return youngI >= Number(v.indoorMinAge);
-    return v.indoorMinAge === '5';
+    return ['3', '4', '5'].includes(v.indoorMinAge);
   }
   if (v.type === 'tour' && tourAgeFit(v, ctx).out) return false;
   if (v.type === 'tour' && v.tourMinAge) {
@@ -2405,6 +2405,21 @@ function ownerProductAsked(v, ctx) {
   return kid ? { cents: Math.round(adult.price * 100), line: `${best.base}: adults {x} · ${kid.label[0]} ${money(kid.price, false)}`, lineFr: `${best.base} : adultes {x} · ${kid.label[1]} ${money(kid.price, true)}`, byAge: true, asked: true }
     : { cents: Math.round(adult.price * 100), line: `${best.base}: {x}`, lineFr: `${best.base} : {x}`, asked: true };
 }
+// Codex outdoor round 9 (2026-11-28; "kids are 5 and 9" at a riding stable showed only "Pony ride — kids 3 to 7: $30" and
+// counted $30 a person): when the request names the children's ages and one of them fits the owner's kids' line, the card
+// shows that line beside her lowest regular one ("Pony ride — kids 3 to 7: $30 · 1-hour trail ride: $85") and the stop is
+// left out of the per-person total (who rides what is confirmed when booking).
+function ownerProductsByAge(v, ctx) {
+  const ps = v && v.kindOwn && Array.isArray(v.ownerProducts) ? v.ownerProducts.filter((p) => p && p.name && p.price > 0) : null;
+  const ages = !ctx ? [] : Array.isArray(ctx.kidAges) && ctx.kidAges.length ? ctx.kidAges : requestKidAges(ctx.queryText || '');
+  if (!ps || !ps.length || !ages.length) return null;
+  const low = (xs) => xs.reduce((m, p) => (m == null || p.price < m.price ? p : m), null);
+  const kid = low(ps.filter((p) => p.kid && Array.isArray(p.range) && ages.some((a) => a >= p.range[0] && a <= p.range[1])));
+  const adult = low(ps.filter((p) => !p.kid));
+  if (!kid || !adult) return null;
+  const money = (n, fr) => { const t = Number.isInteger(n) ? String(n) : n.toFixed(2); return fr ? `${t.replace('.', ',')} $` : `$${t}`; };
+  return { cents: Math.round(adult.price * 100), line: `${kid.name}: ${money(kid.price, false)} · ${adult.name}: {x}`, lineFr: `${kid.name} : ${money(kid.price, true)} · ${adult.name} : {x}`, byAge: true };
+}
 function publicVenue(v, ctx) {
   // Winery test 5 (2026-11-12): a winery's own tasting fee comes before a published price ("Check price per person" showed
   // with a $10 owner fee); a free tasting says so.
@@ -2434,6 +2449,7 @@ function publicVenue(v, ctx) {
     // Indoor test 18: THE PRICE RULE (indoor-kinds.js): its amount is the lowest real price ("From $70" with a $70 pedicure).
     // Sport test 5 (2026-11-20): a child's own line from the owner's list ("Kids Club (ages 5 to 12), full day: $259"), never
     // the adult price, when the request names the child's age.
+    : indoorFrom && ownerProductsByAge(v, ctx) ? { ...ownerProductsByAge(v, ctx), label: 'Activity', labelFr: 'Activité', source: null }
     : indoorFrom && ownerProductAsked(v, ctx) ? { ...ownerProductAsked(v, ctx), label: 'Activity', labelFr: 'Activité', source: null }
     : indoorFrom && kidAgePrice(v, ctx) ? { cents: Math.round(kidAgePrice(v, ctx).price * 100), label: v.type === 'golf' ? 'Golf' : 'Activity', labelFr: v.type === 'golf' ? 'Golf' : 'Activité', source: null, line: `${kidAgePrice(v, ctx).name}: {x}`, lineFr: `${kidAgePrice(v, ctx).name} : {x}`, kidLine: true }
     : indoorFrom && Array.isArray(v.indoorPriceLine) ? { cents: Math.round((typeof v.indoorPriceAt === 'number' && v.indoorPriceAt > 0 ? v.indoorPriceAt : indoorFrom) * 100), label: v.kindOwn ? (v.type === 'golf' ? 'Golf' : 'Activity') : 'Indoor', labelFr: v.kindOwn ? (v.type === 'golf' ? 'Golf' : 'Activité') : 'Intérieur', source: null, line: v.indoorPriceLine[0], lineFr: v.indoorPriceLine[1],
@@ -3000,6 +3016,12 @@ function stopFrom(v, scored, extra, ctx) {
   if (ctx && ctx.features && isDogTrip(ctx) && DINING_TYPES.includes(v.type) && !(v.features.dog_friendly || v.collections.includes('dog_friendly'))) caveats.push(`Not listed as dog-friendly on ${SITE.brand}, so plan this one without your dog or check with them first`);
   // Codex outdoor round 7 (2026-11-28): on a dog trip, the owner's own dog rule with a limit is on the stop.
   if (ctx && ctx.features && isDogTrip(ctx) && v && typeof v.ownerDogRule === 'string' && v.ownerDogRule && !caveats.some((c) => c.includes(v.ownerDogRule.slice(0, 30)))) caveats.push(`With your dog: ${v.ownerDogRule.replace(/[.]$/, '')} (the owner’s own answer).`);
+  // Codex outdoor round 9 (2026-11-28): when the request names children's ages, the owner's own line about ages is on the
+  // stop ("Trail rides ages 8 and up; pony rides ages 3–7"), so a family sees who can do what.
+  if (ctx && kidsYoungest(ctx) != null && v && v.kindOwn && Array.isArray(v.indoorOwnLines)) {
+    const l = v.indoorOwnLines.filter((s) => /\bages?\s*\d|\b\d{1,2}\s*(?:\+|and up|and over|and older)|\bunder \d/i.test(String(s)) && !/\bwaivers?\b|\bsign/i.test(String(s))).slice(0, 2).map((x) => String(x).replace(/[.]$/, '')).join('; ');
+    if (l && !caveats.some((c) => c.includes(String(l).slice(0, 30)))) caveats.push(`Ages: ${String(l).replace(/[.]$/, '')} (the owner’s own words).`);
+  }
   // Round 10 (2026-10-19): a tour company runs at set times; it is booked, not dropped in on.
   // Indoor test 8: his own busy line for the evening asked stands in for the general walk-ins answer.
   // Indoor test 12 (2026-11-19; Jess's yoga studio, classes only with a schedule link): no "Hours not listed" for it; its

@@ -354,7 +354,8 @@ const INDOOR_LENGTHS = ['1h', '1-2h', '2-3h', 'half'];
 const INDOOR_BOOK = ['no', 'busy', 'ahead'];
 // Codex outdoor round 8 (2026-11-28; a zipline park whose minimum age is 7 had only 5+ and 8+ to pick): 6+, 7+ and 10+
 // are answers too (the outdoor setup shows them; the indoor setup's chips stay as they were).
-const INDOOR_AGES = ['all', '5', '6', '7', '8', '10', '12', '16', '19'];
+// Codex outdoor round 9 (a stable with pony rides from age 3): 3+ and 4+ too, for outdoor businesses.
+const INDOOR_AGES = ['all', '3', '4', '5', '6', '7', '8', '10', '12', '16', '19'];
 const INDOOR_ITEMS = [
   R('address_pin', { w: 5 }),
   R('phone', { w: 4 }),

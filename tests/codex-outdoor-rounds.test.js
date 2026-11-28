@@ -102,3 +102,13 @@ test('Round 8 (zipline and aerial park): an owner’s adventure park is a ziplin
   const di2 = require('node:fs').readFileSync(require.resolve('../discovery-intent'), 'utf8');
   assert.ok(di2.includes('(?<!\\ba )family day'), '“a family day” is not the February holiday');
 });
+
+test('Round 9 (riding stable): 3+ is an age answer, no-walk-ins Help is book ahead, one ride’s days are not the hours, stables in search and trips', () => {
+  assert.ok(['3', '4'].every((a) => require('../portal-completeness').INDOOR_AGES.includes(a)));
+  const help = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
+  for (const id of ["R('no-walkins', 'outdoor-book-online'", "R('one-thing-days', 'outdoor-part-closed'", "R('capacity', 'outdoor-groups'", "R('family-login', 'staff'", "R('other-price', 'outdoor-age-prices'"]) assert.ok(help.includes(id), id);
+  const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
+  for (const s of ["'horse', 'horseback riding'", 'stables ; stable ; riding stable', 'a stretch that wraps the year is said only for the part']) assert.ok(server.includes(s), s);
+  const planner = require('node:fs').readFileSync(require.resolve('../trip-planner.js'), 'utf8');
+  for (const s of ['function ownerProductsByAge(', '(the owner’s own words).`);']) assert.ok(planner.includes(s), s);
+});
