@@ -39,7 +39,7 @@ const PROGRAMS = [
     dashboard: 'https://app.impact.com/', minimum: null, applied: '2026-11-21', env: 'FEVER_AFFILIATE_TEMPLATE' },
   { key: 'whistlercom', name: 'Whistler.com', what: 'Lodging, activities, rentals and lift tickets', sites: ['whistler'],
     terms: '5% on lodging, activities and rentals; 2.5% on lift tickets bundled with lodging. CA$100 minimum.',
-    dashboard: '', minimum: { amount: 100, currency: 'CAD' }, applied: '2026-11-21', env: '' },
+    dashboard: '', minimum: { amount: 100, currency: 'CAD' }, applied: '2026-11-21', env: 'WHISTLERCOM_REFERRAL, WHISTLERCOM_REFERRAL_ID' },
 ];
 const PROGRAM_KEYS = PROGRAMS.map((p) => p.key);
 const byKey = (k) => PROGRAMS.find((p) => p.key === k) || null;
@@ -60,6 +60,9 @@ const SURFACES = [
 const SURFACE_KEYS = SURFACES.map(([k]) => k);
 const NAMES = PROGRAM_KEYS.flatMap((p) => SURFACE_KEYS.map((s) => `commission:${p}:${s}`));
 
+// Whistler.com referral link (whistler-com.js, Whistler Roam only): on unless WHISTLERCOM_REFERRAL=off.
+const whistlerComOn = (env) => !/^(0|off|false|no)$/i.test(String((env && env.WHISTLERCOM_REFERRAL) || '').trim());
+
 // This site's own state for each program: live, waiting (applied, not switched on yet), off, or na (not on this site).
 function status(site, env = process.env) {
   const out = {};
@@ -70,9 +73,10 @@ function status(site, env = process.env) {
     else if (p.key === 'viator') state = viator.enabled(env) ? 'live' : 'off';
     else if (p.key === 'discovercars') state = gettingHere.enabled(env) ? 'live' : 'off';
     else if (p.key === 'fever') state = fever && fever.enabled(env) ? 'live' : 'waiting';
-    else if (p.key === 'whistlercom') state = 'waiting';
+    else if (p.key === 'whistlercom') state = whistlerComOn(env) ? 'live' : 'off';
     if (state === 'waiting' && p.key === 'fever') note = 'Applied Nov 21, in review. The button stays off until FEVER_AFFILIATE_TEMPLATE is set.';
-    if (state === 'waiting' && p.key === 'whistlercom') note = 'Applied Nov 21. Waiting for their booking link.';
+    if (p.key === 'whistlercom' && state === 'live') note = 'Approved Nov 28. Link: whistler.com/?referralid=whistlerroam, on the places-to-stay pages.';
+    if (p.key === 'whistlercom' && state === 'off') note = 'Switched off (WHISTLERCOM_REFERRAL=off).';
     out[p.key] = { state, note };
   }
   return out;
@@ -146,7 +150,7 @@ function clientJs(pageType) {
       if (/^\\/weekend-email\\//.test(p) || PT === 'email_book') return 'email';
       if (/^\\/whats-on(\\/|$)/.test(p) || PT === 'event') return 'event';
       if (/^\\/guides\\//.test(p) || PT === 'guide') return 'guide';
-      if (a.hasAttribute('data-stay-id')) return 'stays';
+      if (a.hasAttribute('data-stay-id') || a.hasAttribute('data-stays-block')) return 'stays';
       if (PT === 'venue') return 'listing';
       if (PT === 'region' || PT === 'hub') return 'town';
       if (PT === 'category' || PT === 'browse' || PT === 'search') return 'list';
