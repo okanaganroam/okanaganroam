@@ -3134,7 +3134,7 @@ en.outdoor = sportStrings(en.sport, {
   groupsLead: 'Tap a size, then add parties, school groups or private bookings in your own words.',
   menuLead: 'Every pass, rental, site or ticket and what it costs. A photo of your price list or a link to your prices page is perfect. It’s optional.',
   menuFreeSub: 'Anything that costs extra, like rentals or tours? Optional',
-  menuLeadFree: 'It’s free, so you can skip this. Anything that costs extra, like rentals or tours? A photo of the price list or a link is perfect.',
+  menuLeadFree: 'Entry is free. Anything people pay for once they’re in, like what they pick, rentals or rides? Type it in, or a photo of the price list or a link is perfect. Nothing to charge for? Skip this.',
   menuTypeSub: 'Each pass, rental, site or ticket and its price, one line at a time',
   // A campground's or a ski hill's guests stay the day or the night: the longest answer says so.
   tlengthQ: 'How long do most visits last?', tlengths: { '1h': 'Up to 1 hour', '1-2h': '1 to 2 hours', '2-3h': '2 to 3 hours', half: 'Half a day or more, or overnight' },
@@ -3154,7 +3154,7 @@ fr.outdoor = sportStrings(fr.sport, {
   groupsLead: 'Touchez une taille, puis ajoutez les fêtes, les groupes scolaires ou les réservations privées dans vos mots.',
   menuLead: 'Chaque laissez-passer, location, emplacement ou billet et son prix. Une photo de votre liste de prix ou un lien vers votre page de prix, c’est parfait. C’est facultatif.',
   menuFreeSub: 'Quelque chose coûte en plus, comme la location ou les visites? Facultatif',
-  menuLeadFree: 'C’est gratuit, vous pouvez donc passer. Quelque chose coûte en plus, comme la location ou les visites? Une photo de la liste de prix ou un lien, c’est parfait.',
+  menuLeadFree: 'L’entrée est gratuite. Quelque chose de payant sur place, comme la cueillette, la location ou les tours? Tapez-le, ou une photo de la liste de prix ou un lien, c’est parfait. Rien de payant? Passez cette étape.',
   menuTypeSub: 'Chaque laissez-passer, location, emplacement ou billet et son prix, une ligne à la fois',
   tlengthQ: 'Combien de temps dure la plupart des visites?', tlengths: { '1h': 'Jusqu’à 1 heure', '1-2h': '1 à 2 heures', '2-3h': '2 à 3 heures', half: 'Une demi-journée ou plus, ou une nuit' },
   tlengthNeed: 'Touchez combien de temps dure la plupart des visites.',

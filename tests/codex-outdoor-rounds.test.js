@@ -56,3 +56,13 @@ test('Round 4: a place its owner set up as water rentals is a rental place, what
   assert.ok(!/rain check|bons? de pluie|rebook for free|refund/i.test(JSON.stringify(Object.values(OH.X).map((k) => k.weather))), 'no invented refund or rain-check policy in the weather examples');
   assert.ok(Array.isArray(OH.KINDS) && hut.sportKinds.length === 1);
 });
+
+test('Round 6 (farm): fruit picking is one request, free entry with prices is not a free stop, no-dogs Help exists', () => {
+  assert.equal(r.tripRequestSynonyms('with u-pick cherries, apple picking and pick-your-own berries'), 'with fruit picking, fruit picking and fruit picking');
+  const cfg = { mealPerPerson: {} };
+  assert.equal(booking.stopPerPerson({ type: 'outdoor', freeEntry: true, freeEntryPaid: true }, cfg), null);
+  assert.deepEqual(booking.stopPerPerson({ type: 'outdoor', freeEntry: true }, cfg), { free: true });
+  const src = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
+  for (const id of ['outdoor-no-dogs', 'outdoor-free-pay', 'outdoor-per-pound', 'outdoor-farm-feature']) assert.ok(src.includes(`id: '${id}'`), id);
+  assert.ok(!/tick <strong>Dogs welcome<\/strong>\. Then/.test(src), 'the dogs answer names both choices');
+});

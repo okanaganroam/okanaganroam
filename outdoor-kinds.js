@@ -160,7 +160,7 @@ const TYPER = {
   camp: ['Tent site, one night', 'Sites', 'Emplacement de tente, une nuit', 'Emplacements'], waterrent: ['Paddleboard, one hour', 'Rentals', 'Planche à pagaie, une heure', 'Location'],
   waterpark: ['One-hour pass', 'Passes', 'Laissez-passer d’une heure', 'Laissez-passer'], adventurepark: ['Full course, adult', 'Courses', 'Parcours complet, adulte', 'Parcours'],
   airsport: ['Tandem jump', 'Jumps and flights', 'Saut en tandem', 'Sauts et vols'], horse: ['1-hour trail ride', 'Rides', 'Randonnée d’une heure', 'Randonnées'],
-  farm: ['Adult admission', 'Admission', 'Entrée adulte', 'Entrée'], nature: ['Adult admission', 'Admission', 'Entrée adulte', 'Entrée'],
+  farm: ['U-pick cherries, a pound', 'Prices', 'Cerises en autocueillette, la livre', 'Tarifs'], nature: ['Adult admission', 'Admission', 'Entrée adulte', 'Entrée'],
   market: ['Free entry', 'Market', 'Entrée gratuite', 'Marché'], skihill: ['Adult day ticket', 'Lift tickets', 'Billet adulte d’un jour', 'Billets de remontée'],
   outdoorother: ['One person', 'Prices', 'Une personne', 'Tarifs'],
 };

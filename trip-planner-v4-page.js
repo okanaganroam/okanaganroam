@@ -429,6 +429,7 @@ const V4_CLIENT_SRC = String.raw`
       return (fr ? 'À partir de ' : 'From ') + cad(c.cents);
     }
     if (v.freeTasting) return fr ? 'Dégustation gratuite' : 'Free tasting';
+    if (v.freeEntry && v.freeEntryPaid) return fr ? 'Entrée gratuite' : 'Free entry';
     if (v.freeTour || v.freeEntry) return fr ? 'Gratuit' : 'Free';
     if (v.byDonation) return fr ? 'Contribution volontaire' : 'By donation';
     if (v.price >= 1 && v.price <= 4) return new Array(v.price + 1).join('$');

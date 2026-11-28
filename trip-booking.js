@@ -70,6 +70,8 @@ function stopPerPerson(venue, cfg) {
     if (c.perGroup || c.perUnit || (c.label === 'Rental' && c.unit)) return null;
     return { low: c.cents, high: c.cents };
   }
+  // Codex outdoor round 6 (2026-11-28): free entry with things to pay for inside (u-pick by the pound) is not a free stop.
+  if (v.freeEntry && v.freeEntryPaid) return null;
   if (v.freeTasting || v.freeTour || v.byDonation || v.freeEntry) return { free: true };
   if (MEAL_TYPES.includes(v.type) && intIn(v.price, 1, 4)) {
     const r = ((cfg.mealPerPerson || {})[v.type] || {})[v.price];

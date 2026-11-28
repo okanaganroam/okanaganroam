@@ -59,6 +59,7 @@ const FR_TEXT = {
   // Winery test 3 (2026-11-12): the owner's free tasting on French cards, and the line under an experience saved without
   // details.
   'Free tasting': 'Dégustation gratuite',
+  'Free entry': 'Entrée gratuite',
   'Ask when you visit': 'Renseignez-vous sur place',
   ...FR_CUISINE,
   // ---- Cards, chips and filters ----

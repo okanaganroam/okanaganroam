@@ -761,15 +761,14 @@ function kindHelp(t, kind, ctx) {
       // inside it. It never repeats the how-to for a season she has, or reads as open "the rest of the year".
       if (ctx.season) {
         const st = ctx.stretches || [];
-        const inEn = st.length ? `Inside your season your page shows your usual hours, and your other hours for ${st.map((x) => e(x.en)).join(' and ')}. To change either one, open your hours (<strong>Hours</strong>, then <strong>Change them</strong>): each has its own button.`
-          : 'Shorter hours for part of your season, like spring and fall? Open your hours (<strong>Hours</strong>, then <strong>Change them</strong>) and, after your dates, tap <strong>Save, and add different hours for part of your season</strong>.';
-        const inFr = st.length ? `Pendant votre saison, votre page affiche vos heures habituelles, et vos autres heures ${st.map((x) => e(x.fr)).join(' et ')}. Pour changer les unes ou les autres, ouvrez vos heures (<strong>Heures</strong>, puis <strong>Les modifier</strong>) : chacune a son bouton.`
-          : 'Des heures plus courtes pour une partie de la saison, comme au printemps et à l’automne? Ouvrez vos heures (<strong>Heures</strong>, puis <strong>Les modifier</strong>) et, après vos dates, touchez <strong>Enregistrer et ajouter d’autres heures pour une partie de la saison</strong>.';
+        // Ease first (Dayton, 2026-11-28): two short paragraphs, the answer and the one place to change things.
+        const inEn = st.length ? ` Inside your season you have your usual hours and other hours for ${st.map((x) => e(x.en)).join(' and ')}.` : '';
+        const inFr = st.length ? ` Pendant votre saison, vous avez vos heures habituelles et d’autres heures ${st.map((x) => e(x.fr)).join(' et ')}.` : '';
         t = { ...t,
-          a: `<p>It’s already done. Your season is saved: open ${e(ctx.season.en)}, every year. Outside those dates your page and your card say “Closed for the season” with the day you reopen (${e(ctx.season.reopenEn)}), you never show as open now, and Build My Trip doesn’t plan you. There’s nothing more to add for the months you’re closed.</p>`
-            + `<p>To change the dates, open your hours (<strong>Hours</strong>, then <strong>Change them</strong>) and change the first or last day. Opening day moves ${m[0]}? Change the first day when it’s set.</p><p>${inEn}</p>`,
-          aFr: `<p>C’est déjà fait. Votre saison est enregistrée : ouvert ${e(ctx.season.fr)}, chaque année. En dehors de ces dates, votre page et votre fiche indiquent « Fermé pour la saison » avec le jour de réouverture (${e(ctx.season.reopenFr)}), vous ne paraissez jamais ouvert en ce moment, et Planifier mon voyage ne vous propose pas. Rien d’autre à ajouter pour les mois où vous êtes fermé.</p>`
-            + `<p>Pour changer les dates, ouvrez vos heures (<strong>Heures</strong>, puis <strong>Les modifier</strong>) et changez le premier ou le dernier jour. Le jour d’ouverture dépend ${m[1]}? Changez le premier jour quand il est fixé.</p><p>${inFr}</p>` };
+          a: `<p>It’s already done. Your season is saved: open ${e(ctx.season.en)}, every year. Outside those dates your page says “Closed for the season” with the day you reopen (${e(ctx.season.reopenEn)}), you never show as open now, and Build My Trip doesn’t plan you.</p>`
+            + `<p>To change the dates or your hours, open <strong>Hours</strong>, then <strong>Change them</strong>.${inEn}</p>`,
+          aFr: `<p>C’est déjà fait. Votre saison est enregistrée : ouvert ${e(ctx.season.fr)}, chaque année. En dehors de ces dates, votre page indique « Fermé pour la saison » avec le jour de réouverture (${e(ctx.season.reopenFr)}), vous ne paraissez jamais ouvert en ce moment, et Planifier mon voyage ne vous propose pas.</p>`
+            + `<p>Pour changer les dates ou vos heures, ouvrez <strong>Heures</strong>, puis <strong>Les modifier</strong>.${inFr}</p>` };
       }
       return t;
     }
