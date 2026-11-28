@@ -80979,11 +80979,13 @@ ${priceFieldHtml}      </details>` : ''}
       </div>
       <div class="form-row full"><div class="form-field"><label class="op-closed" style="width:auto"><input type="checkbox" id="oeAllDay"> ${L('All-day event (no set times)', 'Toute la journée (sans heure fixe)')}</label></div></div>
       <p class="op-hint">${L('Don’t know the time yet? Leave it blank and it will show as “Time to be confirmed”. You can add it later.', 'Vous ne connaissez pas encore l’heure? Laissez-la vide : elle s’affichera « Heure à confirmer ». Vous pourrez l’ajouter plus tard.')}</p>
+      <div class="form-row full"><div class="form-field"><label for="oeNotes">${L('Repeats or other dates?', 'Récurrent ou autres dates?')}</label><textarea id="oeNotes" rows="2" maxlength="500" placeholder="${L("e.g. every Friday until December. We'll add the dates.", 'ex. tous les vendredis jusqu’en décembre. Nous ajouterons les dates.')}"></textarea></div></div>
+      <!-- Codex outdoor round 6 and 8 (Dayton, 2026-11-28): the optional ticket link, price and partner businesses sit in one closed fold; it opens by itself when one is filled in or has an error. -->
+      <details class="oe-more" id="oeMore"><summary style="cursor:pointer;font-weight:600;font-size:0.9rem;margin:4px 0 12px">${L('Add a ticket link, price or partner businesses (optional)', 'Ajouter un lien de billets, un prix ou des entreprises partenaires (facultatif)')}</summary>
       <div class="form-row">
         <div class="form-field"><label for="oeUrl">${L('Event or ticket link', 'Lien de l’événement ou des billets')}</label><input type="url" id="oeUrl" maxlength="500" placeholder="https://"><p class="lyv-error" id="oeEventUrlError" hidden></p></div>
         <div class="form-field"><label for="oePrice">${L('Price', 'Prix')}</label><input type="text" id="oePrice" maxlength="80" placeholder="${L('e.g. Free, or $25', 'ex. Gratuit ou 25 $')}"></div>
       </div>
-      <div class="form-row full"><div class="form-field"><label for="oeNotes">${L('Repeats or other dates?', 'Récurrent ou autres dates?')}</label><textarea id="oeNotes" rows="2" maxlength="500" placeholder="${L("e.g. every Friday until December. We'll add the dates.", 'ex. tous les vendredis jusqu’en décembre. Nous ajouterons les dates.')}"></textarea></div></div>
       <div class="form-row full"><div class="form-field oe-partners">
         <label for="oePartnerSearch">${L('Partner businesses (optional)', 'Entreprises partenaires (facultatif)')}</label>
         <p class="op-hint" id="oePartnerHint" style="margin:0 0 6px">${L(`Working with other businesses on this event? Add up to ${EVENT_PARTNER_MAX} listed on Okanagan Roam and the event shows on their pages too.`, `Vous organisez cet événement avec d’autres entreprises? Ajoutez-en jusqu’à ${EVENT_PARTNER_MAX} présentes sur Okanagan Roam : l’événement paraîtra aussi sur leurs pages.`)}</p>
@@ -80994,6 +80996,7 @@ ${priceFieldHtml}      </details>` : ''}
         </div>
         <p class="lyv-error" id="oePartnersError" hidden></p>
       </div></div>
+      </details>
       <div class="form-row full"><div class="form-field oe-photo">
         <label for="oePhoto">${L('Picture (optional)', 'Image (facultatif)')}</label>
         <input type="file" id="oePhoto" accept="image/*" aria-describedby="oePhotoHint">
@@ -81492,10 +81495,13 @@ ${completeOn ? `    var cuEl = document.getElementById('opCuisine');
     partners.splice(Number(b.getAttribute('data-partner-remove')), 1); drawPartners(); pSearch.focus();
   });
   ev.addEventListener('reset', function(){ setPartners([]); });
+  // The optional fold (ticket link, price, partners) opens by itself when one is filled in or has an error.
+  function oeMoreSync(){ var m = document.getElementById('oeMore'); if (!m) return; var has = ['oeUrl', 'oePrice'].some(function(id){ var e = document.getElementById(id); return e && e.value; }) || document.querySelectorAll('#oePartnerChips li').length > 0 || Array.prototype.some.call(m.querySelectorAll('.lyv-error'), function(e){ return !e.hidden; }); if (has) m.open = true; }
+  try { if (document.getElementById('oeMore') && window.MutationObserver) new MutationObserver(oeMoreSync).observe(document.getElementById('oeMore'), { subtree: true, attributes: true, attributeFilter: ['hidden'], childList: true }); } catch (e) {}
   // Change or cancel an event from "Your updates".
   var changeOf = null;
   function stopChange(){
-    changeOf = null; document.getElementById('oeChanging').hidden = true;
+    changeOf = null; document.getElementById('oeChanging').hidden = true; if (document.getElementById('oeMore')) document.getElementById('oeMore').open = false;
     document.getElementById('oeSubmit').textContent = T.sendEvent; document.getElementById('oeHead').textContent = T.addEvent;
   }
   document.getElementById('oeChangeStop').addEventListener('click', function(){
@@ -81518,7 +81524,7 @@ ${completeOn ? `    var cuEl = document.getElementById('opCuisine');
       if (lastEmail && !document.getElementById('oeContactEmail').value) document.getElementById('oeContactEmail').value = lastEmail;
       changeOf = c.getAttribute('data-ev-change');
       document.getElementById('oeChangingName').textContent = d.name || T.yourEvent;
-      document.getElementById('oeChanging').hidden = false;
+      document.getElementById('oeChanging').hidden = false; oeMoreSync();
       document.getElementById('oeSubmit').textContent = T.sendChange; document.getElementById('oeHead').textContent = T.changeEvent;
       document.getElementById('events').open = true;
       document.getElementById('events').scrollIntoView({ behavior: 'smooth', block: 'start' });
