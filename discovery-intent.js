@@ -698,6 +698,9 @@ const STOPWORDS = new Set(('a an the and or but of to in on at around near by fo
   + 'surprise surprises bored boring help helping recommend recommendations suggest suggestions '
     // 2026-11-05: "starting at 2pm", "arriving Thursday evening, starting Friday" searched for "starting".
   + 'starting start starts users user '
+  // Codex outdoor round 1 (2026-11-28): "I want to rent a paddleboard, preferably from Mock Lakeside" planned the
+  // rental, then said nothing matching “rent” and “preferably” was available: ordinary request words, not places.
+  + 'rent renting preferably prefer prefers preferred ideally hopefully '
   // French search (2026-10-19, round 7): French articles and joiners left in a French request after its words are read
   // in English ("bonhomme de neige" listed 1,650 places, every one with "de" somewhere). "a" (à) is above.
   + 'de du des la le les l d et au aux en '

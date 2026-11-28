@@ -4669,6 +4669,8 @@ function sportSearchActivities(row, acts) {
     const ski = kinds.length ? kinds.includes('skischool') : /\b(?:ski|snowboard)(?: (?:and|&) snowboard)? (?:lessons?|school)\b|\bnight skiing\b/i.test(`${row.name || ''} ${row.cuisine || ''} ${row.description || ''}`);
     let out = ski && !acts.includes('winter') ? acts.concat(['winter']) : acts;
     if (!out.includes('camping') && (SPORT_CAMPING_RE.test(row.name || '') || SPORT_CAMPING_RE.test(indoorOwnLines(row.id, /^(?:good to know|known for|groups)$/i).join(' ')))) out = out.concat(['camping']);
+    // Codex outdoor round 1 (2026-11-28): an outdoor place's activity from its owner's main kind (rentals are Water Activities).
+    for (const a of plannerCampActivity(row)) if (!out.includes(a)) out = out.concat([a]);
     return out;
   } catch (e) { return acts; }
 }
@@ -15833,7 +15835,11 @@ function seasonOnlyStates(now = new Date()) {
 function plannerCampActivity(v) {
   if (!v || v.type !== 'outdoor') return [];
   try {
-    if (OUTDOOR_SETUP_ON && (venueIndoorInfo(v.id).kinds || [])[0] === 'camp') return ['camping'];
+    // Codex outdoor round 1 (2026-11-28; "paddleboarding in Penticton" found nothing: a rental its owner had just set up
+    // is in no curated activity list): the owner's main kind names its activity, for search and Build My Trip alike.
+    const k0 = OUTDOOR_SETUP_ON ? (venueIndoorInfo(v.id).kinds || [])[0] : null;
+    const byKind = { camp: 'camping', waterrent: 'water', waterpark: 'water', skihill: 'winter', nature: 'nature', adventurepark: 'adventure' }[k0];
+    if (byKind) return [byKind];
   } catch (e) { /* no answers */ }
   return /\b(?:campground|campgrounds|campsites?|rv park|rv resort)\b/i.test(String(v.name || '')) ? ['camping'] : [];
 }
@@ -70814,6 +70820,11 @@ function sport5HelpCtx(venue, kind) {
       out.season = { en: `${wineryMd(os.from, false)} – ${wineryMd(os.to, false)}`, fr: `du ${wineryMd(os.from, true)} ${frAuDay(wineryMd(os.to, true))}`, reopenEn: `${MONTH_LONG[m - 1]} ${d}`, reopenFr: `${d === 1 ? '1er' : d} ${FRM[m - 1]}` };
     }
   } catch (e) { /* no season */ }
+  // Codex outdoor round 1 (2026-11-28): the saved stretches of other hours ("Jul 1 – Aug 31"), for the season answers.
+  try {
+    out.stretches = (venueHoursExtras(venue.id).seasons || []).filter((x) => x && /^\d{2}-\d{2}$/.test(x.from || '') && /^\d{2}-\d{2}$/.test(x.to || ''))
+      .map((x) => ({ en: `${wineryMd(x.from, false)} – ${wineryMd(x.to, false)}`, fr: `du ${wineryMd(x.from, true)} ${frAuDay(wineryMd(x.to, true))}` }));
+  } catch (e) { out.stretches = []; }
   try {
     const g = (indoorKindsModule.SPORT.K[kind] || {}).gtk;
     out.gtk = { en: ((OWNER_SETUP_STRINGS.en.indoor.quick.good_to_know_kinds || {})[g] || []).slice(), fr: ((OWNER_SETUP_STRINGS.fr.indoor.quick.good_to_know_kinds || {})[g] || []).slice() };
@@ -72012,6 +72023,22 @@ function ownerSeasonHelpTopic(venueId) {
         + '<p>Ou sur votre page de modification, sous <strong>Heures saisonnières</strong>, puis {SEND}. {LIVE} Fermé toute la basse saison? Touchez plutôt <strong>Nous fermons une partie de l’année</strong> après vos heures.</p>' };
   }
   const sea = (fr) => seasonRangeShort(s0.from, s0.to, fr), rest = (fr) => seasonRangeShort(mdShift(s0.to, 1), mdShift(s0.from, -1), fr);
+  // Codex outdoor round 1 (2026-11-28; Dana's boat rentals, open May 15 – Sep 30, July and August 9 to 7): with an open
+  // season saved, the usual hours are the rest of THAT season ("May 15 – Jun 30 and Sep 1 – Sep 30"), never "Sep–Jun",
+  // and the answer says the place is closed outside it and when it reopens.
+  let openSea = null;
+  try { const os = tourOpenSeason(venueId); if (os && /^\d{2}-\d{2}$/.test(os.from || '') && /^\d{2}-\d{2}$/.test(os.to || '')) openSea = os; } catch (e) { openSea = null; }
+  const seaIn = (md, a, b) => (a <= b ? md >= a && md <= b : md >= a || md <= b);
+  let restIn = null, shutEn = '', shutFr = '';
+  if (openSea && seaIn(s0.from, openSea.from, openSea.to) && seaIn(s0.to, openSea.from, openSea.to)) {
+    const parts = [];
+    if (s0.from !== openSea.from) parts.push([openSea.from, mdShift(s0.from, -1)]);
+    if (s0.to !== openSea.to) parts.push([mdShift(s0.to, 1), openSea.to]);
+    restIn = (fr) => parts.map(([a, b]) => seasonRangeShort(a, b, fr)).join(fr ? ' et ' : ' and ');
+    const whole = (fr) => seasonRangeShort(openSea.from, openSea.to, fr), reopen = (fr) => hoursExtraDayText(openSea.from, fr);
+    shutEn = `<p>You’re closed outside your season (${escapeHtml(whole(false))}): then your page says “Closed for the season” with the day you reopen (${escapeHtml(reopen(false))}), and neither set of hours applies.</p>`;
+    shutFr = `<p>Vous êtes fermé en dehors de votre saison (${escapeHtml(whole(true))}) : votre page indique alors « Fermé pour la saison » avec le jour de réouverture (${escapeHtml(reopen(true))}), et aucun des deux horaires ne s’applique.</p>`;
+  }
   // Brewery test 1 (Whistler, 2026-11-15): two stretches of other hours (a spring and a fall shoulder season) are both named,
   // and with one the answer says a second can be added (it said there was no need for another).
   let s1 = null;
@@ -72020,21 +72047,21 @@ function ownerSeasonHelpTopic(venueId) {
   if (s1) {
     const sea1 = (fr) => seasonRangeShort(s1.from, s1.to, fr);
     return { ...base, pages: ['edit', 'setup'],
-      a: `<p>Your page has your <strong>usual hours</strong> and two stretches of <strong>other hours</strong>: ${escapeHtml(sea(false))} and ${escapeHtml(sea1(false))}. Every year each one takes over between its dates, then your page switches back to the usual hours by itself.</p>`
+      a: `<p>Your page has your <strong>usual hours</strong> and two stretches of <strong>other hours</strong>: ${escapeHtml(sea(false))} and ${escapeHtml(sea1(false))}. Every year each one takes over between its dates, then your page switches back to the usual hours by itself.</p>${shutEn}`
         + '<p>To change any of them: <strong>Set up your page</strong> \u2192 <strong>Change an answer</strong> \u2192 <strong>Hours</strong>. After your usual hours, each stretch has its own button (“Change my … hours”), and <strong>Remove these hours</strong> is on its screen. Hours you save in the setup go live straight away.</p>',
-      aFr: `<p>Votre page a vos <strong>heures habituelles</strong> et deux périodes d’<strong>autres heures</strong> : ${escapeHtml(sea(true))} et ${escapeHtml(sea1(true))}. Chaque année, chacune s’applique entre ses dates, puis votre page revient d’elle-même aux heures habituelles.</p>`
+      aFr: `<p>Votre page a vos <strong>heures habituelles</strong> et deux périodes d’<strong>autres heures</strong> : ${escapeHtml(sea(true))} et ${escapeHtml(sea1(true))}. Chaque année, chacune s’applique entre ses dates, puis votre page revient d’elle-même aux heures habituelles.</p>${shutFr}`
         + '<p>Pour changer l’une ou l’autre : <strong>Configurez votre page</strong> \u2192 <strong>Modifier une réponse</strong> \u2192 <strong>Heures</strong>. Après vos heures habituelles, chaque période a son bouton (« Modifier mes heures du… »), et <strong>Retirer ces heures</strong> se trouve sur son écran. Les heures enregistrées dans la configuration sont en ligne tout de suite.</p>' };
   }
   const nameEn = escapeHtml(seasonLabelText(s0.label, false)), nameFr = escapeHtml(seasonLabelText(s0.label, true));
   return { ...base, pages: ['edit', 'setup'],
-    a: `<p>Your page has two sets of hours: your <strong>usual hours</strong> (${escapeHtml(rest(false))}) and your <strong>other hours</strong> (${escapeHtml(sea(false))}${nameEn ? `, “${nameEn}”` : ''}). Every year the other hours take over between those dates, then your page switches back to the usual ones by itself.</p>`
+    a: `<p>Your page has two sets of hours: your <strong>usual hours</strong> (${escapeHtml(restIn ? restIn(false) : rest(false))}) and your <strong>other hours</strong> (${escapeHtml(sea(false))}${nameEn ? `, “${nameEn}”` : ''}). Every year the other hours take over between those dates, then your page switches back to the usual ones by itself.</p>${shutEn}`
       + '<ol><li>Easiest: <strong>Set up your page</strong> \u2192 <strong>Change an answer</strong> \u2192 <strong>Hours</strong>. Change either set of hours or the dates there. Hours you save in the setup go live straight away.</li>'
       + '<li>Or on your edit page: <strong>Opening hours</strong> are your usual hours, and <strong>Seasonal hours</strong> are the other hours. Tap {SEND}. {LIVE}</li></ol>'
-      + '<p>Your usual hours already cover the rest of the year, so there’s no need to add another season for it. A second stretch with different hours (a spring and a fall shoulder season)? In the setup’s Hours step, tap <strong>+ Add a second stretch with different hours</strong>.</p>',
-    aFr: `<p>Votre page a deux horaires : vos <strong>heures habituelles</strong> (${escapeHtml(rest(true))}) et votre <strong>autre horaire</strong> (${escapeHtml(sea(true))}${nameFr ? `, « ${nameFr} »` : ''}). Chaque année, l’autre horaire s’applique entre ces dates, puis votre page revient d’elle-même aux heures habituelles.</p>`
+      + (shutEn ? '<p>Your usual hours already cover the rest of your open season, so there’s no need to add another stretch for it. A second stretch' : '<p>Your usual hours already cover the rest of the year, so there’s no need to add another season for it. A second stretch')+' with different hours (a spring and a fall shoulder season)? In the setup’s Hours step, tap <strong>+ Add a second stretch with different hours</strong>.</p>',
+    aFr: `<p>Votre page a deux horaires : vos <strong>heures habituelles</strong> (${escapeHtml(restIn ? restIn(true) : rest(true))}) et votre <strong>autre horaire</strong> (${escapeHtml(sea(true))}${nameFr ? `, « ${nameFr} »` : ''}). Chaque année, l’autre horaire s’applique entre ces dates, puis votre page revient d’elle-même aux heures habituelles.</p>${shutFr}`
       + '<ol><li>Le plus simple : <strong>Configurez votre page</strong> \u2192 <strong>Modifier une réponse</strong> \u2192 <strong>Heures</strong>. Vous y changez l’un ou l’autre horaire, ou les dates. Les heures enregistrées dans la configuration sont en ligne tout de suite.</li>'
       + '<li>Ou sur votre page de modification : <strong>Heures d’ouverture</strong>, ce sont vos heures habituelles, et <strong>Heures saisonnières</strong>, l’autre horaire. Touchez {SEND}. {LIVE}</li></ol>'
-      + '<p>Vos heures habituelles couvrent déjà le reste de l’année : inutile d’ajouter une autre saison pour cela. Une deuxième période aux heures différentes (une intersaison au printemps et une autre à l’automne)? À l’étape Heures de la configuration, touchez <strong>+ Ajouter une deuxième période aux heures différentes</strong>.</p>' };
+      + (shutFr ? '<p>Vos heures habituelles couvrent déjà le reste de votre saison : inutile d’ajouter une autre période pour cela. Une deuxième période' : '<p>Vos heures habituelles couvrent déjà le reste de l’année : inutile d’ajouter une autre saison pour cela. Une deuxième période')+' aux heures différentes (une intersaison au printemps et une autre à l’automne)? À l’étape Heures de la configuration, touchez <strong>+ Ajouter une deuxième période aux heures différentes</strong>.</p>' };
 }
 // Food styles a café may add under "Show more" (optional; what they serve is its own screen).
 const CAFE_CUISINES_POPULAR = ['Breakfast & Brunch', 'Sandwiches', 'Dessert', 'French', 'Italian', 'Japanese', 'Korean', 'Ukrainian', 'Polish', 'Mediterranean'];

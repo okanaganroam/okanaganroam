@@ -105,7 +105,8 @@ const X = {
     weather: ['Boats come in when the wind picks up; rain checks for the time lost', 'Les bateaux rentrent quand le vent se lève; bons de pluie pour le temps perdu'],
     waiver: ['Renters sign a waiver at the dock', 'Les clients signent une décharge au quai'],
     deposit: ['$500 damage deposit on boats; life jackets included', 'Dépôt de 500 $ sur les bateaux; gilets de sauvetage compris'],
-    licence: ['Drivers need a boating card (PCOC); we sell a rental boat checklist', 'Les conducteurs ont besoin d’une carte de conducteur d’embarcation; liste de vérification à la location'],
+    licence: ['Boat drivers need a boating card (PCOC)', 'Les conducteurs de bateau ont besoin d’une carte de conducteur d’embarcation'],
+    fuel: ['Pontoon $150 an hour, fuel extra', 'Ponton 150 $ l’heure, essence en sus'],
     phone2: ['Dock: 250-555-0123', 'Quai : 250-555-0123'],
     bookSplit: ['Book boats ahead in July and August; walk-ups for boards', 'Réservez les bateaux en juillet et août; sans réservation pour les planches'],
     groups: ['Group paddles for up to 12', 'Sorties de groupe jusqu’à 12 personnes'],
@@ -378,8 +379,18 @@ const TOPICS = [
     a: (k) => cat(P(gtkLine(x(k, 'deposit'))[0], gtkLine(x(k, 'deposit'))[1])),
     keys: ['deposit', 'cancellation policy', 'cancel', 'refund', 'damage deposit', 'no show'], keysFr: ['depot', 'politique d annulation', 'annulation', 'remboursement'] },
   { id: 'outdoor-licence', kinds: ['waterrent', 'airsport', 'outdoorother'], q: () => ['A licence or boating card people need', 'Un permis ou une carte de conducteur'],
-    a: (k) => cat(P(gtkLine(k === 'waterrent' ? X.waterrent.licence : x(k, 'licence'))[0], gtkLine(k === 'waterrent' ? X.waterrent.licence : x(k, 'licence'))[1])),
+    // Codex outdoor round 1 (2026-11-28; "Where do I put the age requirement and boating licence rules?"): a neutral
+    // example, the owner's own rule in the owner's own words, and the age rule in the same line.
+    a: (k) => (k === 'waterrent'
+      ? cat(P(`Say it in one line in ${GTK[0]}, in your own words: who can drive and what they need. An example only: ${em(X.waterrent.licence)[0]}. A minimum age goes in the same line (like “19 or older”). Write your rule exactly as you ask it at the dock; nothing is added for you. It shows under “Plan your visit” on your page, and Build My Trip reads it.`,
+        `Dites-le en une ligne dans ${GTK[1]}, dans vos mots : qui peut conduire et ce qu’il faut. Un exemple seulement : ${em(X.waterrent.licence)[1]}. Un âge minimum va dans la même ligne (comme « 19 ans et plus »). Écrivez votre règle telle que vous la demandez au quai; rien n’est ajouté pour vous. Elle paraît sous « Planifiez votre visite » sur votre page, et Planifier mon voyage la lit.`))
+      : cat(P(gtkLine(x(k, 'licence'))[0], gtkLine(x(k, 'licence'))[1]))),
     keys: ['boating licence', 'boat license', 'pcoc', 'boating card', 'operator card', 'licence'], keysFr: ['permis de bateau', 'carte de conducteur d embarcation', 'permis'] },
+  // Codex outdoor round 1 (2026-11-28; "Do I need to list fuel costs?" got the general extras answer): a direct answer.
+  { id: 'outdoor-fuel', kinds: ['waterrent'], q: () => ['Do I need to list fuel costs?', 'Faut-il indiquer le coût de l’essence?'],
+    a: () => cat(P(`No, you don’t need to list a fuel price. If fuel isn’t included, just say so: write “fuel extra” beside the rate in ${YP[0]}, like ${em(X.waterrent.fuel)[0]}, or in one line in ${GTK[0]}. No amount is needed, and none is added for you. Fuel included? Say “fuel included” the same way.`,
+      `Non, pas besoin d’indiquer un prix pour l’essence. Si elle n’est pas comprise, dites-le simplement : écrivez « essence en sus » à côté du tarif dans ${YP[1]}, comme ${em(X.waterrent.fuel)[1]}, ou en une ligne dans ${GTK[1]}. Aucun montant n’est nécessaire, et aucun n’est ajouté pour vous. Essence comprise? Écrivez « essence comprise » de la même façon.`)),
+    keys: ['fuel', 'fuel cost', 'fuel costs', 'fuel extra', 'gas extra', 'plus fuel', 'fuel included', 'list fuel'], keysFr: ['essence', 'cout de l essence', 'essence en sus', 'essence comprise', 'carburant'] },
   { id: 'outdoor-upick', kinds: ['farm', 'outdoorother'], q: () => ['U-pick: what’s ready when', 'L’autocueillette : quoi et quand'],
     a: () => cat(P(`Keep your hours and season for the whole farm. What’s ready when goes in one line in ${GTK[0]}, like ${em(X.farm.upick)[0]}; u-pick prices go in ${YP[0]}. A harvest weekend people can come to? Add it with <strong>Add an event</strong> on your page.`, `Gardez vos heures et votre saison pour toute la ferme. Ce qui est prêt et quand va en une ligne dans ${GTK[1]}, comme ${em(X.farm.upick)[1]}; les prix d’autocueillette vont dans ${YP[1]}. Une fin de semaine des récoltes ouverte à tous? Ajoutez-la avec <strong>Ajouter un événement</strong> sur votre page.`)),
     keys: ['u pick', 'upick', 'you pick', 'pick your own', 'what s ready', 'cherries', 'strawberries', 'apples'], keysFr: ['autocueillette', 'cueillette', 'cerises', 'fraises', 'pommes'] },
@@ -485,6 +496,7 @@ const FIRST = [
   R('weekly', 'outdoor-weekly', ['\\b(every (monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|week|night|evening)|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekends|on weekends|fins de semaine|chaque (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semaine|fin de semaine)|les (lundis|mardis|mercredis|jeudis|vendredis|samedis|dimanches))\\b'], ['\\b(open|opens|close|closes|closed|hours|am|pm|\\d{1,2}h|ouvert|ouverte|ferme|fermee|heures|book|booked|booking|reserve|walk ins?)\\b', PRICEW]),
   R('lessons', 'outdoor-lessons', ['\\b(lesson|lessons|ski school|snow school|clinic|clinics|instructor|instructors|teach|cours|lecon|lecons|ecole de ski|moniteurs?)\\b'], null, LESSON_KINDS_),
   R('cheaper-online', 'outdoor-which-price', ['\\b(cheaper|cheapest|lower|less|discount|moins cher|rabais)\\b', '\\b(online|on line|en ligne|at the window|at the gate|au guichet)\\b']),
+  R('fuel', 'outdoor-fuel', ['\\b(fuel|gas|gasoline|essence|carburant)\\b'], ['\\b(staff|login|number|phone|numero|gas station|station)\\b'], ['waterrent']),
   R('extras', 'indoor-extras', ['\\b(fuel|gas|extra|extras|add on|add ons|not included|on top|en sus|en plus|non compris|non comprise|essence|supplement|supplements)\\b'], ['\\b(staff|login|number|phone|numero)\\b']),
   R('capacity', 'outdoor-limits', ['\\b(max|maximum|up to|no more than|jusqu a) \\d+ (people|persons|riders|adults|per boat|on board|personnes|adultes)\\b']),
   R('season-closed', 'sport-season', [CLOSEW, '\\b(whole park|whole campground|whole place|whole farm|whole hill|entire|for the season|for winter|for the winter|over winter|off season|all winter|every winter|tout le camping|toute la saison|pour la saison|pour l hiver)\\b'], [OFFICE]),

@@ -66,7 +66,8 @@ function stopPerPerson(venue, cfg) {
   const c = v.cost;
   if (c && Number.isSafeInteger(c.cents) && c.cents > 0) {
     // A price for a room, a lane, a group or a boat is not a price per person: never multiplied, never counted.
-    if (c.perGroup || (c.label === 'Rental' && c.unit)) return null;
+    // Codex outdoor round 1 (2026-11-28): nor is a price by the hour, the day or the night ("Rentals from $30 an hour").
+    if (c.perGroup || c.perUnit || (c.label === 'Rental' && c.unit)) return null;
     return { low: c.cents, high: c.cents };
   }
   if (v.freeTasting || v.freeTour || v.byDonation || v.freeEntry) return { free: true };

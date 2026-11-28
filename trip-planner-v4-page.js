@@ -425,6 +425,7 @@ const V4_CLIENT_SRC = String.raw`
     var fr = lang() === 'fr', c = v.cost;
     if (c && Number.isSafeInteger(c.cents) && c.cents > 0) {
       if (c.perGroup || (c.label === 'Rental' && c.unit)) return fr ? c.unitFr || c.unit || '' : c.unit || '';
+      if (c.perUnit && typeof c.line === 'string' && c.line.indexOf('{x}') >= 0) return (fr && typeof c.lineFr === 'string' ? c.lineFr : c.line).replace('{x}', cad(c.cents)).replace(/[.]$/, '');
       return (fr ? 'À partir de ' : 'From ') + cad(c.cents);
     }
     if (v.freeTasting) return fr ? 'Dégustation gratuite' : 'Free tasting';
@@ -476,7 +477,7 @@ const V4_CLIENT_SRC = String.raw`
     var why = t3WhyLines(s).filter(function(w){ return !/straight line|ligne droite/i.test(w); }).slice(0, 2);
     if (why.length) out += '<p class="v4-quiet">' + esc(vt('why')) + ' · ' + why.map(esc).join(' · ') + '</p>';
     var price = stopPriceHtml(v);
-    if (/data-cost-cents="[1-9]/.test(price) || /Source|Price source/.test(price)) out += price.replace('class="t3-stop-price"', 'class="t3-stop-price v4-quiet"');
+    if (/data-cost-cents="[1-9]/.test(price) || /t3-per-unit/.test(price) || /Source|Price source/.test(price)) out += price.replace('class="t3-stop-price"', 'class="t3-stop-price v4-quiet"');
     if (url) out += '<p><a ' + hrefAttr(url) + '>' + esc(vt('details')) + ' →</a></p>';
     return out;
   }
