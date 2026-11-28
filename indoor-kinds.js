@@ -602,6 +602,9 @@ function sportKindSuggestion(venue) {
   for (const [k, re] of HINTS) if (re.test(all) && !out.includes(k)) out.push(k);
   const desc = String(venue.description || '').toLowerCase().slice(0, 240);
   if (!out.length || (venue.type === 'golf' && !out.some((k) => k !== 'golf'))) for (const [k, re] of HINTS) if (re.test(desc) && !out.includes(k) && (venue.type !== 'golf' || ['simgolf', 'range'].includes(k) || !out.length)) out.push(k);
+  // Codex outdoor round 8 (2026-11-28; "Mock Canyon Edge Zipline & Aerial Park" started with Nature centre ticked too): a
+  // canyon in the name of a zipline or adventure park is where it is, not a second kind.
+  if (venue.type === 'outdoor' && out.includes('adventurepark') && out.includes('nature') && !/nature cent|interpretive|gardens?|desert cent|cultural cent|heritage|mission|wildlife/.test(all)) out = out.filter((k) => k !== 'nature');
   if (venue.type === 'golf') {
     const course = /\bgolf (?:club|course|resort|& country|and country)|country club|\b(?:9|18|nine|eighteen|27)[- ]holes?\b/.test(`${all} ${desc}`.replace(/\b(?:\d+[- ]holes? )?mini[- ]?(?:golf|putt)(?: course)?\b/g, ' '));
     const first = out.includes('simgolf') && !/\b18[- ]holes?\b/.test(all) ? 'simgolf' : out.includes('range') && !course ? 'range' : 'golf';

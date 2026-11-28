@@ -80,3 +80,25 @@ test('Round 7 (petting farm): a price by age is not one per-person cost; farm He
   const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
   for (const fn of ['function ownerAgeTiers(', 'function tripFarmAskCheck(', 'function farmBookButton(', 'function ownerDogRule(', 'function outdoorOwnSearchPieces(', 'function walkLineOwnGroups(']) assert.ok(server.includes(fn), fn);
 });
+
+test('Round 8 (zipline and aerial park): an owner’s adventure park is a zipline, 7+ is an age answer, honest adult and kid prices, Help routes', () => {
+  const park = { id: 815, name: 'Mock Canyon Edge Zipline & Aerial Park', type: 'outdoor', region: 'west-kelowna', description: 'Six ziplines over a canyon.', sportKinds: ['adventurepark'], activities: [], features: {}, collections: [] };
+  const ks = r.inferPlannerKinds(park);
+  assert.ok(ks.includes('zipline') && ks.includes('adventure_park'), ks.join(', '));
+  assert.ok(!r.inferPlannerKinds({ ...park, sportKinds: ['nature'] }).includes('zipline'), 'only a place set up as an adventure park');
+  assert.ok(require('../portal-completeness').INDOOR_AGES.includes('7'));
+  assert.deepEqual(require('../indoor-kinds').sportKindSuggestion({ type: 'outdoor', name: park.name, description: park.description }), ['adventurepark']);
+  assert.deepEqual(require('../indoor-kinds').sportKindSuggestion({ type: 'outdoor', name: 'Mock Canyon Nature Centre', description: '' }), ['nature']);
+  const fr = require('../french-text');
+  const f = (t) => { for (const [re, to] of fr.FR_PATTERNS) { const m = re.exec(t); if (m) return typeof to === 'function' ? to(m) : to; } return null; };
+  assert.equal(f('Adults from $59 · kids from $45'), 'Adultes dès 59 $ · enfants dès 45 $');
+  const help = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
+  for (const id of ["id: 'outdoor-book-online'", "id: 'outdoor-age-prices'", "id: 'outdoor-parties'", "R('walkups-if-space'", "R('kids-age', 'outdoor-limits'", 'Links can’t go in that line']) assert.ok(help.includes(id), id);
+  assert.ok(!help.includes('A link to your online waiver can go at the end of that line'), 'the waiver answer no longer promises a link the box refuses');
+  const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
+  for (const fn of ['function ownerPriceProducts(', 'function ownerKidHeadline(', 'function tripParkAskCheck(', 'who signs a waiver is not who may come']) assert.ok(server.includes(fn), fn);
+  const planner = require('node:fs').readFileSync(require.resolve('../trip-planner.js'), 'utf8');
+  assert.ok(planner.includes('function ownerProductAsked('));
+  const di2 = require('node:fs').readFileSync(require.resolve('../discovery-intent'), 'utf8');
+  assert.ok(di2.includes('(?<!\\ba )family day'), '“a family day” is not the February holiday');
+});

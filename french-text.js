@@ -1147,6 +1147,8 @@ const SEASON_DATE = '(January|February|March|April|May|June|July|August|Septembe
 const seasonDate = (m, i) => `${m[i + 1] === '1' ? '1er' : m[i + 1]} ${MONTHS_LONG[m[i]]}${m[i + 2] ? ` ${m[i + 2]}` : ''}`;
 const INDOOR_EXACT_FR_MAP = new Map(require('./indoor-kinds').INDOOR_EXACT_FR);
 const FR_PATTERNS = [
+  // Codex outdoor round 8 (2026-11-28): a card price with a child's starting price beside the adults'.
+  [/^Adults from \$(\d{1,4}(?:\.\d{2})?) · kids from \$(\d{1,4}(?:\.\d{2})?)$/, (m) => `Adultes dès ${m[1].replace('.', ',')} $ · enfants dès ${m[2].replace('.', ',')} $`],
   [/^Adults \$(\d{1,3}(?:\.\d{2})?) · kids \$(\d{1,3}(?:\.\d{2})?)$/, (m) => `Adultes ${m[1].replace('.', ',')} $ · enfants ${m[2].replace('.', ',')} $`],
   // Codex outdoor round 7 (2026-11-28): a card price that is a child's admission says so ("Ages 3 to 12 · adults $12").
   [/^Kids: (?:ages (\d{1,2}) to (\d{1,2})|under (\d{1,2}))$/, (m) => `Enfants : ${m[3] ? `moins de ${m[3]} ans` : `${m[1]} à ${m[2]} ans`}`],

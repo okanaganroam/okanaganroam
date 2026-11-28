@@ -2380,6 +2380,31 @@ function indoorAskedPriceLine(v, ctx) {
   }
   return hit ? { cents: Math.round(hit[2] * 100), line: `${hit[0]} {x}` } : null;
 }
+// Codex outdoor round 8 (2026-11-28; "ziplining at" a zipline and aerial park showed "$45", its kids' aerial park pass):
+// when the request names one of the things the owner typed prices for (her "Zipline tour"), the card shows that one's own
+// prices ("Zipline tour: adults $119 · youth 7–15 $89"). With a child's price beside the adult's it is left out of the
+// per-person total (the group's ages are not known). -> { cents, line, lineFr, byAge? } or null.
+const PRODUCT_PLAIN_WORDS = new Set(['tour', 'tours', 'pass', 'passes', 'park', 'parks', 'and', 'the', 'ticket', 'tickets', 'day', 'hour', 'hours', 'admission', 'entry', 'with', 'for', 'our', 'full', 'half']);
+function ownerProductAsked(v, ctx) {
+  const ps = v && v.kindOwn && Array.isArray(v.ownerProducts) ? v.ownerProducts.filter((p) => p && p.base) : null;
+  if (!ps || !ps.length || !ctx) return null;
+  const own = normWords(v.name || '');
+  const q = normWords(`${ctx.askText || ''} ${ctx.queryText || ''}`).split(own).join(' ').split(' ').filter(Boolean);
+  const said = (t) => q.some((w) => w === t || (t.length >= 5 && w.startsWith(t.slice(0, t.length - 1))) || (w.length >= 5 && t.startsWith(w.slice(0, w.length - 1))));
+  let best = null;
+  for (const base of [...new Set(ps.map((p) => p.base))]) {
+    const ts = normWords(base).split(' ').filter((t) => t.length >= 3 && !PRODUCT_PLAIN_WORDS.has(t));
+    const hits = ts.filter(said).length;
+    if (hits && (!best || hits > best.hits || (hits === best.hits && ts.length < best.n))) best = { base, hits, n: ts.length };
+  }
+  if (!best) return null;
+  const low = (xs) => xs.reduce((m, p) => (m == null || p.price < m.price ? p : m), null);
+  const mine = ps.filter((p) => p.base === best.base), adult = low(mine.filter((p) => !p.kid)), kid = low(mine.filter((p) => p.kid && Array.isArray(p.label)));
+  if (!adult) return null;
+  const money = (n, fr) => { const t = Number.isInteger(n) ? String(n) : n.toFixed(2); return fr ? `${t.replace('.', ',')} $` : `$${t}`; };
+  return kid ? { cents: Math.round(adult.price * 100), line: `${best.base}: adults {x} · ${kid.label[0]} ${money(kid.price, false)}`, lineFr: `${best.base} : adultes {x} · ${kid.label[1]} ${money(kid.price, true)}`, byAge: true, asked: true }
+    : { cents: Math.round(adult.price * 100), line: `${best.base}: {x}`, lineFr: `${best.base} : {x}`, asked: true };
+}
 function publicVenue(v, ctx) {
   // Winery test 5 (2026-11-12): a winery's own tasting fee comes before a published price ("Check price per person" showed
   // with a $10 owner fee); a free tasting says so.
@@ -2409,6 +2434,7 @@ function publicVenue(v, ctx) {
     // Indoor test 18: THE PRICE RULE (indoor-kinds.js): its amount is the lowest real price ("From $70" with a $70 pedicure).
     // Sport test 5 (2026-11-20): a child's own line from the owner's list ("Kids Club (ages 5 to 12), full day: $259"), never
     // the adult price, when the request names the child's age.
+    : indoorFrom && ownerProductAsked(v, ctx) ? { ...ownerProductAsked(v, ctx), label: 'Activity', labelFr: 'Activité', source: null }
     : indoorFrom && kidAgePrice(v, ctx) ? { cents: Math.round(kidAgePrice(v, ctx).price * 100), label: v.type === 'golf' ? 'Golf' : 'Activity', labelFr: v.type === 'golf' ? 'Golf' : 'Activité', source: null, line: `${kidAgePrice(v, ctx).name}: {x}`, lineFr: `${kidAgePrice(v, ctx).name} : {x}`, kidLine: true }
     : indoorFrom && Array.isArray(v.indoorPriceLine) ? { cents: Math.round((typeof v.indoorPriceAt === 'number' && v.indoorPriceAt > 0 ? v.indoorPriceAt : indoorFrom) * 100), label: v.kindOwn ? (v.type === 'golf' ? 'Golf' : 'Activity') : 'Indoor', labelFr: v.kindOwn ? (v.type === 'golf' ? 'Golf' : 'Activité') : 'Intérieur', source: null, line: v.indoorPriceLine[0], lineFr: v.indoorPriceLine[1],
       // Codex outdoor round 1 (2026-11-28; a 90-minute paddleboard stop at "Rentals from $30 an hour" made the day's

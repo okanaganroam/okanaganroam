@@ -236,7 +236,7 @@ function movingHolidayDate(name, now = new Date()) {
   return name === 'canada day' ? ` on july 1 ${m[5]} ` : ` on ${m[3]} ${m[4]} ${m[5]} `;
 }
 function movingHolidayDates(text, now = new Date()) {
-  return String(text).replace(/\b(?:on |for )?(thanksgiving|labou?r day|victoria day|family day|easter monday|bc day|b c day)(?: day| monday)?(?! (?:long )?weekend)\b/g, (m, h) => {
+  return String(text).replace(/\b(?:on |for )?(thanksgiving|labou?r day|victoria day|(?<!\ba )family day|easter monday|bc day|b c day)(?: day| monday)?(?! (?:long )?weekend)\b/g, (m, h) => {
     const k = h === 'labor day' ? 'labour day' : h === 'easter monday' ? 'easter' : h;
     if (k === 'bc day' || k === 'b c day') { const y = now.getUTCFullYear(); for (const yy of [y, y + 1]) { const d = new Date(Date.UTC(yy, 7, 1)); d.setUTCDate(1 + ((8 - d.getUTCDay()) % 7)); if (d.getTime() >= Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) return ` ${h} on august ${d.getUTCDate()} ${yy} `; } return m; }
     const d = movingHolidayDate(k, now);

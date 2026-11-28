@@ -507,6 +507,10 @@ function inferPlannerKinds(v) {
     // Codex outdoor round 4 (2026-11-28; "Nothing matching rentals was available" beside Wendy's paddle hut, whose name
     // doesn't say rentals): a place its owner set up as boat, paddle or water-toy rentals is a rental place.
     if (kind==='rentals'&&Array.isArray(v.sportKinds)&&v.sportKinds.includes('waterrent')) return true;
+    // Codex outdoor round 8 (2026-11-28; "No ziplining matched" beside Marcus's zipline and aerial park, listed outdoors):
+    // a place its owner set up as a zipline or adventure park is an adventure park, and a zipline when its own name,
+    // story or typed prices say zipline.
+    if ((kind==='zipline'||kind==='adventure_park')&&v.type==='outdoor'&&Array.isArray(v.sportKinds)&&v.sportKinds.includes('adventurepark')) return kind==='adventure_park'||re.test(norm([text,...(Array.isArray(v.indoorPriceItems)?v.indoorPriceItems.map(it=>Array.isArray(it)?it[0]:it&&it.name):[])].filter(Boolean).join(' ')));
     if (kind==='rentals') return (v.type==='tour'&&/\brentals?\b/.test(text))||((v.type==='shop'||v.isShop)&&/\brentals?\b/.test(norm(`${text} ${v.cuisine||''}`)))||(['outdoor','beach','sport'].includes(v.type)&&/\brentals?\b/.test(norm(`${v.name||''} ${v.textName||''} ${v.cuisine||''}`)));
     if (kind==='bike_tour') return v.type==='tour'&&(re.test(text)||/\b(?:e-?bikes?|bikes?|biking|bicycles?|cycling)\b/.test(text));
     if (kind==='paddle_tour') return v.type==='tour'&&(re.test(text)||/\b(?:kayak\w*|canoe\w*|sup|paddle ?board\w*|paddling)\b/.test(text));
