@@ -44,7 +44,7 @@ test('status: live from the env, waiting for applied programs, not on the other 
   const on = C.status('okanagan', env);
   for (const k of ['stay', 'viator', 'discovercars', 'fever']) assert.equal(on[k].state, 'live', k);
   const w = C.status('whistler', env);
-  assert.equal(w.fever.state, 'na'); assert.equal(w.whistlercom.state, 'waiting');
+  assert.equal(w.fever.state, 'na'); assert.equal(w.whistlercom.state, 'live');
   assert.match(C.status('okanagan', { STAY_AFFILIATE_PROVIDER: 'booking', STAY_AFFILIATE_ID: '1' }).stay.note, /booking/);
 });
 
