@@ -8188,7 +8188,7 @@ function buildTripPlannerFacts(preparePlannerKinds = true, onDate = null) {
       // Sport and golf (2026-11-20): the same owner answers once the owner has given any (kindOwn: the planner reads them as
       // it reads an indoor place's: the price in its kind's words, Free, the minimum age, walk-ins or book ahead).
       // Their kinds are not indoor kinds: they never decide an indoor request (sportKinds carries them).
-      ...(sportSetupType(v) && Object.keys(venueIndoorInfo(v.id)).length ? (() => { const f = indoorPlannerFacts(v.id); delete f.indoorKinds; const bw = indoorKindsModule.SPORT.BOOK_WORDS[(venueIndoorInfo(v.id).kinds || [])[0]]; const rule0 = ownerBookingRule(v.id); const note = rule0 ? [`${rule0.en.replace(/[.]$/, '')} (the owner’s own answer).`] : bw && bw.notes && bw.notes[venueIndoorInfo(v.id).book]; return { ...f, ...(Array.isArray(venueIndoorInfo(v.id).kinds) ? { sportKinds: venueIndoorInfo(v.id).kinds.slice() } : {}), ...sportPlannerCardWords(v), ...(ownerAgePrices(v.id).length ? { agePrices: ownerAgePrices(v.id) } : {}), ...(note ? { indoorBookNote: note[0] } : {}), ...(venueIndoorInfo(v.id).year === 'all' ? { sportYearAll: true } : {}), ...(sportGolfNine(v) ? { golfNine: true } : {}), kindOwn: true }; })() : {}),
+      ...(sportSetupType(v) && Object.keys(venueIndoorInfo(v.id)).length ? (() => { const f = indoorPlannerFacts(v.id); delete f.indoorKinds; const bw = indoorKindsModule.SPORT.BOOK_WORDS[(venueIndoorInfo(v.id).kinds || [])[0]]; const rule0 = ownerBookingRule(v.id); const walk0 = v.type === 'outdoor' && venueIndoorInfo(v.id).book === 'no' && bw && bw.lines && bw.lines.no ? [`${String(bw.lines.no[0]).replace(/[.]$/, '')} (the owner’s own answer).`] : null; /* codex outdoor round 4: the walk-up answer is on the card too */ const note = rule0 ? [`${rule0.en.replace(/[.]$/, '')} (the owner’s own answer).`] : (bw && bw.notes && bw.notes[venueIndoorInfo(v.id).book]) || walk0; return { ...f, ...(Array.isArray(venueIndoorInfo(v.id).kinds) ? { sportKinds: venueIndoorInfo(v.id).kinds.slice() } : {}), ...sportPlannerCardWords(v), ...(ownerAgePrices(v.id).length ? { agePrices: ownerAgePrices(v.id) } : {}), ...(note ? { indoorBookNote: note[0] } : {}), ...(venueIndoorInfo(v.id).year === 'all' ? { sportYearAll: true } : {}), ...(sportGolfNine(v) ? { golfNine: true } : {}), kindOwn: true }; })() : {}),
       // Sport test 3 (2026-11-20; Gord: "Mini golf April to mid-October", the range all year): the season of one part of the
       // place, read from the owner's own words (sportPartSeasons), so a mini golf request outside it leaves the place out
       // while a driving range request keeps it.
@@ -11089,9 +11089,54 @@ const TRIP_DOG_WORDS_RE = /\b(?:dogs?|pups?|puppy|puppies|pooch|chiens?|chienne|
 // the trip inputs and "Where to stay"). The travel agent chat (POST /api/trip/chat) plans through this too.
 const tripPlanDecorated = (a, n) => withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(a, n)))));
 function runTripPlanRequest(value, staysOn) {
-  return staysOn
+  return tripClosedRentalTidy(tripJetSkiCheck(staysOn
     ? runTripPlanWithStay(value, (a, n) => withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(a, n))))))
-    : tripHonestEvidence(withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(value))))), !!(value && value.v4));
+    : tripHonestEvidence(withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(value))))), !!(value && value.v4))));
+}
+// Codex outdoor rounds 3 and 4 (2026-11-28): a rental the visitor asked for that is closed on those dates has its own
+// line ("… is closed on Tuesdays at that time of year …, so it isn’t in this plan"); the general "Nothing matching
+// rentals / Water Activities was available in Vernon" beside it read as if the town had none.
+function tripClosedRentalTidy(plan) {
+  try {
+    if (!plan || !Array.isArray(plan.warnings)) return plan;
+    if (!plan.warnings.some((w) => /\bis closed\b[^.]*(?:so (?:it|they) (?:isn’t|aren’t) in this plan|is not in this plan)/.test(String(w)))) return plan;
+    plan.warnings = plan.warnings.filter((w) => !/^Nothing matching (?:[a-z ]*rentals|Water Activities) was available\b/.test(String(w)));
+  } catch (e) { /* the plan stands as it is */ }
+  return plan;
+}
+// Codex outdoor round 4 (2026-11-28; "a day in Vernon in July with kayaking and a jet ski rental" planned Wendy's paddle
+// hut, canoes, kayaks and paddleboards only, and said nothing about the jet ski): a jet ski is its own request. It is
+// met only by a planned stop whose own listing (name, story, lines or price list) says jet skis; otherwise the plan says
+// it found none, and never lets a paddle rental stand in for it.
+const TRIP_JETSKI_RE = /\b(?:jet[- ]?ski(?:s|ing)?|jetskis?|sea[- ]?doos?|wave ?runners?|personal watercraft)\b/i;
+function tripVenueSaysJetSki(id) {
+  try {
+    const v = db.prepare('SELECT name, description, cuisine FROM venues WHERE id = ?').get(id) || {};
+    let rows = '', menu = '';
+    try { rows = (((venueVisitInfo(id) || {}).rows) || []).map((r) => (r && r.text) || '').join(' '); } catch (e) { rows = ''; }
+    try { const m = publishedMenu(id); if (m) menu = JSON.stringify(m.data); } catch (e) { menu = ''; }
+    return TRIP_JETSKI_RE.test(`${v.name || ''} ${v.description || ''} ${v.cuisine || ''} ${rows} ${menu}`);
+  } catch (e) { return false; }
+}
+function tripJetSkiCheck(plan) {
+  try {
+    if (!plan || typeof plan !== 'object' || !TRIP_JETSKI_RE.test(String(plan.query || ''))) return plan;
+    const stops = tripHonestPlan.venueStops(plan).map((x) => x.v).filter((v) => v && v.id);
+    if (!Array.isArray(plan.requirementResults)) plan.requirementResults = [];
+    const item = { id: 'jet-ski', kind: 'venue_kind', value: 'jet_ski', strength: 'prefer', sourceText: 'jet ski', dayIndex: null, weekday: null };
+    if (stops.some((v) => tripVenueSaysJetSki(v.id))) { plan.requirementResults.push({ ...item, status: 'satisfied', reason: 'Matched an actual listing.' }); return plan; }
+    // A jet ski rental that is closed on these dates is already explained on its own line.
+    if ((plan.warnings || []).some((w) => /closed for the season|is closed /i.test(String(w)))) return plan;
+    plan.requirementResults.push({ ...item, status: 'unmet', reason: 'No selected stop lists jet skis.' });
+    const water = stops.filter((v) => /rental|location nautique|water/i.test(`${v.typeLabel || ''}`));
+    const names = water.map((v) => v.name);
+    const line = names.length
+      ? `No jet ski rental was found for this plan. ${names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`} ${names.length === 1 ? 'is' : 'are'} in the plan for time on the water, but ${names.length === 1 ? 'its listing doesn’t' : 'their listings don’t'} mention jet skis.`
+      : 'No jet ski rental was found for this plan.';
+    // The rental asked for was the jet ski: its own line replaces the general "Nothing matching rentals was available".
+    plan.warnings = (Array.isArray(plan.warnings) ? plan.warnings : []).filter((w) => !/^Nothing matching (?:gear )?rentals was available\b/.test(String(w))).concat([line]);
+  } catch (e) { /* the plan stands as it is */ }
+  return plan;
 }
 // (2026-11-24, trip-exclusions.js) Which places to eat or drink are AT a winery, brewery or distillery, from the
 // listings as they are now (worked out when first asked for, once per plan or page). -> { of(id, type), count(type, regions) }
@@ -13920,6 +13965,23 @@ function tripClosedWeekday(f, date) {
   try { parsed = hoursModule.parseHours(f.hours); } catch (e) { return null; }
   return parsed && parsed.known && parsed.days && parsed.days[wd] && parsed.days[wd].status === 'closed' ? wd : null;
 }
+// The weekdays a seasonal place is open on that date's week ("Friday to Sunday", "Thursday, Saturday and Sunday"), for a
+// place with an open season of its own; '' otherwise (codex outdoor round 4).
+function tripOpenWeekdaysText(f, date) {
+  try {
+    if (!f || !f.id || !tourOpenSeason(f.id) || !f.hours || !hoursModule) return '';
+    const parsed = hoursModule.parseHours(f.hours);
+    if (!parsed || !parsed.known || !parsed.days) return '';
+    const order = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    const open = order.filter((d) => parsed.days[d] && parsed.days[d].status !== 'closed');
+    if (!open.length || open.length === 7) return '';
+    const idx = open.map((d) => order.indexOf(d));
+    const run = idx.every((x, i) => i === 0 || x === idx[i - 1] + 1);
+    const names = open.map((d) => TRIP_WEEKDAY_NAMES[d]);
+    if (names.length === 1) return `${names[0]}s only`;
+    return run && names.length > 2 ? `${names[0]} to ${names[names.length - 1]}` : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  } catch (e) { return ''; }
+}
 // Restaurant test 1 (Whistler, 2026-11-14): a yearly closure ("04-19" to "05-14", every year) matches on any year's date,
 // as do the dated rows it is expanded into.
 function tripOwnerClosureOn(f, date) {
@@ -13959,6 +14021,10 @@ function tripClosedNamedNotes(list, date, dayDated = false) {
     const ocDays = ocSeason ? (() => { const y = 2027, t = (md) => Date.parse(`${y}-${String(md).slice(-5)}T12:00:00Z`); const a = t(oc.from), b = t(oc.to || oc.from); return Number.isFinite(a) && Number.isFinite(b) ? Math.round(((b >= a ? b : b + 365 * 86400000) - a) / 86400000) + 1 : 99; })() : 0;
     if (ocSeason) { const why = String(oc.note || '').replace(/[()]/g, '').trim(); dated.push(`${f.name} is closed ${ocDays <= 21 ? 'on' : 'for the season on'} ${monthDay(date)}${why ? ` (${why})` : ''}, so it isn’t in this plan.`); }
     else if (oc) { const hol = tripHolidayName(oc.note); dated.push(`${f.name} is closed on ${monthDay(date)}${hol ? ` for ${hol}` : ''}, so it isn’t in this plan.`); }
+    // Codex outdoor round 4 (2026-11-28; Wendy's paddle hut, open May 16 – Sep 27, Friday to Sunday outside July and
+    // August: "closed Tuesdays from Sep to Jun" named months it is shut for the season): a place with an open season says
+    // the weekday and the days it is open at that time of year.
+    else if (wd && tripOpenWeekdaysText(f, date)) dated.push(`${f.name} is closed on ${TRIP_WEEKDAY_NAMES[wd]}s at that time of year (open ${tripOpenWeekdaysText(f, date)} then), so it isn’t in this plan.`);
     else if (wd && f.hoursSeason && !(Array.isArray(f.hoursSeason.otherOpen) && !f.hoursSeason.otherOpen.includes(wd))) dated.push(`${f.name} is closed ${TRIP_WEEKDAY_NAMES[wd]}s from ${stretchEnd(f.hoursSeason.from, f.hoursSeason, false)} to ${stretchEnd(f.hoursSeason.to, f.hoursSeason, true)}, so it isn’t in this plan.`);
     else if (wd) dated.push(`${f.name} is closed on ${TRIP_WEEKDAY_NAMES[wd]}, ${monthDay(date)}, so it isn’t in this plan.`);
     else if (closedSeason && f.seasonReopens && parseLocalDate(f.seasonReopens)) dated.push(`${f.name} is closed for the season until ${longDate(f.seasonReopens)}, so it isn’t in this plan.`);
@@ -13999,7 +14065,12 @@ function tripNamedVenuePlan(plan, args, now = new Date()) {
   // May 1") has no schedule rows, so the date asked for (plan.season.date) is the plan's date; without it a place closed
   // today for its fall shoulder season was "closed right now" on a May trip.
   const askedDate = plan.season && parseLocalDate(plan.season.date) && plan.season.date !== todayLocal(now) ? plan.season.date : null;
-  const planDate = ((plan.schedule || []).find((r) => parseLocalDate(r.date)) || {}).date || (parseLocalDate(plan.listDate) ? plan.listDate : null) || askedDate;
+  // Codex outdoor round 4 (2026-11-28; "…on Tuesday June 15, 2027 with a canoe rental from Mock Kal Lake Paddle Co." said
+  // "closed for the season until May 16, 2027" on the newer trip page, where a plan that left the place out carries no
+  // dated rows yet): the date written in the request is the plan's date too.
+  let wordsDate = null;
+  try { const cal = require('./trip-requirements').tripCalendar(text, todayLocal(now)); if (cal && !cal.conflict && parseLocalDate(cal.startDate)) wordsDate = cal.startDate; } catch (e) { wordsDate = null; }
+  const planDate = ((plan.schedule || []).find((r) => parseLocalDate(r.date)) || {}).date || (parseLocalDate(plan.listDate) ? plan.listDate : null) || askedDate || wordsDate;
   const date = planDate || todayLocal(now);
   const facts = buildTripPlannerFacts(false, date).filter((f) => maybe.has(f.id));
   const byId = new Map(facts.map((f) => [f.id, f]));

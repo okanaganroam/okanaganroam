@@ -2978,7 +2978,8 @@ function stopFrom(v, scored, extra, ctx) {
     caveats = caveats.filter((c) => !c.startsWith(UNKNOWN_HOURS_CAVEAT.replace(/ — .*$/, '')) && !/listed hours/i.test(c));
     const tn = INDOOR_TIMES_NOTES[v.indoorTimes] || INDOOR_CLASS_TIME_NOTE;
     if (!caveats.includes(tn)) caveats.push(tn);
-  } else if (v && (v.type === 'indoor' || v.kindOwn) && INDOOR_BOOK_NOTES[v.indoorBook] && !(ownLine && ownLine.busy && v.indoorBook !== 'ahead')) {
+  // Codex outdoor round 4 (2026-11-28): an outdoor place's own walk-up answer is a note too (server.js sends it as indoorBookNote).
+  } else if (v && (v.type === 'indoor' || v.kindOwn) && (INDOOR_BOOK_NOTES[v.indoorBook] || (v.indoorBook === 'no' && typeof v.indoorBookNote === 'string' && v.indoorBookNote)) && !(ownLine && ownLine.busy && v.indoorBook !== 'ahead')) {
     // Sport test 1 (2026-11-20): a sport kind's own booking words (a golf course's "Walk-ons when there's room…").
     const bn = (typeof v.indoorBookNote === 'string' && v.indoorBookNote) || INDOOR_BOOK_NOTES[v.indoorBook];
     if (!caveats.includes(bn)) caveats.push(bn);

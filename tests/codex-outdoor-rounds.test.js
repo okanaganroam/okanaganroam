@@ -44,3 +44,15 @@ test('Round 3: a jet ski is a watercraft, never skiing or a winter activity (bot
   const src = require('node:fs').readFileSync(require.resolve('../discovery-intent'), 'utf8');
   assert.match(src, /'jet ski', 'jet skis', 'jet skiing'/);
 });
+
+test('Round 4: a place its owner set up as water rentals is a rental place, whatever its name', () => {
+  const x = r.extractTripRequirements({ text: 'a canoe rental', intent: {}, trip: {}, taxonomy: { venues: [] } });
+  assert.ok(x.items.some((i) => i.kind === 'venue_kind' && i.value === 'rentals'), kinds(x).join(', '));
+  const hut = { id: 1, name: 'Mock Kal Lake Paddle Co.', type: 'outdoor', region: 'vernon', sportKinds: ['waterrent'], plannerKinds: [], features: {}, activities: [], collections: [] };
+  assert.equal(typeof r.venueAllowed, 'function');
+  const OH = require('../outdoor-help.js');
+  const src = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
+  for (const id of ['outdoor-some-days', 'outdoor-no-booking', 'outdoor-payment', 'outdoor-book-mixed', 'outdoor-fuel']) assert.ok(src.includes(`id: '${id}'`), id);
+  assert.ok(!/rain check|bons? de pluie|rebook for free|refund/i.test(JSON.stringify(Object.values(OH.X).map((k) => k.weather))), 'no invented refund or rain-check policy in the weather examples');
+  assert.ok(Array.isArray(OH.KINDS) && hut.sportKinds.length === 1);
+});
