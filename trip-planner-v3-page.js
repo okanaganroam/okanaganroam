@@ -2233,6 +2233,8 @@ ${d.stays ? ((d.v4 ? V4_PAGE.v4StaySrc : (x) => x)(d.viator ? t3ViatorStaySrc(T3
       // person", and not added to the per-person estimate.
       if (cost.perGroup && cost.unit) return '<p class="t3-stop-price"><strong>' + esc(french ? cost.unitFr || cost.unit : cost.unit) + '</strong></p>';
       if (cost.perUnit && typeof cost.line === 'string' && cost.line.indexOf('{x}') >= 0) return '<p class="t3-stop-price t3-per-unit"><strong>' + esc((french && typeof cost.lineFr === 'string' ? cost.lineFr : cost.line).replace('{x}', cad(cost.cents)).replace(/[.]$/, '')) + '</strong> · ' + esc(french ? 'prix à confirmer pour votre visite' : 'confirm the price for your visit') + '</p>';
+      // Codex outdoor round 7 (2026-11-28): a price by age, as the owner's list says it; the total depends on who is coming.
+      if (cost.byAge && typeof cost.line === 'string' && cost.line.indexOf('{x}') >= 0) return '<p class="t3-stop-price t3-per-unit"><strong>' + esc((french && typeof cost.lineFr === 'string' ? cost.lineFr : cost.line).replace('{x}', cad(cost.cents))) + '</strong> · ' + esc(french ? 'le total dépend des âges de votre groupe' : 'your total depends on the ages in your group') + '</p>';
       if (fromWord) return '<p class="t3-stop-price" data-cost-cents="' + cost.cents + '"><strong>' + esc(fromWord + cad(cost.cents)) + '</strong></p>';
       // Indoor test 4 (2026-11-19): an indoor place's price in its kind's own words ("From $65", "Tickets from $25").
       if (typeof cost.line === 'string' && cost.line.indexOf('{x}') >= 0) return '<p class="t3-stop-price" data-cost-cents="' + cost.cents + '"><strong>' + esc((french && typeof cost.lineFr === 'string' ? cost.lineFr : cost.line).replace('{x}', cad(cost.cents))) + '</strong></p>';

@@ -66,3 +66,17 @@ test('Round 6 (farm): fruit picking is one request, free entry with prices is no
   for (const id of ['outdoor-no-dogs', 'outdoor-free-pay', 'outdoor-per-pound', 'outdoor-farm-feature']) assert.ok(src.includes(`id: '${id}'`), id);
   assert.ok(!/tick <strong>Dogs welcome<\/strong>\. Then/.test(src), 'the dogs answer names both choices');
 });
+
+test('Round 7 (petting farm): a price by age is not one per-person cost; farm Help routes; French card lines', () => {
+  const cfg = { mealPerPerson: {} };
+  assert.equal(booking.stopPerPerson({ type: 'outdoor', cost: { cents: 800, line: 'Adults $12 · ages 3 to 12 {x} · under 3 free', byAge: true } }, cfg), null);
+  const src = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
+  for (const id of ["R('blooms', 'outdoor-upick'", "R('walk-in', 'outdoor-no-booking'", 'goat yoga', 'STAFF_SHORT']) assert.ok(src.includes(id), id);
+  const fr = require('../french-text');
+  const f = (t) => { for (const [re, to] of fr.FR_PATTERNS) { const m = re.exec(t); if (m) return typeof to === 'function' ? to(m) : to; } return null; };
+  assert.equal(f('Adults $12 · kids $8'), 'Adultes 12 $ · enfants 8 $');
+  assert.equal(f('Kids: ages 3 to 12'), 'Enfants : 3 à 12 ans');
+  assert.equal(f('Kids: under 5'), 'Enfants : moins de 5 ans');
+  const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
+  for (const fn of ['function ownerAgeTiers(', 'function tripFarmAskCheck(', 'function farmBookButton(', 'function ownerDogRule(', 'function outdoorOwnSearchPieces(', 'function walkLineOwnGroups(']) assert.ok(server.includes(fn), fn);
+});

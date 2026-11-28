@@ -426,6 +426,7 @@ const V4_CLIENT_SRC = String.raw`
     if (c && Number.isSafeInteger(c.cents) && c.cents > 0) {
       if (c.perGroup || (c.label === 'Rental' && c.unit)) return fr ? c.unitFr || c.unit || '' : c.unit || '';
       if (c.perUnit && typeof c.line === 'string' && c.line.indexOf('{x}') >= 0) return (fr && typeof c.lineFr === 'string' ? c.lineFr : c.line).replace('{x}', cad(c.cents)).replace(/[.]$/, '');
+      if (c.byAge && typeof c.line === 'string' && c.line.indexOf('{x}') >= 0) return (fr && typeof c.lineFr === 'string' ? c.lineFr : c.line).replace('{x}', cad(c.cents));
       return (fr ? 'À partir de ' : 'From ') + cad(c.cents);
     }
     if (v.freeTasting) return fr ? 'Dégustation gratuite' : 'Free tasting';

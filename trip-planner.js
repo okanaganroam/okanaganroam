@@ -2414,7 +2414,10 @@ function publicVenue(v, ctx) {
       // Codex outdoor round 1 (2026-11-28; a 90-minute paddleboard stop at "Rentals from $30 an hour" made the day's
       // "Estimated total per person: $30"): a price by the hour, the day, the night or the boat is not a per-person cost
       // for the visit. The page shows the line as typed and leaves it out of the total.
-      ...(/\b(?:an|per|each) hour\b|\b(?:a|per) (?:half )?day\b|\b(?:a|per) night\b|\bper (?:boat|rental|board|site|room|lane|group)\b/i.test(String(v.indoorPriceLine[0] || '')) ? { perUnit: true } : {}) }
+      ...(/\b(?:an|per|each) hour\b|\b(?:a|per) (?:half )?day\b|\b(?:a|per) night\b|\bper (?:boat|rental|board|site|room|lane|group)\b/i.test(String(v.indoorPriceLine[0] || '')) ? { perUnit: true } : {}),
+      // Codex outdoor round 7 (2026-11-28): a price said by age ("Adults $12 · ages 3 to 12 $8 · under 3 free") is not one
+      // per-person amount: shown as written and left out of the total when the group's ages are not known.
+      ...(v.indoorPriceByAge ? { byAge: true } : {}) }
     : indoorFrom ? { cents: Math.round(indoorFrom * 100), label: 'Admission', labelFr: 'Entrée', source: null }
     : cocktail ? { cents: Math.round(cocktail * 100), label: 'Cocktail', labelFr: 'Cocktail', source: null }
     : fee > 0 ? { cents: Math.round(fee * 100), label: 'Tasting', labelFr: 'Dégustation', source: null }
@@ -2969,6 +2972,8 @@ function stopFrom(v, scored, extra, ctx) {
   // Hours the business itself saved or confirmed recently (v.ownerHours): no "check before you go" on them.
   if (v && v.ownerHours) caveats = caveats.map((c) => c.replace(/ \u2014 check (?:before|the day) you go$/, ''));
   if (ctx && ctx.features && isDogTrip(ctx) && DINING_TYPES.includes(v.type) && !(v.features.dog_friendly || v.collections.includes('dog_friendly'))) caveats.push(`Not listed as dog-friendly on ${SITE.brand}, so plan this one without your dog or check with them first`);
+  // Codex outdoor round 7 (2026-11-28): on a dog trip, the owner's own dog rule with a limit is on the stop.
+  if (ctx && ctx.features && isDogTrip(ctx) && v && typeof v.ownerDogRule === 'string' && v.ownerDogRule && !caveats.some((c) => c.includes(v.ownerDogRule.slice(0, 30)))) caveats.push(`With your dog: ${v.ownerDogRule.replace(/[.]$/, '')} (the owner’s own answer).`);
   // Round 10 (2026-10-19): a tour company runs at set times; it is booked, not dropped in on.
   // Indoor test 8: his own busy line for the evening asked stands in for the general walk-ins answer.
   // Indoor test 12 (2026-11-19; Jess's yoga studio, classes only with a schedule link): no "Hours not listed" for it; its
