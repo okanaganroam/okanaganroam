@@ -3219,7 +3219,7 @@ fr.stay = {
   stayTimesQ: 'Quand les clients peuvent-ils arriver et partir?', stayInLabel: 'Arrivée à partir de', stayOutLabel: 'Départ au plus tard à',
   stayMinQ: 'Séjour le plus court accepté (facultatif)', stayMin1: '1 nuit', stayMin2: '2 nuits', stayMin3: '3 nuits', stayMin7: 'Une semaine',
   stayGuestsQ: 'Clients et commodités', stayGuestsLead: 'Touchez ce qui est vrai chez vous. Laissez les lignes dont vous n’êtes pas certain.', stayGuestsNeed: 'Touchez au moins une réponse, ou sautez cette étape pour l’instant.',
-  stayPetsQ: 'Animaux', stayPetsYes: 'Acceptés', stayPetsSome: 'Dans certaines chambres', stayNo: 'Non', stayNone: 'Aucun',
+  stayPetsQ: 'Animaux', stayPetsYes: 'Acceptés', stayPetsSome: 'Dans certaines chambres', stayNo: 'Non', stayNone: 'Aucun', stayNoneF: 'Aucune',
   stayKitchenQ: 'Cuisine ou cuisinette', stayKitchenAll: 'Dans chaque unité', stayKitchenSome: 'Dans certaines',
   stayPoolQ: 'Piscine', stayHotTubQ: 'Bain à remous', stayParkingQ: 'Stationnement', stayParkFree: 'Gratuit', stayParkPaid: 'Payant',
   stayAccessQ: 'Une chambre adaptée à un fauteuil roulant', stayFamilyQ: 'Qui peut séjourner', stayFamilies: 'Familles bienvenues', stayAdults: 'Adultes seulement',

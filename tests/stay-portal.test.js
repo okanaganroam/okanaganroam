@@ -92,3 +92,35 @@ test('owner flow: setup page, answers live at once, the public page, checklist a
     assert.equal(rr.status, 400);
   } finally { srv.close(); }
 });
+
+// Help on a stay's pages: an owner's plain questions land on the stay answers (setup and edit page, EN and FR).
+test('Help: a stay owner’s questions land on the stay answers', async () => {
+  const vm = require('node:vm');
+  const app = require('../server.js');
+  const srv = http.createServer(app.server.listeners('request')[0]); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const helpBot = (html) => {
+    const m = /<script type="application\/json" id="ohbCfg">([\s\S]*?)<\/script>\s*<script>([\s\S]*?)<\/script>/.exec(html);
+    const stub = () => ({ addEventListener() {}, appendChild() {}, querySelector() { return null; } });
+    const ctx = { window: {}, document: { getElementById: (id) => (id === 'ohbCfg' ? { textContent: m[1] } : stub()), createElement: stub, querySelectorAll: () => [] }, setTimeout };
+    vm.createContext(ctx); vm.runInContext(m[2], ctx);
+    return { best: (q) => ctx.window.__ohbBest(q) };
+  };
+  try {
+    const v = app.createVenue({ name: 'Help Test Inn', slug: 'help-test-inn', region: 'penticton', type: 'stay', cuisine: 'inn', latitude: 49.5, longitude: -119.6, address: '3 Lake Dr, Penticton', description: 'An inn.' });
+    const token = app.createOwnerLink(v.id, {}).url.split('/owner/')[1];
+    const get = (p) => fetch(base + p).then((r) => r.text());
+    const bots = { setup: helpBot(await get(`/owner/${token}/setup`)), edit: helpBot(await get(`/owner/${token}`)), frsetup: helpBot(await get(`/fr/owner/${token}/setup`)), fredit: helpBot(await get(`/fr/owner/${token}`)) };
+    const Q = [
+      ['setup', 'how do I change my check-in time', ['stay-details']], ['edit', 'we changed our checkout to 10am', ['stay-details']], ['edit', 'we allow pets now', ['stay-details']],
+      ['setup', 'we put in a hot tub', ['stay-details']], ['edit', 'what price shows on my page', ['stay-price']], ['setup', 'my rates changed', ['stay-price']],
+      ['edit', 'how do guests book with me', ['stay-booking']], ['setup', 'do you take a commission on bookings', ['stay-booking', 'cost']], ['edit', 'we close for the winter', ['stay-season']],
+      ['edit', 'how do points work', ['points']],
+      ['frsetup', 'comment changer mon heure d’arrivée', ['stay-details']], ['fredit', 'nous acceptons les chiens maintenant', ['stay-details']], ['fredit', 'quel prix paraît sur ma page', ['stay-price']],
+      ['frsetup', 'comment les clients réservent-ils', ['stay-booking']], ['fredit', 'nous fermons l’hiver', ['stay-season']],
+    ];
+    const wrong = [];
+    for (const [pg, q, want] of Q) { const r = bots[pg].best(q); if (!r || !want.includes(r.id)) wrong.push(`[${pg}] "${q}" -> ${r && r.id}`); }
+    assert.deepEqual(wrong, []);
+  } finally { srv.close(); }
+});

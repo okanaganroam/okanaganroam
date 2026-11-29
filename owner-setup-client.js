@@ -1624,7 +1624,7 @@
     } else if (s === 'stayguests') {
       x = doneLine('stayguests') + q(T.stayGuestsQ, T.stayGuestsLead) + stayGuessLine('stayguests') + msgs()
         + stayRow(T.stayPetsQ, 'pets', [{ v: 'yes', t: T.stayPetsYes }, { v: 'some', t: T.stayPetsSome }, { v: 'no', t: T.stayNo }])
-        + stayRow(T.stayKitchenQ, 'kitchen', [{ v: 'all', t: T.stayKitchenAll }, { v: 'some', t: T.stayKitchenSome }, { v: 'none', t: T.stayNone }])
+        + stayRow(T.stayKitchenQ, 'kitchen', [{ v: 'all', t: T.stayKitchenAll }, { v: 'some', t: T.stayKitchenSome }, { v: 'none', t: T.stayNoneF || T.stayNone }])
         + stayRow(T.stayPoolQ, 'pool', [{ v: true, t: T.yes }, { v: false, t: T.no }])
         + stayRow(T.stayHotTubQ, 'hot_tub', [{ v: true, t: T.yes }, { v: false, t: T.no }])
         + stayRow(T.stayParkingQ, 'parking', [{ v: 'free', t: T.stayParkFree }, { v: 'paid', t: T.stayParkPaid }, { v: 'none', t: T.stayNone }])
