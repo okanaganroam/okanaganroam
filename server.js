@@ -4714,18 +4714,37 @@ function sportGolfSearchFacts(row) {
 // farm's own approved lines say "petting barn" and "Goat yoga is Saturday mornings in July"): an outdoor place its owner
 // set up is found by her own lines and price names, and by the everyday names for what they say (a petting barn is a
 // petting zoo and a petting farm to a visitor).
+// Codex outdoor round 11: words a visitor types that the owner's own lines already say. A farmers' market sells local
+// produce; "wheelchair and stroller friendly" is wheelchair accessible; a kids' price or "all ages" is somewhere to go
+// with kids.
+const OUTDOOR_SEARCH_OWN_WORDS = [[/\bfarmers?\W{0,2}s?\W* markets?\b/i, 'local produce ; produce ; fresh fruit and vegetables'],
+  [/\bwheelchairs?(?: and strollers?)?[- ](?:friendly|accessible)\b|\baccessible (?:by|to|for) wheelchairs?\b/i, 'wheelchair accessible ; wheelchair friendly ; accessible'],
+  [/\bstrollers?[- ](?:friendly|accessible)\b|\bwheelchair and stroller friendly\b/i, 'stroller friendly'],
+  [/\bkids? (?:under )?\d|\bchildren (?:under )?\d|\bfamily\b.{0,20}\badults? and kids\b|\ball ages\b/i, 'kids ; with kids ; things to do with kids ; family']];
 const OUTDOOR_SEARCH_ALSO = [[/\bpetting (?:barn|farm|zoo|area|pen)s?\b|\bfarm animals\b/i, 'petting zoo ; petting farm ; farm animals'], [/\bu[- ]?pick\b|\bpick[- ]your[- ]own\b/i, 'u-pick ; upick ; pick your own'], [/\blavender\b/i, 'lavender farm ; lavender fields'], [/\bpumpkins?\b/i, 'pumpkin patch'], [/\bcorn maze\b/i, 'corn maze'], [/\baerial (?:adventure )?parks?\b|\btree ?tops?\b|\bropes? courses?\b|\bhigh ropes\b/i, 'ropes course ; high ropes ; aerial park ; treetop adventure ; adventure park'], [/\bzip ?lin/i, 'zipline ; ziplining ; zip line'], [/\btrail rides?\b|\bhorse ?back\b|\bpony rides?\b|\bstables?\b|\bhorse riding\b/i, 'stables ; stable ; riding stable ; horseback riding ; horse riding ; trail rides ; pony rides'], [/\bwagon rides?\b|\bhay ?rides?\b/i, 'wagon ride ; hayride']];
+// The towns within about 25 km of each town, by their names in lower case: { osoyoos: 'oliver', ... }.
+function browseNearTowns() {
+  const out = {};
+  try {
+    const km = (p, q) => Math.hypot((p[0] - q[0]) * 111, (p[1] - q[1]) * 111 * Math.cos(p[0] * Math.PI / 180));
+    for (const r of Object.keys(MAP_AREA_CENTERS)) {
+      const near = Object.keys(MAP_AREA_CENTERS).filter((x) => x !== r && km(MAP_AREA_CENTERS[r], MAP_AREA_CENTERS[x]) <= 25).map((x) => String(REGION_LABELS[x] || x).toLowerCase());
+      if (near.length) out[r] = near.join(' ');
+    }
+  } catch (e) { /* no near towns */ }
+  return out;
+}
 function outdoorOwnSearchPieces(row) {
   try {
     if (!row || row.type !== 'outdoor' || !sportSetupType(row) || !Object.keys(venueIndoorInfo(row.id) || {}).length) return [];
     const own = indoorSearchExtraText(row.id).split(' ; ').filter(Boolean);
     const all = `${row.name || ''} ${row.description || ''} ${own.join(' ')}`;
-    return own.concat(OUTDOOR_SEARCH_ALSO.filter(([re]) => re.test(all)).map((x) => x[1]));
+    return own.concat(OUTDOOR_SEARCH_ALSO.concat(OUTDOOR_SEARCH_OWN_WORDS).filter(([re]) => re.test(all)).map((x) => x[1]));
   } catch (e) { return []; }
 }
 function sportSearchExtraPieces(row, fr = false) {
   if (!sportSetupType(row)) return [];
-  const out = outdoorOwnSearchPieces(row).filter((x) => OUTDOOR_SEARCH_ALSO.some((y) => y[1] === x));
+  const out = outdoorOwnSearchPieces(row).filter((x) => OUTDOOR_SEARCH_ALSO.concat(OUTDOOR_SEARCH_OWN_WORDS).some((y) => y[1] === x));
   try {
     // Each kind's own words, never the plain golf ones ("9 holes" is no fact about this course).
     for (const k of venueIndoorInfo(row.id).kinds || []) { const e = indoorKindsModule.INDOOR_KIND_TEXT[k]; if (e && k !== 'golf') out.push(e.en.search.concat(e.fr.search).filter((w) => !/\d|\bnine\b|\bholes?\b|\btrous\b/i.test(w)).join(' ; ')); }
@@ -11186,9 +11205,9 @@ const TRIP_DOG_WORDS_RE = /\b(?:dogs?|pups?|puppy|puppies|pooch|chiens?|chienne|
 // the trip inputs and "Where to stay"). The travel agent chat (POST /api/trip/chat) plans through this too.
 const tripPlanDecorated = (a, n) => withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(a, n)))));
 function runTripPlanRequest(value, staysOn) {
-  return tripMarketStopTidy(tripParkAskCheck(tripFarmAskCheck(tripFruitPickingCheck(tripFreeTimeTrue(tripClosedRentalTidy(tripJetSkiCheck(staysOn
+  return tripGuidedWalkCheck(tripMarketStopTidy(tripParkAskCheck(tripFarmAskCheck(tripFruitPickingCheck(tripFreeTimeTrue(tripClosedRentalTidy(tripJetSkiCheck(staysOn
     ? runTripPlanWithStay(value, (a, n) => withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(a, n))))))
-    : tripHonestEvidence(withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(value))))), !!(value && value.v4)))))))));
+    : tripHonestEvidence(withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(value))))), !!(value && value.v4))))))))));
 }
 // Codex outdoor round 8 (2026-11-28; "a day in West Kelowna on Tuesday June 8 with a zipline", "… in July with a dog and a
 // zipline" and "… kids are 5 and 9" each said nothing matching ziplining, tours & experiences and Adventure was available,
@@ -11202,7 +11221,10 @@ function runTripPlanRequest(value, staysOn) {
 // owner's kind, what the plan calls it, the planner's own labels for it].
 const TRIP_PARK_ASKS = [[/\bzip ?lin(?:e|es|ing)\b|\bzip ?trek\b/i, /\bzip ?lin/i, 'adventurepark', 'ziplining', 'ziplining|ziplines?|adventure parks?', 'adventure|'],
   [/\b(?:ropes? courses?|high ropes|aerial (?:adventure )?(?:parks?|courses?)|tree ?top (?:adventures?|courses?|parks?|trekking)|adventure parks?)\b/i, null, 'adventurepark', null, 'ziplining|ziplines?|adventure parks?', 'adventure|'],
-  [/\b(?:horse ?back(?: riding| rides?)?|horse riding|horse rides?|trail rides?|pony rides?|riding stables?)\b/i, null, 'horse', 'horseback riding', 'horseback riding|horse riding|horseback|trail rides?|pony rides?', '']];
+  [/\b(?:horse ?back(?: riding| rides?)?|horse riding|horse rides?|trail rides?|pony rides?|riding stables?)\b/i, null, 'horse', 'horseback riding', 'horseback riding|horse riding|horseback|trail rides?|pony rides?', ''],
+  // Codex outdoor round 11 (2026-11-28; a desert centre's dog and winter plans said nothing matched "Nature & Wildlife" and
+  // “centre”, the winter reason twice): a nature, interpretive, desert or wildlife centre is one request too.
+  [/\b(?:nature|interpretive|interpretation|desert|wildlife|discovery) cent(?:re|er)s?\b/i, null, 'nature', 'a nature centre', 'Nature & Wildlife|nature cent(?:re|er)s?|“cent(?:re|er)s?”', '']];
 // Codex outdoor round 10: a listed farmers' market planned as a stop is called that, once ("Wineries and outdoor
 // destinations", "focused on outdoor destinations and “farmers market”").
 function tripMarketStopTidy(plan) {
@@ -11223,6 +11245,51 @@ function tripMarketStopTidy(plan) {
       if (Array.isArray(x.s.why)) x.s.why = x.s.why.filter((w) => !drop(w));
       if (Array.isArray(x.s.reasons)) x.s.reasons = x.s.reasons.filter((w) => !drop(w));
     }
+  } catch (e) { /* the plan stands as it is */ }
+  return plan;
+}
+// Codex outdoor round 11 (2026-11-28; "a day in Osoyoos on Saturday July 17 with a guided walk" planned the desert centre,
+// whose owner says "Guided walks at 10 AM and 2 PM are included with admission", yet said "tour — Not included" and "No
+// tours & experiences matched"): a guided walk asked for is met by a planned place whose owner's own words say guided
+// walks. Its card quotes her line, and says whether the suggested time takes in one of her walk times (a suggestion,
+// never a booking).
+function tripGuidedWalkCheck(plan) {
+  try {
+    const text = String((plan && plan.query) || '');
+    if (!plan || typeof plan !== 'object' || plan.kind === 'events' || !/\bguided (?:nature |desert |interpretive )?walks?\b/i.test(text)) return plan;
+    const stops = tripHonestPlan.venueStops(plan);
+    let met = false;
+    for (const x of stops) {
+      if (!x.v || !x.v.id || !x.s) continue;
+      // Her line with the walk times first ("Guided walks at 10 AM and 2 PM are included with admission"), else any
+      // short line of hers that says guided walks.
+      const said = tripOwnText(x.v.id).split(/\s+·\s+|(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => /\bguided (?:nature |desert |interpretive )?walks?\b/i.test(s) && s.length <= 160 && s !== x.v.name);
+      const line = said.find((s) => /\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)/i.test(s)) || said.sort((a, b) => a.length - b.length)[0];
+      if (!line) continue;
+      met = true;
+      const cav = Array.isArray(x.s.caveats) ? x.s.caveats : (x.s.caveats = []);
+      const quote = `${line.replace(/[.\s]+$/, '')} (the owner’s own words).`;
+      if (!cav.includes(quote)) cav.unshift(quote);
+      const times = [...line.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)/gi)].map((m) => ({ min: ((Number(m[1]) % 12) + (/^p/i.test(m[3]) ? 12 : 0)) * 60 + Number(m[2] || 0), label: `${Number(m[1])}${m[2] ? `:${m[2]}` : ''} ${/^p/i.test(m[3]) ? 'PM' : 'AM'}` }));
+      const row = (plan.schedule || []).find((r) => r && r.venueId === x.v.id && Number.isFinite(r.startMinutes) && Number.isFinite(r.endMinutes));
+      if (times.length && row) {
+        const clock = (n) => clockText12(`${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`);
+        const hit = times.find((t) => t.min >= row.startMinutes && t.min < row.endMinutes);
+        const span = `${clock(row.startMinutes)} – ${clock(row.endMinutes)}`;
+        const all = times.map((t) => t.label).join(times.length === 2 ? ' and ' : ', ');
+        const note = hit ? `Your suggested time here (${span}) takes in the ${hit.label} walk. It’s a suggestion, not a booking.` : `Your suggested time here (${span}) doesn’t take in a walk (${all}): go at one of those times to join one. Nothing is booked.`;
+        if (!cav.includes(note)) cav.splice(1, 0, note);
+      }
+    }
+    if (!met) return plan;
+    const stale = (w) => /^No tours & experiences matched\b|^No tour could be fitted into this plan|^Nothing matching tours & experiences\b|^Not met: tours?\b/i.test(String(w));
+    if (Array.isArray(plan.warnings)) plan.warnings = plan.warnings.filter((w) => !stale(w));
+    if (Array.isArray(plan.scheduleWarnings)) plan.scheduleWarnings = plan.scheduleWarnings.filter((w) => !stale(w));
+    plan.requirementResults = (plan.requirementResults || []).map((i) => (i && i.status === 'unmet' && ((i.kind === 'type' && i.value === 'tour') || (i.kind === 'venue_kind' && /walk|guided/.test(String(i.value)))) ? { ...i, status: 'satisfied', reason: 'Met by a place whose own listing says it runs guided walks.' } : i));
+    const fix = (t) => String(t || '').replace(/^Walk in /, 'A guided walk in ').replace(/\b(focused on )(?:tours & experiences and walks?|walks? and tours & experiences|walks?)\b/, '$1a guided walk');
+    if (typeof plan.summary === 'string') plan.summary = fix(plan.summary);
+    if (plan.overview && typeof plan.overview.summary === 'string') plan.overview.summary = fix(plan.overview.summary);
+    if (plan.understood && Array.isArray(plan.understood.interests)) { const rest = plan.understood.interests.filter((i) => !/^(?:tours & experiences|Hiking & Trails|walks?|“walks?”)$/i.test(String(i))); plan.understood.interests = ['a guided walk'].concat(rest); }
   } catch (e) { /* the plan stands as it is */ }
   return plan;
 }
@@ -11279,7 +11346,12 @@ function tripParkAskCheck(plan) {
         lines.push(`${f.name} is closed on ${TRIP_WEEKDAY_NAMES[wd]}s at that time of year${days ? ` (open ${days} then)` : ''}, so it isn’t in this plan.`);
         continue;
       }
-      if (dog && venueNotOffered(f.id).includes('dogs')) { lines.push(`${f.name} doesn’t allow dogs, so it isn’t in this plan for a day with your dog.`); continue; }
+      // Round 11: "No pets because of wildlife; service dogs welcome" in her own Good to know is her dog rule too, with
+      // its exception kept.
+      const petText = dog ? tripOwnText(f.id) : '';
+      const noPets = /\bno (?:pets|animals)\b|\bpets(?: are)? not (?:allowed|permitted|welcome)\b|\bpas d animaux\b/i.test(petText.replace(/[’']/g, ' '));
+      const noDogs = venueNotOffered(f.id).includes('dogs') || /\bno dogs\b|\bdogs(?: are)? not (?:allowed|permitted|welcome)\b|\bpas de chiens\b/i.test(petText.replace(/[’']/g, ' '));
+      if (dog && (noPets || noDogs)) { lines.push(`${f.name} doesn’t allow ${noPets ? 'pets' : 'dogs'}${/\bservice (?:dogs?|animals?)\b/i.test(petText) ? ' (service dogs are welcome)' : ''}, so it isn’t in this plan for a day with your dog.`); continue; }
       const min = /^\d+$/.test(String((venueIndoorInfo(f.id) || {}).age || '')) ? Number(venueIndoorInfo(f.id).age) : null;
       if (young != null && min != null && young < min) lines.push(`${f.name} is for ages ${min} and up, so it isn’t in this plan for your ${young}-year-old.`);
     }
@@ -11291,7 +11363,7 @@ function tripParkAskCheck(plan) {
     plan.warnings = (drop(plan.warnings) || []).concat(lines);
     if (Array.isArray(plan.notes)) plan.notes = plan.notes.filter((w) => !own(w));
     if (Array.isArray(plan.contextNotes)) plan.contextNotes = plan.contextNotes.filter((w) => !own(w));
-    plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: ask[2] === 'horse' ? 'horseback' : ask[1] ? 'zipline' : 'adventure_park', strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: lines[0] });
+    plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: ask[2] === 'nature' ? 'nature_centre' : ask[2] === 'horse' ? 'horseback' : ask[1] ? 'zipline' : 'adventure_park', strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: lines[0] });
   } catch (e) { /* the plan stands as it is */ }
   return plan;
 }
@@ -31734,7 +31806,11 @@ function ownerPriceProducts(venueId) {
       const name = String(name0 || '');
       if (!(price > 0) || INDOOR_NOT_A_PRICE_RE.test(name) || INDOOR_ONE_DAY_DEAL_RE.test(`${name} ${desc || ''}`)) continue;
       const r = ownerAgeRange(name), w = OWNER_KID_LINE_RE.exec(name);
-      const kid = !!w || !!(r && r[1] < 18);
+      // Codex outdoor round 11 (2026-11-28; a nature centre's family trip showed "Kids 6 to 17: $8 · Seniors and students:
+      // $10"): a family rate is its own line (never a child's price), and a seniors', students' or group rate is not the
+      // adults' price.
+      const family = /\bfamil/i.test(name), concession = /\b(?:seniors?|students?|a[iî]n[ée]s?|[ée]tudiants?|military|veterans?|members?|groups?|groupes?|locals?)\b/i.test(name);
+      const kid = !family && (!!w || !!(r && r[1] < 18));
       const rm = /\b(\d{1,2})\s*(?:to|-|–|—)\s*(\d{1,2})\b/.exec(name);
       const range = rm && Number(rm[1]) <= Number(rm[2]) && Number(rm[2]) < 18 ? [Number(rm[1]), Number(rm[2])] : r && r[1] < 18 ? r : null;
       const word = w ? w[0].toLowerCase() : 'kids';
@@ -31744,10 +31820,27 @@ function ownerPriceProducts(venueId) {
         .split(/\s*[—–:,]\s*|\s+-\s+/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean)[0] || '';
       // Codex outdoor round 9: the child's ages of a kids' line ("Pony ride — kids 3 to 7"), so a family's card can show it
       // beside the adults' line.
-      out.push({ name, base, price, kid, ...(label ? { label } : {}), ...(kid && range ? { range } : {}) });
+      out.push({ name, base, price, kid, ...(label ? { label } : {}), ...(kid && range ? { range } : {}), ...(family ? { family: true } : {}), ...(concession && !kid && !family ? { concession: true } : {}) });
     }
     return out;
   } catch (e) { return []; }
+}
+// The ages her own price list says are free ("Kids under 6 — Free"): [[0, 5]], from the published list she typed.
+function ownerFreeKidRanges(venueId) {
+  try {
+    const menu = publishedMenu(venueId), out = [];
+    if (!menu || menu.source !== 'owner') return out;
+    for (const sec of (menu.data && menu.data.sections) || []) for (const it of sec.items || []) {
+      if (!it || !it.name) continue;
+      const r = ownerAgeRange(String(it.name)), raw = String(it.price || '');
+      if (r && r[1] < 18 && !/[1-9]/.test(raw) && /\b(?:free|gratuit)\b|^\s*0+(?:[.,]0+)?\s*$/i.test(`${raw} ${it.description || ''}`.trim() || raw)) out.push(r);
+    }
+    return out;
+  } catch (e) { return []; }
+}
+// The owner's own words about a place: its name and story, its Plan your visit lines and its typed price lines.
+function tripOwnText(id) {
+  try { const v = db.prepare('SELECT name, description FROM venues WHERE id = ?').get(id) || {}; return [v.name, v.description, ...(((venueVisitInfo(id) || {}).rows) || []).map((r) => r && r.text), ...indoorOwnPriceItems(id).map((x) => `${x[0]} ${x[1]}`)].filter(Boolean).join(' · '); } catch (e) { return ''; }
 }
 // The headline when her lowest price is a child's line and her adult lines start higher: "Adults from $59 · kids from $45",
 // left out of a per-person total (the group's ages and what they book are not known). -> { adultLow, kidLow, line, basis } or null.
@@ -31755,7 +31848,7 @@ function ownerKidHeadline(venueId, amount) {
   try {
     const ps = ownerPriceProducts(venueId);
     const low = (xs) => xs.reduce((m, p) => (m == null || p.price < m.price ? p : m), null);
-    const kid = low(ps.filter((p) => p.kid)), adult = low(ps.filter((p) => !p.kid));
+    const kid = low(ps.filter((p) => p.kid)), adult = low(ps.filter((p) => !p.kid && !p.family && !p.concession)) || low(ps.filter((p) => !p.kid && !p.family));
     if (!kid || !adult || !(adult.price > kid.price) || Math.abs(kid.price - Number(amount)) > 0.005) return null;
     return { adultLow: adult.price, kidLow: kid.price, basis: kid.base || 'By age',
       line: [`Adults from ${tourMoney(adult.price, false)} · kids from {x}`, `Adultes à partir de ${tourMoney(adult.price, true)} · enfants à partir de {x}`] };
@@ -31958,6 +32051,7 @@ function indoorPlannerFacts(venueId) {
     ...(() => { const l = indoorOwnPriceItems(venueId); return l.length ? { indoorPriceItems: l } : {}; })(),
     // Codex outdoor round 8: the same lines as products, so a trip that asks for one shows its own price.
     ...(() => { const l = ownerPriceProducts(venueId); return l.length ? { ownerProducts: l } : {}; })(),
+    ...(() => { const l = ownerFreeKidRanges(venueId); return l.length ? { ownerFreeKids: l } : {}; })(),
     // Indoor test 13: any kind with no set hours and a link: what the link is ('shows', 'classes', 'web').
     ...(indoorTimesLink(venueId) ? { indoorTimes: indoorTimesLink(venueId).kind } : {}),
     ...(INDOOR_LENGTHS.includes(t.length) ? { indoorLength: t.length } : {}),
@@ -51510,7 +51604,12 @@ function eventPriceFromText(text, { priceField = false } = {}) {
   if (EVENT_DONATION_RE.test(t) || (priceField && /\bdonations?\b/i.test(t) && !/\$\s?\d/.test(t))) return { price_kind: 'donation', price_text: null };
   const p = parseEventPrice(priceField && /^\s*\d/.test(t) ? `$${t}` : t);
   if (p && p.price === '0') return { price_kind: 'free', price_text: null };
-  if (p) return { price_kind: 'paid', price_text: eventPriceDisplay(p) };
+  // Codex outdoor round 11 (2026-11-28; "$20 per person" typed in the event's price box showed "PRICE $20"): the unit the
+  // organizer typed in the price box stays with the price ("$20 per person", "$40 per car").
+  if (p) {
+    const unit = priceField ? /\b(?:per|a|an|each)\s+(person|adult|couple|car|carload|vehicle|family|team|table|child|kid|group)\b|\/\s*(person|adult|couple|car|vehicle|family|team|table|child)\b|\b(pp|each)\b/i.exec(t) : null;
+    return { price_kind: 'paid', price_text: `${eventPriceDisplay(p)}${unit ? ` per ${(unit[1] || unit[2] || 'person').toLowerCase()}` : ''}` };
+  }
   if (priceField && /^free\b/i.test(t) && !/\$\s?\d/.test(t)) return { price_kind: 'free', price_text: null };
   if (priceField && /\$\s?\d|\btickets?\b/i.test(t)) return { price_kind: 'paid', price_text: null };
   return null;
@@ -54749,10 +54848,23 @@ function bhStart(){
     }
     return false;
   }
+  // Codex outdoor round 11 (2026-11-28; "farmers market near Osoyoos" listed nothing, though Oliver's market is 20 minutes
+  // away): with "near <town>", the town's words also match a place in a town within about 25 km. Its card still says its
+  // own town. Without "near", a town's name matches only places in that town.
+  var BH_NEAR = ${JSON.stringify(browseNearTowns())};
+  function bhWords(s){ return s.replace(/[^a-z0-9àâçéèêëîïôûùüÿœ]+/g, ' ').split(' ').filter(function(w){ return w.length > 1 && !BH_SMALL[w]; }); }
   function bhTextHit(card, term){
     var text = card.__bh || '';
     if (text.indexOf(term) !== -1) return true;
-    var words = term.replace(/[^a-z0-9àâçéèêëîïôûùüÿœ]+/g, ' ').split(' ').filter(function(w){ return w.length > 1 && !BH_SMALL[w]; });
+    var nm = /^(.*?)\\b(?:near|close to|around|pres de|près de)\\s+(.+)$/.exec(term);
+    if (nm) {
+      var d0 = DATA[card.getAttribute('data-venue-id')] || {}, nearText = text + ' ' + (BH_NEAR[d0.r] || '');
+      var a = bhWords(nm[1]), b = bhWords(nm[2]), ok = a.length > 0 && b.length > 0;
+      for (var j = 0; ok && j < a.length; j++) if (!bhWordHit(text, a[j])) ok = false;
+      for (var k = 0; ok && k < b.length; k++) if (!bhWordHit(nearText, b[k])) ok = false;
+      if (ok) return true;
+    }
+    var words = bhWords(term);
     if (words.length < 2) return false;
     for (var i = 0; i < words.length; i++) if (!bhWordHit(text, words[i])) return false;
     return true;
@@ -66920,6 +67032,11 @@ function marketVendorWords(venue, lang, t) {
     : [[/price list or brochure/g, 'vendor list'], [/a list of your prices/g, 'a list of your vendors'], [/price list/g, 'vendor list'], [/My prices are/g, 'My vendors are'], [/[Yy]our prices/g, (m) => (m[0] === 'Y' ? 'Your vendors' : 'your vendors')], [/my prices/g, 'my vendors'], [/, so people looking for things to do can find you/g, '']];
   const out = {};
   for (const [k, v] of Object.entries(t)) out[k] = typeof v === 'string' ? swaps.reduce((s, [re, to]) => s.replace(re, to), v) : v;
+  // Codex outdoor round 11: the typed editor too ("Add each one with its price", "Delete this price", "+ Add a price").
+  // A vendor is a name and what they sell; the price box is said to stay empty.
+  Object.assign(out, lang === 'fr'
+    ? { typeIntro: 'Ajoutez chaque marchand et ce qu’il vend. Laissez la case du prix vide. Touchez le nom d’une section pour le changer.', dishName: 'Marchand (ex. Ferme du Soleil)', namePh: 'ex. Ferme du Soleil', price: 'Prix (laissez vide)', pricePh: '', description: 'Ce qu’il vend (facultatif)', deleteDish: 'Supprimer ce marchand', addDish: '+ Ajouter un marchand', newDish: 'Nouveau marchand', emptySection: 'Aucun marchand pour l’instant.', sectionPh: 'Nom de la section, ex. Fruits et légumes', firstSection: 'Marchands' }
+    : { typeIntro: 'Add each vendor and what they sell. Leave the price box empty. Tap a section name to change it.', dishName: 'Vendor (like Sunny Acres Farm)', namePh: 'like Sunny Acres Farm', price: 'Price (leave empty)', pricePh: '', description: 'What they sell (optional)', deleteDish: 'Delete this vendor', addDish: '+ Add a vendor', newDish: 'New vendor', emptySection: 'No vendors yet.', sectionPh: 'Section name, like Produce', firstSection: 'Vendors' });
   return out;
 }
 function priceListAppStrings(kind, lang, words = null) {

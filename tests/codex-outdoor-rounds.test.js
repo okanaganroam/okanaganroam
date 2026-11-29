@@ -117,8 +117,17 @@ test('Round 10 (farmers’ market): a listed market is a planned stop, the reope
   const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
   for (const s of ['function tripListedMarketAsk(', 'function listedMarketOpenOn(', 'function firstOpenDayFrom(', 'function tripMarketStopTidy(', 'function marketVendorWords(', 'is open on ${names.length === 1', 'near ${town}`, headingFr']) assert.ok(server.includes(s), s);
   const help = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
-  for (const id of ["R('season-months', 'season'", "R('market-only-days', 'outdoor-market'", "R('market-no-book', 'outdoor-market-no-booking'", "R('market-special-day', 'event-add'", "R('vendors-apply', 'outdoor-vendors-apply'", "R('why-price', 'outdoor-why-price'", "R('volunteer-login', 'staff'"]) assert.ok(help.includes(id), id);
+  for (const id of ["R('market-only-days', 'outdoor-market'", "R('market-no-book', 'outdoor-market-no-booking'", "R('vendors-apply', 'outdoor-vendors-apply'", "R('why-price', 'outdoor-why-price'", "R('volunteer-login', 'staff'"]) assert.ok(help.includes(id), id);
   const K = require('../outdoor-kinds.js');
   assert.ok(JSON.stringify(K).includes('local produce'));
   assert.ok(require('node:fs').readFileSync(require.resolve('../owner-setup-text.js'), 'utf8').includes('Your vendors, or a link to your vendor list? Optional'));
+});
+
+test('Round 11 (nature centre): family price line, guided walks met by the owner’s own line, pets reason, near-town Browse search, vendor editor words, event price unit', () => {
+  const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
+  for (const s of ['function tripGuidedWalkCheck(', 'function ownerFreeKidRanges(', 'function tripOwnText(', 'function browseNearTowns(', 'OUTDOOR_SEARCH_OWN_WORDS', "'nature', 'a nature centre'", '(service dogs are welcome)', "deleteDish: 'Delete this vendor'", 'per ${(unit[1] || unit[2] ||']) assert.ok(server.includes(s), s);
+  const planner = require('node:fs').readFileSync(require.resolve('../trip-planner.js'), 'utf8');
+  for (const s of ['!p.kid && !p.family && !p.concession', 'v.ownerFreeKids', 'duration=TOUR_LENGTH_MINUTES[candidate.indoorLength]']) assert.ok(planner.includes(s), s);
+  const help = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
+  for (const id of ["R('helper-login', 'staff'", "R('guided-times', 'outdoor-guided-times'", "R('last-entry', 'outdoor-last-entry'", "R('service-dogs', 'outdoor-service-dogs'", "R('family-rate', 'outdoor-age-prices'", "R('groups-book', 'outdoor-groups'", "R('nature-no-book', 'outdoor-market-no-booking'", "R('market-special-day', 'outdoor-special-day-hours'", "R('season-months', 'sport-season'"]) assert.ok(help.includes(id), id);
 });

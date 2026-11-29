@@ -2415,10 +2415,18 @@ function ownerProductsByAge(v, ctx) {
   if (!ps || !ps.length || !ages.length) return null;
   const low = (xs) => xs.reduce((m, p) => (m == null || p.price < m.price ? p : m), null);
   const kid = low(ps.filter((p) => p.kid && Array.isArray(p.range) && ages.some((a) => a >= p.range[0] && a <= p.range[1])));
-  const adult = low(ps.filter((p) => !p.kid));
-  if (!kid || !adult) return null;
+  // Codex outdoor round 11 (a desert centre, kids 4 and 9, showed "Kids 6 to 17: $8 · Seniors and students: $10"): the
+  // adults' line is her regular one (never a seniors', students', group or family rate); a child her list says is free
+  // is said ("under 6 free"); and her family rate is shown as she typed it, with her own conditions, never applied.
+  const adult = low(ps.filter((p) => !p.kid && !p.family && !p.concession)) || low(ps.filter((p) => !p.kid && !p.family));
+  const free = (Array.isArray(v.ownerFreeKids) ? v.ownerFreeKids : []).filter((r) => Array.isArray(r) && ages.some((a) => a >= r[0] && a <= r[1])).sort((a, b) => a[1] - b[1])[0] || null;
+  if ((!kid && !free) || !adult) return null;
+  const family = low(ps.filter((p) => p.family));
   const money = (n, fr) => { const t = Number.isInteger(n) ? String(n) : n.toFixed(2); return fr ? `${t.replace('.', ',')} $` : `$${t}`; };
-  return { cents: Math.round(adult.price * 100), line: `${kid.name}: ${money(kid.price, false)} · ${adult.name}: {x}`, lineFr: `${kid.name} : ${money(kid.price, true)} · ${adult.name} : {x}`, byAge: true };
+  const freeText = (fr) => (!free ? '' : free[0] === 0 ? (fr ? `moins de ${free[1] + 1} ans : gratuit` : `under ${free[1] + 1} free`) : fr ? `${free[0]} à ${free[1]} ans : gratuit` : `ages ${free[0]} to ${free[1]} free`);
+  const adultFirst = /\b(?:adults?|adultes?|admission|general|entr[ée]e)\b/i.test(adult.name);
+  const parts = (fr) => { const a = `${adult.name}${fr ? ' :' : ':'} {x}`, k = kid ? `${kid.name}${fr ? ' :' : ':'} ${money(kid.price, fr)}` : ''; return [...(adultFirst ? [a, k] : [k, a]), freeText(fr), family ? `${family.name}${fr ? ' :' : ':'} ${money(family.price, fr)}` : ''].filter(Boolean).join(' · '); };
+  return { cents: Math.round(adult.price * 100), line: parts(false), lineFr: parts(true), byAge: true };
 }
 function publicVenue(v, ctx) {
   // Winery test 5 (2026-11-12): a winery's own tasting fee comes before a published price ("Check price per person" showed
@@ -5904,6 +5912,9 @@ function scheduleTripByHours(plan, input, requirements, options = {}) {
         // Sport test 15 (2026-11-21; Kurt's 9-hole course was always booked 9 AM – 1 PM, then "About 4.5 hours before dinner"):
         // an owner-set-up 9-hole course is a 2 to 2.5 hour round (the owner's own visit length when it says 1 to 3 hours).
         if(candidate.type==='golf'&&!candidate.indoorGolf&&candidate.golfNine&&candidate.kindOwn&&!stop.gapFill&&!stop.afterSki)duration=Math.min(duration,(OWN_ROUND_MINUTES[candidate.indoorLength]||0)>=120?OWN_ROUND_MINUTES[candidate.indoorLength]:150);
+        // Codex outdoor round 11 (a nature centre whose owner said "Up to 1 hour" got a 90-minute slot): an owner-set-up
+        // outdoor place is planned for the visit length its owner chose.
+        if(candidate.type==='outdoor'&&candidate.kindOwn&&TOUR_LENGTH_MINUTES[candidate.indoorLength]&&!stop.gapFill&&!stop.afterSki&&!trailTime&&!longHike)duration=TOUR_LENGTH_MINUTES[candidate.indoorLength];
         if(stop.campBase)duration=45;
         // Build My Trip fixes (2026-11-18): a spa visit (a Nordic spa's hot-cold circuit) is about two and a half hours, not a
         // 90-minute stop with an unasked-for museum after it.
