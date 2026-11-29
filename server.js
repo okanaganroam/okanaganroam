@@ -1933,7 +1933,7 @@ function venueOwnerContentIds() {
     const ids = new Set(db.prepare(`SELECT venue_id FROM owner_photos WHERE status = 'approved'
       UNION SELECT venue_id FROM venue_menus WHERE status = 'published' AND (source IS NULL OR source <> 'research' OR owner_confirmed_at IS NOT NULL)
       UNION SELECT venue_id FROM owner_change_requests WHERE status = 'approved'
-        AND EXISTS (SELECT 1 FROM json_each(owner_change_requests.changes) WHERE key NOT IN ('avg_spend', 'not_offered', 'cuisine', 'cuisines', 'place_type', 'hours_checked', 'visit_rows', 'pub_info', 'cafe_info', 'winery_info', 'tasting_fee', 'brewery_info', 'flight_fee', 'cocktail_price', 'tour_info', 'tour_price', 'indoor_info', 'indoor_price'))`).all().map((r) => r.venue_id));
+        AND EXISTS (SELECT 1 FROM json_each(owner_change_requests.changes) WHERE key NOT IN ('avg_spend', 'not_offered', 'cuisine', 'cuisines', 'place_type', 'page_checked', 'hours_checked', 'visit_rows', 'pub_info', 'cafe_info', 'winery_info', 'tasting_fee', 'brewery_info', 'flight_fee', 'cocktail_price', 'tour_info', 'tour_price', 'indoor_info', 'indoor_price'))`).all().map((r) => r.venue_id));
     venueOwnerContentCache = { version, ids };
     return ids;
   } catch (e) { return new Set(); }
@@ -63857,16 +63857,16 @@ function listOwnerChanges(status = 'pending') {
 const OWNER_FIELD_LABELS = { hours: 'Hours', phone: 'Phone', website: 'Website', description: 'Description', description_fr: 'French description', badges: 'Badges', happy_hour: 'Happy hour',
   name: 'Business name', address: 'Address', menu_url: 'Menu link', booking_url: 'Booking link', instagram_url: 'Instagram', facebook_url: 'Facebook', tiktok_url: 'TikTok', open_months: 'Season',
   price_range: 'Price range', hours_seasons: 'Seasonal hours', hours_holidays: 'Open on holidays', closures: 'Special closures', happy_hour_deals: 'Happy hour deals', specials: 'Weekly specials', weekly_nights: 'Weekly nights',
-  avg_spend: 'Average spend per person', not_offered: 'Things you don’t offer', cuisine: 'Cuisine', cuisines: 'What you serve', place_type: 'Kind of place', hours_checked: 'Hours confirmed', visit_rows: 'Plan your visit',
+  avg_spend: 'Average spend per person', not_offered: 'Things you don’t offer', cuisine: 'Cuisine', cuisines: 'What you serve', place_type: 'Kind of place', hours_checked: 'Hours confirmed', page_checked: 'Page confirmed as still right', visit_rows: 'Plan your visit',
   pub_info: 'Kitchen, who’s welcome and sports', cafe_info: 'Your café answers', cafe_links: 'Ordering links', winery_info: 'Your winery answers', tasting_fee: 'Tasting price', brewery_info: 'Your taproom answers', flight_fee: 'Flight price', cocktail_price: 'Cocktail price', tour_info: 'Your tour answers', tour_price: 'Price per person', indoor_info: 'Your answers', indoor_price: 'Adult price' };
 // The field names owners read in messages, in each language (2026-10-18; the page script uses the same list).
 const OWNER_FIELD_WORDS = {
   fr: { hours: 'heures', open_months: 'saison', phone: 'téléphone', website: 'site Web', description: 'description', description_fr: 'description en français', badges: 'caractéristiques', happy_hour: '5 à 7',
     name: 'nom de l’entreprise', address: 'adresse', menu_url: 'lien du menu', booking_url: 'lien de réservation', instagram_url: 'Instagram', facebook_url: 'Facebook', tiktok_url: 'TikTok',
-    price_range: 'gamme de prix', hours_seasons: 'heures saisonnières', hours_holidays: 'ouvert les jours fériés', closures: 'fermetures spéciales', happy_hour_deals: 'spéciaux du 5 à 7', specials: 'spéciaux de la semaine', weekly_nights: 'soirées de la semaine', avg_spend: 'dépense moyenne par personne', not_offered: 'ce que vous n’offrez pas', cuisine: 'cuisine', cuisines: 'ce que vous servez', place_type: 'genre d’endroit', hours_checked: 'heures confirmées', visit_rows: 'planifier la visite', pub_info: 'cuisine, âge des clients et sports', cafe_info: 'réponses sur votre café', cafe_links: 'liens pour commander', winery_info: 'réponses sur votre vignoble', tasting_fee: 'prix de la dégustation', brewery_info: 'réponses sur votre salle', flight_fee: 'prix de la palette de dégustation', cocktail_price: 'prix d’un cocktail', tour_info: 'réponses sur vos activités', tour_price: 'prix par personne', indoor_info: 'vos réponses', indoor_price: 'prix adulte' },
+    price_range: 'gamme de prix', hours_seasons: 'heures saisonnières', hours_holidays: 'ouvert les jours fériés', closures: 'fermetures spéciales', happy_hour_deals: 'spéciaux du 5 à 7', specials: 'spéciaux de la semaine', weekly_nights: 'soirées de la semaine', avg_spend: 'dépense moyenne par personne', not_offered: 'ce que vous n’offrez pas', cuisine: 'cuisine', cuisines: 'ce que vous servez', place_type: 'genre d’endroit', hours_checked: 'heures confirmées', page_checked: 'page confirmée', visit_rows: 'planifier la visite', pub_info: 'cuisine, âge des clients et sports', cafe_info: 'réponses sur votre café', cafe_links: 'liens pour commander', winery_info: 'réponses sur votre vignoble', tasting_fee: 'prix de la dégustation', brewery_info: 'réponses sur votre salle', flight_fee: 'prix de la palette de dégustation', cocktail_price: 'prix d’un cocktail', tour_info: 'réponses sur vos activités', tour_price: 'prix par personne', indoor_info: 'vos réponses', indoor_price: 'prix adulte' },
   en: { hours: 'hours', open_months: 'season', phone: 'phone', website: 'website', description: 'description', description_fr: 'French description', badges: 'badges', happy_hour: 'happy hour',
     name: 'business name', address: 'address', menu_url: 'menu link', booking_url: 'booking link', instagram_url: 'Instagram', facebook_url: 'Facebook', tiktok_url: 'TikTok',
-    price_range: 'price range', hours_seasons: 'seasonal hours', hours_holidays: 'open on holidays', closures: 'special closures', happy_hour_deals: 'happy hour deals', specials: 'weekly specials', weekly_nights: 'weekly nights', avg_spend: 'average spend per person', not_offered: 'things you don’t offer', cuisine: 'cuisine', cuisines: 'what you serve', place_type: 'kind of place', hours_checked: 'hours confirmed', visit_rows: 'plan your visit', pub_info: 'kitchen, who’s welcome and sports', cafe_info: 'your café answers', cafe_links: 'ordering links', winery_info: 'your winery answers', tasting_fee: 'tasting price', brewery_info: 'your taproom answers', flight_fee: 'flight price', cocktail_price: 'cocktail price', tour_info: 'your tour answers', tour_price: 'price per person', indoor_info: 'your answers', indoor_price: 'adult price' },
+    price_range: 'price range', hours_seasons: 'seasonal hours', hours_holidays: 'open on holidays', closures: 'special closures', happy_hour_deals: 'happy hour deals', specials: 'weekly specials', weekly_nights: 'weekly nights', avg_spend: 'average spend per person', not_offered: 'things you don’t offer', cuisine: 'cuisine', cuisines: 'what you serve', place_type: 'kind of place', hours_checked: 'hours confirmed', page_checked: 'page confirmed', visit_rows: 'plan your visit', pub_info: 'kitchen, who’s welcome and sports', cafe_info: 'your café answers', cafe_links: 'ordering links', winery_info: 'your winery answers', tasting_fee: 'tasting price', brewery_info: 'your taproom answers', flight_fee: 'flight price', cocktail_price: 'cocktail price', tour_info: 'your tour answers', tour_price: 'price per person', indoor_info: 'your answers', indoor_price: 'adult price' },
 };
 // "hours, phone and description" / "heures, téléphone et description".
 function ownerFieldNames(list, lang = 'en') {
@@ -63886,6 +63886,7 @@ function ownerValueText(field, value) {
   if (field === 'open_months') return value ? openMonthsText(value) : 'Open all year';
   if (field === 'price_range') return value ? `${'$'.repeat(Number(value))} (${OWNER_PRICE_SCALE[Number(value)] || ''} per person)` : '(none)';
   if (field === 'hours_checked') return value ? `Hours confirmed as right (checked ${value})` : '(not checked)';
+  if (field === 'page_checked') return value ? `Page confirmed as still right (${value})` : '(not checked)';
   if (field === 'visit_rows') {
     const frl = value && value._fr && typeof value._fr === 'object' ? value._fr : {};
     // Tour test 4 (Whistler, 2026-11-17): a Groups line was labelled "Good to know" in the review table. Where Groups and
@@ -80403,16 +80404,23 @@ function ownerPointsHtml(found, token, lang, live) {
         <button type="submit" class="op-btn">${L('Ask for it', 'La demander')}</button>
         <p class="op-hint" id="opPtsMsg" role="status" aria-live="polite"></p>
       </form>` : '';
+    // Monthly check-in for pages without weekly hours (2026-11-29): tours, by-appointment wineries and others have no
+    // "These hours are right" button, so one tap here says nothing changed. Shown once a month (not within 30 days of
+    // the last check-in of either kind), and only once the setup is done: a first visit has nothing to confirm yet.
+    const hoursBtn = ownerPointsHasHoursButton(venue, live);
+    const setUp = (() => { try { return ['done', 'essentials', 'nearly'].includes(setupState(venue.id)); } catch (e) { return false; } })();
+    const checkTap = !hoursBtn && setUp && !ownerCheckedInRecently(venue.id) ? `<p class="op-pts-check" id="opPtsCheckRow">${L('Nothing changed since last time?', 'Rien n’a changé depuis la dernière fois?')} <button type="button" class="op-btn op-pts-btn" id="opPtsCheck" data-base="${escapeHtml(base)}">${L('Everything’s still right', 'Tout est encore exact')}</button></p><p class="op-hint" id="opPtsCheckMsg" role="status" aria-live="polite"></p>` : '';
     return `<section class="op-pts" id="opPoints" aria-labelledby="opPtsH">
       <h2 class="op-pts-h" id="opPtsH">${L('Your points', 'Vos points')}</h2>
       <p class="op-pts-line">${head}</p>
+      ${checkTap}
       ${reqLines ? `<ul class="op-pts-req">${reqLines}</ul>` : ''}
       ${choices.length && !requested.some((r) => r.status === 'requested') ? `<button type="button" class="op-btn op-pts-btn" id="opPtsOpen">${L('Use my points', 'Utiliser mes points')}</button>${form}` : ''}
       <details class="op-pts-how"><summary>${L('How points work', 'Comment fonctionnent les points')}</summary>
         <p>${L('Keep your page up to date and earn free marketing on our Instagram, Facebook and weekend email. Points come in once a change is live or approved.', 'Gardez votre page à jour et gagnez de la promotion gratuite sur notre Instagram, notre Facebook et notre courriel de la fin de semaine. Les points arrivent une fois le changement en ligne ou approuvé.')}</p>
         <ul>
           <li>${L('Finish your setup: 100. Each checklist item: 10. A login: 20.', 'Terminer votre configuration : 100. Chaque élément de la liste : 10. Un compte : 20.')}</li>
-          ${ownerPointsHasHoursButton(venue, live) ? `<li>${L('Once a month, tap “These hours are right” under Opening hours: 25 (and 50 more for 3 months in a row).', 'Une fois par mois, touchez « Ces heures sont exactes » sous Heures d’ouverture : 25 (et 50 de plus pour 3 mois de suite).')}</li>` : ''}
+          ${hoursBtn ? `<li>${L('Once a month, tap “These hours are right” under Opening hours: 25 (and 50 more for 3 months in a row).', 'Une fois par mois, touchez « Ces heures sont exactes » sous Heures d’ouverture : 25 (et 50 de plus pour 3 mois de suite).')}</li>` : `<li>${L('Once a month, tap “Everything’s still right” here: 25 (and 50 more for 3 months in a row).', 'Une fois par mois, touchez « Tout est encore exact » ici : 25 (et 50 de plus pour 3 mois de suite).')}</li>`}
           <li>${L('A change to your page: 20 (2 a month). A closure added a week ahead: 10 more. A photo: 10. Your price list: 30, then 15 when you update it. An event: 15.', 'Un changement à votre page : 20 (2 par mois). Une fermeture ajoutée une semaine à l’avance : 10 de plus. Une photo : 10. Votre liste de prix : 30, puis 15 à chaque mise à jour. Un événement : 15.')}</li>
           <li>${L('Rewards: a spot in a themed carousel 150, your own story 250, your own spotlight post 400, the weekend email 500. One reward a month; they’re marked “Featured partner”.', 'Récompenses : une place dans un carrousel thématique 150, votre propre story 250, votre propre publication vedette 400, le courriel de la fin de semaine 500. Une récompense par mois; elles portent la mention « Partenaire en vedette ».')}</li>
           <li>${L('Points for keeping your page current last 12 months. Points for setting up stay.', 'Les points pour garder votre page à jour durent 12 mois. Ceux de la configuration restent.')}</li>
@@ -80421,10 +80429,18 @@ function ownerPointsHtml(found, token, lang, live) {
       </details>
     </section>
     <style>body.owner-page .op-pts{margin:18px 0;padding:14px 16px;border:2px solid rgba(42,32,25,0.14);border-radius:16px;background:#FFFCF6}body.owner-page .op-pts-h{font-size:1.2rem;margin:0 0 4px}body.owner-page .op-pts-line{margin:0 0 10px;font-size:1.02rem}body.owner-page .op-pts-req{margin:0 0 10px;padding-left:18px}body.owner-page .op-pts{min-width:0;max-width:100%;box-sizing:border-box}body.owner-page .op-pts-use{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:10px;max-width:420px}body.owner-page .op-pts-use[hidden],body.owner-page .op-pts-btn[hidden]{display:none}body.owner-page .op-pts-use select{min-height:44px;font-size:1rem;width:100%;max-width:100%;min-width:0;box-sizing:border-box}body.owner-page .op-pts-how{margin-top:8px}body.owner-page .op-pts-how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}body.owner-page .op-pts-how ul{padding-left:18px}</style>
+    <script>(function(){var c=document.getElementById('opPtsCheck');if(!c)return;c.addEventListener('click',function(){var msg=document.getElementById('opPtsCheckMsg');c.disabled=true;msg.textContent='';fetch(c.getAttribute('data-base'),{method:'POST',headers:{'Content-Type':'application/json'},body:'{"checkin":true}'}).then(function(x){return x.json().then(function(j){return{ok:x.ok,j:j};});}).then(function(res){if(res.ok&&res.j.ok){var row=document.getElementById('opPtsCheckRow');if(row)row.hidden=true;msg.textContent=${JSON.stringify(L('Thanks! Your page is marked as checked today. Your points update next time you open this page.', 'Merci! Votre page est marquée comme vérifiée aujourd’hui. Vos points seront à jour la prochaine fois que vous ouvrirez cette page.'))};}else{msg.textContent=(res.j&&res.j.error)||${JSON.stringify(L('Please try again.', 'Veuillez réessayer.'))};c.disabled=false;}}).catch(function(){msg.textContent=${JSON.stringify(L('Please try again.', 'Veuillez réessayer.'))};c.disabled=false;});});})();</script>
     <script>(function(){var o=document.getElementById('opPtsOpen'),f=document.getElementById('opPtsUse');if(!o||!f)return;var r=document.getElementById('opPtsReward'),m=document.getElementById('opPtsMonth'),msg=document.getElementById('opPtsMsg');var N=${JSON.stringify(POINTS_MONTH_NAMES[fr ? 'fr' : 'en'])};function months(){var opt=r.options[r.selectedIndex];m.innerHTML='';(opt.getAttribute('data-months')||'').split(',').filter(Boolean).forEach(function(k){var p=k.split('-'),e=document.createElement('option');e.value=k;e.textContent=N[Number(p[1])-1]+' '+p[0];m.appendChild(e);});}
     o.addEventListener('click',function(){f.hidden=false;o.hidden=true;months();r.focus();});r.addEventListener('change',months);
     f.addEventListener('submit',function(e){e.preventDefault();msg.textContent='';var b=f.querySelector('button');b.disabled=true;fetch(f.getAttribute('data-base'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reward:r.value,month:m.value})}).then(function(x){return x.json().then(function(j){return{ok:x.ok,j:j};});}).then(function(res){if(res.ok&&res.j.ok){msg.textContent=${JSON.stringify(hasEmail ? L('Thanks! We’ll confirm the month by email.', 'Merci! Nous confirmerons le mois par courriel.') : L('Thanks! We’ll confirm the month here, under Your points.', 'Merci! Nous confirmerons le mois ici, sous Vos points.'))};f.querySelectorAll('select').forEach(function(s){s.disabled=true;});}else{msg.textContent=(res.j&&res.j.error)||${JSON.stringify(L('Please try again.', 'Veuillez réessayer.'))};b.disabled=false;}}).catch(function(){msg.textContent=${JSON.stringify(L('Please try again.', 'Veuillez réessayer.'))};b.disabled=false;});});})();</script>`;
   } catch (e) { return ''; }
+}
+// A monthly check-in in the last 30 days: "These hours are right" or "Everything's still right".
+function ownerCheckedInRecently(venueId, days = 30) {
+  try {
+    const since = new Date(Date.parse(`${todayLocal()}T12:00:00Z`) - days * 86400000).toISOString().slice(0, 10);
+    return !!db.prepare("SELECT 1 FROM owner_change_requests WHERE venue_id = ? AND status <> 'rejected' AND substr(COALESCE(reviewed_at, submitted_at), 1, 10) > ? AND EXISTS (SELECT 1 FROM json_each(owner_change_requests.changes) WHERE key IN ('hours_checked', 'page_checked'))").get(venueId, since);
+  } catch (e) { return false; }
 }
 // The emails we hold for a business (its logins and the email on its edit link), for the points confirmation.
 function ownerPointsEmails(venueId, account) {
@@ -80444,6 +80460,15 @@ async function handleOwnerPoints(req, res, method, found) {
   if (ownerSetupIpLimited(requestClientIp(req)) || ownerSetupVenueLimited(venue.id)) return send(429, { ok: false, error: SETUP_RATE_ERROR, rate_limited: true });
   let body;
   try { body = await readLimitedJsonBody(req, 2048); } catch (e) { return send(400, { ok: false, error: 'Please try again.' }); }
+  // "Everything's still right" (2026-11-29): a check-in for a page without weekly hours, saved as an approved owner
+  // update that changes nothing on the page (it shows in Your updates; it is a tap, not owner content).
+  if (body && body.checkin === true) {
+    if (ownerPointsHasHoursButton(venue, venue)) return send(400, { ok: false, error: 'Please use “These hours are right” under Opening hours.' });
+    if (ownerCheckedInRecently(venue.id)) return send(200, { ok: true, already: true });
+    const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
+    db.prepare("INSERT INTO owner_change_requests (venue_id, status, changes, previous, submitted_at, reviewed_at, reviewed_by) VALUES (?, 'approved', ?, '{}', ?, ?, 'owner')").run(venue.id, JSON.stringify({ page_checked: todayLocal() }), now, now);
+    return send(200, { ok: true });
+  }
   try {
     if (db.prepare("SELECT 1 FROM owner_point_redemptions WHERE venue_id = ? AND status = 'requested'").get(venue.id)) return send(409, { ok: false, error: 'You already asked for a reward; we’ll confirm that one first.' });
   } catch (e) { /* table missing: the insert below says so */ }
