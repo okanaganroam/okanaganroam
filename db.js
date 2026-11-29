@@ -836,6 +836,20 @@ for (const col of ['season_from', 'season_to']) {
 // setup can say "Welcome back" and start at the first open step. One row per venue; state is a small JSON object
 // { done: { step: 'live'|'day'|'email'|'skip'|'later' } }. Holds no personal data.
 db.exec(`
+CREATE TABLE IF NOT EXISTS owner_point_redemptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  venue_id INTEGER NOT NULL REFERENCES venues(id),
+  reward TEXT NOT NULL,
+  month TEXT NOT NULL,
+  points INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'requested' CHECK (status IN ('requested', 'scheduled', 'done', 'declined')),
+  note TEXT,
+  contact_email TEXT,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  reviewed_at TEXT,
+  reviewed_by TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_owner_point_redemptions_month ON owner_point_redemptions (reward, month, status);
 CREATE TABLE IF NOT EXISTS owner_setup_progress (
   venue_id INTEGER PRIMARY KEY REFERENCES venues(id),
   state TEXT NOT NULL DEFAULT '{}',
