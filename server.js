@@ -434,6 +434,10 @@ const SPORT_SETUP_TYPES = ['sport', 'golf', ...(OUTDOOR_SETUP_ON ? ['outdoor'] :
 // checklist and points for type 'stay', with their own short screens (owner answers kept in stay_info). STAY_SETUP=off:
 // the classic edit page only, as before.
 const STAY_SETUP_ON = process.env.STAY_SETUP !== 'off';
+// Shops & Outfitters (2026-11-29, the shop portal; Dayton: shops "can get their own business portal as well"): the setup,
+// the checklist and points for type 'shop' (the restaurant engine's basics, hours and photos with one shop screen; answers
+// in venue_shop_info). SHOP_SETUP=off: the classic edit page only, as before.
+const SHOP_SETUP_ON = process.env.SHOP_SETUP !== 'off';
 // Campgrounds only (Dayton, 2026-11-23: "Yes, campgrounds only"): the outdoor setup has been tested with campground owners
 // only, so an outdoor LISTING runs it only when it is a campground: its owner picked Campground (kind camp) as one of its
 // kinds, or, before any answer, its name, category or description suggests a campground. Every other outdoor listing (a
@@ -1940,7 +1944,7 @@ function venueOwnerContentIds() {
     const ids = new Set(db.prepare(`SELECT venue_id FROM owner_photos WHERE status = 'approved'
       UNION SELECT venue_id FROM venue_menus WHERE status = 'published' AND (source IS NULL OR source <> 'research' OR owner_confirmed_at IS NOT NULL)
       UNION SELECT venue_id FROM owner_change_requests WHERE status = 'approved'
-        AND EXISTS (SELECT 1 FROM json_each(owner_change_requests.changes) WHERE key NOT IN ('avg_spend', 'not_offered', 'cuisine', 'cuisines', 'place_type', 'page_checked', 'stay_facts', 'hours_checked', 'visit_rows', 'pub_info', 'cafe_info', 'winery_info', 'tasting_fee', 'brewery_info', 'flight_fee', 'cocktail_price', 'tour_info', 'tour_price', 'indoor_info', 'indoor_price'))`).all().map((r) => r.venue_id));
+        AND EXISTS (SELECT 1 FROM json_each(owner_change_requests.changes) WHERE key NOT IN ('avg_spend', 'not_offered', 'cuisine', 'cuisines', 'place_type', 'page_checked', 'stay_facts', 'shop_facts', 'hours_checked', 'visit_rows', 'pub_info', 'cafe_info', 'winery_info', 'tasting_fee', 'brewery_info', 'flight_fee', 'cocktail_price', 'tour_info', 'tour_price', 'indoor_info', 'indoor_price'))`).all().map((r) => r.venue_id));
     venueOwnerContentCache = { version, ids };
     return ids;
   } catch (e) { return new Set(); }
@@ -37414,6 +37418,58 @@ function getStayInfo(venueId) {
     return info && typeof info === 'object' && !Array.isArray(info) ? { info, updated_at: row.updated_at, batch_id: row.batch_id } : null;
   } catch (e) { return null; }
 }
+// Shop portal (2026-11-29): what a shop answers in its setup. kinds: up to 3 of SHOP_KINDS; rentals and repairs: true /
+// false. Kept in venue_shop_info with the kind line it replaced (cuisine_was, put back if the answers are undone).
+const SHOP_FACT_PARTS = ['kinds', 'rentals', 'repairs'];
+const SHOP_KIND_LABELS = { outdoor: ['Outdoor gear', 'Équipement de plein air'], bike: ['Bikes', 'Vélos'], ski: ['Skis and snowboards', 'Skis et planches à neige'], gift: ['Gifts and local makers', 'Cadeaux et artisans locaux'],
+  book: ['Books', 'Livres'], clothing: ['Clothing', 'Vêtements'], farm: ['Farm store and local food', 'Produits de la ferme et aliments locaux'], other: ['Something else', 'Autre chose'] };
+function cleanShopFact(part, raw) {
+  if (raw == null) return { value: null };
+  if (part === 'kinds') {
+    if (!Array.isArray(raw) || !raw.every((k) => portalCompleteness.SHOP_KINDS.includes(k))) return { error: TOUR_INFO_ERROR };
+    const list = portalCompleteness.SHOP_KINDS.filter((k) => raw.includes(k));
+    if (list.length > 3) return { error: 'Please pick up to 3.' };
+    return { value: list.length ? list : null };
+  }
+  if (part === 'rentals' || part === 'repairs') return typeof raw === 'boolean' ? { value: raw } : { error: TOUR_INFO_ERROR };
+  return { error: TOUR_INFO_ERROR };
+}
+function venueShopInfo(venueId) {
+  try { const r = db.prepare('SELECT info FROM venue_shop_info WHERE venue_id = ?').get(venueId); const o = r ? JSON.parse(r.info) : {}; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+function shopFactsAnswers(venueId) { const i = venueShopInfo(venueId); return Object.fromEntries(SHOP_FACT_PARTS.filter((k) => i[k] != null).map((k) => [k, i[k]])); }
+// The card's kind line from the answers ('' when they say nothing a card can show).
+function shopKindLine(facts, fr = false) {
+  const f = facts || {};
+  const kinds = (Array.isArray(f.kinds) ? f.kinds : []).filter((k) => k !== 'other' && SHOP_KIND_LABELS[k]).map((k) => SHOP_KIND_LABELS[k][fr ? 1 : 0]);
+  if (!kinds.length) return '';
+  return [...kinds, ...(f.rentals === true ? [fr ? 'Location' : 'Rentals'] : []), ...(f.repairs === true ? [fr ? 'Réparations' : 'Repairs'] : [])].join(' · ');
+}
+function shopFactsText(value) {
+  const o = value && typeof value === 'object' ? value : {};
+  const parts = [];
+  if (Array.isArray(o.kinds) && o.kinds.length) parts.push(`Sells: ${o.kinds.map((k) => (SHOP_KIND_LABELS[k] || [k])[0]).join(', ')}`);
+  if (typeof o.rentals === 'boolean') parts.push(o.rentals ? 'Rents gear' : 'No rentals');
+  if (typeof o.repairs === 'boolean') parts.push(o.repairs ? 'Does repairs' : 'No repairs');
+  return parts.length ? parts.join(' · ') : '(none)';
+}
+// -> { cuisine } when the card's kind line changed.
+function writeShopFacts(venueId, facts) {
+  const cur = venueShopInfo(venueId);
+  const row = db.prepare('SELECT cuisine FROM venues WHERE id = ?').get(venueId) || {};
+  const next = Object.fromEntries(SHOP_FACT_PARTS.filter((k) => facts && facts[k] != null).map((k) => [k, facts[k]]));
+  const hadWas = Object.prototype.hasOwnProperty.call(cur, 'cuisine_was');
+  const was = hadWas ? cur.cuisine_was : (row.cuisine || null);
+  const line = shopKindLine(next);
+  const any = Object.keys(next).length > 0;
+  if (any) db.prepare(`INSERT INTO venue_shop_info (venue_id, info, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)
+    ON CONFLICT(venue_id) DO UPDATE SET info = excluded.info, updated_at = excluded.updated_at`).run(venueId, JSON.stringify({ ...next, cuisine_was: was }));
+  else db.prepare('DELETE FROM venue_shop_info WHERE venue_id = ?').run(venueId);
+  // The kind line: the owner's when they said what they sell, else what it was before their answers.
+  const want = line || was || null;
+  if ((row.cuisine || null) !== want) { db.prepare('UPDATE venues SET cuisine = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(want, venueId); return { cuisine: want }; }
+  return {};
+}
 // Stay portal (2026-11-29): the owner's own answers ({} when none), and writing them (inside the owner-save savepoint,
 // so no transaction of its own). -> { kind } (the new venues.cuisine when the kind changed).
 function stayOwnerFacts(venueId) {
@@ -50709,6 +50765,8 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
     // Tour test 15 (Whistler, 2026-11-18; Dave): a tour whose kinds run in different seasons says which ("Summer: canoe &
     // kayak rentals · Winter: snowshoeing").
     venue.type === 'tour' && tourKindSeasonWords(venue.id, fr) ? [L('Category', 'Cat\u00e9gorie'), escapeHtml(tourKindSeasonWords(venue.id, fr))] :
+    // Shop portal (2026-11-29): a shop's line is what it sells ("Category"), in French from the owner's answers.
+    venue.type === 'shop' && venue.cuisine ? ((line) => (line ? [L('Category', 'Cat\u00e9gorie'), escapeHtml(line)] : null))(fr ? shopKindLine(shopFactsAnswers(venue.id), true) : venue.cuisine) :
     venue.cuisine && (!fr || venueCuisineList(venue).some((c) => frCuisineShown(c)) || placeTypeBesideCuisines(venue, fr)) ? [venue.type === 'tour' || kindSetupType(venue) ? L('Category', 'Cat\u00e9gorie') : 'Cuisine', venueCuisineList(venue).map((c) => (fr ? frCuisineShown(c) : c)).filter(Boolean).map((c) => escapeHtml(c)).concat(placeTypeBesideCuisines(venue, fr) ? [escapeHtml(placeTypeBesideCuisines(venue, fr))] : []).join(' \u00b7 ')] : null,
     // The French page shows the address's French when listed (directions like "Trailhead at the end of ..."); the map
     // link and the schema keep the stored English.
@@ -60955,7 +61013,9 @@ const OWNER_CHANGE_FIELDS = ['hours', 'phone', 'website', 'description', 'descri
   // Indoor places (2026-11-19): their answers (venue_indoor_info) and the adult price (live up to $300, higher checked first).
   'indoor_info', 'indoor_price',
   // Places to stay (2026-11-29, the stay portal): the owner's own answers (placesToStay.STAY_OWNER_PARTS), kept in stay_info.
-  'stay_facts'];
+  'stay_facts',
+  // Shops (2026-11-29, the shop portal): what they sell (up to 3 kinds), rentals and repairs (venue_shop_info).
+  'shop_facts'];
 // Cuisine picker (2026-11-08, reworked 2026-11-09): restaurants only (the types with a completeness list). Dayton
 // (Nov 9 2026): up to 3 food labels from this list of 45, plus one "kind of place". The food list is only food (place
 // styles such as "Casual dining" moved to RESTAURANT_PLACE_TYPES; dietary words are badges), every label has a French
@@ -62540,6 +62600,8 @@ function ownerVenueSnapshot(venue, happyHourTimes) {
     ...(kindSetupType(venue) ? { indoor_info: indoorInfoAnswers(venue.id), indoor_price: indoorPriceValue(venue.id) } : {}),
     // Places to stay (2026-11-29): the owner's own answers ({} when none).
     ...(venue.type === 'stay' ? { stay_facts: stayOwnerFacts(venue.id) } : {}),
+    // Shops (2026-11-29): the owner's own answers ({} when none).
+    ...(venue.type === 'shop' ? { shop_facts: shopFactsAnswers(venue.id) } : {}),
   };
 }
 // The stored hours_checked_at ('YYYY-MM-DD') or ''.
@@ -63808,6 +63870,23 @@ function validateOwnerChanges(venue, happyHourTimes, body) {
       if (!errors.indoor_info && JSON.stringify(ordered) !== JSON.stringify(Object.fromEntries(INDOOR_INFO_PARTS.filter((k) => k in cur).map((k) => [k, cur[k]])))) changes.indoor_info = ordered;
     }
   }
+  // Shop answers (2026-11-29): { kinds (1 to 3), rentals, repairs }; each part replaces that part (null takes it back).
+  if ('shop_facts' in input) {
+    const x = input.shop_facts;
+    if (venue.type !== 'shop') errors.form = TOUR_INFO_ERROR;
+    else if (!x || typeof x !== 'object' || Array.isArray(x) || !Object.keys(x).length || Object.keys(x).some((k) => !SHOP_FACT_PARTS.includes(k))) errors.shop_facts = TOUR_INFO_ERROR;
+    else {
+      const cur = current.shop_facts || {};
+      const next = { ...cur };
+      for (const k of Object.keys(x)) {
+        const c = cleanShopFact(k, x[k]);
+        if (c.error) { errors.shop_facts = c.error; break; }
+        if (c.value != null) next[k] = c.value; else delete next[k];
+      }
+      const ordered = Object.fromEntries(SHOP_FACT_PARTS.filter((k) => k in next).map((k) => [k, next[k]]));
+      if (!errors.shop_facts && JSON.stringify(ordered) !== JSON.stringify(Object.fromEntries(SHOP_FACT_PARTS.filter((k) => k in cur).map((k) => [k, cur[k]])))) changes.shop_facts = ordered;
+    }
+  }
   // Stay answers (2026-11-29): an object with any of STAY_OWNER_PARTS; each part replaces that part (null takes it back).
   if ('stay_facts' in input) {
     const x = input.stay_facts;
@@ -63921,15 +64000,15 @@ const OWNER_FIELD_LABELS = { hours: 'Hours', phone: 'Phone', website: 'Website',
   name: 'Business name', address: 'Address', menu_url: 'Menu link', booking_url: 'Booking link', instagram_url: 'Instagram', facebook_url: 'Facebook', tiktok_url: 'TikTok', open_months: 'Season',
   price_range: 'Price range', hours_seasons: 'Seasonal hours', hours_holidays: 'Open on holidays', closures: 'Special closures', happy_hour_deals: 'Happy hour deals', specials: 'Weekly specials', weekly_nights: 'Weekly nights',
   avg_spend: 'Average spend per person', not_offered: 'Things you don’t offer', cuisine: 'Cuisine', cuisines: 'What you serve', place_type: 'Kind of place', hours_checked: 'Hours confirmed', page_checked: 'Page confirmed as still right', visit_rows: 'Plan your visit',
-  pub_info: 'Kitchen, who’s welcome and sports', stay_facts: 'Your stay details', cafe_info: 'Your café answers', cafe_links: 'Ordering links', winery_info: 'Your winery answers', tasting_fee: 'Tasting price', brewery_info: 'Your taproom answers', flight_fee: 'Flight price', cocktail_price: 'Cocktail price', tour_info: 'Your tour answers', tour_price: 'Price per person', indoor_info: 'Your answers', indoor_price: 'Adult price' };
+  pub_info: 'Kitchen, who’s welcome and sports', stay_facts: 'Your stay details', shop_facts: 'What you sell, rentals and repairs', cafe_info: 'Your café answers', cafe_links: 'Ordering links', winery_info: 'Your winery answers', tasting_fee: 'Tasting price', brewery_info: 'Your taproom answers', flight_fee: 'Flight price', cocktail_price: 'Cocktail price', tour_info: 'Your tour answers', tour_price: 'Price per person', indoor_info: 'Your answers', indoor_price: 'Adult price' };
 // The field names owners read in messages, in each language (2026-10-18; the page script uses the same list).
 const OWNER_FIELD_WORDS = {
   fr: { hours: 'heures', open_months: 'saison', phone: 'téléphone', website: 'site Web', description: 'description', description_fr: 'description en français', badges: 'caractéristiques', happy_hour: '5 à 7',
     name: 'nom de l’entreprise', address: 'adresse', menu_url: 'lien du menu', booking_url: 'lien de réservation', instagram_url: 'Instagram', facebook_url: 'Facebook', tiktok_url: 'TikTok',
-    price_range: 'gamme de prix', hours_seasons: 'heures saisonnières', hours_holidays: 'ouvert les jours fériés', closures: 'fermetures spéciales', happy_hour_deals: 'spéciaux du 5 à 7', specials: 'spéciaux de la semaine', weekly_nights: 'soirées de la semaine', avg_spend: 'dépense moyenne par personne', not_offered: 'ce que vous n’offrez pas', cuisine: 'cuisine', cuisines: 'ce que vous servez', place_type: 'genre d’endroit', hours_checked: 'heures confirmées', page_checked: 'page confirmée', visit_rows: 'planifier la visite', pub_info: 'cuisine, âge des clients et sports', stay_facts: 'détails de votre hébergement', cafe_info: 'réponses sur votre café', cafe_links: 'liens pour commander', winery_info: 'réponses sur votre vignoble', tasting_fee: 'prix de la dégustation', brewery_info: 'réponses sur votre salle', flight_fee: 'prix de la palette de dégustation', cocktail_price: 'prix d’un cocktail', tour_info: 'réponses sur vos activités', tour_price: 'prix par personne', indoor_info: 'vos réponses', indoor_price: 'prix adulte' },
+    price_range: 'gamme de prix', hours_seasons: 'heures saisonnières', hours_holidays: 'ouvert les jours fériés', closures: 'fermetures spéciales', happy_hour_deals: 'spéciaux du 5 à 7', specials: 'spéciaux de la semaine', weekly_nights: 'soirées de la semaine', avg_spend: 'dépense moyenne par personne', not_offered: 'ce que vous n’offrez pas', cuisine: 'cuisine', cuisines: 'ce que vous servez', place_type: 'genre d’endroit', hours_checked: 'heures confirmées', page_checked: 'page confirmée', visit_rows: 'planifier la visite', pub_info: 'cuisine, âge des clients et sports', stay_facts: 'détails de votre hébergement', shop_facts: 'ce que vous vendez, location et réparations', cafe_info: 'réponses sur votre café', cafe_links: 'liens pour commander', winery_info: 'réponses sur votre vignoble', tasting_fee: 'prix de la dégustation', brewery_info: 'réponses sur votre salle', flight_fee: 'prix de la palette de dégustation', cocktail_price: 'prix d’un cocktail', tour_info: 'réponses sur vos activités', tour_price: 'prix par personne', indoor_info: 'vos réponses', indoor_price: 'prix adulte' },
   en: { hours: 'hours', open_months: 'season', phone: 'phone', website: 'website', description: 'description', description_fr: 'French description', badges: 'badges', happy_hour: 'happy hour',
     name: 'business name', address: 'address', menu_url: 'menu link', booking_url: 'booking link', instagram_url: 'Instagram', facebook_url: 'Facebook', tiktok_url: 'TikTok',
-    price_range: 'price range', hours_seasons: 'seasonal hours', hours_holidays: 'open on holidays', closures: 'special closures', happy_hour_deals: 'happy hour deals', specials: 'weekly specials', weekly_nights: 'weekly nights', avg_spend: 'average spend per person', not_offered: 'things you don’t offer', cuisine: 'cuisine', cuisines: 'what you serve', place_type: 'kind of place', hours_checked: 'hours confirmed', page_checked: 'page confirmed', visit_rows: 'plan your visit', pub_info: 'kitchen, who’s welcome and sports', stay_facts: 'your stay details', cafe_info: 'your café answers', cafe_links: 'ordering links', winery_info: 'your winery answers', tasting_fee: 'tasting price', brewery_info: 'your taproom answers', flight_fee: 'flight price', cocktail_price: 'cocktail price', tour_info: 'your tour answers', tour_price: 'price per person', indoor_info: 'your answers', indoor_price: 'adult price' },
+    price_range: 'price range', hours_seasons: 'seasonal hours', hours_holidays: 'open on holidays', closures: 'special closures', happy_hour_deals: 'happy hour deals', specials: 'weekly specials', weekly_nights: 'weekly nights', avg_spend: 'average spend per person', not_offered: 'things you don’t offer', cuisine: 'cuisine', cuisines: 'what you serve', place_type: 'kind of place', hours_checked: 'hours confirmed', page_checked: 'page confirmed', visit_rows: 'plan your visit', pub_info: 'kitchen, who’s welcome and sports', stay_facts: 'your stay details', shop_facts: 'what you sell, rentals and repairs', cafe_info: 'your café answers', cafe_links: 'ordering links', winery_info: 'your winery answers', tasting_fee: 'tasting price', brewery_info: 'your taproom answers', flight_fee: 'flight price', cocktail_price: 'cocktail price', tour_info: 'your tour answers', tour_price: 'price per person', indoor_info: 'your answers', indoor_price: 'adult price' },
 };
 // "hours, phone and description" / "heures, téléphone et description".
 function ownerFieldNames(list, lang = 'en') {
@@ -63992,6 +64071,7 @@ function ownerValueText(field, value) {
     if (o.year) parts.push(o.year === 'all' ? 'Open all year' : 'Seasonal');
     return parts.length ? parts.join(' · ') : '(none)';
   }
+  if (field === 'shop_facts') return shopFactsText(value);
   if (field === 'stay_facts') return placesToStay.stayAnswersText(value);
   if (field === 'indoor_price') return value == null ? '(none)' : value === 'free' ? 'Free entry' : value === 'donation' ? 'By donation' : `Adults ${tourMoney(Number(value), false)}`;
   if (field === 'indoor_info') {
@@ -69203,6 +69283,11 @@ const INDOOR_ONLY_STEPS = ['indoor'];
 const STAY_SETUP_PART1 = ['basics', 'stay', 'staytimes', 'stayguests', 'stayrate', 'photos'];
 const STAY_SETUP_PART2 = ['stayyear', 'story', 'instagram', 'facebook'];
 const STAY_ONLY_STEPS = ['stay', 'staytimes', 'stayguests', 'stayrate', 'stayyear'];
+// Shops (2026-11-29): 5 essentials (Basics, Hours, Holidays and closures, What you sell, Photos) and 3 optional tiles
+// (Your story, Instagram, Facebook). No spend, cuisine, menu, happy hour or door step.
+const SHOP_SETUP_PART1 = ['basics', 'hours', 'closures', 'shop', 'photos'];
+const SHOP_SETUP_PART2 = ['story', 'instagram', 'facebook'];
+const SHOP_ONLY_STEPS = ['shop'];
 // The types whose Hours step ends with its holidays and closures, with Instagram and Facebook on one screen.
 const SETUP_COMBO_TYPES = new Set(['cafe', 'winery', 'brewery', 'distillery', 'cocktail', 'tour', 'indoor', ...(SPORT_SETUP_ON ? SPORT_SETUP_TYPES : [])]);
 // Tour simplify (Dayton, 2026-11-18): the combo types whose holidays and closures are an optional Part 2 tile instead of
@@ -69210,7 +69295,7 @@ const SETUP_COMBO_TYPES = new Set(['cafe', 'winery', 'brewery', 'distillery', 'c
 const SETUP_CLOSURES_TILE_TYPES = new Set(['tour', 'indoor', ...(SPORT_SETUP_ON ? SPORT_SETUP_TYPES : [])]);
 function setupClosuresInHours(type) { return SETUP_COMBO_TYPES.has(type) && !SETUP_CLOSURES_TILE_TYPES.has(type); }
 // Every step any type has (what a stored progress may hold).
-const ALL_SETUP_STEPS = SETUP_STEPS.concat(CAFE_ONLY_STEPS, WINERY_ONLY_STEPS, BREWERY_ONLY_STEPS, TOUR_ONLY_STEPS, INDOOR_ONLY_STEPS, STAY_ONLY_STEPS);
+const ALL_SETUP_STEPS = SETUP_STEPS.concat(CAFE_ONLY_STEPS, WINERY_ONLY_STEPS, BREWERY_ONLY_STEPS, TOUR_ONLY_STEPS, INDOOR_ONLY_STEPS, STAY_ONLY_STEPS, SHOP_ONLY_STEPS);
 // All six of a café's Part 2 tiles show (no folded "A few more").
 SETUP_TOP2.cafe = CAFE_SETUP_PART2.slice();
 SETUP_TOP2.winery = WINERY_SETUP_PART2.slice();
@@ -69219,6 +69304,7 @@ SETUP_TOP2.distillery = BREWERY_SETUP_PART2.slice();
 SETUP_TOP2.cocktail = COCKTAIL_SETUP_PART2.slice();
 SETUP_TOP2.tour = TOUR_SETUP_PART2.slice();
 SETUP_TOP2.stay = STAY_SETUP_PART2.slice();
+SETUP_TOP2.shop = SHOP_SETUP_PART2.slice();
 // Sport test 1: a golf course's optional Happy hour tile shows with the others, never folded under "A few more" alone.
 SETUP_TOP2.indoor = INDOOR_SETUP_PART2.concat(['happy']);
 // Sport test 1 (2026-11-20): the optional tiles of a sport or golf place: the indoor six, with Happy hour after Groups for
@@ -69228,7 +69314,7 @@ function sportPart2For(type, venueId) {
   if (!withHappy) return INDOOR_SETUP_PART2.slice();
   const out = INDOOR_SETUP_PART2.slice(); out.splice(out.indexOf('groups') + 1, 0, 'happy'); return out;
 }
-function setupParts(type) { return type === 'stay' ? { part1: STAY_SETUP_PART1, part2: STAY_SETUP_PART2 } : type === 'tour' ? { part1: TOUR_SETUP_PART1, part2: TOUR_SETUP_PART2 } : kindSetupType(type) ? { part1: INDOOR_SETUP_PART1, part2: INDOOR_SETUP_PART2 } : type === 'cocktail' ? { part1: COCKTAIL_SETUP_PART1, part2: COCKTAIL_SETUP_PART2 } : type === 'pub' ? { part1: PUB_SETUP_PART1, part2: PUB_SETUP_PART2 } : type === 'cafe' ? { part1: CAFE_SETUP_PART1, part2: CAFE_SETUP_PART2 } : type === 'winery' ? { part1: WINERY_SETUP_PART1, part2: WINERY_SETUP_PART2 } : brewSetupType(type) ? { part1: BREWERY_SETUP_PART1, part2: BREWERY_SETUP_PART2 } : { part1: SETUP_PART1, part2: SETUP_PART2 }; }
+function setupParts(type) { return type === 'shop' ? { part1: SHOP_SETUP_PART1, part2: SHOP_SETUP_PART2 } : type === 'stay' ? { part1: STAY_SETUP_PART1, part2: STAY_SETUP_PART2 } : type === 'tour' ? { part1: TOUR_SETUP_PART1, part2: TOUR_SETUP_PART2 } : kindSetupType(type) ? { part1: INDOOR_SETUP_PART1, part2: INDOOR_SETUP_PART2 } : type === 'cocktail' ? { part1: COCKTAIL_SETUP_PART1, part2: COCKTAIL_SETUP_PART2 } : type === 'pub' ? { part1: PUB_SETUP_PART1, part2: PUB_SETUP_PART2 } : type === 'cafe' ? { part1: CAFE_SETUP_PART1, part2: CAFE_SETUP_PART2 } : type === 'winery' ? { part1: WINERY_SETUP_PART1, part2: WINERY_SETUP_PART2 } : brewSetupType(type) ? { part1: BREWERY_SETUP_PART1, part2: BREWERY_SETUP_PART2 } : { part1: SETUP_PART1, part2: SETUP_PART2 }; }
 // Breweries: "Your menu" is a step only for one with its own kitchen (Decided 5). Without a venue id (what a stored
 // progress may record), every step.
 function breweryMenuStepApplies(venueId) { return venueBreweryInfo(venueId).food === 'kitchen'; }
@@ -69246,6 +69332,7 @@ function cafeCoffeeStepApplies(venueId) {
 }
 function setupStepsFor(type, venueId) {
   if (type === 'stay') return STAY_SETUP_PART1.concat(STAY_SETUP_PART2);
+  if (type === 'shop') return SHOP_SETUP_PART1.concat(SHOP_SETUP_PART2);
   if (type === 'winery') return WINERY_SETUP_PART1.concat(WINERY_SETUP_PART2);
   if (type === 'tour') return TOUR_SETUP_PART1.concat(TOUR_SETUP_PART2);
   // Sport test 1: a golf course or simulator (or a range with a bar) has the optional Happy hour tile too (without a
@@ -69499,7 +69586,7 @@ async function handleOwnerSetupProgress(req, res, method, found) {
     const p0 = setupProgress(found.venue.id); p0.done_for_now = true; writeSetupProgress(found.venue.id, p0);
     return send(200, { ok: true, progress: { done: p0.done }, waiting: setupWaitingSteps(found.venue), score: setupScore(found), ...setupStaleOut(found.venue) });
   }
-  const typeSteps = found.venue.type === 'stay' ? setupStepsFor('stay') : SETUP_COMBO_TYPES.has(found.venue.type) ? setupStepsFor(found.venue.type).concat(CAFE_SUB_STEPS) : SETUP_STEPS;
+  const typeSteps = found.venue.type === 'stay' || found.venue.type === 'shop' ? setupStepsFor(found.venue.type) : SETUP_COMBO_TYPES.has(found.venue.type) ? setupStepsFor(found.venue.type).concat(CAFE_SUB_STEPS) : SETUP_STEPS;
   if (!body || !typeSteps.includes(body.step) || !SETUP_STATUSES.includes(body.status)) return send(400, { ok: false, error: 'Please try again.' });
   if (body.status === 'unsure' && !SETUP_UNSURE_STEPS.includes(body.step)) return send(400, { ok: false, error: 'Please try again.' });
   let progress = saveSetupProgress(found.venue.id, body.step, body.status);
@@ -69607,7 +69694,9 @@ function renderOwnerSetupPage(found, opts) {
   const indoor = venue.type === 'indoor' || sport;
   // Places to stay (2026-11-29): the same engine with stay words and the five stay screens (owner-setup-text.js .stay).
   const stay = venue.type === 'stay';
-  const over = stay ? 'stay' : pub ? 'pub' : cafe ? 'cafe' : winery ? 'winery' : brewery ? 'brewery' : tour ? 'tour' : venue.type === 'outdoor' && sportSetupType(venue) ? 'outdoor' : sport ? 'sport' : indoor ? 'indoor' : '';
+  // Shops (2026-11-29): the base engine with shop words and one shop screen (owner-setup-text.js .shop).
+  const shop = venue.type === 'shop';
+  const over = shop ? 'shop' : stay ? 'stay' : pub ? 'pub' : cafe ? 'cafe' : winery ? 'winery' : brewery ? 'brewery' : tour ? 'tour' : venue.type === 'outdoor' && sportSetupType(venue) ? 'outdoor' : sport ? 'sport' : indoor ? 'indoor' : '';
   const S0 = OWNER_SETUP_STRINGS[lang];
   const t0 = over ? { ...S0, ...S0[over], labels: { ...S0.labels, ...(S0[over].labels || {}) }, offers: { ...S0.offers, ...(S0[over].offers || {}) }, noLabels: { ...S0.noLabels, ...(S0[over].noLabels || {}) }, kinds: { ...S0.kinds, ...(S0[over].kinds || {}) } } : S0;
   const CK = cocktail ? S0.pub.cocktail : null;
@@ -69660,6 +69749,7 @@ function renderOwnerSetupPage(found, opts) {
     // Tours: their answers, the price per person on the page, and one sent over $1,000 still waiting for our check.
     ...(tour ? { tour_info: snap.tour_info || {}, tour_price: snap.tour_price == null ? null : snap.tour_price, tour_price_waiting: ownerTourPriceWaiting(venue.id) } : {}),
     // Indoor places: their answers, the adult price on the page, and one sent over $300 still waiting for our check.
+    ...(shop ? { shop_facts: snap.shop_facts || {} } : {}),
     ...(stay ? { stay_facts: snap.stay_facts || {} } : {}),
     ...(indoor ? { indoor_info: snap.indoor_info || {}, indoor_price: snap.indoor_price == null ? null : snap.indoor_price, indoor_price_waiting: ownerIndoorPriceWaiting(venue.id) } : {}),
   };
@@ -69853,9 +69943,9 @@ function renderOwnerSetupPage(found, opts) {
     // Café test 1 (Whistler, 2026-11-15): research's "Free Wi-Fi" and "Free parking" pre-tick a café's tiles the same way
     // (suggestions while the screen is unsaved; saved only when she saves it).
     ...(cafe ? { visitTicks: cafeVisitTicks(venue, snap.badges) } : {}),
-    cafe, pub, winery, brewery, distillery, cocktail, tour, indoor, restaurant: venue.type === 'restaurant', combo: SETUP_COMBO_TYPES.has(venue.type) || sport, closuresTile: SETUP_CLOSURES_TILE_TYPES.has(venue.type) || sport, stay, ...(stay ? { stayKinds: placesToStay.STAY_KINDS.map((k) => ({ k: k.key, t: k[fr ? 'fr' : 'en'] })), stayKnown: stayKnownFacts(venue.id) } : {}), top2: SETUP_TOP2[stay ? 'stay' : cocktail ? 'cocktail' : pub ? 'pub' : cafe ? 'cafe' : winery ? 'winery' : brewery ? 'brewery' : tour ? 'tour' : indoor ? 'indoor' : 'restaurant'], sports: PUB_SPORTS.map((k) => ({ k, t: PUB_SPORT_LABELS[k][lang] })), tvs: PUB_TVS.map((k) => ({ k, t: PUB_TV_LABELS[k][lang] })),
+    cafe, pub, winery, brewery, distillery, cocktail, tour, indoor, restaurant: venue.type === 'restaurant', combo: SETUP_COMBO_TYPES.has(venue.type) || sport, closuresTile: SETUP_CLOSURES_TILE_TYPES.has(venue.type) || sport, stay, ...(stay ? { stayKinds: placesToStay.STAY_KINDS.map((k) => ({ k: k.key, t: k[fr ? 'fr' : 'en'] })), stayKnown: stayKnownFacts(venue.id) } : {}), shop, ...(shop ? { shopKinds: portalCompleteness.SHOP_KINDS.map((k) => ({ k, t: SHOP_KIND_LABELS[k][fr ? 1 : 0] })) } : {}), top2: SETUP_TOP2[shop ? 'shop' : stay ? 'stay' : cocktail ? 'cocktail' : pub ? 'pub' : cafe ? 'cafe' : winery ? 'winery' : brewery ? 'brewery' : tour ? 'tour' : indoor ? 'indoor' : 'restaurant'], sports: PUB_SPORTS.map((k) => ({ k, t: PUB_SPORT_LABELS[k][lang] })), tvs: PUB_TVS.map((k) => ({ k, t: PUB_TV_LABELS[k][lang] })),
     base: opts.base, back: opts.back, lang, mode: opts.mode, steps, part1: setupParts(venue.type).part1, part2: (sportSetupType(venue) ? sportPart2For(venue.type, venue.id) : setupParts(venue.type).part2).filter((k) => steps.includes(k)), progress: { done: progress.done, score }, waiting: setupWaitingSteps(venue), holidayAlt: OWNER_SETUP_STRINGS[fr ? 'en' : 'fr'].holidays, doneForNow: !!progress.done_for_now,
-    name: venue.name, typeLabel: stay ? (fr ? 'Hébergement' : 'Place to stay') : tour ? (fr ? 'Activité' : 'Tour') : venue.type === 'golf' && sport ? 'Golf' : sport ? (fr ? 'Sports et loisirs' : 'Sports & recreation') : indoor ? (fr ? 'Activité intérieure' : 'Indoor') : fr && cocktail ? 'Bar à cocktails' : fr && venue.type === 'restaurant' ? 'Restaurant' : fr && winery ? 'Vignoble' : fr && distillery ? 'Distillerie' : fr && brewery ? 'Microbrasserie' : typeLabel, regionLabel: REGION_LABELS[venue.region] || '',
+    name: venue.name, typeLabel: shop ? (fr ? 'Boutique' : 'Shop') : stay ? (fr ? 'Hébergement' : 'Place to stay') : tour ? (fr ? 'Activité' : 'Tour') : venue.type === 'golf' && sport ? 'Golf' : sport ? (fr ? 'Sports et loisirs' : 'Sports & recreation') : indoor ? (fr ? 'Activité intérieure' : 'Indoor') : fr && cocktail ? 'Bar à cocktails' : fr && venue.type === 'restaurant' ? 'Restaurant' : fr && winery ? 'Vignoble' : fr && distillery ? 'Distillerie' : fr && brewery ? 'Microbrasserie' : typeLabel, regionLabel: REGION_LABELS[venue.region] || '',
     // The kind of place in a sentence ("Are you at your pub right now?"), 2026-11-10.
     typeWord: ({ tour: fr ? 'point de rencontre' : 'meeting spot', restaurant: fr ? 'restaurant' : 'restaurant', pub: fr ? 'pub' : 'pub', cocktail: fr ? 'bar' : 'bar', cafe: fr ? 'café' : 'café', winery: fr ? 'vignoble' : 'winery', brewery: fr ? 'salle de dégustation' : 'taproom', distillery: fr ? 'salle de dégustation' : 'tasting room' })[venue.type] || (fr ? 'établissement' : 'place'),
     // Never a website the owner just asked to remove (still waiting for review) or said they don't have (pub test 5).
@@ -69976,7 +70066,7 @@ ${pageHead(`${t.title}: ${venue.name} | Okanagan Roam`, t.title, null, [], { gol
 <input type="file" id="suDoorCam" accept="image/*" capture="environment" class="su-file" tabindex="-1" aria-hidden="true"><input type="file" id="suDoorPick" accept="image/jpeg,image/*" class="su-file" tabindex="-1" aria-hidden="true">
 <script>window.SETUP_CFG = ${JSON.stringify(cfg).replace(/</g, '\\u003c')};</script>
 <script>${OWNER_SETUP_SCRIPT}</script>
-${ownerHelpWidgetHtml('setup', { signedIn: opts.mode === 'account', lang, completeness: true, editHref: opts.back, venueId: venue.id, noHappyHour: !happyHourAllowed(venue), dropHappyHour: tour || (indoor && !happyHourAllowed(venue)), ...(indoor ? { dropTopics: INDOOR_HELP_DROP_TOPICS } : {}), extraTopics: setupHereHelpTopics(venue, steps, withSetupNightsTopic(venue.type, (stay ? [statusTopic, ...STAY_HELP_TOPICS] : tour ? [statusTopic, ...TOUR_SETUP_HELP_TOPICS.map(tourYearlyBreakWords), TOUR_SETUP_SEASON_HELP_TOPIC] : indoor ? [statusTopic, ...indoorKindHelpTopics(kindSetupHelpBase(venue).map(indoorClosureWords), indoorHelpKinds(venue), indoorHelpPrice(venue), indoorHelpLow(venue), indoorHelpFree(venue), indoorHelpNoHours(venue), indoorHelpPageSay(venue)), ...sportMenuImportTopic(venue)] : cocktail ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...COCKTAIL_SETUP_HELP_TOPICS] : pub ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...PUB_SETUP_HELP_TOPICS] : cafe ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...cafeHelpTopics('setup')] : winery ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...WINERY_SETUP_HELP_TOPICS] : brewery ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...brewHelpTopics(venue.type).map(helpHereInSetup)] : [statusTopic, SETUP_SEASON_HELP_TOPIC, RESTAURANT_KITCHEN_HELP_TOPIC]).concat([SETUP_CHANGE_LATER_HELP_TOPIC, SETUP_WHO_SEES_HELP_TOPIC, tour ? TOUR_THIRD_STRETCH_HELP_TOPIC : SETUP_THIRD_STRETCH_HELP_TOPIC, SETUP_OPEN_HOLIDAYS_HELP_TOPIC], /* Tour test 15: a tour's day hours are departures, never lunch and dinner or brunch: its own 'hours' answer only. */ (tour ? [] : [SETUP_SPLIT_HOURS_HELP_TOPIC, SETUP_THIRD_TIME_HELP_TOPIC, SETUP_HOURS_HELP_TOPIC]).map((x) => (cafe ? cafeSecondTimeWords(x) : indoor ? indoorHoursHelpWords(betweenSecondTimeWords(x), venue) : pub || brewery ? betweenSecondTimeWords(x) : x)).filter(Boolean), [setupClosuresHelpTopic(venue.type), setupClosureFixHelpTopic(venue.type)].filter(Boolean), steps.includes('specials') ? [SETUP_SPECIALS_HELP_TOPIC] : [], steps.includes('music') ? setupEventTopics() : [], happyHourAllowed(venue) ? [SETUP_HAPPY_SPLIT_HELP_TOPIC] : [], steps.includes('takeout') ? [SETUP_DELIVERY_HELP_TOPIC] : []))) })}
+${ownerHelpWidgetHtml('setup', { signedIn: opts.mode === 'account', lang, completeness: true, editHref: opts.back, venueId: venue.id, noHappyHour: !happyHourAllowed(venue), dropHappyHour: tour || (indoor && !happyHourAllowed(venue)), ...(indoor ? { dropTopics: INDOOR_HELP_DROP_TOPICS } : {}), extraTopics: setupHereHelpTopics(venue, steps, withSetupNightsTopic(venue.type, (shop ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...SHOP_HELP_TOPICS] : stay ? [statusTopic, ...STAY_HELP_TOPICS] : tour ? [statusTopic, ...TOUR_SETUP_HELP_TOPICS.map(tourYearlyBreakWords), TOUR_SETUP_SEASON_HELP_TOPIC] : indoor ? [statusTopic, ...indoorKindHelpTopics(kindSetupHelpBase(venue).map(indoorClosureWords), indoorHelpKinds(venue), indoorHelpPrice(venue), indoorHelpLow(venue), indoorHelpFree(venue), indoorHelpNoHours(venue), indoorHelpPageSay(venue)), ...sportMenuImportTopic(venue)] : cocktail ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...COCKTAIL_SETUP_HELP_TOPICS] : pub ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...PUB_SETUP_HELP_TOPICS] : cafe ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...cafeHelpTopics('setup')] : winery ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...WINERY_SETUP_HELP_TOPICS] : brewery ? [statusTopic, SETUP_SEASON_HELP_TOPIC, ...brewHelpTopics(venue.type).map(helpHereInSetup)] : [statusTopic, SETUP_SEASON_HELP_TOPIC, RESTAURANT_KITCHEN_HELP_TOPIC]).concat([SETUP_CHANGE_LATER_HELP_TOPIC, SETUP_WHO_SEES_HELP_TOPIC, tour ? TOUR_THIRD_STRETCH_HELP_TOPIC : SETUP_THIRD_STRETCH_HELP_TOPIC, SETUP_OPEN_HOLIDAYS_HELP_TOPIC], /* Tour test 15: a tour's day hours are departures, never lunch and dinner or brunch: its own 'hours' answer only. */ (tour ? [] : [SETUP_SPLIT_HOURS_HELP_TOPIC, SETUP_THIRD_TIME_HELP_TOPIC, SETUP_HOURS_HELP_TOPIC]).map((x) => (cafe ? cafeSecondTimeWords(x) : indoor ? indoorHoursHelpWords(betweenSecondTimeWords(x), venue) : pub || brewery ? betweenSecondTimeWords(x) : x)).filter(Boolean), [setupClosuresHelpTopic(venue.type), setupClosureFixHelpTopic(venue.type)].filter(Boolean), steps.includes('specials') ? [SETUP_SPECIALS_HELP_TOPIC] : [], steps.includes('music') ? setupEventTopics() : [], happyHourAllowed(venue) ? [SETUP_HAPPY_SPLIT_HELP_TOPIC] : [], steps.includes('takeout') ? [SETUP_DELIVERY_HELP_TOPIC] : []))) })}
 <script>/* Pub test 8 (2026-11-10): the "?" Help button lives in the Back row, so it never sits over the heading (with big text the header wraps and a fixed spot met the title). */(function(){var b=document.getElementById('ohbBtn'),t=document.querySelector('.su-top');if(b&&t){t.appendChild(b);document.body.classList.add('su-help-inrow');}})();</script>
 </body>
 </html>`;
@@ -70195,6 +70285,14 @@ const SETUP_WHO_SEES_HELP_TOPIC = { id: 'setup-who-sees', pages: ['setup', 'edit
 // two constants (its area code; heli-skiing as the winter-only trip), not the topics.
 const HELP_PHONE_EXAMPLE = '250-555-0123';
 const TOUR_HELP_SEASONAL_TRIP = { en: 'Snowshoe tours (December to March): from $95', fr: 'Sorties en raquettes (de décembre à mars) : à partir de 95 $' };
+// Shops (2026-11-29, the shop portal): the Help answer only a shop's pages get.
+const SHOP_HELP_TOPICS = [
+  { id: 'shop-kind', over: ['features', 'badges', 'cuisine'], q: 'How do I change what we sell, or say we rent gear?', qFr: 'Comment changer ce que nous vendons, ou dire que nous louons de l’équipement?', pages: ['setup', 'edit'],
+    keys: ['what we sell', 'what you sell', 'we sell', 'sell', 'rent', 'rentals', 'rental', 'we rent', 'rent gear', 'repairs', 'repair', 'tune up', 'tune-ups', 'bike repair', 'ski tuning', 'kind of shop', 'category', 'outfitter'],
+    keysFr: ['ce que nous vendons', 'nous vendons', 'vendons', 'location', 'louer', 'nous louons', 'reparations', 'reparation', 'mise au point', 'genre de boutique', 'categorie'],
+    a: '<p>Open <strong>Set up your page</strong>, tap <strong>Change an answer</strong>, then <strong>What you sell</strong>. Pick up to 3 kinds, and tap Yes or No for <strong>rentals</strong> and <strong>repairs</strong>, then <strong>Save</strong>. Your page shows it straight away.</p><p>Details like what you rent and what it costs go in <strong>Your story</strong>, in your own words.</p>',
+    aFr: '<p>Ouvrez <strong>Configurez votre page</strong>, touchez <strong>Changer une réponse</strong>, puis <strong>Ce que vous vendez</strong>. Choisissez jusqu’à 3 genres, touchez Oui ou Non pour la <strong>location</strong> et les <strong>réparations</strong>, puis <strong>Enregistrer</strong>. Votre page l’affiche tout de suite.</p><p>Les détails, comme ce que vous louez et à quel prix, vont dans <strong>Votre histoire</strong>, dans vos mots.</p>' },
+];
 // Places to stay (2026-11-29, the stay portal): the Help answers only a stay's pages get (its setup and edit page).
 const STAY_HELP_TOPICS = [
   { id: 'stay-details', over: ['features', 'badges'], q: 'How do I change my check-in time, pets or pool?', qFr: 'Comment changer mon heure d’arrivée, les animaux ou la piscine?', pages: ['setup', 'edit'],
@@ -77890,6 +77988,17 @@ function applyOwnerFieldsInner(venue, values, chosen, meta, reviewer, now = new 
         applied.push(field);
         continue;
       }
+      // Shop answers (2026-11-29): the stored answers become exactly these (an Undo writes the old ones back). The card's
+      // kind line (venues.cuisine) follows: what they sell, then Rentals and Repairs.
+      if (field === 'shop_facts') {
+        const beforeFacts = shopFactsAnswers(venue.id);
+        const w = writeShopFacts(venue.id, value && typeof value === 'object' ? value : {});
+        const afterFacts = shopFactsAnswers(venue.id);
+        if (JSON.stringify(beforeFacts) !== JSON.stringify(afterFacts)) log.run(venue.id, 'shop_facts', Object.keys(beforeFacts).length ? JSON.stringify(beforeFacts) : null, Object.keys(afterFacts).length ? JSON.stringify(afterFacts) : null, meta.reason, meta.batch_id, reviewer);
+        if (w.cuisine !== undefined) venue.cuisine = w.cuisine;
+        applied.push(field);
+        continue;
+      }
       // Stay answers (2026-11-29): the owner's answers become exactly these (an Undo writes the old ones back; a part no
       // longer the owner's goes back to what research had). Kept in stay_info; the kind writes venues.cuisine.
       if (field === 'stay_facts') {
@@ -78249,7 +78358,7 @@ function applyOwnerFieldsInner(venue, values, chosen, meta, reviewer, now = new 
 // A signed-in owner's own facts go live at once; a new name, address, website or link still waits for review (they
 // change what the listing IS, and are the fields a wrong person would most want to change). An edit link alone stays
 // fully reviewed: a link can be forwarded or found in an old email, while a login is one person with a password.
-const OWNER_INSTANT_FIELDS = new Set(['stay_facts', 'hours', 'open_months', 'phone', 'description', 'badges', 'happy_hour', 'price_range', 'hours_seasons', 'hours_holidays', 'closures', 'happy_hour_deals', 'specials', 'weekly_nights', 'pub_info', 'cafe_info', 'winery_info', 'tasting_fee', 'brewery_info', 'flight_fee', 'cocktail_price', 'tour_info', 'tour_price', 'indoor_info', 'indoor_price']);
+const OWNER_INSTANT_FIELDS = new Set(['stay_facts', 'shop_facts', 'hours', 'open_months', 'phone', 'description', 'badges', 'happy_hour', 'price_range', 'hours_seasons', 'hours_holidays', 'closures', 'happy_hour_deals', 'specials', 'weekly_nights', 'pub_info', 'cafe_info', 'winery_info', 'tasting_fee', 'brewery_info', 'flight_fee', 'cocktail_price', 'tour_info', 'tour_price', 'indoor_info', 'indoor_price']);
 // Also live straight away from the edit link alone (2026-11-08): one whole-dollar number that carries no link, name or
 // address, so a forwarded link can't do harm with it; it is logged, shown in "Your updates" and has Undo.
 // "We don't have one" answers (2026-11-08) too: they carry no link or text and show nowhere public.
@@ -78266,7 +78375,7 @@ const OWNER_INSTANT_FIELDS = new Set(['stay_facts', 'hours', 'open_months', 'pho
 // Their two links ('cafe_links') still wait for our check.
 // Wineries (2026-11-12): their answers, and the tasting fee from $0 to $75 (Decided 1: it is already public on most cards,
 // like the phone). A higher fee waits for our check (ownerFieldInstantValue).
-const OWNER_LINK_INSTANT_FIELDS = new Set(['stay_facts', 'avg_spend', 'not_offered', 'cuisine', 'cuisines', 'place_type', 'hours_checked', 'visit_rows', 'instagram_url', 'facebook_url', 'tiktok_url', 'pub_info', 'cafe_info', 'winery_info', 'tasting_fee', 'brewery_info', 'flight_fee', 'cocktail_price', 'tour_info', 'tour_price', 'indoor_info', 'indoor_price']);
+const OWNER_LINK_INSTANT_FIELDS = new Set(['stay_facts', 'shop_facts', 'avg_spend', 'not_offered', 'cuisine', 'cuisines', 'place_type', 'hours_checked', 'visit_rows', 'instagram_url', 'facebook_url', 'tiktok_url', 'pub_info', 'cafe_info', 'winery_info', 'tasting_fee', 'brewery_info', 'flight_fee', 'cocktail_price', 'tour_info', 'tour_price', 'indoor_info', 'indoor_price']);
 // A field whose value decides whether it may go live: a tasting fee over TASTING_FEE_LIVE_MAX always waits for our check,
 // and a brewery's flight price over FLIGHT_FEE_LIVE_MAX (Decided 1, 2026-11-12).
 function ownerFieldInstantValue(field, value) { return !(field === 'tour_price' && typeof value === 'number' && value > TOUR_PRICE_LIVE_MAX) && !(field === 'indoor_price' && typeof value === 'number' && value > INDOOR_PRICE_LIVE_MAX) && !(field === 'cocktail_price' && typeof value === 'number' && value > COCKTAIL_PRICE_LIVE_MAX) && !(field === 'tasting_fee' && typeof value === 'number' && value > TASTING_FEE_LIVE_MAX) && !(field === 'flight_fee' && typeof value === 'number' && value > FLIGHT_FEE_LIVE_MAX); }
@@ -78278,7 +78387,7 @@ function ownerFieldInstantValue(field, value) { return !(field === 'tour_price' 
 // Phone (pub test 3, 2026-11-10) too: the old number stayed on the public "Call" button until someone reviewed the change.
 // Only a real North American number passes from the setup (ownerNanpPhone), and like every instant save it is logged with
 // the number it replaced, in "Your updates", with Undo.
-const OWNER_SETUP_LINK_INSTANT_FIELDS = new Set(['stay_facts', 'hours', 'open_months', 'hours_seasons', 'hours_holidays', 'closures', 'badges', 'happy_hour', 'happy_hour_deals', 'specials', 'weekly_nights', 'pub_info', 'cafe_info', 'winery_info', 'brewery_info', 'tour_info', 'indoor_info', 'phone']);
+const OWNER_SETUP_LINK_INSTANT_FIELDS = new Set(['stay_facts', 'shop_facts', 'hours', 'open_months', 'hours_seasons', 'hours_holidays', 'closures', 'badges', 'happy_hour', 'happy_hour_deals', 'specials', 'weekly_nights', 'pub_info', 'cafe_info', 'winery_info', 'brewery_info', 'tour_info', 'indoor_info', 'phone']);
 // More instant saves than this for one listing in a day, and the rest wait for review (a stolen login can't churn it).
 const OWNER_INSTANT_DAILY_LIMIT = 30;
 function ownerInstantCountToday(venueId) {
@@ -78300,7 +78409,7 @@ function ownerFieldEquals(field, a, b) {
   // Winery test 1 (2026-11-12): the winery answers are stored in WINERY_INFO_PARTS order, the request in the order the
   // owner's saves merged them ("year" before "food"): compared with sorted keys, so an Undo of a winery answer works.
   if (field === 'winery_info') { const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((kk) => [kk, v[kk]])) : v)); return canon(a || {}) === canon(b || {}); }
-  if (field === 'pub_info' || field === 'cafe_info' || field === 'cafe_links' || field === 'brewery_info' || field === 'tour_info' || field === 'indoor_info' || field === 'stay_facts') return JSON.stringify(a || {}) === JSON.stringify(b || {});
+  if (field === 'pub_info' || field === 'cafe_info' || field === 'cafe_links' || field === 'brewery_info' || field === 'tour_info' || field === 'indoor_info' || field === 'stay_facts' || field === 'shop_facts') return JSON.stringify(a || {}) === JSON.stringify(b || {});
   return String(a == null ? '' : a) === String(b == null ? '' : b);
 }
 // Undo one instant change from /admin/review: puts back the old value of every field that still shows what the
@@ -79429,7 +79538,7 @@ const OWNER_BADGE_LABELS_FR = { dog_friendly: 'Accepte les chiens', vegan: 'Vég
 const OWNER_FIELD_LABELS_FR = { hours: 'Heures', phone: 'Téléphone', website: 'Site Web', description: 'Description', description_fr: 'Description en français', badges: 'Caractéristiques', happy_hour: '5 à 7',
   name: 'Nom de l’entreprise', address: 'Adresse', menu_url: 'Lien du menu', booking_url: 'Lien de réservation', instagram_url: 'Instagram', facebook_url: 'Facebook', tiktok_url: 'TikTok', open_months: 'Saison',
   price_range: 'Gamme de prix', hours_seasons: 'Heures saisonnières', hours_holidays: 'Ouvert les jours fériés', closures: 'Fermetures spéciales', happy_hour_deals: 'Spéciaux du 5 à 7', specials: 'Spéciaux de la semaine', weekly_nights: 'Soirées de la semaine', avg_spend: 'Dépense moyenne par personne', not_offered: 'Ce que vous n’offrez pas', cuisine: 'Cuisine', hours_checked: 'Heures confirmées', visit_rows: 'Planifier la visite',
-  pub_info: 'Cuisine, âge des clients et sports', stay_facts: 'Détails de votre hébergement', page_checked: 'Page confirmée comme toujours exacte', cafe_info: 'Réponses sur votre café', cafe_links: 'Liens pour commander', winery_info: 'Réponses sur votre vignoble', tasting_fee: 'Prix de la dégustation', brewery_info: 'Réponses sur votre salle', flight_fee: 'Prix de la palette de dégustation', cocktail_price: 'Prix d’un cocktail', tour_info: 'Réponses sur vos activités', tour_price: 'Prix par personne', indoor_info: 'Vos réponses', indoor_price: 'Prix adulte' };
+  pub_info: 'Cuisine, âge des clients et sports', stay_facts: 'Détails de votre hébergement', shop_facts: 'Ce que vous vendez, location et réparations', page_checked: 'Page confirmée comme toujours exacte', cafe_info: 'Réponses sur votre café', cafe_links: 'Liens pour commander', winery_info: 'Réponses sur votre vignoble', tasting_fee: 'Prix de la dégustation', brewery_info: 'Réponses sur votre salle', flight_fee: 'Prix de la palette de dégustation', cocktail_price: 'Prix d’un cocktail', tour_info: 'Réponses sur vos activités', tour_price: 'Prix par personne', indoor_info: 'Vos réponses', indoor_price: 'Prix adulte' };
 // "We don't have one" answers in the owner's words, for "Your updates" (restaurants).
 const OWNER_NONE_WORDS = { website: ['a website', 'de site Web'], dietary: ['vegan, vegetarian or gluten-free options', 'd’options véganes, végétariennes ou sans gluten'], happy_hour: ['a happy hour', 'de 5 à 7'],
   specials: ['weekly specials', 'de spéciaux de la semaine'], entertainment: ['music or events', 'de musique ni d’événements'], pyv_reservations: ['reservations', 'de réservations'],
@@ -80130,7 +80239,7 @@ function ownerMainPhotoPositionHtml(venue, signedIn, lang = 'en') {
 // Indoor places (2026-11-19, the indoor easy setup; INDOOR_SETUP_ON).
 // A listing with a price list (Your prices): its type has one, or it is a campground running the outdoor setup.
 function menuListing(v) { return !!v && (!!portalFields(v.type).menu || (v.type === 'outdoor' && sportSetupType(v))); }
-const COMPLETENESS_TYPES = new Set(['restaurant', 'pub', 'cafe', 'winery', 'brewery', 'distillery', 'cocktail', 'tour', ...(INDOOR_SETUP_ON ? ['indoor'] : []), ...(SPORT_SETUP_ON ? SPORT_SETUP_TYPES : []), ...(STAY_SETUP_ON ? ['stay'] : [])]);
+const COMPLETENESS_TYPES = new Set(['restaurant', 'pub', 'cafe', 'winery', 'brewery', 'distillery', 'cocktail', 'tour', ...(INDOOR_SETUP_ON ? ['indoor'] : []), ...(SPORT_SETUP_ON ? SPORT_SETUP_TYPES : []), ...(STAY_SETUP_ON ? ['stay'] : []), ...(SHOP_SETUP_ON ? ['shop'] : [])]);
 // A listing with the % checklist and setup: its type has one, and an outdoor listing only when it runs the setup.
 function completenessListing(v) { return !!v && COMPLETENESS_TYPES.has(v.type) && (v.type !== 'outdoor' || sportSetupType(v)); }
 // The menu page's "Just add a link to your menu" (final fresh-eyes 2026-11-09): the same types as the completeness bar.
@@ -80416,6 +80525,8 @@ function gatherCompletenessInput(venue, live, happyHourTimes) {
     ...(venue.type === 'tour' ? { openMonths: venueLinks(venue.id).open_months || '', hasSeasons: ((venueHoursExtras(venue.id) || {}).seasons || []).length > 0,
       tourInfo: live.tour_info || tourInfoAnswers(venue.id), tourPrice: 'tour_price' in live ? live.tour_price : tourPriceValue(venue.id),
       offerAnswered: (() => { try { return ['live', 'day'].includes(setupProgress(venue.id).done.offer); } catch (e) { return false; } })() } : {}),
+    // Shops (2026-11-29): the owner's own shop answers.
+    ...(venue.type === 'shop' ? { shopFacts: live.shop_facts || shopFactsAnswers(venue.id) } : {}),
     // Places to stay (2026-11-29): the owner's own stay answers.
     ...(venue.type === 'stay' ? { stayFacts: live.stay_facts || stayOwnerFacts(venue.id) } : {}),
     // Indoor places (2026-11-19): the same, with their indoor answers and adult price.
@@ -81757,14 +81868,14 @@ ${renderGolfHeaderHtml()}
           ${venue.type === 'winery' ? '' : tile('events', '&#128197;', L('Add an event', 'Ajouter un événement'), venue.type === 'tour' ? L('Special trips, classes and more', 'Sorties spéciales, ateliers et plus') : sportSetupType(venue) ? (() => { /* Sport test 6: the main kind's own events ("Family skates, hockey games, special skates") */ const ev = indoorKindsModule.SPORT.EVENTS[sportMainKind(venue)]; return ev ? L(`${ev[0]} and more`, `${ev[1]} et plus`) : venue.type === 'outdoor' ? L('Special days, guided walks and more', 'Journées spéciales, visites guidées et plus') : L('Tournaments, clinics, leagues and more', 'Tournois, cliniques, ligues et plus'); })() : venue.type === 'indoor' ? L('Shows, classes, demos and more', 'Spectacles, cours, démonstrations et plus') : L('Music, tastings, markets and more', 'Musique, dégustations, marchés et plus'))}
           ${tile('contact', '&#9742;', L('Phone, website or description', 'Téléphone, site Web ou description'), L('Your contact details and your story', 'Vos coordonnées et votre présentation'))}
           ${showHappyHour && !happyTileOff && venue.type !== 'winery' ? tile('happy', venue.type === 'cocktail' ? '&#127864;' : fr ? '&#127865;' : venue.type === 'distillery' ? '&#127864;' : '&#127867;', L('Happy hour', '5 à 7'), L('Your times and what’s on special', 'Vos heures et vos spéciaux')) : ''}
-          ${/* Indoor test 11 (2026-11-19; Kim's science centre was offered "patio, price range"): an indoor place's own words. */ ''}${venue.type === 'stay' ? '' : kindSetupType(venue) ? tile('more', '&#11088;', L('Features', 'Caractéristiques'), L('Kids, access, parking, groups…', 'Enfants, accès, stationnement, groupes…')) : venue.type === 'tour' ? tile('more', '&#11088;', L('Features', 'Caractéristiques'), L('Dogs, parking, access, price range…', 'Chiens, stationnement, accès, gamme de prix…')) : tile('more', '&#11088;', L('Features and deals', 'Caractéristiques et spéciaux'), L('Dog friendly, patio, price range…', 'Chiens admis, terrasse, gamme de prix…'))}
+          ${/* Indoor test 11 (2026-11-19; Kim's science centre was offered "patio, price range"): an indoor place's own words. */ ''}${venue.type === 'stay' ? '' : venue.type === 'shop' && SHOP_SETUP_ON ? tile('more', '&#11088;', L('Features', 'Caractéristiques'), L('Dog friendly, accessible, parking…', 'Chiens acceptés, accessible, stationnement…')) : kindSetupType(venue) ? tile('more', '&#11088;', L('Features', 'Caractéristiques'), L('Kids, access, parking, groups…', 'Enfants, accès, stationnement, groupes…')) : venue.type === 'tour' ? tile('more', '&#11088;', L('Features', 'Caractéristiques'), L('Dogs, parking, access, price range…', 'Chiens, stationnement, accès, gamme de prix…')) : tile('more', '&#11088;', L('Features and deals', 'Caractéristiques et spéciaux'), L('Dog friendly, patio, price range…', 'Chiens admis, terrasse, gamme de prix…'))}
         </div>
         ${/* Distillery test 3 (2026-11-13): the weekly tours/nights editor (how often, every other week) is one tap from the list. */ ''}
         ${showNights && venue.type !== 'winery' ? `<p class="op-all-link op-nights-link"><a href="#tours-events">${venue.type === 'distillery' ? L('Tours &amp; events: days and how often', 'Visites et événements : jours et fréquence') : venue.type === 'cocktail' ? L('Events: days and how often', 'Événements : jours et fréquence') : venue.type === 'cafe' || venue.type === 'brewery' || venue.type === 'restaurant' ? L('Weekly events: days and how often', 'Événements de la semaine : jours et fréquence') : L('Weekly nights: days and how often', 'Soirées de la semaine : jours et fréquence')}</a></p>${pendingOftenHtml}` : ''}
         <p class="op-all-link"><button type="button" class="op-linkbtn" data-pick="all">${L('Show me the full page instead', 'Afficher plutôt la page complète')}</button></p>
       </section>
       <div class="op-taskbar" id="opTaskBar" data-task="hours photos arrival video events contact happy more" hidden><button type="button" class="op-back" data-pick="">&larr; ${L('Back to the list', 'Retour à la liste')}</button></div>
-      <aside class="op-helpme" id="opHelpMe" data-task="home hours photos arrival video events contact happy more" hidden><strong>${L('Would you rather have us do it?', 'Vous préférez que nous le fassions?')}</strong> ${venue.type === 'stay' ? L('That&rsquo;s no problem. Email us what you&rsquo;d like changed. Just a few words is plenty.', 'Aucun problème. Écrivez-nous ce que vous voulez changer. Quelques mots suffisent.') : isPriceList(venue) ? L('That&rsquo;s no problem. Email us what you&rsquo;d like changed. A photo of your price list, or just a few words, is plenty.', 'Aucun problème. Écrivez-nous ce que vous voulez changer. Une photo de votre liste de prix, ou simplement quelques mots, suffit.') : L('That&rsquo;s no problem. Email us what you&rsquo;d like changed. A photo of your menu, or just a few words, is plenty.', 'Aucun problème. Écrivez-nous ce que vous voulez changer. Une photo de votre menu, ou simplement quelques mots, suffit.')} <a href="${mailHref}">info@okanaganroam.com</a></aside>`;
+      <aside class="op-helpme" id="opHelpMe" data-task="home hours photos arrival video events contact happy more" hidden><strong>${L('Would you rather have us do it?', 'Vous préférez que nous le fassions?')}</strong> ${venue.type === 'stay' || venue.type === 'shop' ? L('That&rsquo;s no problem. Email us what you&rsquo;d like changed. Just a few words is plenty.', 'Aucun problème. Écrivez-nous ce que vous voulez changer. Quelques mots suffisent.') : isPriceList(venue) ? L('That&rsquo;s no problem. Email us what you&rsquo;d like changed. A photo of your price list, or just a few words, is plenty.', 'Aucun problème. Écrivez-nous ce que vous voulez changer. Une photo de votre liste de prix, ou simplement quelques mots, suffit.') : L('That&rsquo;s no problem. Email us what you&rsquo;d like changed. A photo of your menu, or just a few words, is plenty.', 'Aucun problème. Écrivez-nous ce que vous voulez changer. Une photo de votre menu, ou simplement quelques mots, suffit.')} <a href="${mailHref}">info@okanaganroam.com</a></aside>`;
       })()}
       <div data-task="all">
       ${instantOn && completeOn
@@ -83045,7 +83156,7 @@ ${completeOn ? `    var cuEl = document.getElementById('opCuisine');
   });
 })();
 </script>
-${ownerHelpWidgetHtml('edit', { signedIn: !token, lang, avgSpend: avgSpendOn, completeness: completeOn, venueId: completeOn ? venue.id : null, noHappyHour: !happyHourAllowed(venue), dropHappyHour: venue.type === 'tour' || (kindSetupType(venue) && !happyHourAllowed(venue)), ...(kindSetupType(venue) ? { extraTopics: indoorKindHelpTopics(kindSetupHelpBase(venue).filter((x) => x.pages.includes('edit')).map(indoorClosureWords), indoorHelpKinds(venue), indoorHelpPrice(venue), indoorHelpLow(venue), indoorHelpFree(venue), indoorHelpNoHours(venue), indoorHelpPageSay(venue)).concat(sportMenuImportTopic(venue), /* Sport test 6: "can my supervisor get an email" on the edit page too. Sport fix round 16 (sport test 17: "If I make a mistake can I go back and fix it later?" on her owner home got Ask us): and how to change an answer later. */ sportSetupType(venue) ? [SETUP_WHO_SEES_HELP_TOPIC, { ...SETUP_CHANGE_LATER_HELP_TOPIC, pages: ['setup', 'edit'], keys: ['fix it later', 'fix something later', 'change it later', 'made a mistake', 'i made a mistake', 'make a mistake', 'fix a mistake', 'fix mistakes', 'what if i make a mistake', 'a mistake', 'mistake', 'mistakes', 'change an answer', 'change my answer'], keysFr: ['si je fais une erreur', 'faire une erreur', 'j ai fait une erreur', 'fait une erreur', 'une erreur', 'erreur', 'erreurs', 'corriger plus tard', 'modifier une reponse', 'changer une reponse'], allOf: undefined, allOf2: undefined }] : []), dropTopics: INDOOR_HELP_DROP_TOPICS } : venue.type === 'cocktail' ? { extraTopics: COCKTAIL_SETUP_HELP_TOPICS.filter((x) => x.pages.includes('edit')) } : venue.type === 'stay' ? { extraTopics: STAY_HELP_TOPICS } : venue.type === 'cafe' ? { extraTopics: cafeHelpTopics('edit').filter((x) => x.pages.includes('edit')) } : venue.type === 'winery' ? { extraTopics: WINERY_SETUP_HELP_TOPICS.filter((x) => x.pages.includes('edit')) } : venue.type === 'tour' ? { extraTopics: TOUR_SETUP_HELP_TOPICS.filter((x) => x.pages.includes('edit')).map(tourYearlyBreakWords).concat([TOUR_THIRD_STRETCH_HELP_TOPIC, SETUP_OPEN_HOLIDAYS_HELP_TOPIC]) } : brewSetupType(venue.type) ? { extraTopics: brewHelpTopics(venue.type).filter((x) => x.pages.includes('edit')) } : {}) })}
+${ownerHelpWidgetHtml('edit', { signedIn: !token, lang, avgSpend: avgSpendOn, completeness: completeOn, venueId: completeOn ? venue.id : null, noHappyHour: !happyHourAllowed(venue), dropHappyHour: venue.type === 'tour' || (kindSetupType(venue) && !happyHourAllowed(venue)), ...(kindSetupType(venue) ? { extraTopics: indoorKindHelpTopics(kindSetupHelpBase(venue).filter((x) => x.pages.includes('edit')).map(indoorClosureWords), indoorHelpKinds(venue), indoorHelpPrice(venue), indoorHelpLow(venue), indoorHelpFree(venue), indoorHelpNoHours(venue), indoorHelpPageSay(venue)).concat(sportMenuImportTopic(venue), /* Sport test 6: "can my supervisor get an email" on the edit page too. Sport fix round 16 (sport test 17: "If I make a mistake can I go back and fix it later?" on her owner home got Ask us): and how to change an answer later. */ sportSetupType(venue) ? [SETUP_WHO_SEES_HELP_TOPIC, { ...SETUP_CHANGE_LATER_HELP_TOPIC, pages: ['setup', 'edit'], keys: ['fix it later', 'fix something later', 'change it later', 'made a mistake', 'i made a mistake', 'make a mistake', 'fix a mistake', 'fix mistakes', 'what if i make a mistake', 'a mistake', 'mistake', 'mistakes', 'change an answer', 'change my answer'], keysFr: ['si je fais une erreur', 'faire une erreur', 'j ai fait une erreur', 'fait une erreur', 'une erreur', 'erreur', 'erreurs', 'corriger plus tard', 'modifier une reponse', 'changer une reponse'], allOf: undefined, allOf2: undefined }] : []), dropTopics: INDOOR_HELP_DROP_TOPICS } : venue.type === 'cocktail' ? { extraTopics: COCKTAIL_SETUP_HELP_TOPICS.filter((x) => x.pages.includes('edit')) } : venue.type === 'shop' ? { extraTopics: SHOP_HELP_TOPICS } : venue.type === 'stay' ? { extraTopics: STAY_HELP_TOPICS } : venue.type === 'cafe' ? { extraTopics: cafeHelpTopics('edit').filter((x) => x.pages.includes('edit')) } : venue.type === 'winery' ? { extraTopics: WINERY_SETUP_HELP_TOPICS.filter((x) => x.pages.includes('edit')) } : venue.type === 'tour' ? { extraTopics: TOUR_SETUP_HELP_TOPICS.filter((x) => x.pages.includes('edit')).map(tourYearlyBreakWords).concat([TOUR_THIRD_STRETCH_HELP_TOPIC, SETUP_OPEN_HOLIDAYS_HELP_TOPIC]) } : brewSetupType(venue.type) ? { extraTopics: brewHelpTopics(venue.type).filter((x) => x.pages.includes('edit')) } : {}) })}
 </body>
 </html>`;
 }
@@ -88793,7 +88904,7 @@ module.exports = {
   validateOwnerChanges,
   approveOwnerChange,
   // Instant owner edits, seasonal hours and closures (2026-10-18).
-  undoOwnerInstantChange, venueListingUrl, stayOwnerFacts, stayKnownFacts, STAY_SETUP_PART1, STAY_SETUP_PART2,
+  undoOwnerInstantChange, venueListingUrl, shopFactsAnswers, shopKindLine, SHOP_SETUP_PART1, SHOP_SETUP_PART2, stayOwnerFacts, stayKnownFacts, STAY_SETUP_PART1, STAY_SETUP_PART2,
   recentInstantOwnerChanges,
   pendingOwnerChange,
   OWNER_INSTANT_FIELDS, ownerSocialLink, ownerCompletenessLiveFields,

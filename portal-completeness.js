@@ -455,7 +455,28 @@ const STAY_ITEMS = [
   R('owner_confirmed', { w: 2 }),
 ];
 if (STAY_ITEMS.reduce((a, i) => a + i.w, 0) !== 100) throw new Error('portal-completeness: stay weights must sum to 100');
-const ITEMS_BY_TYPE = { restaurant: ITEMS, pub: PUB_ITEMS, cafe: CAFE_ITEMS, winery: WINERY_ITEMS, brewery: BREWERY_ITEMS, distillery: BREWERY_ITEMS, cocktail: COCKTAIL_ITEMS, tour: TOUR_ITEMS, indoor: INDOOR_ITEMS, sport: SPORT_ITEMS, golf: SPORT_ITEMS, outdoor: OUTDOOR_ITEMS, stay: STAY_ITEMS };
+// Shops & Outfitters (2026-11-29, the shop portal): the restaurant engine's basics, hours and photos with one shop
+// screen (what you sell, rentals, repairs). No menu, spend, happy hour or door step.
+const SHOP_KINDS = ['outdoor', 'bike', 'ski', 'gift', 'book', 'clothing', 'farm', 'other'];
+const SHOP_ITEMS = [
+  R('address_pin', { w: 6, target: { setup: 'basics' } }),
+  R('phone', { w: 5, target: { setup: 'basics' }, whyEn: 'The number people call to ask if you have something in stock.', whyFr: 'Le numéro que l’on appelle pour savoir si vous avez un article en stock.' }),
+  R('website', { w: 5, target: { setup: 'basics' } }),
+  R('hours', { w: 12, target: { setup: 'hours' } }),
+  R('hours_fresh', { w: 6 }),
+  { key: 'shop_kind', group: 'shop', w: 10, fix: true, target: { setup: 'shop' }, fields: ['shop_facts'],
+    en: 'What you sell', fr: 'Ce que vous vendez', whyEn: 'Outdoor gear, bikes, skis, gifts, books, clothing, farm goods. Pick up to 3.', whyFr: 'Équipement de plein air, vélos, skis, cadeaux, livres, vêtements, produits de la ferme. Choisissez-en jusqu’à 3.', btnEn: 'Pick them', btnFr: 'Choisir', icon: '🛍️' },
+  { key: 'shop_services', group: 'shop', w: 6, fix: true, target: { setup: 'shop' }, fields: ['shop_facts'],
+    en: 'Rentals and repairs', fr: 'Location et réparations', whyEn: 'Do you rent gear? Do you do repairs? Visitors look for both.', whyFr: 'Louez-vous de l’équipement? Faites-vous des réparations? Les visiteurs cherchent les deux.', btnEn: 'Answer', btnFr: 'Répondre', icon: '🔧' },
+  R('photo_main', { w: 12, target: { setup: 'photos' }, whyEn: 'Real photos only, taken by you. Your storefront, your shelves, your best-sellers.', whyFr: 'De vraies photos seulement, prises par vous. Votre façade, vos étalages, vos meilleurs vendeurs.' }),
+  R('photo_extra', { w: 10, target: { setup: 'photos' }, whyEn: 'Your storefront, inside the shop, what you’re known for.', whyFr: 'Votre façade, l’intérieur de la boutique, ce qui fait votre réputation.' }),
+  R('description', { w: 14, target: { setup: 'story' }, whyEn: 'A few sentences about your shop, in your words.', whyFr: 'Quelques phrases sur votre boutique, dans vos mots.' }),
+  R('instagram', { w: 5, target: { setup: 'instagram' } }),
+  R('facebook', { w: 5, target: { setup: 'facebook' } }),
+  R('owner_confirmed', { w: 4 }),
+];
+if (SHOP_ITEMS.reduce((a, i) => a + i.w, 0) !== 100) throw new Error('portal-completeness: shop weights must sum to 100');
+const ITEMS_BY_TYPE = { restaurant: ITEMS, pub: PUB_ITEMS, cafe: CAFE_ITEMS, winery: WINERY_ITEMS, brewery: BREWERY_ITEMS, distillery: BREWERY_ITEMS, cocktail: COCKTAIL_ITEMS, tour: TOUR_ITEMS, indoor: INDOOR_ITEMS, sport: SPORT_ITEMS, golf: SPORT_ITEMS, outdoor: OUTDOOR_ITEMS, stay: STAY_ITEMS, shop: SHOP_ITEMS };
 const itemsFor = (type) => ITEMS_BY_TYPE[type] || ITEMS;
 // "We don't have one" (2026-11-08): the items a restaurant may genuinely not offer. Never the core of a page (address,
 // phone, hours, photos, menu, average spend, description, storefront spot): those are always worth adding.
@@ -587,6 +608,8 @@ const GROUPS = [
   { key: 'indoor', en: 'Your place', fr: 'Votre endroit' },
   // Places to stay (2026-11-29).
   { key: 'stay', en: 'Your stay details', fr: 'Détails de votre hébergement' },
+  // Shops & Outfitters (2026-11-29).
+  { key: 'shop', en: 'Your shop', fr: 'Votre boutique' },
 ];
 
 const nonBlank = (s) => typeof s === 'string' && s.trim() !== '';
@@ -702,6 +725,11 @@ function doneMap(input, today) {
         entertainment: !!i.liveMusic || Number(i.nightsCount) > 0,
         access: ['wheelchair_accessible', 'free_parking', 'rv_parking'].some((k) => feats.has(k)) || !!i.offerAnswered,
       };
+    })() : {}),
+    // Shops (2026-11-29): the owner's own answers (venue_shop_info).
+    ...(i.type === 'shop' ? (() => {
+      const f = i.shopFacts && typeof i.shopFacts === 'object' ? i.shopFacts : {};
+      return { shop_kind: Array.isArray(f.kinds) && f.kinds.some((k) => SHOP_KINDS.includes(k)), shop_services: typeof f.rentals === 'boolean' && typeof f.repairs === 'boolean' };
     })() : {}),
     // Places to stay (2026-11-29): the owner's own answers (stay_info.owner_keys); research's facts don't count until
     // the owner confirms them in the setup.
@@ -820,7 +848,7 @@ function scoreCompleteness(input, opts) {
   const unsure = new Set(((input && input.unsureKeys) || []).filter((k) => k === 'instagram' || k === 'facebook'));
   // Tour test 17 (Whistler, 2026-11-18; Sarah: Instagram set, Facebook blank, held at 97%): for tours, Instagram or Facebook
   // is done; the other one isn't asked for. Tours only (the other types keep both items as they were).
-  if (input && ['tour', 'indoor', 'sport', 'golf', 'outdoor', 'stay'].includes(input.type) && (done.instagram || done.facebook)) { unsure.add('instagram'); unsure.add('facebook'); }
+  if (input && ['tour', 'indoor', 'sport', 'golf', 'outdoor', 'stay', 'shop'].includes(input.type) && (done.instagram || done.facebook)) { unsure.add('instagram'); unsure.add('facebook'); }
   const pending = o.pending || new Set();
   const photosWaiting = Math.max(0, Number(input && input.pendingPhotos) || 0);
   const na = {};
@@ -1489,4 +1517,5 @@ const COMPLETENESS_SCRIPT = `
     });
   })();`;
 
-module.exports = { OUTDOOR_ITEMS, OUTDOOR_KINDS, SPORT_ITEMS, SPORT_KINDS, INDOOR_ITEMS, INDOOR_KINDS, INDOOR_LENGTHS, INDOOR_BOOK, INDOOR_AGES, TOUR_ITEMS, TOUR_KINDS, TOUR_LENGTHS, TOUR_BOOK, TOUR_AGES, COCKTAIL_ITEMS, BREWERY_ITEMS, BREWERY_KINDS, BREWERY_FOOD, BREWERY_TO_GO, BREWERY_YEAR, QUICK_FIELD_BY_TYPE, quickFieldFor, WINERY_ITEMS, WINERY_KINDS, WINERY_FOOD, WINERY_VISIT, WINERY_YEAR, OPTIONAL_NONE_KEYS, CAFE_ITEMS, CAFE_KINDS, CAFE_SERVES, CAFE_LAPTOPS, CAFE_SEATS, ALL_NONE_KEYS, PUB_ITEMS, itemsFor, noneKeysFor, PUB_KITCHEN_MODES, PUB_MINORS_POLICIES, PUB_GAME_KEYS, badgeState, badgeChipHtml, BADGE_LABEL, BADGE_CSS, QUICK_FIELD, GOT_TEXT, sameAddress, MENU_SAME_SITE_COPY, LATER_SHOWN, HAPPY_HOUR_BADGE_COPY, CEILING_KEYS, ITEMS, GROUPS, NONE_KEYS, NONE_MAX, SECONDS, minutesLeft, hoursLine, QUICK_SECONDS, QUICK_CAP_SECONDS, isQuick, doneMap, HOURS_FRESH_DAYS, DESCRIPTION_MIN, PHOTOS_MIN, scoreCompleteness, renderCompleteness, COMPLETENESS_CSS, COMPLETENESS_SCRIPT };
+module.exports = {
+  SHOP_KINDS, SHOP_ITEMS, OUTDOOR_ITEMS, OUTDOOR_KINDS, SPORT_ITEMS, SPORT_KINDS, INDOOR_ITEMS, INDOOR_KINDS, INDOOR_LENGTHS, INDOOR_BOOK, INDOOR_AGES, TOUR_ITEMS, TOUR_KINDS, TOUR_LENGTHS, TOUR_BOOK, TOUR_AGES, COCKTAIL_ITEMS, BREWERY_ITEMS, BREWERY_KINDS, BREWERY_FOOD, BREWERY_TO_GO, BREWERY_YEAR, QUICK_FIELD_BY_TYPE, quickFieldFor, WINERY_ITEMS, WINERY_KINDS, WINERY_FOOD, WINERY_VISIT, WINERY_YEAR, OPTIONAL_NONE_KEYS, CAFE_ITEMS, CAFE_KINDS, CAFE_SERVES, CAFE_LAPTOPS, CAFE_SEATS, ALL_NONE_KEYS, PUB_ITEMS, itemsFor, noneKeysFor, PUB_KITCHEN_MODES, PUB_MINORS_POLICIES, PUB_GAME_KEYS, badgeState, badgeChipHtml, BADGE_LABEL, BADGE_CSS, QUICK_FIELD, GOT_TEXT, sameAddress, MENU_SAME_SITE_COPY, LATER_SHOWN, HAPPY_HOUR_BADGE_COPY, CEILING_KEYS, ITEMS, GROUPS, NONE_KEYS, NONE_MAX, SECONDS, minutesLeft, hoursLine, QUICK_SECONDS, QUICK_CAP_SECONDS, isQuick, doneMap, HOURS_FRESH_DAYS, DESCRIPTION_MIN, PHOTOS_MIN, scoreCompleteness, renderCompleteness, COMPLETENESS_CSS, COMPLETENESS_SCRIPT };
