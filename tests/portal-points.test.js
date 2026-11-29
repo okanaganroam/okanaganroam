@@ -106,8 +106,8 @@ test('returning owner: points confirm on the page without an email, the menu lin
     for (let k = 1; k <= 5; k++) db.prepare("INSERT INTO owner_photos (venue_id, file, preview_key, credit, rights_confirmed_at, status, reviewed_at) VALUES (?, ?, ?, 'Owner', '2026-11-01', 'approved', ?)").run(v.id, `r${k}.jpg`, `rk${k}`, `2026-11-0${k}`);
     const page = await (await fetch(`${base}/owner/${token}`)).text();
     if (/id="opPtsOpen"/.test(page)) {
-      assert.match(page, /We’ll confirm the date here, under Your points/);
-      assert.doesNotMatch(page, /We’ll confirm the date by email/);
+      assert.match(page, /We’ll confirm the month here, under Your points/);
+      assert.doesNotMatch(page, /We’ll confirm the month by email/);
     }
     db.prepare("INSERT INTO venue_menus (venue_id, status, source, submitted_by, submitted_at, published_at) VALUES (?, 'published', 'owner', 'owner-link', datetime('now'), datetime('now'))").run(v.id);
     const page2 = await (await fetch(`${base}/owner/${token}`)).text();
