@@ -766,9 +766,10 @@ function kindHelp(t, kind, ctx) {
         const inFr = st.length ? ` Pendant votre saison, vous avez vos heures habituelles et d’autres heures ${st.map((x) => e(x.fr)).join(' et ')}.` : '';
         t = { ...t,
           a: `<p>It’s already done. Your season is saved: open ${e(ctx.season.en)}, every year. Outside those dates your page says “Closed for the season” with the day you reopen (${e(ctx.season.reopenEn)}), you never show as open now, and Build My Trip doesn’t plan you.</p>`
-            + `<p>To change the dates or your hours, open <strong>Hours</strong>, then <strong>Change them</strong>.${inEn}</p>`,
+            // Sport test 16: with no other hours saved yet, the button that adds them is named.
+            + `<p>To change the dates or your hours, open <strong>Hours</strong>, then <strong>Change them</strong>.${inEn}${st.length ? '' : ' Different hours for part of your season? After your dates, tap <strong>Save, and add different hours for part of your season</strong>.'}</p>`,
           aFr: `<p>C’est déjà fait. Votre saison est enregistrée : ouvert ${e(ctx.season.fr)}, chaque année. En dehors de ces dates, votre page indique « Fermé pour la saison » avec le jour de réouverture (${e(ctx.season.reopenFr)}), vous ne paraissez jamais ouvert en ce moment, et Planifier mon voyage ne vous propose pas.</p>`
-            + `<p>Pour changer les dates ou vos heures, ouvrez <strong>Heures</strong>, puis <strong>Les modifier</strong>.${inFr}</p>` };
+            + `<p>Pour changer les dates ou vos heures, ouvrez <strong>Heures</strong>, puis <strong>Les modifier</strong>.${inFr}${st.length ? '' : ' D’autres heures pour une partie de la saison? Après vos dates, touchez <strong>Enregistrer et ajouter d’autres heures pour une partie de la saison</strong>.'}</p>` };
       }
       return t;
     }
