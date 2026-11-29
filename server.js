@@ -37426,8 +37426,9 @@ const SHOP_KIND_LABELS = { outdoor: ['Outdoor gear', 'Équipement de plein air']
 function cleanShopFact(part, raw) {
   if (raw == null) return { value: null };
   if (part === 'kinds') {
-    if (!Array.isArray(raw) || !raw.every((k) => portalCompleteness.SHOP_KINDS.includes(k))) return { error: TOUR_INFO_ERROR };
-    const list = portalCompleteness.SHOP_KINDS.filter((k) => raw.includes(k));
+    const all = Object.keys(SHOP_KIND_LABELS);
+    if (!Array.isArray(raw) || !raw.every((k) => all.includes(k))) return { error: TOUR_INFO_ERROR };
+    const list = all.filter((k) => raw.includes(k));
     if (list.length > 3) return { error: 'Please pick up to 3.' };
     return { value: list.length ? list : null };
   }
