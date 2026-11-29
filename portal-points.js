@@ -11,7 +11,7 @@ const RULES = {
   setup: 100, // the setup essentials finished (once)
   checklistItem: 10, // each checklist item done (once each), up to CHECKLIST_CAP
   login: 20, // a login made (once)
-  checkIn: 25, // "These hours are right" (or saving hours unchanged), once every 30 days
+  checkIn: 25, // "These hours are right" (or "Everything's still right" on a page without weekly hours), once every 30 days
   streakBonus: 50, // each 3 check-ins in a row, a month apart
   change: 20, // a real change that is live or approved, 2 a month
   closureAhead: 10, // a closure added at least 7 days before it starts
@@ -36,7 +36,7 @@ const REWARD_BY_KEY = Object.fromEntries(REWARDS.map((r) => [r.key, r]));
 
 // Saves that are a tap or a list answer, not new information for visitors: no "change" points for these alone. A
 // "These hours are right" tap is its own check-in.
-const NOT_A_CHANGE_KEYS = new Set(['hours_checked', 'avg_spend', 'not_offered', 'cuisine', 'cuisines', 'place_type', 'badges_checked', 'owner_contact', 'contact_email', 'unsure']);
+const NOT_A_CHANGE_KEYS = new Set(['hours_checked', 'page_checked', 'avg_spend', 'not_offered', 'cuisine', 'cuisines', 'place_type', 'badges_checked', 'owner_contact', 'contact_email', 'unsure']);
 
 const day = (s) => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(s || '')); return m ? m[1] : null; };
 const month = (d) => String(d).slice(0, 7);
@@ -66,7 +66,7 @@ function pointsFor(input) {
   let lastCheck = null, streak = 0;
   for (const c of changes) {
     const keys = Array.isArray(c.keys) ? c.keys : [];
-    const checkIn = keys.includes('hours_checked') || (keys.includes('hours') && c.sameHours);
+    const checkIn = keys.includes('hours_checked') || keys.includes('page_checked') || (keys.includes('hours') && c.sameHours);
     if (!checkIn) continue;
     if (lastCheck && daysBetween(lastCheck, c.at) < 30) continue;
     streak = lastCheck && daysBetween(lastCheck, c.at) <= 45 ? streak + 1 : 1;
