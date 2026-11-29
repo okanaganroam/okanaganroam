@@ -137,3 +137,26 @@ test('air sports: found for paragliding, how to book with the deposit, flight ti
   // The next town over: named as the closest, under its own town.
   await run({ kind: 'airsport', in: false, text: `A day in Vernon on ${on('July', 'Saturday')} with paragliding`, says: [/the closest is Fixture Blue Sky Tandem Paragliding in Coldstream/], never: [/Nothing matching paragliding/] });
 });
+
+test('something else outdoors (paintball): asked for by its own word, with its age, weekday and season reasons; never a free walk', async () => {
+  const town = 'Kelowna';
+  await run({ kind: 'outdoorother', in: true, text: `A day in ${town} on ${on('July', 'Saturday')} with paintball`, says: [/Walk-ons welcome Saturday and Sunday/, /Groups of 8 or more book ahead/] });
+  await run({ kind: 'outdoorother', in: false, text: `A day in ${town} on ${on('July', 'Saturday')} with paintball and my 8 year old`, says: [/is for ages 10 and up/], never: [/Nothing matching/, /take a walk at Fixture Ridgeline/] });
+  await run({ kind: 'outdoorother', in: false, text: `A day in ${town} on ${on('July', 'Wednesday')} with paintball`, says: [/open Saturday and Sunday then/, /Weekdays are by group booking only/, /Nothing is booked/], never: [/Nothing matching/, /take a walk at Fixture Ridgeline/] });
+  await run({ kind: 'outdoorother', in: false, text: `A day in ${town} in January with paintball`, says: [/closed for the season/] });
+});
+
+test('paragliding: a passenger outside the owner’s weight limit is never marked as matched', async () => {
+  const p = await plan(`A day in ${TOWN.airsport} on ${on('July', 'Saturday')} with paragliding for someone who weighs 120 kg`);
+  const a = about(p, V.airsport);
+  assert.match(a.said, /A 120 kg passenger is outside it/);
+  assert.ok(!(p.requirementResults || []).some((r) => r.status === 'satisfied' && r.kind === 'venue_kind'), JSON.stringify(p.requirementResults));
+});
+
+test('public page: the owner’s own booking lines and scoped dog line, not a wider one', async () => {
+  const t = plain(await getText(`/kelowna/outdoors/${V.outdoorother.slug}`));
+  assert.match(t, /Booking Walk-ons welcome Saturday and Sunday[^.]*\. [^.]*book/);
+  assert.doesNotMatch(t, /no need to book/);
+  assert.match(t, /No dogs on the fields/);
+  assert.doesNotMatch(t, /No dogs \(service dogs welcome\)/);
+});

@@ -36,7 +36,8 @@ function placeAll(app, db, regions = {}) {
     out[F.key] = id;
   }
   for (const c of ['clearVenueCaches', 'clearHoursExtraCache', 'clearVenueIndoorInfoCache', 'clearVenueOwnerFeaturesCache']) if (app[c]) app[c]();
-  for (const key of Object.keys(out)) { if (app.indoorCardPrice) app.indoorCardPrice(out[key]); out[key] = app.getVenue(out[key]); }
+  // The Plan your visit rows are rewritten from the owner's answers, as a save would (so the test reads today's writer).
+  for (const key of Object.keys(out)) { if (app.writeIndoorVisitRows) app.writeIndoorVisitRows(out[key]); if (app.indoorCardPrice) app.indoorCardPrice(out[key]); out[key] = app.getVenue(out[key]); }
   return out;
 }
 

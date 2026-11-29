@@ -6839,6 +6839,10 @@ function idleGapWalk(input, g, fromMinutes) {
   const wheel = facts.some((v) => v.accessBoost);
   const picks = facts.filter((v) => ['outdoor', 'beach'].includes(v.type) && !used.has(v.id) && hasCoords(v) && (!regions.length || regions.includes(v.region)) && (!wheel || v.accessBoost)
     && (IDLE_WALK_RE.test(`${v.textName || ''} ${v.textDesc || ''}`) || (v.plannerKinds || []).some((k) => ['walk', 'easy_walk', 'park'].includes(k)))
+    // Codex final round (2026-11-28; "take a walk at Mock Ridgeline Paintball Park"): a place its owner set up as an
+    // attraction with its own hours and prices (paintball, a water park, a farm) is never a free walk; only a nature
+    // place or a beach is.
+    && !(v.kindOwn && Array.isArray(v.sportKinds) && v.sportKinds.length && !v.sportKinds.includes('nature'))
     && !roughAccess(v) && !dogOnlyPlace(v) && !bookedOutfitter(v) && !winterOnly(v) && !SHOULDER_CLOSED_RE.test(v.textName || normWords(v.name)) && !ctx.exclude.has(v.id)
     && !(date && seasonClosedOnTrip(v, { date })) && !advisoryUnavailable(v.advisory && v.advisory.note))
     .map((v) => ({ v, km: from ? kmBetween(from, v) : null }))

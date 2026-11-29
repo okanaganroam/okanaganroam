@@ -1396,5 +1396,170 @@
     }
    ]
   }
+ },
+ {
+  "key": "outdoorother",
+  "venue": {
+   "name": "Fixture Ridgeline Paintball Park",
+   "slug": "fixture-ridgeline-paintball-park",
+   "region": "kelowna",
+   "type": "outdoor",
+   "cuisine": null,
+   "description": "An outdoor paintball park with five wooded fields, rental gear and a covered staging area.",
+   "address": "4100 Ridgeline Rd, Kelowna",
+   "phone": "250-555-0100",
+   "website": "https://mockridgeline.example",
+   "latitude": 49.9412,
+   "longitude": -119.3712,
+   "hours": "{\"mon\":null,\"tue\":null,\"wed\":null,\"thu\":null,\"fri\":null,\"sat\":[[\"10:00\",\"17:00\"]],\"sun\":[[\"10:00\",\"17:00\"]]}",
+   "rating": 4.4,
+   "reviews": 0,
+   "dog_friendly": 0,
+   "kid_friendly": 0,
+   "free_entry": 0
+  },
+  "links": {
+   "booking_url": "https://mockridgeline.example/book",
+   "menu_url": null,
+   "open_months": "4-10"
+  },
+  "hours_extra": {},
+  "visit_info": {
+   "booking_url": null,
+   "source_url": null,
+   "rows": [
+    {
+     "label": "Season",
+     "text": "Apr 1 – Oct 31."
+    },
+    {
+     "label": "Time needed",
+     "text": "2 to 3 hours."
+    },
+    {
+     "label": "Prices",
+     "text": "From $25."
+    },
+    {
+     "label": "Booking",
+     "text": "Groups of 8 or more book ahead. Walk-ons welcome Saturday and Sunday 10 AM to 5 PM. Weekdays are by group booking only."
+    },
+    {
+     "label": "Ages",
+     "text": "Ages 10 and up."
+    },
+    {
+     "label": "Groups",
+     "text": "Groups of 8 or more book ahead. Birthday and stag parties welcome."
+    },
+    {
+     "label": "Good to know",
+     "text": "Walk-ons welcome Saturday and Sunday 10 AM to 5 PM. Weekdays are by group booking only. Ages 10 and up; under 19 needs a parent to sign the waiver. Wear long sleeves and closed shoes. No dogs on the fields."
+    }
+   ],
+   "checked_at": "2026-11-28",
+   "owner_labels": [
+    "Ages",
+    "Booking",
+    "Good to know",
+    "Groups",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_was": {
+    "Season": {
+     "text": ""
+    },
+    "Time needed": {
+     "text": ""
+    },
+    "Prices": {
+     "text": ""
+    },
+    "Booking": {
+     "text": ""
+    },
+    "Ages": {
+     "text": ""
+    }
+   },
+   "owner_fr": {
+    "Season": {
+     "en": "Apr 1 – Oct 31.",
+     "fr": "Du 1er avr. au 31 oct."
+    },
+    "Time needed": {
+     "en": "2 to 3 hours.",
+     "fr": "2 à 3 heures."
+    },
+    "Prices": {
+     "en": "From $25.",
+     "fr": "À partir de 25 $."
+    },
+    "Booking": {
+     "en": "Groups of 8 or more book ahead. Walk-ons welcome Saturday and Sunday 10 AM to 5 PM. Weekdays are by group booking only.",
+     "fr": "Sans réservation : passez nous voir."
+    },
+    "Ages": {
+     "en": "Ages 10 and up.",
+     "fr": "À partir de 10 ans."
+    }
+   },
+   "winery_labels": [
+    "Ages",
+    "Booking",
+    "Prices",
+    "Season",
+    "Time needed"
+   ]
+  },
+  "sport_info": {
+   "kinds": [
+    "outdoorother"
+   ],
+   "length": "2-3h",
+   "book": "no",
+   "age": "10",
+   "year": "seasonal",
+   "price": 25
+  },
+  "owner_features": {
+   "service_dogs": true
+  },
+  "not_offered": [
+   "dogs"
+  ],
+  "menu": {
+   "sections": [
+    {
+     "name": "Prices",
+     "note": "",
+     "items": [
+      {
+       "name": "Walk-on play, own gear",
+       "description": "",
+       "price": "25",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Rental package",
+       "description": "Marker, mask and 500 paintballs included.",
+       "price": "55",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Extra 500 paintballs",
+       "description": "",
+       "price": "20",
+       "dietary": [],
+       "check": false
+      }
+     ]
+    }
+   ]
+  }
  }
 ]

@@ -8299,7 +8299,7 @@ function buildTripPlannerFacts(preparePlannerKinds = true, onDate = null) {
       // Sport and golf (2026-11-20): the same owner answers once the owner has given any (kindOwn: the planner reads them as
       // it reads an indoor place's: the price in its kind's words, Free, the minimum age, walk-ins or book ahead).
       // Their kinds are not indoor kinds: they never decide an indoor request (sportKinds carries them).
-      ...(sportSetupType(v) && Object.keys(venueIndoorInfo(v.id)).length ? (() => { const f = indoorPlannerFacts(v.id); delete f.indoorKinds; const bw = indoorKindsModule.SPORT.BOOK_WORDS[(venueIndoorInfo(v.id).kinds || [])[0]]; const rule0 = ownerBookingRule(v.id); const walk0 = v.type === 'outdoor' && venueIndoorInfo(v.id).book === 'no' && bw && bw.lines && bw.lines.no ? [`${String(walkLineOwnGroups(v.id, bw.lines.no)[0]).replace(/[.]$/, '')} (the owner’s own answer).`] : null; /* codex outdoor round 4: the walk-up answer is on the card too */ const note = rule0 ? [`${rule0.en.replace(/[.]$/, '')} (the owner’s own answer).`] : (bw && bw.notes && bw.notes[venueIndoorInfo(v.id).book]) || walk0; return { ...f, ...(Array.isArray(venueIndoorInfo(v.id).kinds) ? { sportKinds: venueIndoorInfo(v.id).kinds.slice() } : {}), ...sportPlannerCardWords(v), ...(ownerAgePrices(v.id).length ? { agePrices: ownerAgePrices(v.id) } : {}), ...(note ? { indoorBookNote: note[0] } : {}), ...(ownerDogRule(v.id) ? { ownerDogRule: ownerDogRule(v.id) } : {}), ...(venueIndoorInfo(v.id).year === 'all' ? { sportYearAll: true } : {}), ...((() => { try { return indoorFree(v.id) && (publishedMenu(v.id) || {}).items > 0; } catch (e) { return false; } })() ? { freeEntryPaid: true } : {}), ...(sportGolfNine(v) ? { golfNine: true } : {}), kindOwn: true }; })() : {}),
+      ...(sportSetupType(v) && Object.keys(venueIndoorInfo(v.id)).length ? (() => { const f = indoorPlannerFacts(v.id); delete f.indoorKinds; const bw = indoorKindsModule.SPORT.BOOK_WORDS[(venueIndoorInfo(v.id).kinds || [])[0]]; const rule0 = ownerBookingRule(v.id); const walk0 = v.type === 'outdoor' && venueIndoorInfo(v.id).book === 'no' && bw && bw.lines && bw.lines.no ? [`${String(walkLineOwnGroups(v.id, bw.lines.no)[0]).replace(/[.]$/, '')} (the owner’s own answer).`] : null; /* codex outdoor round 4: the walk-up answer is on the card too */ const note = rule0 ? [`${rule0.en.replace(/[.]$/, '')} (the owner’s own words).`] : (bw && bw.notes && bw.notes[venueIndoorInfo(v.id).book]) || walk0; return { ...f, ...(Array.isArray(venueIndoorInfo(v.id).kinds) ? { sportKinds: venueIndoorInfo(v.id).kinds.slice() } : {}), ...sportPlannerCardWords(v), ...(ownerAgePrices(v.id).length ? { agePrices: ownerAgePrices(v.id) } : {}), ...(note ? { indoorBookNote: note[0] } : {}), ...(ownerDogRule(v.id) ? { ownerDogRule: ownerDogRule(v.id) } : {}), ...(venueIndoorInfo(v.id).year === 'all' ? { sportYearAll: true } : {}), ...((() => { try { return indoorFree(v.id) && (publishedMenu(v.id) || {}).items > 0; } catch (e) { return false; } })() ? { freeEntryPaid: true } : {}), ...(sportGolfNine(v) ? { golfNine: true } : {}), kindOwn: true }; })() : {}),
       // Sport test 3 (2026-11-20; Gord: "Mini golf April to mid-October", the range all year): the season of one part of the
       // place, read from the owner's own words (sportPartSeasons), so a mini golf request outside it leaves the place out
       // while a driving range request keeps it.
@@ -11405,7 +11405,19 @@ function tripSessionBookingCheck(plan) {
       // A weight the request gives ("for someone who weighs 120 kg") gets her own weight line, never a promise.
       if (/\b\d{2,3} ?(?:kg|kgs|kilos?|kilograms?|lbs?|pounds)\b/i.test(String(plan.query || ''))) {
         const weight = own.find((s) => /\b\d{2,3} ?(?:kg|kgs|kilos?|lbs?|pounds)\b/i.test(s) || /\bweigh/i.test(s));
-        lines.unshift(weight ? `Weight limit: “${weight}” (the owner’s own words). Check it fits before you book.` : 'This listing gives no weight limit: ask before you book.');
+        // Codex final round (2026-11-28; a 120 kg passenger beside "Passengers 30–110 kg" read "Your request matched a
+        // listing"): a weight outside the owner's own range is said plainly, and the request is not marked met.
+        const asked = /\b(\d{2,3}) ?(kg|kgs|kilos?|kilograms?|lbs?|pounds)\b/i.exec(String(plan.query || ''));
+        const kgOf = (n, u) => (/^(?:lb|pound)/i.test(u) ? n * 0.4536 : n);
+        const range = weight ? /\b(\d{2,3})\s*(?:–|-|to)\s*(\d{2,3}) ?(kg|kgs|kilos?|lbs?|pounds)\b/i.exec(weight) || /\b(?:under|up to|max(?:imum)?|less than)\s*(\d{2,3}) ?(kg|kgs|kilos?|lbs?|pounds)\b/i.exec(weight) : null;
+        const lo = range && range.length === 4 ? kgOf(Number(range[1]), range[3]) : null, hi = range ? kgOf(Number(range.length === 4 ? range[2] : range[1]), range.length === 4 ? range[3] : range[2]) : null;
+        const w = asked ? kgOf(Number(asked[1]), asked[2]) : null;
+        const outside = w != null && hi != null && (w > hi || (lo != null && w < lo));
+        if (outside) {
+          lines.unshift(`Weight limit: “${weight}” (the owner’s own words). A ${asked[1]} ${asked[2]} passenger is outside it, so ${x.v.name} can’t be counted on for them; ask the business before you book. Nothing is booked.`);
+          const reason = `${x.v.name}’s own weight limit is “${weight}”, which a ${asked[1]} ${asked[2]} passenger is outside.`;
+          plan.requirementResults = (plan.requirementResults || []).map((i) => (i && i.status === 'satisfied' && ((i.kind === 'venue_kind' && i.value !== 'feature') || (i.kind === 'venue' && i.value === x.v.id)) ? { ...i, status: 'unmet', reason } : i));
+        } else lines.unshift(weight ? `Weight limit: “${weight}” (the owner’s own words). Check it fits before you book.` : 'This listing gives no weight limit: ask before you book.');
         // The weight's own words are not things to look for ("Nothing matching “kg” was available").
         const wt = /^“?(?:weighs?|weight|kg|kgs|kilos?|kilograms?|lbs?|pounds|someone)”?$/i;
         if (Array.isArray(plan.warnings)) plan.warnings = plan.warnings.filter((w) => !/^Nothing matching “(?:weighs?|weight|kg|kgs|kilos?|kilograms?|lbs?|pounds|someone)”/i.test(String(w)));
@@ -11419,10 +11431,34 @@ function tripSessionBookingCheck(plan) {
   } catch (e) { /* the plan stands as it is */ }
   return plan;
 }
+// Codex final round (2026-11-28; "a day in Kelowna with paintball and my 8 year old" said nothing matching “paintball”
+// was available, though the town's paintball park was left out for its own age rule): a business its owner set up as
+// "something else outdoors" (or any outdoor kind with no row above) is asked for by a word of its own name the request
+// says ("paintball"). It then gets the same reasons as the kinds above: closed that weekday, the season, dogs, ages.
+const OWN_WORD_SKIP = new Set(['park', 'parks', 'centre', 'center', 'mock', 'fixture', 'outdoor', 'outdoors', 'adventure', 'adventures', 'valley', 'okanagan', 'lake', 'ridge', 'ranch', 'trail', 'trails', 'tours', 'rentals', 'company', 'club', 'place', 'island', 'north', 'south', 'east', 'west', 'upper', 'lower', 'little', 'great']);
+function tripOwnWordAsk(plan, text) {
+  try {
+    const regions = [...new Set([...(((plan.overview && plan.overview.regions) || []).map((r) => r && (r.slug || r.region)).filter(Boolean)), ...(((plan.understood && plan.understood.base) || []).map((r) => r && r.slug).filter(Boolean))])];
+    if (!regions.length) return null;
+    const towns = new Set(regions.map((r) => String(REGION_LABELS[r] || r).toLowerCase()));
+    const t = String(text || '').toLowerCase();
+    for (const v of db.prepare(`SELECT id, name FROM venues WHERE redirect_to IS NULL AND type = 'outdoor' AND region IN (${regions.map(() => '?').join(', ')})`).all(...regions)) {
+      const kind = ((venueIndoorInfo(v.id) || {}).kinds || [])[0];
+      if (!kind) continue;
+      // The name itself named is the place itself (its own requirement already covers it).
+      if (t.includes(String(v.name).toLowerCase())) continue;
+      for (const w of String(v.name).toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/)) {
+        if (w.length < 5 || OWN_WORD_SKIP.has(w) || towns.has(w) || !new RegExp(`\\b${w}s?\\b`).test(t)) continue;
+        return [new RegExp(`\\b${w}s?\\b`, 'i'), new RegExp(`\\b${w}`, 'i'), kind, w, `“${w}s?”|${w}s?|Adventure|tours & experiences`, '', true];
+      }
+    }
+  } catch (e) { /* no word of theirs */ }
+  return null;
+}
 function tripParkAskCheck(plan) {
   try {
     const text = String((plan && plan.query) || '');
-    const ask = plan && typeof plan === 'object' ? TRIP_PARK_ASKS.find(([re]) => re.test(text)) : null;
+    const ask = plan && typeof plan === 'object' ? (TRIP_PARK_ASKS.find(([re]) => re.test(text)) || tripOwnWordAsk(plan, text)) : null;
     if (!ask) return plan;
     const said = ask[0].exec(text)[0].toLowerCase();
     const what = ask[3] || `${/^a(?:erial|dventure)/.test(said) ? 'an' : 'a'} ${said.replace(/s$/, '')}`;
@@ -11491,7 +11527,11 @@ function tripParkAskCheck(plan) {
         const open = rot.filter(isOpen), names = open.map((d) => TRIP_WEEKDAY_NAMES[d]);
         const run = open.every((d, i) => i === 0 || rot.indexOf(d) === rot.indexOf(open[i - 1]) + 1);
         const days = !names.length ? '' : names.length === 1 ? `${names[0]}s only` : run && names.length > 2 ? `${names[0]} to ${names[names.length - 1]}` : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-        lines.push(`${f.name} is closed on ${TRIP_WEEKDAY_NAMES[wd]}s at that time of year${days ? ` (open ${days} then)` : ''}, so it isn’t in this plan.`);
+        // Codex final round: her own line about the closed days ("Weekdays are by group booking only") is said too, with
+        // her booking page; it never says the traveller's group qualifies or that anything is booked.
+        const grp = ownText(f.id).split(/\s+·\s+|(?<=[.!?;])\s+/).map((s) => s.trim().replace(/[.;]+$/, '')).find((s) => /\b(?:weekdays?|mon(?:day)?s?|tue(?:sday)?s?|wed(?:nesday)?s?|thu(?:rsday)?s?|fri(?:day)?s?)\b/i.test(s) && /\b(?:groups?|book\w*|reserv\w*|private)\b/i.test(s));
+        let bk = ''; try { bk = String((venueLinks(f.id) || {}).booking_url || ''); } catch (e) { bk = ''; }
+        lines.push(`${f.name} is closed on ${TRIP_WEEKDAY_NAMES[wd]}s at that time of year${days ? ` (open ${days} then)` : ''}, so it isn’t in this plan.${grp ? ` It says “${grp}”: a group can ask ${bk ? 'through its own booking page (the Book button on its listing)' : 'the business'}. Nothing is booked.` : ''}`);
         continue;
       }
       // Round 11: "No pets because of wildlife; service dogs welcome" in her own Good to know is her dog rule too, with
@@ -11524,7 +11564,7 @@ function tripParkAskCheck(plan) {
       plan.requirementResults = plan.requirementResults.filter((i) => !(i && i.status === 'unmet' && ((i.kind === 'activity' && String(i.value) === 'winter') || (i.kind === 'type' && String(i.value) === 'outdoor')))).map((i) => (i && i.status === 'unmet' && i.kind === 'activity' && String(i.value) === 'skiing' ? { ...i, reason: lines[0] } : i));
       return plan;
     }
-    plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: ask[2] === 'airsport' ? 'air_sport' : ask[2] === 'skihill' ? (ask[1] ? 'tubing' : 'skiing') : ask[2] === 'waterpark' ? 'water_park' : ask[2] === 'nature' ? 'nature_centre' : ask[2] === 'horse' ? 'horseback' : ask[1] ? 'zipline' : 'adventure_park', strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: lines[0] });
+    plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: ask[6] ? ask[3] : ask[2] === 'airsport' ? 'air_sport' : ask[2] === 'skihill' ? (ask[1] ? 'tubing' : 'skiing') : ask[2] === 'waterpark' ? 'water_park' : ask[2] === 'nature' ? 'nature_centre' : ask[2] === 'horse' ? 'horseback' : ask[1] ? 'zipline' : 'adventure_park', strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: lines[0] });
   } catch (e) { /* the plan stands as it is */ }
   return plan;
 }
@@ -28308,9 +28348,16 @@ function kitchenSeasonsClean(x, allowed = true) {
 // "No dogs" (pub test 8, 2026-11-10): the owner's own "No dogs allowed" answer (venue_not_offered 'dogs') as a short
 // public line, "No dogs (service dogs welcome)" when they ticked that. Never while the place carries the Dog friendly
 // badge (the badge rules decide that; this line never sets or clears it). Restaurants and pubs.
+// The owner's own "No dogs on the fields" / "No dogs at the launch" (a place named after it), or ''.
+function ownerScopedDogLine(venueId) {
+  try { return indoorOwnLines(venueId, /^(?:good to know|groups|known for)$/i).find((x) => /^no (?:dogs|pets)\b.{0,6}\b(?:on|in|at|inside|near|around)\b/i.test(x) && !/\bservice\b/i.test(x)) || ''; } catch (e) { return ''; }
+}
 function noDogsLineText(venue, fr) {
   if (!venue || !OWNER_FEATURE_TYPES.has(venue.type) || venue.dog_friendly) return '';
   if (!venueNotOffered(venue.id).includes('dogs')) return '';
+  // Codex final round (2026-11-28; "No dogs on the fields" became "No dogs (service dogs welcome)"): when the owner's own
+  // lines already say where dogs can't go, that line (on the page in Good to know) is the rule; no wider one is added.
+  if (ownerScopedDogLine(venue.id)) return '';
   const service = !!venueOwnerFeatures(venue.id).service_dogs;
   return fr ? (service ? 'Pas de chiens (chiens d’assistance bienvenus)' : 'Pas de chiens') : (service ? 'No dogs (service dogs welcome)' : 'No dogs');
 }
@@ -29874,7 +29921,7 @@ function breweryVisitLines(venue, info, date) {
     if (frDogs && (Number(venue.dog_friendly) === 1 || venue.dog_friendly === true)) dogs = [dogsFrLineEnglish(frDogs) || 'Dogs welcome.', ''];
     else if (!ownDogs) {
       if (Number(venue.dog_friendly) === 1 || venue.dog_friendly === true) dogs = ['Dogs welcome.', 'Chiens bienvenus.'];
-      else if (venueNotOffered(venue.id).includes('dogs')) dogs = venueOwnerFeatures(venue.id).service_dogs ? ['No dogs (service dogs welcome).', 'Pas de chiens (chiens d’assistance bienvenus).'] : ['No dogs.', 'Pas de chiens.'];
+      else if (venueNotOffered(venue.id).includes('dogs') && !ownerScopedDogLine(venue.id)) dogs = venueOwnerFeatures(venue.id).service_dogs ? ['No dogs (service dogs welcome).', 'Pas de chiens (chiens d’assistance bienvenus).'] : ['No dogs.', 'Pas de chiens.'];
     }
     // Brewery test 2 (2026-11-13): her own "Anything else?" note follows, as on a pub's page (in English only, her words),
     // without repeating what the answer already says.
@@ -31164,10 +31211,15 @@ function farmBookButton(venueId) {
 function ownerBookingRule(venueId, t = null) {
   try {
     const info = t || venueIndoorInfo(venueId);
-    if (!info || info.book !== 'busy') return null;
+    // Codex final round (2026-11-28; a paintball park answered "walk-ins welcome" and its page said "no need to book",
+    // while her own lines say weekend walk-ons, groups of 8 or more book ahead and weekdays are group booking only): with
+    // walk-ins welcome too, her own booking lines (Good to know and Groups) make the Booking row.
+    if (!info || !['busy', 'no'].includes(info.book)) return null;
     const BOOKS = /\b(?:book\w*|reserv\w*)\b/i, WALKS = /\b(?:walk[- ]?(?:ups?|ins?|ons?)|drop[- ]?ins?|first come)\b/i;
-    const own = indoorOwnLines(venueId, /^good to know$/i).filter((x) => BOOKS.test(x) || WALKS.test(x));
+    const own = indoorOwnLines(venueId, info.book === 'no' ? /^(?:good to know|groups)$/i : /^good to know$/i).filter((x) => BOOKS.test(x) || WALKS.test(x));
     if (!(own.some((x) => BOOKS.test(x)) && own.some((x) => WALKS.test(x)))) return null;
+    // Walk-ins welcome: her walk-up line first, then what is booked.
+    if (info.book === 'no') own.sort((a, b) => (WALKS.test(a) ? 0 : 1) - (WALKS.test(b) ? 0 : 1));
     return { en: own.map((x) => `${x.charAt(0).toUpperCase()}${x.slice(1)}.`).join(' '), pieces: own };
   } catch (e) { return null; }
 }

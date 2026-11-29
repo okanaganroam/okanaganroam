@@ -248,7 +248,7 @@ const OUTDOOR_KIND_BOOK = { camp: 'busy', waterrent: 'busy', waterpark: 'busy', 
 const OUTDOOR_ALL_AGES_KINDS = ['camp', 'farm', 'nature', 'market', 'skihill'];
 const OUTDOOR_UNTAPPED_AGE_OK_KINDS = ['camp', 'farm', 'nature', 'market'];
 const OUTDOOR_KIND_HINTS = [['market', /farmers[’']? market|farmer[’']?s market|crafters[’']? market|public market|night market/], ['camp', /campground|camping|\bcamp\b|rv park|rv resort|\brv\b|lodge|glamping/], ['waterpark', /water ?park|wibit|splash ?(?:bc|down)|waterslide/],
-  ['waterrent', /boat rental|paddle|\bsup\b|kayak|canoe|sea-?doo|jet ?ski|wake|parasail|marina|surf|water sports|rentals?/], ['adventurepark', /zip ?line|zipzone|adventure park|ropes|treetop|obstacle|warriors/],
+  ['waterrent', /boat rental|paddle|\bsup\b|kayak|canoe|sea-?doo|jet ?ski|wake|parasail|marina|surf|water sports|(?:boat|water|lake|lakeside|beach|beachside|pontoon|kayak|canoe|paddle ?board|sup|wakeboard|toy)s? rentals?/], ['adventurepark', /zip ?line|zipzone|adventure park|ropes|treetop|obstacle|warriors/],
   ['airsport', /sky ?dive|skydiv|paraglid|flight park|flight school|balloon/], ['horse', /stables?|riding|horse|ranch/], ['farm', /\bfarms?\b|orchards?|u-?pick|kangaroo|petting/],
   ['nature', /nature cent|interpretive|gardens?|desert cent|cultural cent|heritage|mission|wildlife|canyon/],
   ['skihill', /ski resort|mountain resort|ski hill|nordic|blackcomb|silverstar|big white|apex|baldy|gondola|olympic park|callaghan/]];

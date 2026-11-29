@@ -439,7 +439,7 @@ const TOPICS = [
       : cat(P('On <strong>Booking</strong>, tap the first choice (walk-ins welcome) and leave the booking link empty. Your page says there’s no need to book. Your admission stays as it is, in <strong>Price</strong>.',
         'À <strong>Réservation</strong>, touchez le premier choix (sans réservation) et laissez le lien de réservation vide. Votre page indique qu’il n’est pas nécessaire de réserver. Votre prix d’entrée reste tel quel, dans <strong>Prix</strong>.'))),
     keys: ['nobody needs to book', 'no need to book', 'no booking', 'dont need to book', 'just show up'], keysFr: ['pas besoin de reserver', 'sans reservation'] },
-  { id: 'outdoor-dogs-part', kinds: ['skihill'], q: () => ['No dogs in one part of our place', 'Pas de chiens dans une partie de notre lieu'],
+  { id: 'outdoor-dogs-part', kinds: ['skihill', 'outdoorother', 'airsport', 'waterpark', 'adventurepark'], q: () => ['No dogs in one part of our place', 'Pas de chiens dans une partie de notre lieu'],
     a: () => cat(P(`Say it in one line in ${GTK[0]}, in your own words, like <em>No dogs on the runs</em>. Tap <strong>No dogs allowed</strong> only if dogs can’t come at all.`,
       `Dites-le en une ligne dans ${GTK[1]}, dans vos mots, comme <em>Pas de chiens sur les pistes</em>. Touchez <strong>Chiens non admis</strong> seulement si les chiens ne peuvent pas venir du tout.`)),
     keys: ['no dogs on the', 'no dogs in the', 'dogs not allowed on the'], keysFr: ['pas de chiens sur', 'pas de chiens dans'] },
@@ -609,7 +609,7 @@ const FIRST = [
   // first day plus one line of hers (the page then never promises the day); "5 and under ski free" keeps her own ages;
   // one thing's price ("the tube park is 20 for two hours") is a line in Your prices; lessons booked by phone, tickets
   // at the window and "check the website first" each get one short answer.
-  R('dogs-part', 'outdoor-dogs-part', ['\\b(no|pas de) (dogs|pets|chiens|animaux)\\b', '\\b(on|in|at|inside|near|around|sur|dans) (the|our|les|la|le) [a-z]+'], ['\\b(service|guide)\\b'], ['skihill']),
+  R('dogs-part', 'outdoor-dogs-part', ['\\b(no|pas de) (dogs|pets|chiens|animaux)\\b', '\\b(on|in|at|inside|near|around|sur|dans) (the|our|les|la|le) [a-z]+'], ['\\b(service|guide)\\b'], ['skihill', 'outdoorother', 'airsport', 'waterpark', 'adventurepark']),
   R('snow-opening', 'outdoor-snow-opening', ['\\b(snow|neige|enneigement)\\b', '\\b(open|opens|opening|close|closes|closed|depend|depends|permitting|enough|start|starts|season|ouvre|ouvrons|ouverture|fermons)\\b'], ['\\b(tub\\w*|shoe\\w*|report|tires?|chains?|plow\\w*)\\b', '\\b(no snow|not enough snow|pas de neige)\\b', '\\b(chair|chairs|chairlift|lift|lifts|run|runs|tube park|terrain park|summit|t bar|tow)\\b', PRICEW], ['skihill']),
   R('kids-free-ages', 'outdoor-kids-free-line', ['\\b\\d{1,2} (and|&|et) (under|younger|moins)\\b|\\bunder \\d{1,2}\\b|\\bmoins de \\d{1,2}\\b', '\\b(free|gratuit|gratuitement|no charge)\\b'], null, NOT(['market'])),
   R('by-age-prices', 'outdoor-age-prices', ['\\b(adults?|youth|kids?|children|seniors?|adultes?|enfants?)\\b.*\\b\\d+\\b.*\\b(adults?|youth|kids?|children|seniors?|adultes?|enfants?)\\b.*\\b\\d+\\b'], ['\\b(free|gratuit)\\b'], NOT(['market'])),
