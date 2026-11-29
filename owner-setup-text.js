@@ -2902,6 +2902,8 @@ const SPORT_TIMES_HINTS = {
         tpriceCardLow: IK.indoorPriceShow([k], lang, 1000000, { low: 1, money: (n, f) => (n === 1 ? '{x}' : '{main}') }).line,
         tpriceRangeLead: fr2 ? 'Nous indiquerons « {line} », votre prix le plus bas.' : 'We’ll show “{line}”, your lowest price.',
         menuLead: w.prices.lead, menuTypeSub: w.prices.typeSub, pricesNoun: w.prices.noun, pricesPage: w.prices.page,
+        // Codex outdoor round 10: a free market's optional tile is its vendors, not "rentals or tours".
+        ...(k === 'market' ? { menuFreeSub: fr2 ? 'Vos marchands, ou un lien vers leur liste? Facultatif' : 'Your vendors, or a link to your vendor list? Optional' } : {}),
         webLeadTickets: fr2 ? `Nous avons inscrit votre ${w.prices.noun}. Si vos prix sont sur une autre page, changez-la.` : `We filled in your ${w.prices.noun}. If your prices are on another page, change it.`,
         groupsLead: w.groups.lead, groupsEx: w.groups.ex, quick: { groups: w.groups.chips },
         // Indoor test 16: the Groups size question when everyone books ahead (owner-setup-client.js, Booking: Please book ahead).

@@ -112,3 +112,13 @@ test('Round 9 (riding stable): 3+ is an age answer, no-walk-ins Help is book ahe
   const planner = require('node:fs').readFileSync(require.resolve('../trip-planner.js'), 'utf8');
   for (const s of ['function ownerProductsByAge(', '(the owner’s own words).`);']) assert.ok(planner.includes(s), s);
 });
+
+test('Round 10 (farmers’ market): a listed market is a planned stop, the reopening day is a real open day, market Help and vendor wording', () => {
+  const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
+  for (const s of ['function tripListedMarketAsk(', 'function listedMarketOpenOn(', 'function firstOpenDayFrom(', 'function tripMarketStopTidy(', 'function marketVendorWords(', 'is open on ${names.length === 1', 'near ${town}`, headingFr']) assert.ok(server.includes(s), s);
+  const help = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
+  for (const id of ["R('season-months', 'season'", "R('market-only-days', 'outdoor-market'", "R('market-no-book', 'outdoor-market-no-booking'", "R('market-special-day', 'event-add'", "R('vendors-apply', 'outdoor-vendors-apply'", "R('why-price', 'outdoor-why-price'", "R('volunteer-login', 'staff'"]) assert.ok(help.includes(id), id);
+  const K = require('../outdoor-kinds.js');
+  assert.ok(JSON.stringify(K).includes('local produce'));
+  assert.ok(require('node:fs').readFileSync(require.resolve('../owner-setup-text.js'), 'utf8').includes('Your vendors, or a link to your vendor list? Optional'));
+});

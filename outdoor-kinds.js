@@ -118,12 +118,12 @@ K.market = kind({ bookBtn: ['Visit the market', 'Visiter le marché'], gtk: 'mar
     prices: { noun: 'vendor list', page: 'Vendors', lead: 'Your vendors, or a link to your vendor list. It’s optional.' },
     help: { walkin: 'Free to visit; come early for the best picks', ages: 'All ages; dogs on a leash', gift: 'Market gift tokens at the info booth', prices: 'Free entry' },
     groups: { chips: ['Vendor applications', 'Community groups and buskers', 'Special market days'], lead: 'Tap one, then add vendor or busker details in your own words.', ex: 'Vendor applications open in February' },
-    search: ['farmers market', 'farmers’ market', 'farmer’s market', 'market', 'crafters market', 'night market', 'public market'] },
+    search: ['farmers market', 'farmers’ market', 'farmer’s market', 'market', 'crafters market', 'night market', 'public market', 'local produce', 'produce', 'fresh fruit and vegetables'] },
   fr: { price: { page: 'Entrée gratuite.', basis: 'Entrée gratuite', label: 'Entrée, en dollars', ph: '', lead: 'La plupart des marchés sont gratuits : touchez Entrée gratuite. Il paraît sur votre fiche.' },
     prices: { noun: 'liste des marchands', page: 'Marchands', lead: 'Vos marchands, ou un lien vers votre liste de marchands. C’est facultatif.' },
     help: { walkin: 'Gratuit; venez tôt pour les meilleurs choix', ages: 'Tous les âges; chiens en laisse', gift: 'Jetons-cadeaux du marché au kiosque d’information', prices: 'Entrée gratuite' },
     groups: { chips: ['Demandes des marchands', 'Groupes communautaires et musiciens de rue', 'Journées spéciales du marché'], lead: 'Touchez-en une, puis ajoutez les détails dans vos mots.', ex: 'Demandes des marchands ouvertes en février' },
-    search: ['marché fermier', 'marché public', 'marché des artisans', 'marché de nuit'] } });
+    search: ['marché fermier', 'marché public', 'marché des artisans', 'marché de nuit', 'produits locaux'] } });
 
 K.skihill = kind({ bookBtn: ['Buy lift tickets', 'Acheter des billets de remontée'], day: true, gtk: 'skihill', ex: 'skihill', season: 'winter', planner: 'outdoor',
   en: { price: { page: 'Lift tickets from {x}.', basis: 'Adult day ticket', label: 'Your lowest adult day lift ticket, in dollars', ph: '', lead: 'Your lowest adult day lift ticket bought online. Kids, half-day, rentals and passes go in your price list. It shows on your card.' },

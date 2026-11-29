@@ -5082,6 +5082,53 @@ function clockText12(hhmm) {
   const [h, m] = String(hhmm).split(':').map(Number);
   return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 || h === 24 ? 'AM' : 'PM'}`;
 }
+// Codex outdoor round 10 (2026-11-28; "a day in Oliver on Saturday July 17 with a farmers market and a winery" planned the
+// winery and said "Not met: market", though the town's Saturday market is a listed place open 9 to 1 that day): a
+// farmers' market asked for is that place when the town has one listed that is open on the trip's date (its own week
+// and season), so it is planned as a stop with its own hours and free entry. A market named by name is that place too,
+// never also an event. With no listed market open that day the request stays a What's On one.
+function listedMarketOpenOn(v, date, seasons) {
+  const closed = seasonClosedRange((seasons || getSeasonRows(todayLocal())).get(v.id) || null);
+  const os = tourOpenSeason(v.id), md = String(date).slice(5, 10);
+  if (os ? !(os.from <= os.to ? md >= os.from && md <= os.to : md >= os.from || md <= os.to) : (closed && date >= closed.from && date <= closed.to)) return false;
+  let week = null;
+  try { week = JSON.parse(weekJsonOn(v, date) || 'null'); } catch (e) { week = null; }
+  return !!(week && Array.isArray(week[localWeekdayKey(date)]) && week[localWeekdayKey(date)].length);
+}
+function listedMarketRows(regions) {
+  if (!regions || !regions.length) return [];
+  return db.prepare(`SELECT * FROM venues WHERE redirect_to IS NULL AND type != 'stay' AND slug IS NOT NULL AND region IN (${regions.map(() => '?').join(', ')})`).all(...regions)
+    .filter((v) => LISTED_FARMERS_MARKET_RE.test(String(v.name || '').replace(/[’']/g, '')) && v.hours && discoveryVenueUrl(v));
+}
+function tripListedMarketAsk(extracted, intent, text, now = new Date()) {
+  try {
+    const items = (extracted && extracted.items) || [];
+    const asked = items.filter((i) => i.kind === 'event' && i.eventKind === 'market' && !i.holiday);
+    if (!asked.length || !TRIP_FARMERS_MARKET_RE.test(String(text || '').replace(/[’']/g, ''))) return;
+    const isMarket = (name) => LISTED_FARMERS_MARKET_RE.test(String(name || '').replace(/[’']/g, ''));
+    if (items.some((i) => i.kind === 'venue' && isMarket(i.venueName))) { extracted.items = items.filter((i) => !asked.includes(i)); return true; }
+    let date = extracted.startDate && parseLocalDate(extracted.startDate) ? extracted.startDate : null;
+    if (date && extracted.endDate && extracted.endDate !== date) return false;
+    const seasons = getSeasonRows(todayLocal(now));
+    const rows = listedMarketRows(intent.regions);
+    // "A day in Oliver in July with a farmers market": a named month with no date is planned on the market's first
+    // open day from the middle of that month, and the plan says so.
+    if (!date && rows.length && !(intent.days > 1)) {
+      const mid = tripRequestedMonthDate(intent, now);
+      if (!mid || !Number.isInteger(intent.month)) return false;
+      for (let i = 0, d = mid; i < 14 && d.slice(5, 7) === mid.slice(5, 7); i++, d = addLocalDays(d, 1)) {
+        const hit = rows.find((v) => listedMarketOpenOn(v, d, seasons));
+        if (hit) { date = d; extracted.startDate = d; extracted.endDate = null; extracted.dateSource = 'the market’s day'; intent.marketDay = { name: hit.name, date: d }; break; }
+      }
+    }
+    if (!date) return false;
+    const open = rows.filter((v) => listedMarketOpenOn(v, date, seasons));
+    if (!open.length) return false;
+    const v = open[0], first = asked[0];
+    extracted.items = items.filter((i) => !asked.includes(i) || i === first).map((i) => (i === first ? { id: first.id, kind: 'venue', value: v.id, strength: 'must', sourceText: first.sourceText, dayIndex: first.dayIndex == null ? null : first.dayIndex, weekday: first.weekday || null, venueType: v.type, venueName: v.name } : i));
+    return true;
+  } catch (e) { return false; }
+}
 function listedFarmersMarkets(regions, window, now = new Date()) {
   const today = todayLocal(now);
   const from = window && parseLocalDate(window.from) && window.from > today ? window.from : today;
@@ -5089,7 +5136,7 @@ function listedFarmersMarkets(regions, window, now = new Date()) {
   if (to < from) to = from;
   if (to > addLocalDays(from, 27)) to = addLocalDays(from, 27);
   const seasons = getSeasonRows(today);
-  const open = [], ended = [];
+  const open = [], ended = [], closedDay = [];
   const rows = db.prepare('SELECT * FROM venues WHERE redirect_to IS NULL AND type != \'stay\' AND slug IS NOT NULL').all()
     .filter((v) => LISTED_FARMERS_MARKET_RE.test(String(v.name || '').replace(/[’']/g, '')) && (!regions || !regions.length || regions.includes(v.region)) && discoveryVenueUrl(v));
   for (const v of rows) {
@@ -5097,8 +5144,14 @@ function listedFarmersMarkets(regions, window, now = new Date()) {
     const closed = seasonClosedRange(season);
     const dates = [];
     let time = null;
+    // Codex outdoor round 10: an owner's yearly season is read for the asked dates themselves (a Wednesday next July
+    // was "closed for the season" because the market is closed today).
+    const os = tourOpenSeason(v.id);
+    const inSeason = (d) => (os ? (os.from <= os.to ? d.slice(5) >= os.from && d.slice(5) <= os.to : d.slice(5) >= os.from || d.slice(5) <= os.to) : !(closed && d >= closed.from && d <= closed.to));
+    let seasonDays = 0;
     for (let d = from; d <= to && dates.length < 4; d = addLocalDays(d, 1)) {
-      if (closed && d >= closed.from && d <= closed.to) continue;
+      if (!inSeason(d)) continue;
+      seasonDays++;
       let week = null;
       try { week = JSON.parse(weekJsonOn(v, d) || 'null'); } catch (e) { week = null; }
       const spans = week && Array.isArray(week[localWeekdayKey(d)]) ? week[localWeekdayKey(d)] : [];
@@ -5109,11 +5162,22 @@ function listedFarmersMarkets(regions, window, now = new Date()) {
     if (dates.length) {
       const label = dates.map((d) => { const x = new Date(`${d}T12:00:00Z`); return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getUTCDay()]} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()]} ${x.getUTCDate()}`; }).join(', ');
       open.push({ id: `venue-${v.id}`, venueId: v.id, name: v.name, region: v.region, url: discoveryVenueUrl(v), valleyWide: false, categories: ['markets-fairs'], dateLabel: label, time: time || '', listedPlace: true });
+    } else if (seasonDays) {
+      // In season on those dates, but not one of its days: its own open days and hours, from its usual week then.
+      let week = null;
+      try { week = JSON.parse(weekJsonOn(v, from) || 'null'); } catch (e) { week = null; }
+      const openDays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].filter((d) => week && Array.isArray(week[d]) && week[d].length);
+      if (openDays.length) {
+        const names = openDays.map((d) => TRIP_WEEKDAY_NAMES[d] + 's');
+        const hrs = openDays.every((d) => JSON.stringify(week[d]) === JSON.stringify(week[openDays[0]])) ? ` (${clockText12(week[openDays[0]][0][0])} – ${clockText12(week[openDays[0]][0][1])})` : '';
+        const asked = from === to ? `a ${TRIP_WEEKDAY_NAMES[localWeekdayKey(from)]} plan` : 'a plan for those dates';
+        closedDay.push(`${v.name} is open on ${names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`} only${hrs}, so it isn’t in ${asked}.`);
+      }
     } else if (closed && to >= closed.from) {
       ended.push(`${v.name} is closed for the season${season.until_date ? ` (its last day was ${seasonDateText(season.until_date, today)})` : ''}${season.reopens_date ? `; it reopens ${seasonDateText(season.reopens_date, today)}` : ''}.`);
     }
   }
-  return { open, ended };
+  return { open, ended, closedDay };
 }
 
 // Brewery test 3 (Whistler, 2026-11-16): "live music in Squamish on Friday February 5 at 7 PM" said "Nothing is listed for
@@ -7006,6 +7070,16 @@ function smartSearchPlan(text, intent = interpretDiscoveryText(text), now = new 
       };
     }
     if (guide && !F.length) return { key: `${activity.key}_guide`, url: guide.path };
+    // Codex outdoor round 10 (2026-11-28; "farmers market near Osoyoos" opened What's On for Osoyoos with nothing on it,
+    // though Oliver's Saturday market is 20 minutes up the road): "near <town>" with no such place in that town lists
+    // the ones in the towns within about 25 km, each card under its own town's name, and the heading says "near".
+    if (region && !F.length && /\b(?:near|nearby|close to|around|pres de|proche de|autour de)\b/.test(folded) && MAP_AREA_CENTERS[region]) {
+      const [la, lo] = MAP_AREA_CENTERS[region];
+      const km = (p) => Math.hypot((p[0] - la) * 111, (p[1] - lo) * 111 * Math.cos(la * Math.PI / 180));
+      const close = Object.keys(MAP_AREA_CENTERS).filter((r) => r !== region && km(MAP_AREA_CENTERS[r]) <= 25);
+      const near = () => close.flatMap((r) => smartActivityPick(activity, r, F)).sort((a, b) => km(MAP_AREA_CENTERS[a.row.region]) - km(MAP_AREA_CENTERS[b.row.region]) || b.rank - a.rank);
+      if (close.length && near().length) return { key: activity.key, heading: `${activity.label} near ${town}`, headingFr: `${activity.labelFr} près de ${town}`, guides: [], list: near };
+    }
     // No place by that name (farmers' markets are events): What's On's markets for the town.
     if (activity.whatsOn && !F.length) return { key: activity.key, url: `/whats-on${discoveryQueryString({ regions: R, categories: [activity.whatsOn] })}` };
   }
@@ -11112,9 +11186,9 @@ const TRIP_DOG_WORDS_RE = /\b(?:dogs?|pups?|puppy|puppies|pooch|chiens?|chienne|
 // the trip inputs and "Where to stay"). The travel agent chat (POST /api/trip/chat) plans through this too.
 const tripPlanDecorated = (a, n) => withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(a, n)))));
 function runTripPlanRequest(value, staysOn) {
-  return tripParkAskCheck(tripFarmAskCheck(tripFruitPickingCheck(tripFreeTimeTrue(tripClosedRentalTidy(tripJetSkiCheck(staysOn
+  return tripMarketStopTidy(tripParkAskCheck(tripFarmAskCheck(tripFruitPickingCheck(tripFreeTimeTrue(tripClosedRentalTidy(tripJetSkiCheck(staysOn
     ? runTripPlanWithStay(value, (a, n) => withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(a, n))))))
-    : tripHonestEvidence(withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(value))))), !!(value && value.v4))))))));
+    : tripHonestEvidence(withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(value))))), !!(value && value.v4)))))))));
 }
 // Codex outdoor round 8 (2026-11-28; "a day in West Kelowna on Tuesday June 8 with a zipline", "… in July with a dog and a
 // zipline" and "… kids are 5 and 9" each said nothing matching ziplining, tours & experiences and Adventure was available,
@@ -11129,6 +11203,29 @@ function runTripPlanRequest(value, staysOn) {
 const TRIP_PARK_ASKS = [[/\bzip ?lin(?:e|es|ing)\b|\bzip ?trek\b/i, /\bzip ?lin/i, 'adventurepark', 'ziplining', 'ziplining|ziplines?|adventure parks?', 'adventure|'],
   [/\b(?:ropes? courses?|high ropes|aerial (?:adventure )?(?:parks?|courses?)|tree ?top (?:adventures?|courses?|parks?|trekking)|adventure parks?)\b/i, null, 'adventurepark', null, 'ziplining|ziplines?|adventure parks?', 'adventure|'],
   [/\b(?:horse ?back(?: riding| rides?)?|horse riding|horse rides?|trail rides?|pony rides?|riding stables?)\b/i, null, 'horse', 'horseback riding', 'horseback riding|horse riding|horseback|trail rides?|pony rides?', '']];
+// Codex outdoor round 10: a listed farmers' market planned as a stop is called that, once ("Wineries and outdoor
+// destinations", "focused on outdoor destinations and “farmers market”").
+function tripMarketStopTidy(plan) {
+  try {
+    if (!plan || typeof plan !== 'object' || plan.kind === 'events') return plan;
+    const isMarket = (v) => LISTED_FARMERS_MARKET_RE.test(String((v && v.name) || '').replace(/[’']/g, ''));
+    const all = tripHonestPlan.venueStops(plan);
+    if (!all.some((x) => isMarket(x.v))) return plan;
+    const onlyOutdoor = !all.some((x) => x.v && x.v.type === 'outdoor' && !isMarket(x.v));
+    const quoted = /“farmers[’']?s? markets?”/i;
+    const fix = (t) => { let s = String(t || '').replace(new RegExp(` and ${quoted.source}|${quoted.source} and |${quoted.source}`, 'i'), ''); if (onlyOutdoor) s = s.replace(/\boutdoor destinations\b/i, 'the farmers’ market').replace(/^Wineries and the farmers’ market\b/, 'A winery and the farmers’ market'); return s; };
+    if (typeof plan.summary === 'string') plan.summary = fix(plan.summary);
+    if (plan.overview && typeof plan.overview.summary === 'string') plan.overview.summary = fix(plan.overview.summary);
+    if (plan.understood && Array.isArray(plan.understood.interests)) plan.understood.interests = plan.understood.interests.map((x) => (quoted.test(String(x)) ? 'farmers’ market' : x));
+    for (const x of all) {
+      if (!isMarket(x.v) || !x.s) continue;
+      const drop = (w) => /^Matches your request for outdoor destinations$/.test(String((w && w.text) || w));
+      if (Array.isArray(x.s.why)) x.s.why = x.s.why.filter((w) => !drop(w));
+      if (Array.isArray(x.s.reasons)) x.s.reasons = x.s.reasons.filter((w) => !drop(w));
+    }
+  } catch (e) { /* the plan stands as it is */ }
+  return plan;
+}
 function tripParkAskCheck(plan) {
   try {
     const text = String((plan && plan.query) || '');
@@ -14719,6 +14816,11 @@ function runTripPlanCore({ text, seed = 0, excludeVenueIds = [], avoidVenueIds =
     trip.regions = [TRIP_SITE.defaultRegion];
   }
   const extracted = requirementModule.extractTripRequirements({ text: requirementsText, intent, trip, taxonomy, referenceDate:todayLocal(now) });
+  if (tripListedMarketAsk(extracted, intent, requirementsText, now)) {
+    // The market is a place in this plan now: the What's On part for it goes, and a request that was only the market is a day plan.
+    if (trip && Array.isArray(trip.components)) trip = { ...trip, components: trip.components.filter((c) => !(c.kind === 'event' && c.event && c.event.kind === 'market')) };
+    if (intent.mode === 'events' && !extracted.items.some((i) => i.kind === 'event')) { intent.mode = 'plan'; intent.eventCategories = []; if (!intent.days) intent.days = 1; }
+  }
   // Tour test 3 (Whistler, 2026-11-17): a town's name inside the name of a listing the request names ("a flight with
   // Blackcomb Peak Helicopters", "Kelowna Peak Helicopters on March 6") is part of that name, not the trip's town: the
   // listing was shown as "Another region". Only when the town's word is nowhere else in the request and the listing is
@@ -15176,6 +15278,15 @@ function runTripPlanCore({ text, seed = 0, excludeVenueIds = [], avoidVenueIds =
     const listed = listedFarmersMarkets(intent.regions, (events && events.window) || (requirements?.startDate ? { from: requirements.startDate, to: requirements.endDate || requirements.startDate } : null), now);
     if (listed.open.length) plan.events = listed.open.concat(plan.events || []);
     for (const n of listed.ended) if (!(plan.notes || []).includes(n)) (plan.notes = plan.notes || []).push(n);
+    // Codex outdoor round 10: one answer about the market. Listed for those dates -> the request is met; closed that
+    // weekday or for the season -> that reason stands in for "No matching event was scheduled".
+    const why = listed.open.length ? null : (listed.closedDay || []).concat(listed.ended)[0] || null;
+    if (listed.open.length || why) {
+      const market = (i) => i && i.kind === 'event' && i.eventKind === 'market' && i.status === 'unmet';
+      plan.requirementResults = (plan.requirementResults || []).map((i) => (market(i) ? (why ? { ...i, reason: why } : { ...i, status: 'satisfied', reason: 'Listed by the market itself for those dates.' }) : i));
+      if (Array.isArray(plan.warnings)) plan.warnings = plan.warnings.filter((w) => !/^Not met: market\b/.test(String(w)));
+      for (const n of listed.closedDay || []) if (!(plan.warnings || []).includes(n)) (plan.warnings = plan.warnings || []).push(n);
+    }
   }
   if (plan.kind === 'events' && !selectedNamedEvent && requirements?.startDate && requirements.items.some((i) => i.kind === 'event' && i.value === 'live-music')) {
     const nights = listedMusicNights(intent.regions, requirements.startDate, requirements.endDate || requirements.startDate, now);
@@ -15187,6 +15298,23 @@ function runTripPlanCore({ text, seed = 0, excludeVenueIds = [], avoidVenueIds =
       if (!(plan.notes || []).includes(note)) (plan.notes = plan.notes || []).push(note);
     }
   }
+  // Codex outdoor round 10: a listed farmers' market planned as a stop is called that ("focused on outdoor destinations
+  // and “farmers market”" read as two things), and a day moved to the market's own day says so.
+  try {
+    const stops = plan && plan.kind !== 'events' ? tripHonestPlan.venueStops(plan).map((x) => x.v).filter((v) => v && v.id) : [];
+    const isMarket = (v) => LISTED_FARMERS_MARKET_RE.test(String(v.name || '').replace(/[’']/g, ''));
+    if (stops.some(isMarket)) {
+      const onlyOutdoor = !stops.some((v) => v.type === 'outdoor' && !isMarket(v));
+      const fix = (t) => { let s = String(t || '').replace(/ and “farmers[’']?s? markets?”|“farmers[’']?s? markets?” and |“farmers[’']?s? markets?”/i, ''); if (onlyOutdoor) s = s.replace(/\boutdoor destinations\b/i, 'the farmers’ market').replace(/^Wineries and the farmers’ market\b/, 'A winery and the farmers’ market'); return s; };
+      if (typeof plan.summary === 'string') plan.summary = fix(plan.summary);
+      if (plan.overview && typeof plan.overview.summary === 'string') plan.overview.summary = fix(plan.overview.summary);
+      plan.marketStop = true;
+      if (intent.marketDay && Array.isArray(plan.notes)) {
+        const x = new Date(`${intent.marketDay.date}T12:00:00Z`), wd = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][x.getUTCDay()];
+        plan.notes.unshift(`${intent.marketDay.name} runs on ${wd}s, so this day is planned for ${wd}, ${MONTH_NAMES.en[x.getUTCMonth()]} ${x.getUTCDate()}.`);
+      }
+    }
+  } catch (e) { /* the plan stands as it is */ }
   if (openingNote && plan && Array.isArray(plan.notes)) plan.notes.unshift(openingNote);
   // No wineries in the corridor (2026-10-25): said, rather than showing wine bars as if they were wineries.
   if (askedWineries && plan && Array.isArray(plan.notes)) plan.notes.unshift(`There are no wineries in ${TRIP_SITE.area}, so these are wine bars and lounges instead.`);
@@ -15204,6 +15332,7 @@ function runTripPlanCore({ text, seed = 0, excludeVenueIds = [], avoidVenueIds =
   };
   if (namedEventAmbiguity) plan.eventAmbiguity = namedEventAmbiguity;
   plan.understood = understood(plan);
+  if (plan.marketStop && plan.understood && Array.isArray(plan.understood.interests)) plan.understood.interests = plan.understood.interests.map((x) => (/^“farmers[’']?s? markets?”$/i.test(String(x)) ? 'farmers’ market' : x));
   addEventRecovery(plan);
   tripWindowClockNote(plan, requirements);
   // Honest plan (2026-11-22): did the visitor choose dates (the Dates control, a date or a day in the request)? With
@@ -15982,6 +16111,7 @@ function golfWinterSeasonMapRead() {
 // today (round 9): the date a recurring owner season is judged from (a planned stop's date on My Trip).
 function getSeasonRows(today = todayLocal()) {
   const map = new Map();
+  const ownerYearly = [];
   for (const r of db.prepare(`
     SELECT s.venue_id, s.status, s.until_date, s.reopens_date, s.source_url, s.checked_at
     FROM venue_seasons s JOIN venues v ON v.id = s.venue_id
@@ -15993,7 +16123,7 @@ function getSeasonRows(today = todayLocal()) {
     WHERE l.open_months IS NOT NULL AND v.redirect_to IS NULL AND v.type != 'stay'`).all()) {
     if (map.has(r.venue_id)) continue;
     const row = recurringSeasonRow(r.venue_id, r.open_months, today);
-    if (row) map.set(r.venue_id, row);
+    if (row) { map.set(r.venue_id, row); if (row.status === 'closed' && row.reopens_date) ownerYearly.push(r.venue_id); }
   }
   // The golf winter rule: only its closed months ("Usually closed for the season"), never an "open until" claim.
   for (const [id, om] of golfWinterSeasonMap()) {
@@ -16011,7 +16141,33 @@ function getSeasonRows(today = todayLocal()) {
       if (next !== row.reopens_date) map.set(id, { ...row, reopens_date: next });
     }
   }
+  // Codex outdoor round 10 (2026-11-28; a Saturday market whose season starts May 2 said "Reopens May 2, 2027", a
+  // Sunday): the owner's season start is the first day of the season, and the reopening day is the first day on or after
+  // it that the place's own week is open (May 8). A start that falls on an open day, or a place with no usable week,
+  // keeps the start.
+  if (ownerYearly.length) {
+    const hoursOf = db.prepare('SELECT id, hours FROM venues WHERE id = ?');
+    for (const id of ownerYearly) {
+      const row = map.get(id);
+      if (!row || !row.reopens_date) continue;
+      const next = firstOpenDayFrom(hoursOf.get(id), row.reopens_date, extras && extras.has(id) ? extras.get(id).closures : []);
+      if (next !== row.reopens_date) map.set(id, { ...row, reopens_date: next });
+    }
+  }
   return map;
+}
+// The first day on or after `date` (within two weeks) that the place's own week has opening hours on and no closure
+// covers; `date` itself when its week can't be read or has no open day.
+function firstOpenDayFrom(v, date, closures) {
+  if (!v || !v.hours || !parseLocalDate(date)) return date;
+  for (let i = 0, d = date; i < 14; i++, d = addLocalDays(d, 1)) {
+    let week = null;
+    try { week = JSON.parse(weekJsonOn(v, d) || 'null'); } catch (e) { week = null; }
+    if (!week || typeof week !== 'object' || Array.isArray(week)) return date;
+    if ((closures || []).some((c) => c && parseLocalDate(c.from) && c.from <= d && (c.to || c.from) >= d)) continue;
+    if (Array.isArray(week[localWeekdayKey(d)]) && week[localWeekdayKey(d)].length) return d;
+  }
+  return date;
 }
 
 // venue id -> seasonStateOn() result, for venues with a season note today.
@@ -66753,6 +66909,19 @@ function indoorMenuAppStrings(venue, lang) {
     ? { dishName: `Ce que c&rsquo;est (ex. ${E(item)})`, namePh: `ex. ${item}`, sectionPh: `Nom de la section, ex. ${both ? 'Mini-golf' : w.section}`, firstSection: section, ...(px ? { pricePh: `ex. ${px}` } : {}) }
     : { dishName: `What it is (like ${E(item)})`, namePh: `like ${item}`, sectionPh: `Section name, like ${both ? 'Mini golf' : w.section}`, firstSection: section, ...(px ? { pricePh: `like ${px}` } : {}) };
 }
+// Codex outdoor round 10 (2026-11-28; a free farmers' market): "Add your vendors" then asked for a price list and promised
+// "a list of your prices". A market's list is its vendors, so the screen says vendor list throughout.
+function marketVendorWords(venue, lang, t) {
+  let market = false;
+  try { market = !!sportSetupType(venue) && sportMainKind(venue) === 'market'; } catch (e) { market = false; }
+  if (!market) return t;
+  const swaps = lang === 'fr'
+    ? [[/liste de prix ou (?:de )?votre d&eacute;pliant/g, 'liste des marchands'], [/listes? de prix/g, 'liste des marchands'], [/Mes tarifs sont/g, 'Mes marchands sont'], [/la liste de vos tarifs/g, 'la liste de vos marchands'], [/[Vv]os tarifs/g, (m) => (m[0] === 'V' ? 'Vos marchands' : 'vos marchands')], [/mes tarifs/g, 'mes marchands']]
+    : [[/price list or brochure/g, 'vendor list'], [/a list of your prices/g, 'a list of your vendors'], [/price list/g, 'vendor list'], [/My prices are/g, 'My vendors are'], [/[Yy]our prices/g, (m) => (m[0] === 'Y' ? 'Your vendors' : 'your vendors')], [/my prices/g, 'my vendors'], [/, so people looking for things to do can find you/g, '']];
+  const out = {};
+  for (const [k, v] of Object.entries(t)) out[k] = typeof v === 'string' ? swaps.reduce((s, [re, to]) => s.replace(re, to), v) : v;
+  return out;
+}
 function priceListAppStrings(kind, lang, words = null) {
   const w = words || PRICE_LIST_WORDS[kind];
   const e = w.en, f = w.fr;
@@ -68179,7 +68348,7 @@ function researchedMenuOwnerCard(venue, pub, base, lang = 'en') {
 function renderMenuAppPage(found, opts) {
   const { venue } = found;
   const lang = opts.lang === 'fr' ? 'fr' : 'en';
-  const t0 = { ...MENU_APP_STRINGS[lang], ...(isPriceList(venue) ? priceListAppStrings(menuKind(venue), lang, priceListWordsFor(venue)) : {}), ...(brewSetupType(venue.type) ? breweryMenuAppStrings(venue, lang) : {}), ...(kindSetupType(venue) && menuKind(venue) !== 'golf' ? indoorMenuAppStrings(venue, lang) : {}) };
+  const t0 = marketVendorWords(venue, lang, { ...MENU_APP_STRINGS[lang], ...(isPriceList(venue) ? priceListAppStrings(menuKind(venue), lang, priceListWordsFor(venue)) : {}), ...(brewSetupType(venue.type) ? breweryMenuAppStrings(venue, lang) : {}), ...(kindSetupType(venue) && menuKind(venue) !== 'golf' ? indoorMenuAppStrings(venue, lang) : {}) });
   // Indoor test 1 (2026-11-19; Margaret): "Type them in myself" from the setup's Your prices felt like leaving the setup for
   // the full editor. Opened from the setup (its way back is the setup's #more list), an indoor place's screen says it is
   // part of the setup, and its way back says so too.
@@ -71331,7 +71500,10 @@ function sport5HelpCtx(venue, kind) {
   try {
     const os = tourOpenSeason(venue.id);
     if (os && /^\d{2}-\d{2}$/.test(os.from || '') && /^\d{2}-\d{2}$/.test(os.to || '')) {
-      const [m, d] = os.from.split('-').map(Number);
+      let [m, d] = os.from.split('-').map(Number);
+      // Codex outdoor round 10: the day Help says you reopen is the first day your own week is open (a Saturday market
+      // whose season starts on a Sunday reopens the next Saturday), as the page says it.
+      try { const today = todayLocal(), y = Number(today.slice(0, 4)); const nx = firstOpenDayFrom(venue, `${today.slice(5) <= os.from ? y : y + 1}-${os.from}`, []); if (parseLocalDate(nx)) [m, d] = nx.slice(5).split('-').map(Number); } catch (e) { /* the season's first day */ }
       const FRM = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
       out.season = { en: `${wineryMd(os.from, false)} – ${wineryMd(os.to, false)}`, fr: `du ${wineryMd(os.from, true)} ${frAuDay(wineryMd(os.to, true))}`, reopenEn: `${MONTH_LONG[m - 1]} ${d}`, reopenFr: `${d === 1 ? '1er' : d} ${FRM[m - 1]}` };
     }
