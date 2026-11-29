@@ -3230,6 +3230,33 @@ fr.stay = {
   stayYearQ: 'Êtes-vous ouvert toute l’année?', stayYearLead: 'Pour que personne ne prévoie un séjour pendant un mois où vous êtes fermé.', stayYearAll: 'Oui, toute l’année', stayYearPart: 'Non, certains mois seulement', stayYearAllBack: 'Finalement, nous sommes ouverts toute l’année',
   stayMonthsQ: 'Touchez chaque mois où vous recevez des clients', stayMonthsNeed: 'Touchez les mois où vous recevez des clients.',
 };
+// Shops & Outfitters (2026-11-29, the shop portal): the base words with the shop words and its one screen on top.
+en.shop = {
+  hiLead: 'Let’s get your page ready, one question at a time. About 5 to 10 minutes. You can stop any time and carry on later.',
+  timeLine: 'About 5 to 10 minutes. You can stop any time and carry on later.',
+  labels: { shop: 'What you sell', story: 'Your story', photos: 'Photos' },
+  photosLead: 'Your storefront, your shelves, your best-sellers. Three photos is perfect.',
+  storyLead: 'A few sentences in your own words: what people find in your shop.',
+  storyEx: 'An independent outdoor store on Main Street. We rent paddleboards and snowshoes, and we know the local trails.',
+  shopKindQ: 'What do you sell?', shopKindLead: 'Pick up to 3.', shopKindNeed: 'Please tap at least one.', shopKindMax: 'That’s 3 already. Tap one to take it off first.',
+  shopRentQ: 'Do you rent gear?', shopRepairQ: 'Do you do repairs or tune-ups?', shopSave: 'Save',
+};
+fr.shop = {
+  hiLead: 'Préparons votre page, une question à la fois. Environ 5 à 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
+  timeLine: 'Environ 5 à 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
+  labels: { shop: 'Ce que vous vendez', story: 'Votre histoire', photos: 'Photos' },
+  photosLead: 'Votre façade, vos étalages, vos meilleurs vendeurs. Trois photos, c’est parfait.',
+  storyLead: 'Quelques phrases dans vos mots : ce que l’on trouve dans votre boutique.',
+  storyEx: 'Un magasin de plein air indépendant sur la rue Principale. Nous louons des planches à pagaie et des raquettes, et nous connaissons les sentiers du coin.',
+  shopKindQ: 'Que vendez-vous?', shopKindLead: 'Choisissez-en jusqu’à 3.', shopKindNeed: 'Touchez-en au moins un.', shopKindMax: 'Vous en avez déjà 3. Touchez-en un pour le retirer d’abord.',
+  shopRentQ: 'Louez-vous de l’équipement?', shopRepairQ: 'Faites-vous des réparations ou des mises au point?', shopSave: 'Enregistrer',
+};
+(function frSpacesShop(o) {
+  for (const k of Object.keys(o)) {
+    if (typeof o[k] === 'string') o[k] = frSpacing(o[k]);
+    else if (o[k] && typeof o[k] === 'object') frSpacesShop(o[k]);
+  }
+})(fr.shop);
 (function frSpacesStay(o) {
   for (const k of Object.keys(o)) {
     if (typeof o[k] === 'string') o[k] = frSpacing(o[k]);

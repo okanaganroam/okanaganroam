@@ -52,6 +52,8 @@
   var INDOOR = !!C.indoor, TL = TOUR || INDOOR;
   // Places to stay (2026-11-29): five short screens of taps (stay, staytimes, stayguests, stayrate, stayyear).
   var STAY = !!C.stay;
+  // Shops (2026-11-29): one screen of taps (what you sell, rentals, repairs).
+  var SHOP = !!C.shop;
   var INFO_F = INDOOR ? 'indoor_info' : 'tour_info', PRICE_F = INDOOR ? 'indoor_price' : 'tour_price';
   var INDOOR_PER = ['room', 'lane', 'game', 'group'];
   function tinfo(o){ var x = {}; x[INFO_F] = o; return x; }
@@ -1566,6 +1568,40 @@
   function addNot(key){ var l = S.notOffered.slice(); if (l.indexOf(key) < 0) l.push(key); return l; }
 
 
+  // ---------- Shops (2026-11-29) ----------
+  function shopS(){
+    if (!S.shop) { var f = CUR.shop_facts || {}; S.shop = { kinds: (f.kinds || []).slice(), rentals: typeof f.rentals === 'boolean' ? f.rentals : null, repairs: typeof f.repairs === 'boolean' ? f.repairs : null }; }
+    return S.shop;
+  }
+  function shopYesNo(label, part){
+    var sh = shopS();
+    return '<p class="su-q su-stayq">' + h(label) + '</p><div class="su-samerow su-stayrow" role="group" aria-label="' + h(label) + '">' + [{ v: true, t: T.yes }, { v: false, t: T.no }].map(function(o){
+      return '<button type="button" class="su-toggle su-okon" aria-pressed="' + (sh[part] === o.v ? 'true' : 'false') + '" data-act="shset:' + part + ':' + String(o.v) + '">' + h(o.t) + '</button>';
+    }).join('') + '</div>';
+  }
+  function shopScreen(){
+    var sh = shopS();
+    return doneLine('shop') + q(T.shopKindQ, T.shopKindLead) + msgs()
+      + '<div class="su-chips su-shopkinds" role="group" aria-label="' + h(T.shopKindQ) + '">' + (C.shopKinds || []).map(function(kd){ return '<button type="button" class="su-chip" aria-pressed="' + (sh.kinds.indexOf(kd.k) >= 0 ? 'true' : 'false') + '" data-act="shkind:' + h(kd.k) + '">' + h(kd.t) + '</button>'; }).join('') + '</div>'
+      + shopYesNo(T.shopRentQ, 'rentals') + shopYesNo(T.shopRepairQ, 'repairs')
+      + '<div class="su-stack" style="margin-top:18px">' + big('✓', T.shopSave, '', false, 'shsave') + '</div>' + skip('shop');
+  }
+  function shopAct(k, v){
+    var sh = shopS();
+    if (k === 'shkind') {
+      mark(); var at = sh.kinds.indexOf(v);
+      if (at >= 0) sh.kinds.splice(at, 1); else if (sh.kinds.length >= 3) { S.nudge = T.shopKindMax; render(); return true; } else sh.kinds.push(v);
+      S.nudge = ''; render(); return true;
+    }
+    if (k === 'shset') { mark(); var i = v.indexOf(':'); sh[v.slice(0, i)] = v.slice(i + 1) === 'true'; S.nudge = ''; render(); return true; }
+    if (k === 'shsave') {
+      if (!sh.kinds.length) { S.nudge = T.shopKindNeed; render(); return true; }
+      var facts = { kinds: sh.kinds.slice() }; if (sh.rentals != null) facts.rentals = sh.rentals; if (sh.repairs != null) facts.repairs = sh.repairs;
+      S.nudge = ''; saveAll('shop', [{ shop_facts: facts }], null, null, function(){ CUR.shop_facts = facts; }); return true;
+    }
+    return false;
+  }
+
   // ---------- Places to stay (2026-11-29) ----------
   // Every answer is a tap or a number. The screens start from what we already have (research's facts, or the owner's own
   // answers); saving a screen makes its answers the owner's. Nothing here is free text or a link.
@@ -2723,6 +2759,8 @@
       var restOpen = S.moreOpen || rest2.some(function(k){ return S.done[k] && S.done[k] !== 'skip'; });
       x = q(T.moreQ, T.moreLead) + msgs() + '<div class="su-tiles">' + top4.map(tile2).join('') + '</div>' + (rest2.length ? '<details class="su-fold" id="suFold"' + (restOpen ? ' open' : '') + '><summary>' + h(T.fewMore) + '</summary><div class="su-tiles">' + rest2.map(tile2).join('') + '</div></details>' : '')
         + '<div class="su-stack">' + big('➜', allDone() ? T.seeFinish : T.doneNow, '', !allDone(), allDone() ? 'go:finish' : 'doneNow2') + '</div>';
+    } else if (SHOP && s === 'shop') {
+      x = shopScreen();
     } else if (STAY && STAY_STEPS.indexOf(s) >= 0) {
       x = stayScreen(s);
     } else if (s === 'basics') {
@@ -4491,6 +4529,7 @@
     var p = a.split(':'), k = p[0], v = p.slice(1).join(':');
     if (k === 'go') return go(v);
     if (STAY && stayAct(k, v)) return;
+    if (SHOP && shopAct(k, v)) return;
     // Tour test 2 (Whistler, 2026-11-16): Next (or Skip) on the closures screen with a closure added but not saved saves
     // it first (it was left behind without a word). Every type.
     if ((k === 'skip' || k === 'after') && v === 'closures' && S.step === 'closures' && closuresKey() !== S.closuresWas && (S.closures.length || S.extra.length)) k = 'closuresSave';

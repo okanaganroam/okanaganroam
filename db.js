@@ -1653,6 +1653,15 @@ CREATE TABLE IF NOT EXISTS venue_tour_info (
 `);
 // Indoor places' answers only the owner gives (2026-11-19, the indoor easy setup; never researched): the kinds of place,
 // a typical visit, walk-ins or book ahead, who can come, the season answer and the adult price (or free / by donation).
+// Shops & Outfitters (2026-11-29, the shop portal): the owner's own answers ({ kinds, rentals, repairs, cuisine_was }).
+// Owner-only, never researched. Additive: a shop with no row reads and shows exactly as before.
+db.exec(`
+CREATE TABLE IF NOT EXISTS venue_shop_info (
+  venue_id INTEGER PRIMARY KEY REFERENCES venues(id),
+  info TEXT NOT NULL DEFAULT '{}',
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+`);
 // info: JSON (keys optional). Additive: an indoor place with no row reads and shows exactly as before.
 db.exec(`
 CREATE TABLE IF NOT EXISTS venue_indoor_info (
