@@ -1,0 +1,1565 @@
+[
+ {
+  "key": "farm",
+  "venue": {
+   "name": "Fixture Meadowlark Lavender & Petting Farm",
+   "slug": "fixture-meadowlark-lavender-petting-farm",
+   "region": "lake-country",
+   "type": "outdoor",
+   "cuisine": "Farm & u-pick",
+   "description": "A lavender farm in Lake Country with a petting barn, a farm shop and u-pick lavender in July.",
+   "address": "4000 Oyama Rd, Lake Country",
+   "phone": "250-555-0100",
+   "website": "https://mockmeadowlarkfarm.example",
+   "latitude": 50.054,
+   "longitude": -119.414,
+   "hours": "{\"mon\":[[\"10:00\",\"16:00\"]],\"tue\":null,\"wed\":null,\"thu\":[[\"10:00\",\"16:00\"]],\"fri\":[[\"10:00\",\"16:00\"]],\"sat\":[[\"10:00\",\"16:00\"]],\"sun\":[[\"10:00\",\"16:00\"]]}",
+   "rating": 4.4,
+   "reviews": 0,
+   "dog_friendly": 1,
+   "kid_friendly": 0,
+   "free_entry": 0
+  },
+  "links": {
+   "booking_url": "https://mockmeadowlarkfarm.example/book",
+   "menu_url": null,
+   "open_months": "05-15:09-15"
+  },
+  "hours_extra": {
+   "seasons": "[{\"from\":\"07-01\",\"to\":\"07-31\",\"label\":\"\",\"hours\":{\"mon\":[[\"09:00\",\"18:00\"]],\"tue\":[[\"09:00\",\"18:00\"]],\"wed\":[[\"09:00\",\"18:00\"]],\"thu\":[[\"09:00\",\"18:00\"]],\"fri\":[[\"09:00\",\"18:00\"]],\"sat\":[[\"09:00\",\"18:00\"]],\"sun\":[[\"09:00\",\"18:00\"]]}}]",
+   "closures": null
+  },
+  "visit_info": {
+   "booking_url": null,
+   "source_url": null,
+   "rows": [
+    {
+     "label": "Time needed",
+     "text": "1 to 2 hours."
+    },
+    {
+     "label": "Prices",
+     "text": "Adults $12 · ages 3 to 12 $8 · under 3 free."
+    },
+    {
+     "label": "Booking",
+     "text": "Drop in: no need to book."
+    },
+    {
+     "label": "Ages",
+     "text": "All ages."
+    },
+    {
+     "label": "Dogs",
+     "text": "Dogs welcome on leash, but not in the petting barn."
+    },
+    {
+     "label": "Good to know",
+     "text": "Lavender blooms in July; u-pick $10 a bunch. Dogs welcome on leash except in the petting barn. Our farm shop has soap and honey. Goat yoga is Saturday mornings in July; book online. Admission includes the petting barn and lavender fields. Cash or card; open in rain."
+    },
+    {
+     "label": "Groups",
+     "text": "Groups of 10 or more book ahead by email. Families can walk in."
+    }
+   ],
+   "checked_at": "2026-11-28",
+   "owner_labels": [
+    "Ages",
+    "Booking",
+    "Dogs",
+    "Good to know",
+    "Groups",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_was": {
+    "Season": {
+     "text": ""
+    },
+    "Time needed": {
+     "text": ""
+    },
+    "Prices": {
+     "text": ""
+    },
+    "Booking": {
+     "text": ""
+    },
+    "Ages": {
+     "text": ""
+    }
+   },
+   "owner_fr": {
+    "Season": {
+     "en": "May 15 – Sep 15.",
+     "fr": "Du 15 mai au 15 sept."
+    },
+    "Time needed": {
+     "en": "1 to 2 hours.",
+     "fr": "1 à 2 heures."
+    },
+    "Prices": {
+     "en": "Adults $12 · ages 3 to 12 $8 · under 3 free.",
+     "fr": "Adultes 12 $ · 3 à 12 ans 8 $ · moins de 3 ans gratuit."
+    },
+    "Booking": {
+     "en": "Drop in: no need to book.",
+     "fr": "Sans réservation."
+    },
+    "Ages": {
+     "en": "All ages.",
+     "fr": "Tous les âges."
+    }
+   },
+   "winery_labels": [
+    "Ages",
+    "Booking",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_dropped": [
+    {
+     "label": "Season",
+     "text": "May 15 – Sep 15.",
+     "owned": true
+    }
+   ]
+  },
+  "sport_info": {
+   "kinds": [
+    "farm"
+   ],
+   "length": "1-2h",
+   "book": "no",
+   "age": "all",
+   "year": "seasonal",
+   "price": 12,
+   "cuisine_was": ""
+  },
+  "owner_features": {},
+  "not_offered": [],
+  "menu": {
+   "sections": [
+    {
+     "name": "Prices",
+     "note": "",
+     "items": [
+      {
+       "name": "Adult admission",
+       "description": "Includes petting barn and lavender fields.",
+       "price": "12",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Kids 3 to 12 admission",
+       "description": "Includes petting barn and lavender fields.",
+       "price": "8",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Under 3 admission",
+       "description": "Free",
+       "price": "0",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "U-pick lavender per bunch",
+       "description": "July only.",
+       "price": "10",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Goat yoga per person",
+       "description": "Saturday mornings in July; book online.",
+       "price": "35",
+       "dietary": [],
+       "check": false
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "key": "adventurepark",
+  "venue": {
+   "name": "Fixture Canyon Edge Zipline & Aerial Park",
+   "slug": "fixture-canyon-edge-zipline-aerial-park",
+   "region": "west-kelowna",
+   "type": "outdoor",
+   "cuisine": "Zipline & adventure park",
+   "description": "Six ziplines over a canyon and a treetop aerial park in the hills above West Kelowna.",
+   "address": "2200 Bartley Rd, West Kelowna",
+   "phone": "250-555-0100",
+   "website": "https://mockcanyonedge.example",
+   "latitude": 49.861,
+   "longitude": -119.652,
+   "hours": "{\"mon\":null,\"tue\":null,\"wed\":null,\"thu\":null,\"fri\":[[\"10:00\",\"17:00\"]],\"sat\":[[\"10:00\",\"17:00\"]],\"sun\":[[\"10:00\",\"17:00\"]]}",
+   "rating": 4.4,
+   "reviews": 0,
+   "dog_friendly": 0,
+   "kid_friendly": 0,
+   "free_entry": 0
+  },
+  "links": {
+   "booking_url": "https://mockcanyonedge.example/book",
+   "menu_url": null,
+   "open_months": "05-01:10-12"
+  },
+  "hours_extra": {
+   "seasons": "[{\"from\":\"06-20\",\"to\":\"09-07\",\"label\":\"\",\"hours\":{\"mon\":[[\"09:00\",\"18:00\"]],\"tue\":[[\"09:00\",\"18:00\"]],\"wed\":[[\"09:00\",\"18:00\"]],\"thu\":[[\"09:00\",\"18:00\"]],\"fri\":[[\"09:00\",\"18:00\"]],\"sat\":[[\"09:00\",\"18:00\"]],\"sun\":[[\"09:00\",\"18:00\"]]}}]",
+   "closures": null
+  },
+  "visit_info": {
+   "booking_url": null,
+   "source_url": null,
+   "rows": [
+    {
+     "label": "Season",
+     "text": "May 1 – Oct 12."
+    },
+    {
+     "label": "Time needed",
+     "text": "1 to 2 hours."
+    },
+    {
+     "label": "Prices",
+     "text": "Adults from $59 · kids from $45."
+    },
+    {
+     "label": "Booking",
+     "text": "Please book ahead."
+    },
+    {
+     "label": "Ages",
+     "text": "Ages 7 and up."
+    },
+    {
+     "label": "Good to know",
+     "text": "Minimum age 7. Ziplines require 60–275 lb. Closed-toe shoes required. Everyone signs a waiver; under 19 needs a parent to sign. See our website for the waiver. We run in rain; lightning or high wind closes us and booked guests get a text that morning. Walk-ups only if space. Card only."
+    },
+    {
+     "label": "Groups",
+     "text": "Groups of 10 or more email for a group rate. Birthday parties on request."
+    }
+   ],
+   "checked_at": "2026-11-28",
+   "owner_labels": [
+    "Ages",
+    "Booking",
+    "Good to know",
+    "Groups",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_was": {
+    "Season": {
+     "text": ""
+    },
+    "Time needed": {
+     "text": ""
+    },
+    "Prices": {
+     "text": ""
+    },
+    "Booking": {
+     "text": ""
+    },
+    "Ages": {
+     "text": ""
+    }
+   },
+   "owner_fr": {
+    "Season": {
+     "en": "May 1 – Oct 12.",
+     "fr": "Du 1er mai au 12 oct."
+    },
+    "Time needed": {
+     "en": "1 to 2 hours.",
+     "fr": "1 à 2 heures."
+    },
+    "Prices": {
+     "en": "Adults from $59 · kids from $45.",
+     "fr": "Adultes à partir de 59 $ · enfants à partir de 45 $."
+    },
+    "Booking": {
+     "en": "Please book ahead.",
+     "fr": "Réservez à l’avance."
+    },
+    "Ages": {
+     "en": "Ages 7 and up.",
+     "fr": "À partir de 7 ans."
+    }
+   },
+   "winery_labels": [
+    "Ages",
+    "Booking",
+    "Prices",
+    "Season",
+    "Time needed"
+   ]
+  },
+  "sport_info": {
+   "kinds": [
+    "adventurepark"
+   ],
+   "length": "1-2h",
+   "book": "ahead",
+   "age": "7",
+   "year": "seasonal",
+   "price": 45,
+   "cuisine_was": ""
+  },
+  "owner_features": {
+   "service_dogs": true
+  },
+  "not_offered": [
+   "dogs"
+  ],
+  "menu": {
+   "sections": [
+    {
+     "name": "Courses",
+     "note": "",
+     "items": [
+      {
+       "name": "Aerial park pass — kids 7–12, 2 hours",
+       "description": "Kids 7 to 12.",
+       "price": "45",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Aerial park pass — adult, 2 hours",
+       "description": "",
+       "price": "59",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Zipline tour — adult",
+       "description": "Six lines, about 2 hours.",
+       "price": "119",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Zipline tour — youth 7–15",
+       "description": "Six lines, about 2 hours.",
+       "price": "89",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Zipline and park combo",
+       "description": "",
+       "price": "149",
+       "dietary": [],
+       "check": false
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "key": "horse",
+  "venue": {
+   "name": "Fixture Silver Spur Trail Rides",
+   "slug": "fixture-silver-spur-trail-rides",
+   "region": "vernon",
+   "type": "outdoor",
+   "cuisine": "Horseback riding",
+   "description": "Guided horseback trail rides through ranch land and pine forest in the hills east of Vernon.",
+   "address": "4410 Aberdeen Rd, Vernon",
+   "phone": "250-555-0100",
+   "website": "https://mocksilverspur.example",
+   "latitude": 50.312,
+   "longitude": -119.201,
+   "hours": "{\"mon\":null,\"tue\":null,\"wed\":[[\"09:00\",\"17:00\"]],\"thu\":[[\"09:00\",\"17:00\"]],\"fri\":[[\"09:00\",\"17:00\"]],\"sat\":[[\"09:00\",\"17:00\"]],\"sun\":[[\"09:00\",\"17:00\"]]}",
+   "rating": 4.4,
+   "reviews": 0,
+   "dog_friendly": 0,
+   "kid_friendly": 1,
+   "free_entry": 0
+  },
+  "links": {
+   "booking_url": "https://mocksilverspur.example/book",
+   "menu_url": null,
+   "open_months": "05-15:10-15"
+  },
+  "hours_extra": {
+   "seasons": "[{\"from\":\"07-01\",\"to\":\"08-31\",\"label\":\"\",\"hours\":{\"mon\":[[\"08:00\",\"19:00\"]],\"tue\":[[\"08:00\",\"19:00\"]],\"wed\":[[\"08:00\",\"19:00\"]],\"thu\":[[\"08:00\",\"19:00\"]],\"fri\":[[\"08:00\",\"19:00\"]],\"sat\":[[\"08:00\",\"19:00\"]],\"sun\":[[\"08:00\",\"19:00\"]]}}]",
+   "closures": null
+  },
+  "visit_info": {
+   "booking_url": null,
+   "source_url": null,
+   "rows": [
+    {
+     "label": "Season",
+     "text": "May 15 – Oct 15."
+    },
+    {
+     "label": "Time needed",
+     "text": "1 to 2 hours."
+    },
+    {
+     "label": "Prices",
+     "text": "Adults from $85 · kids from $30."
+    },
+    {
+     "label": "Booking",
+     "text": "Please book ahead."
+    },
+    {
+     "label": "Ages",
+     "text": "Ages 3 and up."
+    },
+    {
+     "label": "Good to know",
+     "text": "Trail rides ages 8 and up; pony rides ages 3–7. Rider weight limit 230 lb. Wear long pants and closed-toe shoes; helmets provided. No dogs: they spook the horses. We ride in light rain; thunderstorms or heavy smoke cancel rides and we phone booked riders. Cash, card or e-transfer."
+    },
+    {
+     "label": "Groups",
+     "text": "Groups up to 8 riders. Pony birthday parties on request."
+    }
+   ],
+   "checked_at": "2026-11-28",
+   "owner_labels": [
+    "Ages",
+    "Booking",
+    "Good to know",
+    "Groups",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_was": {
+    "Season": {
+     "text": ""
+    },
+    "Time needed": {
+     "text": ""
+    },
+    "Prices": {
+     "text": ""
+    },
+    "Booking": {
+     "text": ""
+    },
+    "Ages": {
+     "text": ""
+    }
+   },
+   "owner_fr": {
+    "Season": {
+     "en": "May 15 – Oct 15.",
+     "fr": "Du 15 mai au 15 oct."
+    },
+    "Time needed": {
+     "en": "1 to 2 hours.",
+     "fr": "1 à 2 heures."
+    },
+    "Prices": {
+     "en": "Adults from $85 · kids from $30.",
+     "fr": "Adultes à partir de 85 $ · enfants à partir de 30 $."
+    },
+    "Booking": {
+     "en": "Please book ahead.",
+     "fr": "Réservez à l’avance."
+    },
+    "Ages": {
+     "en": "Ages 3 and up.",
+     "fr": "À partir de 3 ans."
+    }
+   },
+   "winery_labels": [
+    "Ages",
+    "Booking",
+    "Prices",
+    "Season",
+    "Time needed"
+   ]
+  },
+  "sport_info": {
+   "kinds": [
+    "horse"
+   ],
+   "length": "1-2h",
+   "book": "ahead",
+   "age": "3",
+   "year": "seasonal",
+   "price": 30,
+   "cuisine_was": ""
+  },
+  "owner_features": {
+   "service_dogs": true
+  },
+  "not_offered": [
+   "dogs"
+  ],
+  "menu": {
+   "sections": [
+    {
+     "name": "Rides",
+     "note": "",
+     "items": [
+      {
+       "name": "Pony ride — kids 3 to 7",
+       "description": "For children ages 3–7.",
+       "price": "30",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "1-hour trail ride",
+       "description": "Riders age 8 and up.",
+       "price": "85",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "2-hour ridge ride",
+       "description": "Riders age 8 and up.",
+       "price": "149",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Sunset ride",
+       "description": "Fridays and Saturdays in July and August; riders age 8 and up.",
+       "price": "169",
+       "dietary": [],
+       "check": false
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "key": "market",
+  "venue": {
+   "name": "Fixture Oliver Saturday Farmers Market",
+   "slug": "fixture-oliver-saturday-farmers-market",
+   "region": "oliver",
+   "type": "outdoor",
+   "cuisine": "Farmers’ market",
+   "description": "A Saturday morning farmers and makers market in Lion's Park, with local fruit, vegetables, baking and crafts.",
+   "address": "6359 Park Dr, Oliver",
+   "phone": "250-555-0100",
+   "website": "https://mockolivermarket.example",
+   "latitude": 49.1826,
+   "longitude": -119.5503,
+   "hours": "{\"mon\":null,\"tue\":null,\"wed\":null,\"thu\":null,\"fri\":null,\"sat\":[[\"09:00\",\"13:00\"]],\"sun\":null}",
+   "rating": 4.4,
+   "reviews": 0,
+   "dog_friendly": 1,
+   "kid_friendly": 0,
+   "free_entry": 1
+  },
+  "links": {
+   "booking_url": null,
+   "menu_url": null,
+   "open_months": "05-02:10-10"
+  },
+  "hours_extra": {},
+  "visit_info": {
+   "booking_url": null,
+   "source_url": null,
+   "rows": [
+    {
+     "label": "Season",
+     "text": "May 2 – Oct 10."
+    },
+    {
+     "label": "Time needed",
+     "text": "1 to 2 hours."
+    },
+    {
+     "label": "Prices",
+     "text": "Free entry."
+    },
+    {
+     "label": "Booking",
+     "text": "Free to visit: no need to book."
+    },
+    {
+     "label": "Ages",
+     "text": "All ages."
+    },
+    {
+     "label": "Dogs",
+     "text": "Dogs are welcome on a leash."
+    },
+    {
+     "label": "Good to know",
+     "text": "Free entry; pay vendors for what you buy. About 40 vendors offer fruit, vegetables, baking, honey and crafts. Most take cash; some take cards. ATM across the street. Free parking in the arena lot. Rain or shine. Live music most weeks at 10 AM. Vendor applications: vendors@mockolivermarket.example."
+    }
+   ],
+   "checked_at": "2026-11-28",
+   "owner_labels": [
+    "Ages",
+    "Booking",
+    "Dogs",
+    "Good to know",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_was": {
+    "Season": {
+     "text": ""
+    },
+    "Time needed": {
+     "text": ""
+    },
+    "Prices": {
+     "text": ""
+    },
+    "Booking": {
+     "text": ""
+    },
+    "Ages": {
+     "text": ""
+    }
+   },
+   "owner_fr": {
+    "Season": {
+     "en": "May 2 – Oct 10.",
+     "fr": "Du 2 mai au 10 oct."
+    },
+    "Time needed": {
+     "en": "1 to 2 hours.",
+     "fr": "1 à 2 heures."
+    },
+    "Prices": {
+     "en": "Free entry.",
+     "fr": "Entrée gratuite."
+    },
+    "Booking": {
+     "en": "Free to visit: no need to book.",
+     "fr": "Entrée libre : pas besoin de réserver."
+    },
+    "Ages": {
+     "en": "All ages.",
+     "fr": "Tous les âges."
+    }
+   },
+   "winery_labels": [
+    "Ages",
+    "Booking",
+    "Prices",
+    "Season",
+    "Time needed"
+   ]
+  },
+  "sport_info": {
+   "kinds": [
+    "market"
+   ],
+   "length": "1-2h",
+   "book": "no",
+   "age": "all",
+   "year": "seasonal",
+   "price": 0,
+   "free": "free",
+   "cuisine_was": ""
+  },
+  "owner_features": {
+   "free_parking": true
+  },
+  "not_offered": [],
+  "menu": null
+ },
+ {
+  "key": "nature",
+  "venue": {
+   "name": "Fixture Antelope Brush Desert Centre",
+   "slug": "fixture-antelope-brush-desert-centre",
+   "region": "osoyoos",
+   "type": "outdoor",
+   "cuisine": "Nature centre & gardens",
+   "description": "A desert interpretive centre with a boardwalk trail through rare antelope-brush habitat, guided walks and a native plant garden.",
+   "address": "14580 146 Ave, Osoyoos",
+   "phone": "250-555-0100",
+   "website": "https://mockdesertcentre.example",
+   "latitude": 49.0556,
+   "longitude": -119.5206,
+   "hours": "{\"mon\":[[\"09:30\",\"16:30\"]],\"tue\":[[\"09:30\",\"16:30\"]],\"wed\":[[\"09:30\",\"16:30\"]],\"thu\":[[\"09:30\",\"16:30\"]],\"fri\":[[\"09:30\",\"16:30\"]],\"sat\":[[\"09:30\",\"16:30\"]],\"sun\":[[\"09:30\",\"16:30\"]]}",
+   "rating": 4.4,
+   "reviews": 0,
+   "dog_friendly": 0,
+   "kid_friendly": 0,
+   "free_entry": 0
+  },
+  "links": {
+   "booking_url": null,
+   "menu_url": null,
+   "open_months": "05-01:10-04"
+  },
+  "hours_extra": {},
+  "visit_info": {
+   "booking_url": null,
+   "source_url": null,
+   "rows": [
+    {
+     "label": "Season",
+     "text": "May 1 – Oct 4."
+    },
+    {
+     "label": "Time needed",
+     "text": "Up to 1 hour."
+    },
+    {
+     "label": "Prices",
+     "text": "Adults $12 · ages 6 to 17 $8 · under 6 free."
+    },
+    {
+     "label": "Booking",
+     "text": "Drop in during opening hours: no need to book."
+    },
+    {
+     "label": "Ages",
+     "text": "All ages."
+    },
+    {
+     "label": "Good to know",
+     "text": "Last entry 3:30 PM. Guided walks at 10 AM and 2 PM are included with admission. Boardwalk is wheelchair and stroller friendly. Bring water, a hat and closed shoes; little shade. No pets because of wildlife and rattlesnakes; service dogs welcome."
+    },
+    {
+     "label": "Groups",
+     "text": "Groups of 10 or more book ahead by email: groups@mockdesertcentre.example."
+    }
+   ],
+   "checked_at": "2026-11-28",
+   "owner_labels": [
+    "Ages",
+    "Booking",
+    "Good to know",
+    "Groups",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_was": {
+    "Season": {
+     "text": ""
+    },
+    "Time needed": {
+     "text": ""
+    },
+    "Prices": {
+     "text": ""
+    },
+    "Booking": {
+     "text": ""
+    },
+    "Ages": {
+     "text": ""
+    }
+   },
+   "owner_fr": {
+    "Season": {
+     "en": "May 1 – Oct 4.",
+     "fr": "Du 1er mai au 4 oct."
+    },
+    "Time needed": {
+     "en": "Up to 1 hour.",
+     "fr": "Jusqu’à 1 heure."
+    },
+    "Prices": {
+     "en": "Adults $12 · ages 6 to 17 $8 · under 6 free.",
+     "fr": "Adultes 12 $ · 6 à 17 ans 8 $ · moins de 6 ans gratuit."
+    },
+    "Booking": {
+     "en": "Drop in during opening hours: no need to book.",
+     "fr": "Sans réservation pendant les heures d’ouverture."
+    },
+    "Ages": {
+     "en": "All ages.",
+     "fr": "Tous les âges."
+    }
+   },
+   "winery_labels": [
+    "Ages",
+    "Booking",
+    "Prices",
+    "Season",
+    "Time needed"
+   ]
+  },
+  "sport_info": {
+   "kinds": [
+    "nature"
+   ],
+   "length": "1h",
+   "book": "no",
+   "age": "all",
+   "year": "seasonal",
+   "price": 12,
+   "cuisine_was": ""
+  },
+  "owner_features": {
+   "free_parking": true,
+   "wheelchair_accessible": true,
+   "service_dogs": true
+  },
+  "not_offered": [
+   "dogs"
+  ],
+  "menu": {
+   "sections": [
+    {
+     "name": "Admission",
+     "note": "",
+     "items": [
+      {
+       "name": "Adult admission",
+       "description": "",
+       "price": "12",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Seniors and students",
+       "description": "",
+       "price": "10",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Kids 6 to 17",
+       "description": "",
+       "price": "8",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Kids under 6",
+       "description": "Free",
+       "price": "0",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Family — 2 adults and kids",
+       "description": "",
+       "price": "30",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Guided walks",
+       "description": "Included with admission; 10 AM and 2 PM.",
+       "price": "0",
+       "dietary": [],
+       "check": false
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "key": "waterpark",
+  "venue": {
+   "name": "Fixture Splash Island Aqua Park",
+   "slug": "fixture-splash-island-aqua-park",
+   "region": "peachland",
+   "type": "outdoor",
+   "cuisine": "Water park",
+   "description": "A floating inflatable water park on Okanagan Lake at Swim Bay, with slides, climbing towers and trampolines.",
+   "address": "6000 Beach Ave, Peachland",
+   "phone": "250-555-0100",
+   "website": "https://mocksplashisland.example",
+   "latitude": 49.7745,
+   "longitude": -119.7352,
+   "hours": "{\"mon\":[[\"10:00\",\"19:00\"]],\"tue\":[[\"10:00\",\"19:00\"]],\"wed\":[[\"10:00\",\"19:00\"]],\"thu\":[[\"10:00\",\"19:00\"]],\"fri\":[[\"10:00\",\"19:00\"]],\"sat\":[[\"10:00\",\"19:00\"]],\"sun\":[[\"10:00\",\"19:00\"]]}",
+   "rating": 4.4,
+   "reviews": 0,
+   "dog_friendly": 0,
+   "kid_friendly": 0,
+   "free_entry": 0
+  },
+  "links": {
+   "booking_url": "https://mocksplashisland.example/book",
+   "menu_url": null,
+   "open_months": "06-26:09-06"
+  },
+  "hours_extra": {},
+  "visit_info": {
+   "booking_url": null,
+   "source_url": null,
+   "rows": [
+    {
+     "label": "Season",
+     "text": "Jun 26 – Sep 6."
+    },
+    {
+     "label": "Time needed",
+     "text": "1 to 2 hours."
+    },
+    {
+     "label": "Prices",
+     "text": "Adults from $28 · kids from $22."
+    },
+    {
+     "label": "Booking",
+     "text": "Please book ahead."
+    },
+    {
+     "label": "Ages",
+     "text": "Ages 6 and up."
+    },
+    {
+     "label": "Groups",
+     "text": "Birthday groups of 8 or more: email parties@mocksplashisland.example for the group rate."
+    },
+    {
+     "label": "Good to know",
+     "text": "Sessions start on the hour. Ages 6 and up; under 10 must have an adult on the park. Everyone must swim and sign a waiver. Life jackets included and required. Walk-ups only if space. Closed for lightning or high wind; rebooking available. Lockers $5. No dogs on the dock."
+    }
+   ],
+   "checked_at": "2026-11-28",
+   "owner_labels": [
+    "Ages",
+    "Booking",
+    "Good to know",
+    "Groups",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_was": {
+    "Season": {
+     "text": ""
+    },
+    "Time needed": {
+     "text": ""
+    },
+    "Prices": {
+     "text": ""
+    },
+    "Booking": {
+     "text": ""
+    },
+    "Ages": {
+     "text": ""
+    }
+   },
+   "owner_fr": {
+    "Season": {
+     "en": "Jun 26 – Sep 6.",
+     "fr": "Du 26 juin au 6 sept."
+    },
+    "Time needed": {
+     "en": "1 to 2 hours.",
+     "fr": "1 à 2 heures."
+    },
+    "Prices": {
+     "en": "Adults from $28 · kids from $22.",
+     "fr": "Adultes à partir de 28 $ · enfants à partir de 22 $."
+    },
+    "Booking": {
+     "en": "Please book ahead.",
+     "fr": "Réservez à l’avance."
+    },
+    "Ages": {
+     "en": "Ages 6 and up.",
+     "fr": "À partir de 6 ans."
+    }
+   },
+   "winery_labels": [
+    "Ages",
+    "Booking",
+    "Prices",
+    "Season",
+    "Time needed"
+   ]
+  },
+  "sport_info": {
+   "kinds": [
+    "waterpark"
+   ],
+   "length": "1-2h",
+   "book": "ahead",
+   "age": "6",
+   "year": "seasonal",
+   "price": 22,
+   "cuisine_was": ""
+  },
+  "owner_features": {
+   "service_dogs": true
+  },
+  "not_offered": [
+   "dogs"
+  ],
+  "menu": {
+   "sections": [
+    {
+     "name": "Passes",
+     "note": "",
+     "items": [
+      {
+       "name": "1-hour session",
+       "description": "",
+       "price": "28",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "2-hour session",
+       "description": "",
+       "price": "45",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "All-day pass",
+       "description": "",
+       "price": "65",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Kids 6 to 12, 1 hour",
+       "description": "",
+       "price": "22",
+       "dietary": [],
+       "check": false
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "key": "skihill",
+  "venue": {
+   "name": "Fixture Saddle Ridge Ski Hill",
+   "slug": "fixture-saddle-ridge-ski-hill",
+   "region": "lumby",
+   "type": "outdoor",
+   "cuisine": "Ski hill",
+   "description": "A small community ski hill with a T-bar, a handle tow, nine runs and a tube park, run by volunteers.",
+   "address": "2400 Saddle Ridge Rd, Lumby",
+   "phone": "250-555-0148",
+   "website": "https://mocksaddleridge.example",
+   "latitude": 50.2512,
+   "longitude": -118.9655,
+   "hours": "{\"mon\":null,\"tue\":null,\"wed\":null,\"thu\":[[\"09:30\",\"15:30\"]],\"fri\":[[\"09:30\",\"15:30\"]],\"sat\":[[\"09:30\",\"15:30\"]],\"sun\":[[\"09:30\",\"15:30\"]]}",
+   "rating": 4.4,
+   "reviews": 0,
+   "dog_friendly": 0,
+   "kid_friendly": 1,
+   "free_entry": 0
+  },
+  "links": {
+   "booking_url": null,
+   "menu_url": null,
+   "open_months": "12-12:03-21"
+  },
+  "hours_extra": {},
+  "visit_info": {
+   "booking_url": null,
+   "source_url": null,
+   "rows": [
+    {
+     "label": "Season",
+     "text": "Dec 12 – Mar 21."
+    },
+    {
+     "label": "Time needed",
+     "text": "Half a day or more."
+    },
+    {
+     "label": "Prices",
+     "text": "Adults $49 · ages 6 to 12 $29 · under 6 free."
+    },
+    {
+     "label": "Booking",
+     "text": "Lift tickets on the day: no need to book."
+    },
+    {
+     "label": "Ages",
+     "text": "All ages."
+    },
+    {
+     "label": "Good to know",
+     "text": "Opening December 12 and any day depend on snow; check the website before driving up. Night skiing Fridays 5 PM to 9 PM in January and February only. Lessons Saturday and Sunday: book ahead by phone 250-555-0148. Helmets recommended, required in lessons. No dogs on the runs. Cash and cards; lodge concession has hot food"
+    }
+   ],
+   "checked_at": "2026-11-28",
+   "owner_labels": [
+    "Ages",
+    "Booking",
+    "Good to know",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_was": {
+    "Season": {
+     "text": ""
+    },
+    "Time needed": {
+     "text": ""
+    },
+    "Prices": {
+     "text": ""
+    },
+    "Booking": {
+     "text": ""
+    },
+    "Ages": {
+     "text": ""
+    }
+   },
+   "owner_fr": {
+    "Season": {
+     "en": "Dec 12 – Mar 21.",
+     "fr": "Du 12 déc. au 21 mars."
+    },
+    "Time needed": {
+     "en": "Half a day or more.",
+     "fr": "Une demi-journée ou plus."
+    },
+    "Prices": {
+     "en": "Adults $49 · ages 6 to 12 $29 · under 6 free.",
+     "fr": "Adultes 49 $ · 6 à 12 ans 29 $ · moins de 6 ans gratuit."
+    },
+    "Booking": {
+     "en": "Lift tickets on the day: no need to book.",
+     "fr": "Billets de remontée le jour même : pas besoin de réserver."
+    },
+    "Ages": {
+     "en": "All ages.",
+     "fr": "Tous les âges."
+    }
+   },
+   "winery_labels": [
+    "Ages",
+    "Booking",
+    "Prices",
+    "Season",
+    "Time needed"
+   ]
+  },
+  "sport_info": {
+   "kinds": [
+    "skihill"
+   ],
+   "length": "half",
+   "book": "no",
+   "age": "all",
+   "year": "seasonal",
+   "price": 49,
+   "cuisine_was": ""
+  },
+  "owner_features": {
+   "service_dogs": true
+  },
+  "not_offered": [
+   "dogs"
+  ],
+  "menu": {
+   "sections": [
+    {
+     "name": "Lift tickets",
+     "note": "",
+     "items": [
+      {
+       "name": "Adult day lift ticket",
+       "description": "",
+       "price": "49",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Youth 13 to 18 lift ticket",
+       "description": "",
+       "price": "39",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Kids 6 to 12 lift ticket",
+       "description": "",
+       "price": "29",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Kids 5 and under lift ticket",
+       "description": "",
+       "price": "0",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Seniors 65+ lift ticket",
+       "description": "",
+       "price": "39",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Tube park, 2 hours",
+       "description": "",
+       "price": "20",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Ski or snowboard rentals, per day",
+       "description": "",
+       "price": "35",
+       "dietary": [],
+       "check": false
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "key": "airsport",
+  "venue": {
+   "name": "Fixture Blue Sky Tandem Paragliding",
+   "slug": "fixture-blue-sky-tandem-paragliding",
+   "region": "coldstream",
+   "type": "outdoor",
+   "cuisine": "Air adventures",
+   "description": "Tandem paragliding flights with a certified pilot over Kalamalka Lake, launching from a ridge above Coldstream.",
+   "address": "9800 Kalamalka Rd, Coldstream",
+   "phone": "250-555-0100",
+   "website": "https://mockbluesky.example",
+   "latitude": 50.2235,
+   "longitude": -119.1712,
+   "hours": "{\"mon\":[[\"08:00\",\"18:00\"]],\"tue\":[[\"08:00\",\"18:00\"]],\"wed\":[[\"08:00\",\"18:00\"]],\"thu\":[[\"08:00\",\"18:00\"]],\"fri\":[[\"08:00\",\"18:00\"]],\"sat\":[[\"08:00\",\"18:00\"]],\"sun\":[[\"08:00\",\"18:00\"]]}",
+   "rating": 4.4,
+   "reviews": 0,
+   "dog_friendly": 0,
+   "kid_friendly": 0,
+   "free_entry": 0
+  },
+  "links": {
+   "booking_url": "https://mockbluesky.example/book",
+   "menu_url": null,
+   "open_months": "5-9"
+  },
+  "hours_extra": {},
+  "visit_info": {
+   "booking_url": null,
+   "source_url": null,
+   "rows": [
+    {
+     "label": "Season",
+     "text": "May 1 – Sep 30."
+    },
+    {
+     "label": "Time needed",
+     "text": "1 to 2 hours."
+    },
+    {
+     "label": "Prices",
+     "text": "From $229."
+    },
+    {
+     "label": "Booking",
+     "text": "Please book ahead."
+    },
+    {
+     "label": "Ages",
+     "text": "Ages 8 and up."
+    },
+    {
+     "label": "Good to know",
+     "text": "Flights at 9 AM, 11 AM, 2 PM and 5 PM. 20 min in air, 90 min door to door. Book online; $50 deposit, no walk-ups. Wind and weather permitting; we call that morning. If we cancel, rebook or get a full refund. Passengers 30–110 kg, age 8+; under 16 needs parent to sign waiver. No dogs at the launch."
+    },
+    {
+     "label": "Groups",
+     "text": "Meet at the gravel lot at 9800 Kalamalka Rd; we drive you to launch. Wear closed shoes and a jacket. Gift certificates available. Office phone hours 8 AM–6 PM."
+    }
+   ],
+   "checked_at": "2026-11-28",
+   "owner_labels": [
+    "Ages",
+    "Booking",
+    "Good to know",
+    "Groups",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_was": {
+    "Season": {
+     "text": ""
+    },
+    "Time needed": {
+     "text": ""
+    },
+    "Prices": {
+     "text": ""
+    },
+    "Booking": {
+     "text": ""
+    },
+    "Ages": {
+     "text": ""
+    }
+   },
+   "owner_fr": {
+    "Season": {
+     "en": "May 1 – Sep 30.",
+     "fr": "Du 1er mai au 30 sept."
+    },
+    "Time needed": {
+     "en": "1 to 2 hours.",
+     "fr": "1 à 2 heures."
+    },
+    "Prices": {
+     "en": "From $229.",
+     "fr": "À partir de 229 $."
+    },
+    "Booking": {
+     "en": "Please book ahead.",
+     "fr": "Réservez à l’avance."
+    },
+    "Ages": {
+     "en": "Ages 8 and up.",
+     "fr": "À partir de 8 ans."
+    }
+   },
+   "winery_labels": [
+    "Ages",
+    "Booking",
+    "Prices",
+    "Season",
+    "Time needed"
+   ]
+  },
+  "sport_info": {
+   "kinds": [
+    "airsport"
+   ],
+   "length": "1-2h",
+   "book": "ahead",
+   "age": "8",
+   "year": "seasonal",
+   "price": 229,
+   "cuisine_was": ""
+  },
+  "owner_features": {
+   "service_dogs": true
+  },
+  "not_offered": [
+   "dogs"
+  ],
+  "menu": {
+   "sections": [
+    {
+     "name": "Jumps and flights",
+     "note": "",
+     "items": [
+      {
+       "name": "Tandem flight",
+       "description": "About 20 minutes in the air; 90 minutes door to door.",
+       "price": "229",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Sunrise flight",
+       "description": "",
+       "price": "259",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Photo and video package (extra)",
+       "description": "Optional add-on to a flight.",
+       "price": "45",
+       "dietary": [],
+       "check": false
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "key": "outdoorother",
+  "venue": {
+   "name": "Fixture Ridgeline Paintball Park",
+   "slug": "fixture-ridgeline-paintball-park",
+   "region": "kelowna",
+   "type": "outdoor",
+   "cuisine": null,
+   "description": "An outdoor paintball park with five wooded fields, rental gear and a covered staging area.",
+   "address": "4100 Ridgeline Rd, Kelowna",
+   "phone": "250-555-0100",
+   "website": "https://mockridgeline.example",
+   "latitude": 49.9412,
+   "longitude": -119.3712,
+   "hours": "{\"mon\":null,\"tue\":null,\"wed\":null,\"thu\":null,\"fri\":null,\"sat\":[[\"10:00\",\"17:00\"]],\"sun\":[[\"10:00\",\"17:00\"]]}",
+   "rating": 4.4,
+   "reviews": 0,
+   "dog_friendly": 0,
+   "kid_friendly": 0,
+   "free_entry": 0
+  },
+  "links": {
+   "booking_url": "https://mockridgeline.example/book",
+   "menu_url": null,
+   "open_months": "4-10"
+  },
+  "hours_extra": {},
+  "visit_info": {
+   "booking_url": null,
+   "source_url": null,
+   "rows": [
+    {
+     "label": "Season",
+     "text": "Apr 1 – Oct 31."
+    },
+    {
+     "label": "Time needed",
+     "text": "2 to 3 hours."
+    },
+    {
+     "label": "Prices",
+     "text": "From $25."
+    },
+    {
+     "label": "Booking",
+     "text": "Groups of 8 or more book ahead. Walk-ons welcome Saturday and Sunday 10 AM to 5 PM. Weekdays are by group booking only."
+    },
+    {
+     "label": "Ages",
+     "text": "Ages 10 and up."
+    },
+    {
+     "label": "Groups",
+     "text": "Groups of 8 or more book ahead. Birthday and stag parties welcome."
+    },
+    {
+     "label": "Good to know",
+     "text": "Walk-ons welcome Saturday and Sunday 10 AM to 5 PM. Weekdays are by group booking only. Ages 10 and up; under 19 needs a parent to sign the waiver. Wear long sleeves and closed shoes. No dogs on the fields."
+    }
+   ],
+   "checked_at": "2026-11-28",
+   "owner_labels": [
+    "Ages",
+    "Booking",
+    "Good to know",
+    "Groups",
+    "Prices",
+    "Season",
+    "Time needed"
+   ],
+   "owner_was": {
+    "Season": {
+     "text": ""
+    },
+    "Time needed": {
+     "text": ""
+    },
+    "Prices": {
+     "text": ""
+    },
+    "Booking": {
+     "text": ""
+    },
+    "Ages": {
+     "text": ""
+    }
+   },
+   "owner_fr": {
+    "Season": {
+     "en": "Apr 1 – Oct 31.",
+     "fr": "Du 1er avr. au 31 oct."
+    },
+    "Time needed": {
+     "en": "2 to 3 hours.",
+     "fr": "2 à 3 heures."
+    },
+    "Prices": {
+     "en": "From $25.",
+     "fr": "À partir de 25 $."
+    },
+    "Booking": {
+     "en": "Groups of 8 or more book ahead. Walk-ons welcome Saturday and Sunday 10 AM to 5 PM. Weekdays are by group booking only.",
+     "fr": "Sans réservation : passez nous voir."
+    },
+    "Ages": {
+     "en": "Ages 10 and up.",
+     "fr": "À partir de 10 ans."
+    }
+   },
+   "winery_labels": [
+    "Ages",
+    "Booking",
+    "Prices",
+    "Season",
+    "Time needed"
+   ]
+  },
+  "sport_info": {
+   "kinds": [
+    "outdoorother"
+   ],
+   "length": "2-3h",
+   "book": "no",
+   "age": "10",
+   "year": "seasonal",
+   "price": 25
+  },
+  "owner_features": {
+   "service_dogs": true
+  },
+  "not_offered": [
+   "dogs"
+  ],
+  "menu": {
+   "sections": [
+    {
+     "name": "Prices",
+     "note": "",
+     "items": [
+      {
+       "name": "Walk-on play, own gear",
+       "description": "",
+       "price": "25",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Rental package",
+       "description": "Marker, mask and 500 paintballs included.",
+       "price": "55",
+       "dietary": [],
+       "check": false
+      },
+      {
+       "name": "Extra 500 paintballs",
+       "description": "",
+       "price": "20",
+       "dietary": [],
+       "check": false
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

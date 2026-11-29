@@ -236,7 +236,7 @@ function movingHolidayDate(name, now = new Date()) {
   return name === 'canada day' ? ` on july 1 ${m[5]} ` : ` on ${m[3]} ${m[4]} ${m[5]} `;
 }
 function movingHolidayDates(text, now = new Date()) {
-  return String(text).replace(/\b(?:on |for )?(thanksgiving|labou?r day|victoria day|family day|easter monday|bc day|b c day)(?: day| monday)?(?! (?:long )?weekend)\b/g, (m, h) => {
+  return String(text).replace(/\b(?:on |for )?(thanksgiving|labou?r day|victoria day|(?<!\ba )family day|easter monday|bc day|b c day)(?: day| monday)?(?! (?:long )?weekend)\b/g, (m, h) => {
     const k = h === 'labor day' ? 'labour day' : h === 'easter monday' ? 'easter' : h;
     if (k === 'bc day' || k === 'b c day') { const y = now.getUTCFullYear(); for (const yy of [y, y + 1]) { const d = new Date(Date.UTC(yy, 7, 1)); d.setUTCDate(1 + ((8 - d.getUTCDay()) % 7)); if (d.getTime() >= Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) return ` ${h} on august ${d.getUTCDate()} ${yy} `; } return m; }
     const d = movingHolidayDate(k, now);
@@ -474,6 +474,8 @@ const ACTIVITY_ALIASES = {
   camping: ['camp', 'camping', 'campground', 'campgrounds', 'campsite', 'campsites'],
   nature: ['nature', 'birding', 'bird watching', 'birdwatching', 'wildlife', 'wetland', 'wetlands', 'bear', 'bears', 'bear viewing', 'eagle', 'eagles', 'eagle watching', 'salmon', 'salmon run', 'animals', 'wildlife viewing', 'whales', 'whale watching', 'birds'],
   water: ['paddle', 'paddling', 'paddleboard', 'paddleboarding', 'paddle board', 'sup', 'kayak', 'kayaking', 'canoe', 'canoeing', 'boating', 'boat rental', 'boat rentals',
+      // Codex outdoor round 3 (2026-11-28; "rent a jet ski" was read as skiing and winter): personal watercraft are water activities.
+      'jet ski', 'jet skis', 'jet skiing', 'jetski', 'jetskis', 'sea doo', 'sea doos', 'seadoo', 'seadoos', 'waverunner', 'waverunners', 'watercraft', 'personal watercraft', 'pontoon', 'pontoons', 'pontoon boat', 'pontoon boats',
       // 2026-10-25: "what to do when it's hot" searched for the word "hot".
       'when it s hot', 'when its hot', 'hot day', 'hot days', 'heat wave', 'heatwave', 'beat the heat', 'cool off', 'cool down'],
   viewpoints: ['viewpoint', 'viewpoints', 'lookout', 'lookouts', 'scenic view', 'scenic views', 'view point', 'views', 'best views', 'great views', 'mountain views', 'scenery', 'scenic', 'see the mountains', 'the mountains', 'panorama', 'panoramic', 'vista', 'vistas', 'photo spots', 'photography', 'photography spots', 'photography spot', 'photo spot', 'photo ops', 'photo op', 'instagram spots', 'instagrammable spots', 'instagrammable', 'scenic spots', 'scenic spot'],
@@ -698,6 +700,9 @@ const STOPWORDS = new Set(('a an the and or but of to in on at around near by fo
   + 'surprise surprises bored boring help helping recommend recommendations suggest suggestions '
     // 2026-11-05: "starting at 2pm", "arriving Thursday evening, starting Friday" searched for "starting".
   + 'starting start starts users user '
+  // Codex outdoor round 1 (2026-11-28): "I want to rent a paddleboard, preferably from Mock Lakeside" planned the
+  // rental, then said nothing matching “rent” and “preferably” was available: ordinary request words, not places.
+  + 'rent renting preferably prefer prefers preferred ideally hopefully '
   // French search (2026-10-19, round 7): French articles and joiners left in a French request after its words are read
   // in English ("bonhomme de neige" listed 1,650 places, every one with "de" somewhere). "a" (à) is above.
   + 'de du des la le les l d et au aux en '

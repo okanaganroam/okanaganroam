@@ -2373,7 +2373,7 @@ en.indoor = {
   tbookSavedLink: 'Your answer is on your page now. We check a new booking link first, usually within a day.',
   // Who can come
   offerQ: 'Who can come?', offerLead: 'Families check this before they visit.',
-  tageQ: 'From what age?', tages: { all: 'All ages', 5: '5+', 8: '8+', 12: '12+', 16: '16+', 19: '19+' }, tadult: 'Under 18s come with an adult',
+  tageQ: 'From what age?', tages: { all: 'All ages', 3: '3+', 4: '4+', 5: '5+', 6: '6+', 7: '7+', 8: '8+', 10: '10+', 12: '12+', 16: '16+', 19: '19+' }, tadult: 'Under 18s come with an adult',
   tageNeed: 'Please tap the youngest age you take (or All ages).',
   // Good to know
   bringQ: 'Good to know', bringLead: 'Anything people should know before they come? Two or three short lines.',
@@ -2463,7 +2463,7 @@ fr.indoor = {
   bookLinkBad: 'Vérifiez le lien, par exemple votreendroit.com/reserver.',
   tbookSavedLink: 'Votre réponse est sur votre page maintenant. Nous vérifions d’abord un nouveau lien de réservation, en général d’ici un jour.',
   offerQ: 'Qui peut venir?', offerLead: 'Les familles le vérifient avant de venir.',
-  tageQ: 'À partir de quel âge?', tages: { all: 'Tous les âges', 5: '5+', 8: '8+', 12: '12+', 16: '16+', 19: '19+' }, tadult: 'Les moins de 18 ans viennent avec un adulte',
+  tageQ: 'À partir de quel âge?', tages: { all: 'Tous les âges', 3: '3+', 4: '4+', 5: '5+', 6: '6+', 7: '7+', 8: '8+', 10: '10+', 12: '12+', 16: '16+', 19: '19+' }, tadult: 'Les moins de 18 ans viennent avec un adulte',
   tageNeed: 'Touchez l’âge minimum que vous acceptez (ou Tous les âges).',
   bringQ: 'Bon à savoir', bringLead: 'Quelque chose à savoir avant de venir? Deux ou trois courtes lignes.',
   bringEx: 'Chaussettes antidérapantes obligatoires (en vente à 3 $). Casiers offerts.',
@@ -2902,6 +2902,8 @@ const SPORT_TIMES_HINTS = {
         tpriceCardLow: IK.indoorPriceShow([k], lang, 1000000, { low: 1, money: (n, f) => (n === 1 ? '{x}' : '{main}') }).line,
         tpriceRangeLead: fr2 ? 'Nous indiquerons « {line} », votre prix le plus bas.' : 'We’ll show “{line}”, your lowest price.',
         menuLead: w.prices.lead, menuTypeSub: w.prices.typeSub, pricesNoun: w.prices.noun, pricesPage: w.prices.page,
+        // Codex outdoor round 10: a free market's optional tile is its vendors, not "rentals or tours".
+        ...(k === 'market' ? { menuFreeSub: fr2 ? 'Vos marchands, ou un lien vers leur liste? Facultatif' : 'Your vendors, or a link to your vendor list? Optional' } : {}),
         webLeadTickets: fr2 ? `Nous avons inscrit votre ${w.prices.noun}. Si vos prix sont sur une autre page, changez-la.` : `We filled in your ${w.prices.noun}. If your prices are on another page, change it.`,
         groupsLead: w.groups.lead, groupsEx: w.groups.ex, quick: { groups: w.groups.chips },
         // Indoor test 16: the Groups size question when everyone books ahead (owner-setup-client.js, Booking: Please book ahead).
@@ -3134,7 +3136,9 @@ en.outdoor = sportStrings(en.sport, {
   groupsLead: 'Tap a size, then add parties, school groups or private bookings in your own words.',
   menuLead: 'Every pass, rental, site or ticket and what it costs. A photo of your price list or a link to your prices page is perfect. It’s optional.',
   menuFreeSub: 'Anything that costs extra, like rentals or tours? Optional',
-  menuLeadFree: 'It’s free, so you can skip this. Anything that costs extra, like rentals or tours? A photo of the price list or a link is perfect.',
+  // Codex outdoor round 12: one line under the booking choices (no new question).
+  ibookSpaceHint: 'Walk-ups only if there’s space? Tap “No, please book ahead” and say so in Good to know.',
+  menuLeadFree: 'Entry is free. Anything people pay for once they’re in, like what they pick, rentals or rides? Type it in, or a photo of the price list or a link is perfect. Nothing to charge for? Skip this.',
   menuTypeSub: 'Each pass, rental, site or ticket and its price, one line at a time',
   // A campground's or a ski hill's guests stay the day or the night: the longest answer says so.
   tlengthQ: 'How long do most visits last?', tlengths: { '1h': 'Up to 1 hour', '1-2h': '1 to 2 hours', '2-3h': '2 to 3 hours', half: 'Half a day or more, or overnight' },
@@ -3154,7 +3158,8 @@ fr.outdoor = sportStrings(fr.sport, {
   groupsLead: 'Touchez une taille, puis ajoutez les fêtes, les groupes scolaires ou les réservations privées dans vos mots.',
   menuLead: 'Chaque laissez-passer, location, emplacement ou billet et son prix. Une photo de votre liste de prix ou un lien vers votre page de prix, c’est parfait. C’est facultatif.',
   menuFreeSub: 'Quelque chose coûte en plus, comme la location ou les visites? Facultatif',
-  menuLeadFree: 'C’est gratuit, vous pouvez donc passer. Quelque chose coûte en plus, comme la location ou les visites? Une photo de la liste de prix ou un lien, c’est parfait.',
+  ibookSpaceHint: 'Sans réservation seulement s’il reste de la place? Touchez « Non, réservez à l’avance » et dites-le dans Bon à savoir.',
+  menuLeadFree: 'L’entrée est gratuite. Quelque chose de payant sur place, comme la cueillette, la location ou les tours? Tapez-le, ou une photo de la liste de prix ou un lien, c’est parfait. Rien de payant? Passez cette étape.',
   menuTypeSub: 'Chaque laissez-passer, location, emplacement ou billet et son prix, une ligne à la fois',
   tlengthQ: 'Combien de temps dure la plupart des visites?', tlengths: { '1h': 'Jusqu’à 1 heure', '1-2h': '1 à 2 heures', '2-3h': '2 à 3 heures', half: 'Une demi-journée ou plus, ou une nuit' },
   tlengthNeed: 'Touchez combien de temps dure la plupart des visites.',

@@ -51,7 +51,8 @@ const landed = (r, want) => !!r && !!r.id && want.includes(r.id);
 
 test('the outdoor Help questions: about 25 for a campground, rentals, a farm and an adventure park, about 10 for every other kind, a third in French', () => {
   for (const k of OH.KINDS) {
-    const rows = FX.QUESTIONS[k] || [];
+    // The Codex-round questions (marked 'round') are extra: the counts are for each kind's own set.
+    const rows = (FX.QUESTIONS[k] || []).filter((r) => r[4] !== 'round');
     const big = ['camp', 'waterrent', 'farm', 'adventurepark'].includes(k);
     assert.ok(rows.length >= (big ? 25 : 10), `${k}: ${rows.length} questions`);
     assert.ok(rows.filter((r) => r[0] === 'fr').length * 3.4 >= rows.length, `${k}: ${rows.filter((r) => r[0] === 'fr').length} in French of ${rows.length}`);
@@ -113,7 +114,7 @@ test('outdoor test 1: what the campground’s answers say (24 hours and the offi
   for (const tp of b.setup.topics) assert.doesNotMatch(`${tp.q} ${strip(tp.a)}`, /Lessons and camps|PD-day|café or snack bar|room, game or show|Members only/, tp.id);
   // A rental shop's answers are its own: boats, life jackets, the deposit, the boating card.
   const w = await ownerBots('waterrent');
-  assert.match(say(w.setup, 'damage deposit on the boats').a, /\$500 damage deposit/);
+  assert.match(say(w.setup, 'damage deposit on the boats').a, /Damage deposit on boats, returned when the boat is back/);
   assert.match(say(w.setup, 'do drivers need a boating licence').a, /boating card/);
   // A ski hill's part closure is one lift; a market's vendors are a Good to know line, rain or shine.
   assert.match(say((await ownerBots('skihill')).setup, 'the summit chair closes some days but the rest of the hill is open').a, /Summit chair/);

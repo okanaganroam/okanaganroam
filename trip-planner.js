@@ -327,7 +327,7 @@ function kidsAllowed(v) {
     if (v.indoorMinAge === 'all') return true;
     const youngI = kidsYoungest(ctx);
     if (youngI != null && /^\d+$/.test(v.indoorMinAge)) return youngI >= Number(v.indoorMinAge);
-    return v.indoorMinAge === '5';
+    return ['3', '4', '5'].includes(v.indoorMinAge);
   }
   if (v.type === 'tour' && tourAgeFit(v, ctx).out) return false;
   if (v.type === 'tour' && v.tourMinAge) {
@@ -2380,6 +2380,75 @@ function indoorAskedPriceLine(v, ctx) {
   }
   return hit ? { cents: Math.round(hit[2] * 100), line: `${hit[0]} {x}` } : null;
 }
+// Codex outdoor round 8 (2026-11-28; "ziplining at" a zipline and aerial park showed "$45", its kids' aerial park pass):
+// when the request names one of the things the owner typed prices for (her "Zipline tour"), the card shows that one's own
+// prices ("Zipline tour: adults $119 · youth 7–15 $89"). With a child's price beside the adult's it is left out of the
+// per-person total (the group's ages are not known). -> { cents, line, lineFr, byAge? } or null.
+const PRODUCT_PLAIN_WORDS = new Set(['tour', 'tours', 'pass', 'passes', 'park', 'parks', 'and', 'the', 'ticket', 'tickets', 'day', 'hour', 'hours', 'admission', 'entry', 'with', 'for', 'our', 'full', 'half']);
+function ownerProductAsked(v, ctx) {
+  const ps = v && v.kindOwn && Array.isArray(v.ownerProducts) ? v.ownerProducts.filter((p) => p && p.base) : null;
+  if (!ps || !ps.length || !ctx) return null;
+  const own = normWords(v.name || '');
+  const q = normWords(`${ctx.askText || ''} ${ctx.queryText || ''}`).split(own).join(' ').split(' ').filter(Boolean);
+  // Codex outdoor round 13: 'tubing' asks for her 'Tube park' line.
+  if (q.includes('tubing') && !q.includes('tube')) q.push('tube');
+  const said = (t) => q.some((w) => w === t || (t.length >= 5 && w.startsWith(t.slice(0, t.length - 1))) || (w.length >= 5 && t.startsWith(w.slice(0, w.length - 1))));
+  let best = null;
+  for (const base of [...new Set(ps.map((p) => p.base))]) {
+    const ts = normWords(base).split(' ').filter((t) => t.length >= 3 && !PRODUCT_PLAIN_WORDS.has(t));
+    const hits = ts.filter(said).length;
+    if (hits && (!best || hits > best.hits || (hits === best.hits && ts.length < best.n))) best = { base, hits, n: ts.length };
+  }
+  if (!best) return null;
+  const low = (xs) => xs.reduce((m, p) => (m == null || p.price < m.price ? p : m), null);
+  const mine = ps.filter((p) => p.base === best.base), adult = low(mine.filter((p) => !p.kid)), kid = low(mine.filter((p) => p.kid && Array.isArray(p.label)));
+  if (!adult) return null;
+  const money = (n, fr) => { const t = Number.isInteger(n) ? String(n) : n.toFixed(2); return fr ? `${t.replace('.', ',')} $` : `$${t}`; };
+  return kid ? { cents: Math.round(adult.price * 100), line: `${best.base}: adults {x} · ${kid.label[0]} ${money(kid.price, false)}`, lineFr: `${best.base} : adultes {x} · ${kid.label[1]} ${money(kid.price, true)}`, byAge: true, asked: true }
+    // Round 13: one line of hers is shown as she typed it ('Tube park, 2 hours: $20'), with its length.
+    : { cents: Math.round(adult.price * 100), line: `${mine.length === 1 ? adult.name : best.base}: {x}`, lineFr: `${mine.length === 1 ? adult.name : best.base} : {x}`, asked: true };
+}
+// Codex outdoor round 9 (2026-11-28; "kids are 5 and 9" at a riding stable showed only "Pony ride — kids 3 to 7: $30" and
+// counted $30 a person): when the request names the children's ages and one of them fits the owner's kids' line, the card
+// shows that line beside her lowest regular one ("Pony ride — kids 3 to 7: $30 · 1-hour trail ride: $85") and the stop is
+// left out of the per-person total (who rides what is confirmed when booking).
+// The session lengths an owner's own price list sells ("1-hour session", "2-hour session"), in minutes, shortest first.
+function ownerSessionMinutes(v) {
+  const out = new Set();
+  for (const p of (v && Array.isArray(v.ownerProducts) ? v.ownerProducts : [])) {
+    const name = String((p && p.name) || '');
+    if (!/\b(?:sessions?|pass(?:es)?|tickets?|admission|entry)\b/i.test(name)) continue;
+    const m = /\b(\d)(?:\.5)?[- ]?(?:hours?|hrs?|heures?)\b/i.exec(name);
+    if (m && Number(m[1]) >= 1 && Number(m[1]) <= 4) out.add(Number(m[1]) * 60 + (/\.5/.test(m[0]) ? 30 : 0));
+  }
+  return [...out].sort((a, b) => a - b);
+}
+function ownerProductsByAge(v, ctx) {
+  const ps = v && v.kindOwn && Array.isArray(v.ownerProducts) ? v.ownerProducts.filter((p) => p && p.name && p.price > 0) : null;
+  const ages = !ctx ? [] : Array.isArray(ctx.kidAges) && ctx.kidAges.length ? ctx.kidAges : requestKidAges(ctx.queryText || '');
+  if (!ps || !ps.length || !ages.length) return null;
+  const low = (xs) => xs.reduce((m, p) => (m == null || p.price < m.price ? p : m), null);
+  const kid = low(ps.filter((p) => p.kid && Array.isArray(p.range) && ages.some((a) => a >= p.range[0] && a <= p.range[1])));
+  // Codex outdoor round 11 (a desert centre, kids 4 and 9, showed "Kids 6 to 17: $8 · Seniors and students: $10"): the
+  // adults' line is her regular one (never a seniors', students', group or family rate); a child her list says is free
+  // is said ("under 6 free"); and her family rate is shown as she typed it, with her own conditions, never applied.
+  // Codex outdoor round 13 (a ski hill's family card read "Kids 6 to 12 lift ticket: $29 · Tube park, 2 hours: $20"): the
+  // adults' line is the same thing as the child's (a line that says adult and shares a word with the child's product),
+  // then any line that says adult, before the lowest other line.
+  const regular = ps.filter((p) => !p.kid && !p.family && !p.concession);
+  const saysAdult = regular.filter((p) => /\badults?\b|\badultes?\b/i.test(p.name));
+  const kidWords = kid ? normWords(kid.base || '').split(' ').filter((w) => w.length >= 4) : [];
+  const sameThing = (list) => list.filter((p) => kidWords.some((w) => normWords(p.name).split(' ').includes(w)));
+  const adult = low(sameThing(saysAdult)) || low(saysAdult) || low(sameThing(regular)) || low(regular) || low(ps.filter((p) => !p.kid && !p.family));
+  const free = (Array.isArray(v.ownerFreeKids) ? v.ownerFreeKids : []).filter((r) => Array.isArray(r) && ages.some((a) => a >= r[0] && a <= r[1])).sort((a, b) => a[1] - b[1])[0] || null;
+  if ((!kid && !free) || !adult) return null;
+  const family = low(ps.filter((p) => p.family));
+  const money = (n, fr) => { const t = Number.isInteger(n) ? String(n) : n.toFixed(2); return fr ? `${t.replace('.', ',')} $` : `$${t}`; };
+  const freeText = (fr) => (!free ? '' : free[0] === 0 ? (fr ? `moins de ${free[1] + 1} ans : gratuit` : `under ${free[1] + 1} free`) : fr ? `${free[0]} à ${free[1]} ans : gratuit` : `ages ${free[0]} to ${free[1]} free`);
+  const adultFirst = /\b(?:adults?|adultes?|admission|general|entr[ée]e)\b/i.test(adult.name);
+  const parts = (fr) => { const a = `${adult.name}${fr ? ' :' : ':'} {x}`, k = kid ? `${kid.name}${fr ? ' :' : ':'} ${money(kid.price, fr)}` : ''; return [...(adultFirst ? [a, k] : [k, a]), freeText(fr), family ? `${family.name}${fr ? ' :' : ':'} ${money(family.price, fr)}` : ''].filter(Boolean).join(' · '); };
+  return { cents: Math.round(adult.price * 100), line: parts(false), lineFr: parts(true), byAge: true };
+}
 function publicVenue(v, ctx) {
   // Winery test 5 (2026-11-12): a winery's own tasting fee comes before a published price ("Check price per person" showed
   // with a $10 owner fee); a free tasting says so.
@@ -2409,8 +2478,17 @@ function publicVenue(v, ctx) {
     // Indoor test 18: THE PRICE RULE (indoor-kinds.js): its amount is the lowest real price ("From $70" with a $70 pedicure).
     // Sport test 5 (2026-11-20): a child's own line from the owner's list ("Kids Club (ages 5 to 12), full day: $259"), never
     // the adult price, when the request names the child's age.
+    : indoorFrom && ownerProductsByAge(v, ctx) ? { ...ownerProductsByAge(v, ctx), label: 'Activity', labelFr: 'Activité', source: null }
+    : indoorFrom && ownerProductAsked(v, ctx) ? { ...ownerProductAsked(v, ctx), label: 'Activity', labelFr: 'Activité', source: null }
     : indoorFrom && kidAgePrice(v, ctx) ? { cents: Math.round(kidAgePrice(v, ctx).price * 100), label: v.type === 'golf' ? 'Golf' : 'Activity', labelFr: v.type === 'golf' ? 'Golf' : 'Activité', source: null, line: `${kidAgePrice(v, ctx).name}: {x}`, lineFr: `${kidAgePrice(v, ctx).name} : {x}`, kidLine: true }
-    : indoorFrom && Array.isArray(v.indoorPriceLine) ? { cents: Math.round((typeof v.indoorPriceAt === 'number' && v.indoorPriceAt > 0 ? v.indoorPriceAt : indoorFrom) * 100), label: v.kindOwn ? (v.type === 'golf' ? 'Golf' : 'Activity') : 'Indoor', labelFr: v.kindOwn ? (v.type === 'golf' ? 'Golf' : 'Activité') : 'Intérieur', source: null, line: v.indoorPriceLine[0], lineFr: v.indoorPriceLine[1] }
+    : indoorFrom && Array.isArray(v.indoorPriceLine) ? { cents: Math.round((typeof v.indoorPriceAt === 'number' && v.indoorPriceAt > 0 ? v.indoorPriceAt : indoorFrom) * 100), label: v.kindOwn ? (v.type === 'golf' ? 'Golf' : 'Activity') : 'Indoor', labelFr: v.kindOwn ? (v.type === 'golf' ? 'Golf' : 'Activité') : 'Intérieur', source: null, line: v.indoorPriceLine[0], lineFr: v.indoorPriceLine[1],
+      // Codex outdoor round 1 (2026-11-28; a 90-minute paddleboard stop at "Rentals from $30 an hour" made the day's
+      // "Estimated total per person: $30"): a price by the hour, the day, the night or the boat is not a per-person cost
+      // for the visit. The page shows the line as typed and leaves it out of the total.
+      ...(/\b(?:an|per|each) hour\b|\b(?:a|per) (?:half )?day\b|\b(?:a|per) night\b|\bper (?:boat|rental|board|site|room|lane|group)\b/i.test(String(v.indoorPriceLine[0] || '')) ? { perUnit: true } : {}),
+      // Codex outdoor round 7 (2026-11-28): a price said by age ("Adults $12 · ages 3 to 12 $8 · under 3 free") is not one
+      // per-person amount: shown as written and left out of the total when the group's ages are not known.
+      ...(v.indoorPriceByAge ? { byAge: true } : {}) }
     : indoorFrom ? { cents: Math.round(indoorFrom * 100), label: 'Admission', labelFr: 'Entrée', source: null }
     : cocktail ? { cents: Math.round(cocktail * 100), label: 'Cocktail', labelFr: 'Cocktail', source: null }
     : fee > 0 ? { cents: Math.round(fee * 100), label: 'Tasting', labelFr: 'Dégustation', source: null }
@@ -2442,7 +2520,7 @@ function publicVenue(v, ctx) {
     ...(v.kindOwn && Array.isArray(v.sportKindWords) && v.sportKindWords[0] ? { typeLabel: v.sportKindWords[0], typeLabelFr: v.sportKindWords[1] || v.sportKindWords[0] } : {}),
     ...(v.indoorGolf ? { indoorGolf: true } : {}),
     // Tour test 4: no $-$$$$ tier beside a tour's own price ("Free · $$", "From $35 · $$").
-    rating: v.rating, reviews: v.reviews, price: tourIsFree || tourFrom || indoorFrom || ((v.type === 'indoor' || v.kindOwn) && v.indoorFree) ? null : v.price, freeEntry: !!v.features?.free_entry || ((v.type === 'indoor' || v.kindOwn) && !!v.indoorFree), address: v.address || null,
+    rating: v.rating, reviews: v.reviews, price: tourIsFree || tourFrom || indoorFrom || ((v.type === 'indoor' || v.kindOwn) && v.indoorFree) ? null : v.price, freeEntry: !!v.features?.free_entry || ((v.type === 'indoor' || v.kindOwn) && !!v.indoorFree), ...(v.freeEntryPaid ? { freeEntryPaid: true } : {}), address: v.address || null,
     // The venue's own photo when it has one (2026-10-17); otherwise a photo of
     // the kind of place (the site's category photos), labelled as an example.
     photo: ownStopPhoto(v), // real photos only (2026-10-28): no example photo for a place without its own
@@ -2965,6 +3043,14 @@ function stopFrom(v, scored, extra, ctx) {
   // Hours the business itself saved or confirmed recently (v.ownerHours): no "check before you go" on them.
   if (v && v.ownerHours) caveats = caveats.map((c) => c.replace(/ \u2014 check (?:before|the day) you go$/, ''));
   if (ctx && ctx.features && isDogTrip(ctx) && DINING_TYPES.includes(v.type) && !(v.features.dog_friendly || v.collections.includes('dog_friendly'))) caveats.push(`Not listed as dog-friendly on ${SITE.brand}, so plan this one without your dog or check with them first`);
+  // Codex outdoor round 7 (2026-11-28): on a dog trip, the owner's own dog rule with a limit is on the stop.
+  if (ctx && ctx.features && isDogTrip(ctx) && v && typeof v.ownerDogRule === 'string' && v.ownerDogRule && !caveats.some((c) => c.includes(v.ownerDogRule.slice(0, 30)))) caveats.push(`With your dog: ${v.ownerDogRule.replace(/[.]$/, '')} (the owner’s own answer).`);
+  // Codex outdoor round 9 (2026-11-28): when the request names children's ages, the owner's own line about ages is on the
+  // stop ("Trail rides ages 8 and up; pony rides ages 3–7"), so a family sees who can do what.
+  if (ctx && kidsYoungest(ctx) != null && v && v.kindOwn && Array.isArray(v.indoorOwnLines)) {
+    const l = v.indoorOwnLines.filter((s) => /\bages?\s*\d|\b\d{1,2}\s*(?:\+|and up|and over|and older)|\bunder \d/i.test(String(s)) && !/\bwaivers?\b|\bsign/i.test(String(s))).slice(0, 2).map((x) => String(x).replace(/[.]$/, '')).join('; ');
+    if (l && !caveats.some((c) => c.includes(String(l).slice(0, 30)))) caveats.push(`Ages: ${String(l).replace(/[.]$/, '')} (the owner’s own words).`);
+  }
   // Round 10 (2026-10-19): a tour company runs at set times; it is booked, not dropped in on.
   // Indoor test 8: his own busy line for the evening asked stands in for the general walk-ins answer.
   // Indoor test 12 (2026-11-19; Jess's yoga studio, classes only with a schedule link): no "Hours not listed" for it; its
@@ -2974,7 +3060,8 @@ function stopFrom(v, scored, extra, ctx) {
     caveats = caveats.filter((c) => !c.startsWith(UNKNOWN_HOURS_CAVEAT.replace(/ — .*$/, '')) && !/listed hours/i.test(c));
     const tn = INDOOR_TIMES_NOTES[v.indoorTimes] || INDOOR_CLASS_TIME_NOTE;
     if (!caveats.includes(tn)) caveats.push(tn);
-  } else if (v && (v.type === 'indoor' || v.kindOwn) && INDOOR_BOOK_NOTES[v.indoorBook] && !(ownLine && ownLine.busy && v.indoorBook !== 'ahead')) {
+  // Codex outdoor round 4 (2026-11-28): an outdoor place's own walk-up answer is a note too (server.js sends it as indoorBookNote).
+  } else if (v && (v.type === 'indoor' || v.kindOwn) && (INDOOR_BOOK_NOTES[v.indoorBook] || (v.indoorBook === 'no' && typeof v.indoorBookNote === 'string' && v.indoorBookNote)) && !(ownLine && ownLine.busy && v.indoorBook !== 'ahead')) {
     // Sport test 1 (2026-11-20): a sport kind's own booking words (a golf course's "Walk-ons when there's room…").
     const bn = (typeof v.indoorBookNote === 'string' && v.indoorBookNote) || INDOOR_BOOK_NOTES[v.indoorBook];
     if (!caveats.includes(bn)) caveats.push(bn);
@@ -5162,6 +5249,18 @@ function skiOffSeasonNote(month, opening) {
   if (opening && /^\d{4}-\d{2}-\d{2}$/.test(opening.date || '')) return `${opening.name} opens for the season on ${MONTH_NAMES[Number(opening.date.slice(5, 7)) - 1]} ${Number(opening.date.slice(8, 10))}, so skiing isn’t part of this ${month} plan.`;
   return `${SITE.french.skiLead}, so skiing isn’t part of this ${month} plan.`;
 }
+// A place's own stored hours on a date: { status: 'open' | 'closed', ranges } or null when they say nothing for that day.
+function ownHoursOn(v, date) {
+  if (!v || !v.hours || !/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) return null;
+  try {
+    const key = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(`${date}T12:00:00Z`).getUTCDay()];
+    const all = (v._hours || parseVenueHours(v.hours)).days, d = all[key];
+    if (d && d.status === 'open' && Array.isArray(d.ranges) && d.ranges.length) return d;
+    // A day left empty in a week that has open days is a closed day.
+    if (d && (d.status === 'closed' || (d.status === 'unknown' && Object.values(all).some((x) => x && x.status === 'open')))) return { status: 'closed', ranges: [] };
+    return null;
+  } catch (e) { return null; }
+}
 function buildSkiDays(facts, ctx, days, pinned) {
   const text = ctx.requirements?.text ? normWords(ctx.requirements.text) : ctx.queryText || '';
   const dayRegions = skiDayRegions(facts, ctx, days);
@@ -5203,9 +5302,16 @@ function buildSkiDays(facts, ctx, days, pinned) {
     // A kept stop wins over the Swap exclusion (2026-10-19): the same place on another day (the ski resort, a repeated
     // village dinner) is still kept when one copy of it is swapped.
     const pin = (part) => { const id = pinned && pinned[`${d}-${part}`]; const v = id && byId.get(id); return v || null; };
-    const resort = pin('morning') || resorts.filter((v) => v.region === region && !ctx.exclude.has(v.id)).sort((a, b) => a.id - b.id)[0] || null;
+    let resort = pin('morning') || resorts.filter((v) => v.region === region && !ctx.exclude.has(v.id)).sort((a, b) => a.id - b.id)[0] || null;
     const stops = [];
-    if (resort) {
+    // Codex outdoor round 13 (2026-11-28; "a ski day in Lumby on Tuesday January 19" planned a hill whose owner's hours
+    // say Thursday to Sunday): a hill with its owner's own hours is not planned on a day those hours say it is closed.
+    // (The reason is said after the plan, from the hill's own answers.)
+    const ownClosed = resort && resort.kindOwn && datedTrip && ownHoursOn(resort, date) && ownHoursOn(resort, date).status === 'closed';
+    if (ownClosed) {
+      resort = null;
+      stops.push({ daypart: 'morning', label: PLAN_DAYPART_LABELS.morning, venue: null, reasons: [], why: [], caveats: [] });
+    } else if (resort) {
       // Only a date the visitor gave counts as "your dates" (ctx.tripDate is today when none was given).
       const note = skiSeasonNote(resort, ctx, ctx.requirements && ctx.requirements.startDate ? date : null);
       if (note && !notes.includes(note)) notes.push(note);
@@ -5846,6 +5952,13 @@ function scheduleTripByHours(plan, input, requirements, options = {}) {
         // Sport test 15 (2026-11-21; Kurt's 9-hole course was always booked 9 AM – 1 PM, then "About 4.5 hours before dinner"):
         // an owner-set-up 9-hole course is a 2 to 2.5 hour round (the owner's own visit length when it says 1 to 3 hours).
         if(candidate.type==='golf'&&!candidate.indoorGolf&&candidate.golfNine&&candidate.kindOwn&&!stop.gapFill&&!stop.afterSki)duration=Math.min(duration,(OWN_ROUND_MINUTES[candidate.indoorLength]||0)>=120?OWN_ROUND_MINUTES[candidate.indoorLength]:150);
+        // Codex outdoor round 11 (a nature centre whose owner said "Up to 1 hour" got a 90-minute slot): an owner-set-up
+        // outdoor place is planned for the visit length its owner chose.
+        if(candidate.type==='outdoor'&&candidate.kindOwn&&TOUR_LENGTH_MINUTES[candidate.indoorLength]&&!stop.gapFill&&!stop.afterSki&&!trailTime&&!longHike)duration=TOUR_LENGTH_MINUTES[candidate.indoorLength];
+        // Codex outdoor round 12 (a water park sold by the 1-hour and 2-hour session was shown for 90 minutes): a place
+        // whose own price list is sessions or passes by the hour is planned for one of those lengths, the shortest when
+        // the planned one isn't sold.
+        if(candidate.type==='outdoor'&&candidate.kindOwn&&!stop.gapFill&&!stop.afterSki&&!trailTime&&!longHike){const sold=ownerSessionMinutes(candidate);if(sold.length&&!sold.includes(duration))duration=sold[0];}
         if(stop.campBase)duration=45;
         // Build My Trip fixes (2026-11-18): a spa visit (a Nordic spa's hot-cold circuit) is about two and a half hours, not a
         // 90-minute stop with an unasked-for museum after it.
@@ -5992,7 +6105,12 @@ function scheduleTripByHours(plan, input, requirements, options = {}) {
       // Round 8 (2026-10-19): a ski day is on the hill from about 9 AM to 3:30 PM; lunch is a break on the hill inside
       // it (it does not move the day on), and the optional activity comes after the lifts.
       let skiResume=null;
-      if(stop.skiDay&&v&&cursor!=null){const start=Math.max(cursor,540);timed={start,end:Math.max(start+120,SKI_DAY_END),wait:0,transfer:0,provisional:true};skiWindow={start:timed.start,end:timed.end,v};}
+      if(stop.skiDay&&v&&cursor!=null){
+        // Round 13: a hill with its owner's hours skis from its own opening time to its own close (9:30 AM, not 9).
+        const own=v.kindOwn&&date?ownHoursOn(v,date):null,span=own&&own.status==='open'?own.ranges[0]:null;
+        const start=Math.max(cursor,span?span[0]:540);
+        timed={start,end:span?Math.max(start+60,span[1]):Math.max(start+120,SKI_DAY_END),wait:0,transfer:0,provisional:true};skiWindow={start:timed.start,end:timed.end,v};
+      }
       else if(stop.onHill&&v&&skiWindow&&cursor!=null){const start=Math.max(skiWindow.start+150,720);timed={start,end:start+SKI_LUNCH_MINUTES,wait:0,transfer:0,provisional:true};skiResume=skiWindow;}
       // Round 8: Swap's keep-in-place pins are not locks, so a kept stop that no longer fits can still give way.
       const protectedStop=Object.entries(input.pinned||{}).some(([k,id])=>id===v?.id&&!softPins.has(k))||requirements.items.some(i=>i.kind==='venue'&&i.value===v?.id)||stop.skiDay||stop.onHill;
@@ -6721,6 +6839,10 @@ function idleGapWalk(input, g, fromMinutes) {
   const wheel = facts.some((v) => v.accessBoost);
   const picks = facts.filter((v) => ['outdoor', 'beach'].includes(v.type) && !used.has(v.id) && hasCoords(v) && (!regions.length || regions.includes(v.region)) && (!wheel || v.accessBoost)
     && (IDLE_WALK_RE.test(`${v.textName || ''} ${v.textDesc || ''}`) || (v.plannerKinds || []).some((k) => ['walk', 'easy_walk', 'park'].includes(k)))
+    // Codex final round (2026-11-28; "take a walk at Mock Ridgeline Paintball Park"): a place its owner set up as an
+    // attraction with its own hours and prices (paintball, a water park, a farm) is never a free walk; only a nature
+    // place or a beach is.
+    && !(v.kindOwn && Array.isArray(v.sportKinds) && v.sportKinds.length && !v.sportKinds.includes('nature'))
     && !roughAccess(v) && !dogOnlyPlace(v) && !bookedOutfitter(v) && !winterOnly(v) && !SHOULDER_CLOSED_RE.test(v.textName || normWords(v.name)) && !ctx.exclude.has(v.id)
     && !(date && seasonClosedOnTrip(v, { date })) && !advisoryUnavailable(v.advisory && v.advisory.note))
     .map((v) => ({ v, km: from ? kmBetween(from, v) : null }))

@@ -2945,6 +2945,7 @@
       var ib = S.tour, ibNow = S.bookUrl != null ? S.bookUrl : CUR.booking_url || C.bookingKnown || '';
       x = doneLine('booking') + '<h1 id="suQ">' + h(indoorShow() ? T.ibookQShow : T.ibookQ) + '</h1>' + (ib.bookGuessed && ib.book && T.guessKind ? '<p class="su-sent su-research" id="suBookGuess">' + h(T.guessKind) + '</p>' : '') + msgs()
         + tbig('book', ['no', 'busy', 'ahead'], indoorShow() ? T.ibooksShow : T.ibooks, null, 'suQ')
+        + (T.ibookSpaceHint && !indoorShow() ? '<p class="su-hint" id="suBookSpaceHint">' + h(T.ibookSpaceHint) + '</p>' : '')
         // Indoor test 7 (2026-11-19; Robert's walk-in gallery): with walk-ins welcome and no link yet, the booking link
         // folds behind "Have a booking page?" (it still saves the same way when opened).
         + (walkInFold(ibNow) ? '<details class="su-fold" id="suBookFold"><summary>' + h(T.haveBookPage) + '</summary>' : '')
@@ -3221,7 +3222,7 @@
       if (ownDogsBiz() && !S.done.offer && !S.dogResearchOff && S.badges.dog_friendly && (C.researchTicks || []).indexOf('dog_friendly') >= 0) { S.dogResearchOff = true; S.badges.dog_friendly = false; }
       // Tours (2026-11-16): "Who can come" asks the minimum age first, then dogs and access.
       // Indoor places (2026-11-19): the youngest age first (All ages, 5+, 8+, 12+, 16+, 19+), "Under 18s come with an adult".
-      var tourAges = INDOOR ? '<h2 class="su-h2" style="margin-top:6px" id="suAgeQ">' + h(T.tageQ) + '</h2>' + (S.tour.ageGuessed && S.tour.age && (T.ageSuggest || T.guessKind) ? '<p class="su-sent su-research" id="suAgeGuess">' + h(T.ageSuggest ? fill(T.ageSuggestSaves && S.tour.age === 'all' && (C.ageSaveKinds || []).indexOf(indoorMainKind()) >= 0 ? T.ageSuggestSaves : T.ageSuggest, { age: (T.tages || {})[S.tour.age] || S.tour.age }) : T.guessKind) + '</p>' : '') + tchips('age', ['all', '5', '8', '12', '16', '19'], T.tages, T.tageQ, 'suAgeQ')
+      var tourAges = INDOOR ? '<h2 class="su-h2" style="margin-top:6px" id="suAgeQ">' + h(T.tageQ) + '</h2>' + (S.tour.ageGuessed && S.tour.age && (T.ageSuggest || T.guessKind) ? '<p class="su-sent su-research" id="suAgeGuess">' + h(T.ageSuggest ? fill(T.ageSuggestSaves && S.tour.age === 'all' && (C.ageSaveKinds || []).indexOf(indoorMainKind()) >= 0 ? T.ageSuggestSaves : T.ageSuggest, { age: (T.tages || {})[S.tour.age] || S.tour.age }) : T.guessKind) + '</p>' : '') + tchips('age', C.ageKeys || ['all', '5', '8', '12', '16', '19'], T.tages, T.tageQ, 'suAgeQ')
           // Indoor test 19: a kids' place's one hint line (its range is said in its story, not picked here).
           + ((S.tour.kinds || []).indexOf('kids') >= 0 && T.tageKidsHint ? '<p class="su-sent" id="suAgeKidsHint">' + h(T.tageKidsHint) + '</p>' : '')
         + (S.tour.age && S.tour.age !== '19' && S.tour.age !== 'all' ? '<div class="su-chips" role="group" style="margin-top:8px"><button type="button" class="su-chip su-chip-wide" aria-pressed="' + (S.tour.adult ? 'true' : 'false') + '" data-tadult="1" id="suAdultRule">' + h(T.tadult) + '</button></div>' : '')
@@ -5560,7 +5561,10 @@
       // Outdoor fresh test (2026-11-23): a tap on the suggested booking answer confirms it too (it took it off, and Save then
       // kept no answer).
       var confirmBook = kt === 'book' && INDOOR && String(S.tour.book) === vt;
-      S.tour[kt] = String(S.tour[kt]) === vt && kt !== 'bookYes' && kt !== 'adultAge' && kt !== 'adultHow' && !confirmAge && !confirmBook ? '' : vt;
+      // Codex outdoor round 2 (2026-11-28; Marco tapped the suggested "1 to 2 hours", Save then said "Please tap how long
+      // most visits last"): a tap on the suggested visit length confirms it too (it took it off).
+      var confirmLen = kt === 'length' && S.tour.lengthGuessed && String(S.tour.length) === vt;
+      S.tour[kt] = String(S.tour[kt]) === vt && kt !== 'bookYes' && kt !== 'adultAge' && kt !== 'adultHow' && !confirmAge && !confirmBook && !confirmLen ? '' : vt;
       if (kt === 'length') S.tour.lengthGuessed = false;
       if (kt === 'book') S.tour.bookGuessed = false;
       if (kt === 'age') S.tour.ageGuessed = false;

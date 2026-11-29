@@ -44,9 +44,11 @@ const X = {
     dogs: ['Leashed dogs welcome; not in the buildings', 'Chiens en laisse bienvenus; pas dans les bâtiments'],
     limits: ['Kids under 12 with an adult', 'Moins de 12 ans avec un adulte'],
     weather: ['Closed in lightning and wildfire smoke: check our website', 'Fermé pendant les orages et la fumée de feux de forêt : voyez notre site Web'],
+    pay: ['Cash or card', 'Comptant ou carte'],
     waiver: ['Everyone signs a waiver online before they come', 'Tout le monde signe une décharge en ligne avant de venir'],
     deposit: ['Cancel 48 hours ahead for a full refund', 'Annulez 48 heures à l’avance pour un remboursement complet'],
     licence: ['No licence needed', 'Aucun permis requis'],
+    bookMixed: ['Book the big things online; the rest is walk-up only', 'Réservez le plus gros en ligne; le reste est sans réservation'],
     phone2: ['After-hours: 250-555-0123', 'Après les heures : 250-555-0123'],
     bookSplit: ['Book ahead for summer weekends; walk-ins welcome the rest of the year', 'Réservez pour les fins de semaine d’été; sans réservation le reste de l’année'],
     groups: ['Groups of 10 or more: please call ahead', 'Groupes de 10 ou plus : appelez d’avance'],
@@ -102,10 +104,13 @@ const X = {
     what: ['Paddleboards, kayaks, pontoons and jet skis', 'Planches à pagaie, kayaks, pontons et motomarines'],
     dogs: ['Dogs welcome on pontoons; not on paddleboards', 'Chiens bienvenus sur les pontons; pas sur les planches'],
     limits: ['Drivers 16+ with a boating card; kids in life jackets', 'Conducteurs de 16 ans et plus avec une carte de conducteur; enfants en gilet de sauvetage'],
-    weather: ['Boats come in when the wind picks up; rain checks for the time lost', 'Les bateaux rentrent quand le vent se lève; bons de pluie pour le temps perdu'],
+    weather: ['We close when the wind is strong: check our Facebook page that morning', 'Nous fermons par grands vents : voyez notre page Facebook le matin même'],
+    pay: ['Cash or card. No deposit', 'Comptant ou carte. Aucun dépôt'],
     waiver: ['Renters sign a waiver at the dock', 'Les clients signent une décharge au quai'],
-    deposit: ['$500 damage deposit on boats; life jackets included', 'Dépôt de 500 $ sur les bateaux; gilets de sauvetage compris'],
-    licence: ['Drivers need a boating card (PCOC); we sell a rental boat checklist', 'Les conducteurs ont besoin d’une carte de conducteur d’embarcation; liste de vérification à la location'],
+    deposit: ['Damage deposit on boats, returned when the boat is back', 'Dépôt de garantie sur les bateaux, remis au retour du bateau'],
+    bookMixed: ['Book boats online; kayaks and paddleboards are walk-up only', 'Réservez les bateaux en ligne; kayaks et planches sans réservation seulement'],
+    licence: ['Boat drivers need a boating card (PCOC)', 'Les conducteurs de bateau ont besoin d’une carte de conducteur d’embarcation'],
+    fuel: ['Pontoon $150 an hour, fuel extra', 'Ponton 150 $ l’heure, essence en sus'],
     phone2: ['Dock: 250-555-0123', 'Quai : 250-555-0123'],
     bookSplit: ['Book boats ahead in July and August; walk-ups for boards', 'Réservez les bateaux en juillet et août; sans réservation pour les planches'],
     groups: ['Group paddles for up to 12', 'Sorties de groupe jusqu’à 12 personnes'],
@@ -115,9 +120,9 @@ const X = {
     place: ['water park', 'parc aquatique'], office: ['front gate', 'entrée'], guests: ['guests', 'visiteurs'], unit: ['pass', 'laissez-passer'],
     part: ['The big slide opens July 1', 'La grande glissade ouvre le 1er juillet'], partWhat: ['one slide or the kids’ area', 'une glissade ou l’aire des enfants'],
     checkin: ['Check in at the front gate 15 minutes before your session', 'Présentez-vous à l’entrée 15 minutes avant votre séance'],
-    long1: ['Season pass $199', 'Laissez-passer de saison 199 $'], long2: ['Day pass $55', 'Laissez-passer d’un jour 55 $'], card: ['your lowest pass for one person', 'votre laissez-passer le moins cher pour une personne'],
+    long1: ['Season pass $199', 'Laissez-passer de saison 199 $'], long2: ['Day pass $55', 'Laissez-passer d’un jour 55 $'], card: ['what one adult pays for your shortest pass', 'ce que paie un adulte pour votre laissez-passer le plus court'],
     limits: ['Ages 6+; swim test for kids under 12; life jackets for everyone', '6 ans et plus; test de nage avant 12 ans; gilet de sauvetage pour tous'],
-    weather: ['Closed in lightning; sessions lost to weather get a rain check', 'Fermé pendant les orages; bons de pluie pour les séances perdues'],
+    weather: ['Closed in lightning: check our website before you come', 'Fermé pendant les orages : voyez notre site Web avant de venir'],
     map: ['Park map at the front gate', 'Plan du parc à l’entrée'], what: ['Slides, a kids’ splash zone and shaded seating', 'Glissades, jeux d’eau pour enfants et places à l’ombre'],
     dogs: ['No dogs in the park; service dogs welcome', 'Pas de chiens dans le parc; chiens d’assistance bienvenus'], visit: ['2 to 3 hours', '2 à 3 heures'],
   },
@@ -127,7 +132,7 @@ const X = {
     checkin: ['Check in 20 minutes before your time for the safety briefing', 'Présentez-vous 20 minutes avant pour la séance de sécurité'],
     long1: ['Season pass $199', 'Laissez-passer de saison 199 $'], long2: ['Zip and climb combo $89', 'Forfait tyrolienne et parcours 89 $'], card: ['your lowest price for one person', 'votre prix le plus bas pour une personne'],
     limits: ['Ages 7+; kids’ course from 4; minimum height 1.4 m on the full course; max 275 lb', '7 ans et plus; parcours enfants dès 4 ans; taille minimale 1,4 m sur le parcours complet; max 125 kg'],
-    weather: ['Closed in lightning and high wind; rebook for free', 'Fermé pendant les orages et les grands vents; nouvelle réservation gratuite'],
+    weather: ['Closed in lightning and high wind: check our website before you come', 'Fermé pendant les orages et les grands vents : voyez notre site Web avant de venir'],
     waiver: ['Everyone signs a waiver online before they come (a parent for kids)', 'Tout le monde signe une décharge en ligne avant de venir (un parent pour les enfants)'],
     deposit: ['Rebook up to 24 hours ahead; no refunds after that', 'Changez votre réservation jusqu’à 24 heures avant; aucun remboursement après'],
     map: ['Course map at the check-in desk', 'Plan des parcours au comptoir d’accueil'], what: ['5 courses, 2 ziplines and a kids’ course', '5 parcours, 2 tyroliennes et un parcours pour enfants'],
@@ -142,7 +147,7 @@ const X = {
     limits: ['Ages 16+ (parent signs under 19); max 230 lb', '16 ans et plus (un parent signe avant 19 ans); max 105 kg'],
     weather: ['Flights depend on the weather: we call the day before if we reschedule', 'Les vols dépendent de la météo : nous appelons la veille s’il faut reporter'],
     waiver: ['Everyone signs a waiver on the day', 'Tout le monde signe une décharge le jour même'],
-    deposit: ['$100 deposit; weather days rebooked for free', 'Dépôt de 100 $; les jours de mauvais temps sont reportés gratuitement'],
+    deposit: ['A deposit holds your spot; weather days rebooked for free', 'Un dépôt réserve votre place; les jours de mauvais temps sont reportés gratuitement'],
     licence: ['Licensed jumpers bring their logbook', 'Les sauteurs brevetés apportent leur carnet'],
     what: ['Tandem jumps, a learn-to-skydive course and a viewing area', 'Sauts en tandem, formation d’initiation et aire d’observation'], visit: ['about half a day', 'environ une demi-journée'],
   },
@@ -172,6 +177,7 @@ const X = {
     dogs: ['No dogs in the u-pick fields (food safety)', 'Pas de chiens dans les champs d’autocueillette (salubrité)'],
     weather: ['U-pick closed when it rains: check our Facebook before you come', 'Autocueillette fermée quand il pleut : voyez notre Facebook avant de venir'],
     upick: ['Strawberries mid-June to early July; cherries July; apples September to October', 'Fraises de la mi-juin au début juillet; cerises en juillet; pommes de septembre à octobre'],
+    perPound: ['U-pick cherries $4 a pound', 'Cerises en autocueillette 4 $ la livre'], each: ['Pumpkins from $5 each', 'Citrouilles à partir de 5 $ chacune'], feature: ['Pumpkin patch weekends in October', 'Champ de citrouilles les fins de semaine d’octobre'],
     visit: ['1 to 2 hours', '1 à 2 heures'],
   },
   nature: {
@@ -337,7 +343,9 @@ const TOPICS = [
     a: (k) => cat(P(`Not an event: What’s On is for things anyone can come to. Something only your ${esc(x(k, 'guests')[0])} join, like ${esc(x(k, 'guestsOnly')[0])}, can go in your story or ${GTK[0]} if you like, as something you offer.`, `Pas un événement : À l’affiche est pour ce qui est ouvert à tous. Ce qui est réservé à vos ${esc(x(k, 'guests')[1])}, comme ${esc(x(k, 'guestsOnly')[1])}, peut aller dans votre histoire ou dans ${GTK[1]} si vous voulez, comme quelque chose que vous offrez.`)),
     keys: ['only for guests', 'guests only', 'just for our guests', 'not open to the public'], keysFr: ['seulement pour nos clients', 'reserve aux clients'] },
   { id: 'outdoor-price-upload', q: () => ['Upload our rate sheet (a PDF or a photo)', 'Téléverser notre grille de tarifs (un PDF ou une photo)'],
-    a: () => cat(P(`Yes. Open ${YP[0]} (from your edit page or the setup), then upload the PDF or a photo of your rate sheet, or paste the link to your rates page. We type it up and it shows on your page within a day.`, `Oui. Ouvrez ${YP[1]} (depuis votre page de modification ou la configuration), puis téléversez le PDF ou une photo de votre grille, ou collez le lien de votre page des tarifs. Nous la tapons et elle paraît sur votre page d’ici un jour.`)),
+    // Codex outdoor round 5 (2026-11-28; « Comment ajouter mes prix ? » left out typing them in): the three ways, typing first.
+    a: () => cat(P(`Yes. Open ${YP[0]} (from your edit page or the setup). Tap <strong>Type them in myself</strong> and add each price, one line at a time; or upload the PDF or a photo of your rate sheet; or paste the link to your rates page. From your private link, prices you type are checked first, usually within a day; with a login they go live straight away. From a photo or a link, we type them up for you.`,
+      `Oui. Ouvrez ${YP[1]} (depuis votre page de modification ou la configuration). Touchez <strong>Je les tape moi-même</strong> et ajoutez chaque prix, une ligne à la fois; ou téléversez le PDF ou une photo de votre grille; ou collez le lien de votre page des tarifs. À partir de votre lien privé, les prix que vous tapez sont vérifiés d’abord, habituellement d’ici un jour; avec un compte, ils sont en ligne tout de suite. À partir d’une photo ou d’un lien, nous les tapons pour vous.`)),
     keys: ['upload our rates', 'rates pdf', 'price list pdf', 'rate sheet', 'photo of our rates', 'upload the pdf'], keysFr: ['televerser nos tarifs', 'grille de tarifs', 'pdf des tarifs'] },
   { id: 'outdoor-second-phone', q: () => ['A second phone number (after hours, the dock, security)', 'Un deuxième numéro (après les heures, le quai, la sécurité)'],
     a: (k) => cat(P(`One number fits the phone box: put the main one there. ${gtkLine(x(k, 'phone2'))[0]}`, `Un seul numéro entre dans la case du téléphone : mettez-y le principal. ${gtkLine(x(k, 'phone2'))[1]}`)),
@@ -362,30 +370,127 @@ const TOPICS = [
   // Outdoor fresh test (2026-11-23; Codex: "Where do I say dogs must be on a leash?" was told to leave Dogs welcome off, though
   // Who can come has its own "Where are dogs allowed?" chips): the answer walks the control.
   { id: 'outdoor-dogs', q: () => ['Dogs: on a leash, or only some places', 'Les chiens : en laisse, ou seulement à certains endroits'],
-    a: (k) => cat(P(`On <strong>Who can come</strong>, tick <strong>Dogs welcome</strong>. Then, under <strong>Where are dogs allowed?</strong>, tap <strong>On a leash</strong> (or another chip), or type your rule, like ${em(x(k, 'dogs'))[0]}. It shows under “Plan your visit” on your page, and Build My Trip finds you for trips with a dog.`,
-      `À <strong>Qui peut venir</strong>, cochez <strong>Chiens bienvenus</strong>. Puis, sous <strong>Où les chiens sont-ils permis?</strong>, touchez <strong>En laisse</strong> (ou un autre choix), ou écrivez votre règle, comme ${em(x(k, 'dogs'))[1]}. Elle paraît sous « Planifiez votre visite » sur votre page, et Planifier mon voyage vous trouve pour les voyages avec un chien.`)),
-    keys: ['dogs', 'dog friendly', 'pets', 'dogs on leash', 'no dogs'], keysFr: ['chiens', 'chiens en laisse', 'animaux de compagnie'] },
+    // Codex outdoor round 6 (2026-11-28; "no dogs allowed where do i put that" was told to tick Dogs welcome): both
+    // choices, the no-dogs one named; never says a place is found for dog trips unless dogs are welcome.
+    a: () => cat(P('On <strong>Who can come</strong>, tap the one that’s true: <strong>Dogs welcome</strong> or <strong>No dogs allowed</strong>. With Dogs welcome, tap where they’re allowed (like <strong>On a leash</strong>) or type your rule, and Build My Trip finds you for trips with a dog. With No dogs allowed, your page says “No dogs”.',
+      'À <strong>Qui peut venir</strong>, touchez ce qui est vrai : <strong>Chiens bienvenus</strong> ou <strong>Pas de chiens</strong>. Avec Chiens bienvenus, touchez où ils sont permis (comme <strong>En laisse</strong>) ou écrivez votre règle, et Planifier mon voyage vous trouve pour les voyages avec un chien. Avec Pas de chiens, votre page indique « Pas de chiens ».')),
+    keys: ['dogs', 'dog friendly', 'pets', 'dogs on leash'], keysFr: ['chiens', 'chiens en laisse', 'animaux de compagnie'] },
+  { id: 'outdoor-no-dogs', q: () => ['No dogs allowed', 'Pas de chiens'],
+    a: () => cat(P(`On <strong>Who can come</strong>, tap <strong>No dogs allowed</strong> and save. Your page then says “No dogs”, and Build My Trip doesn’t plan you for trips with a dog. A reason or a detail (like where they can’t go)? Add one line in ${GTK[0]}, in your own words.`,
+      `À <strong>Qui peut venir</strong>, touchez <strong>Pas de chiens</strong> et enregistrez. Votre page indique alors « Pas de chiens », et Planifier mon voyage ne vous propose pas pour les voyages avec un chien. Une raison ou un détail (comme l’endroit où ils ne peuvent pas aller)? Ajoutez une ligne dans ${GTK[1]}, dans vos mots.`)),
+    keys: ['no dogs', 'no dogs allowed', 'dogs not allowed', 'no pets', 'dogs arent allowed'], keysFr: ['pas de chiens', 'chiens interdits', 'aucun chien'] },
   { id: 'outdoor-limits', kinds: NOT(['market', 'camp']), q: () => ['Age, height or weight limits', 'Les limites d’âge, de taille ou de poids'],
     a: (k) => cat(P(`On Who can come, pick the youngest age anyone can come for anything you offer. The rest goes in one line in ${GTK[0]}, like ${em(x(k, 'limits'))[0]}.`, `À Qui peut venir, choisissez l’âge le plus jeune pour tout ce que vous offrez. Le reste va en une ligne dans ${GTK[1]}, comme ${em(x(k, 'limits'))[1]}.`)),
     keys: ['height limit', 'weight limit', 'minimum age', 'age limit', 'how old', 'minimum height'], keysFr: ['taille minimale', 'poids maximum', 'age minimum', 'limite d age'] },
   { id: 'outdoor-weather', q: () => WORDS.wxQ._outdoor,
-    a: (k) => cat(P(`No need to change your hours for the weather. ${gtkLine(x(k, 'weather'))[0]} Closed a whole day you know about ahead? Add it under Closures and holidays.`, `Pas besoin de changer vos heures pour la météo. ${gtkLine(x(k, 'weather'))[1]} Fermé toute une journée que vous connaissez d’avance? Ajoutez-la dans Fermetures et jours fériés.`)),
+    // Codex outdoor round 4 (2026-11-28; "what if its too windy and we close" was offered "rain checks for the time lost",
+    // a refund policy the owner never gave): what the page can and can't do, and her own words for the rest.
+    a: (k) => cat(P(`Leave your hours as they are. Say how people find out in one line in ${GTK[0]}, in your own words. An example only: ${em(x(k, 'weather'))[0]}. Know a day ahead? Add it under <strong>Closures and holidays</strong> and your page shows you closed that day.`,
+      `Laissez vos heures telles quelles. Dites comment les gens l’apprennent en une ligne dans ${GTK[1]}, dans vos mots. Un exemple seulement : ${em(x(k, 'weather'))[1]}. Vous le savez la veille? Ajoutez la journée dans <strong>Fermetures et jours fériés</strong> et votre page vous indique fermé ce jour-là.`)),
     keys: ['bad weather', 'weather', 'rain', 'wind', 'wildfire smoke', 'lightning', 'cancel for weather'], keysFr: ['mauvais temps', 'meteo', 'pluie', 'vent', 'fumee'] },
   { id: 'outdoor-waiver', kinds: ['adventurepark', 'airsport', 'horse', 'waterrent', 'waterpark', 'skihill', 'outdoorother'], q: () => ['Waivers', 'Les décharges'],
-    a: (k) => cat(P(`${gtkLine(x(k, 'waiver'))[0]} A link to your online waiver can go at the end of that line.`, `${gtkLine(x(k, 'waiver'))[1]} Le lien vers votre décharge en ligne peut aller au bout de cette ligne.`)),
+    // Codex outdoor round 8 (2026-11-28; the answer said a link can go at the end of the line, and the box refuses
+    // links): what the box takes, and where people already find the waiver (her website and her booking page).
+    a: (k) => cat(P(`${gtkLine(x(k, 'waiver'))[0]} Links can’t go in that line. Say where to sign instead, like <em>Sign the waiver on our website before you come</em>: your page already links to your website and your booking page.`,
+      `${gtkLine(x(k, 'waiver'))[1]} Les liens ne vont pas dans cette ligne. Dites plutôt où signer, comme <em>Signez la décharge sur notre site Web avant de venir</em> : votre page mène déjà à votre site Web et à votre page de réservation.`)),
     keys: ['waiver', 'waivers', 'release form', 'sign a waiver'], keysFr: ['decharge', 'renonciation', 'formulaire de decharge'] },
   { id: 'outdoor-deposit', kinds: NOT(['market', 'nature']), q: () => ['Deposits and cancellations', 'Les dépôts et les annulations'],
-    a: (k) => cat(P(gtkLine(x(k, 'deposit'))[0], gtkLine(x(k, 'deposit'))[1])),
+    // Codex outdoor round 2 (2026-11-28; "Can I add a $400 damage deposit?" was shown "$500 damage deposit on boats"): the
+    // owner's own amount, and an example with no amount to mistake for it.
+    a: (k) => cat(P(`Yes. Say it in one line in ${GTK[0]}, in your own words and with your own amount. An example only: ${em(x(k, 'deposit'))[0]}. It shows under “Plan your visit” on your page, and Build My Trip reads it.`,
+      `Oui. Dites-le en une ligne dans ${GTK[1]}, dans vos mots et avec votre propre montant. Un exemple seulement : ${em(x(k, 'deposit'))[1]}. Cela paraît sous « Planifiez votre visite » sur votre page, et Planifier mon voyage le lit.`)),
     keys: ['deposit', 'cancellation policy', 'cancel', 'refund', 'damage deposit', 'no show'], keysFr: ['depot', 'politique d annulation', 'annulation', 'remboursement'] },
   { id: 'outdoor-licence', kinds: ['waterrent', 'airsport', 'outdoorother'], q: () => ['A licence or boating card people need', 'Un permis ou une carte de conducteur'],
-    a: (k) => cat(P(gtkLine(k === 'waterrent' ? X.waterrent.licence : x(k, 'licence'))[0], gtkLine(k === 'waterrent' ? X.waterrent.licence : x(k, 'licence'))[1])),
+    // Codex outdoor round 1 (2026-11-28; "Where do I put the age requirement and boating licence rules?"): a neutral
+    // example, the owner's own rule in the owner's own words, and the age rule in the same line.
+    a: (k) => (k === 'waterrent'
+      ? cat(P(`Say it in one line in ${GTK[0]}, in your own words: who can drive and what they need. An example only: ${em(X.waterrent.licence)[0]}. A minimum age goes in the same line (like “19 or older”). Write your rule exactly as you ask it at the dock; nothing is added for you. It shows under “Plan your visit” on your page, and Build My Trip reads it.`,
+        `Dites-le en une ligne dans ${GTK[1]}, dans vos mots : qui peut conduire et ce qu’il faut. Un exemple seulement : ${em(X.waterrent.licence)[1]}. Un âge minimum va dans la même ligne (comme « 19 ans et plus »). Écrivez votre règle telle que vous la demandez au quai; rien n’est ajouté pour vous. Elle paraît sous « Planifiez votre visite » sur votre page, et Planifier mon voyage la lit.`))
+      : cat(P(gtkLine(x(k, 'licence'))[0], gtkLine(x(k, 'licence'))[1]))),
     keys: ['boating licence', 'boat license', 'pcoc', 'boating card', 'operator card', 'licence'], keysFr: ['permis de bateau', 'carte de conducteur d embarcation', 'permis'] },
+  // Codex outdoor round 1 (2026-11-28; "Do I need to list fuel costs?" got the general extras answer): a direct answer.
+  { id: 'outdoor-fuel', kinds: ['waterrent'], q: () => ['Do I need to list fuel costs?', 'Faut-il indiquer le coût de l’essence?'],
+    a: () => cat(P(`No, you don’t need to list a fuel price. If fuel isn’t included, just say so: write “fuel extra” beside the rate in ${YP[0]}, like ${em(X.waterrent.fuel)[0]}, or in one line in ${GTK[0]}. No amount is needed, and none is added for you. Fuel included? Say “fuel included” the same way.`,
+      `Non, pas besoin d’indiquer un prix pour l’essence. Si elle n’est pas comprise, dites-le simplement : écrivez « essence en sus » à côté du tarif dans ${YP[1]}, comme ${em(X.waterrent.fuel)[1]}, ou en une ligne dans ${GTK[1]}. Aucun montant n’est nécessaire, et aucun n’est ajouté pour vous. Essence comprise? Écrivez « essence comprise » de la même façon.`)),
+    keys: ['fuel', 'fuel cost', 'fuel costs', 'fuel extra', 'gas extra', 'plus fuel', 'fuel included', 'list fuel'], keysFr: ['essence', 'cout de l essence', 'essence en sus', 'essence comprise', 'carburant'] },
   { id: 'outdoor-upick', kinds: ['farm', 'outdoorother'], q: () => ['U-pick: what’s ready when', 'L’autocueillette : quoi et quand'],
     a: () => cat(P(`Keep your hours and season for the whole farm. What’s ready when goes in one line in ${GTK[0]}, like ${em(X.farm.upick)[0]}; u-pick prices go in ${YP[0]}. A harvest weekend people can come to? Add it with <strong>Add an event</strong> on your page.`, `Gardez vos heures et votre saison pour toute la ferme. Ce qui est prêt et quand va en une ligne dans ${GTK[1]}, comme ${em(X.farm.upick)[1]}; les prix d’autocueillette vont dans ${YP[1]}. Une fin de semaine des récoltes ouverte à tous? Ajoutez-la avec <strong>Ajouter un événement</strong> sur votre page.`)),
     keys: ['u pick', 'upick', 'you pick', 'pick your own', 'what s ready', 'cherries', 'strawberries', 'apples'], keysFr: ['autocueillette', 'cueillette', 'cerises', 'fraises', 'pommes'] },
+  // Codex outdoor round 6 (2026-11-28; Linda's u-pick farm): direct answers with the controls she already has.
+  { id: 'outdoor-free-pay', kinds: ['farm', 'market', 'nature', 'outdoorother'], q: () => ['No admission: people pay for what they pick or buy', 'Pas d’entrée : on paie ce qu’on cueille ou achète'],
+    a: (k) => (k === 'market' ? cat(P(`On <strong>Price</strong>, tap <strong>Free entry</strong>: your page says “Free entry”. People pay the vendors for what they buy: say so in one line in ${GTK[0]} if you like.`,
+      `À <strong>Prix</strong>, touchez <strong>Entrée gratuite</strong> : votre page indique « Entrée gratuite ». Les gens paient les marchands pour ce qu’ils achètent : dites-le en une ligne dans ${GTK[1]} si vous voulez.`)) : cat(P(`On <strong>Price</strong>, tap <strong>Free entry</strong>: your page says “Free entry”. What people pay for goes in ${YP[0]}, one line each, like ${em(X.farm.perPound)[0]}. Both show on your page, so nobody thinks the picking is free.`,
+      `À <strong>Prix</strong>, touchez <strong>Entrée gratuite</strong> : votre page indique « Entrée gratuite ». Ce que les gens paient va dans ${YP[1]}, une ligne chacun, comme ${em(X.farm.perPound)[1]}. Les deux paraissent sur votre page : personne ne pense que la cueillette est gratuite.`))),
+    keys: ['no admission', 'free admission', 'free to come in', 'pay for what you pick', 'pay for what they pick', 'no entry fee'], keysFr: ['pas d entree', 'entree gratuite', 'paie ce qu on cueille'] },
+  { id: 'outdoor-per-pound', kinds: ['farm', 'market', 'outdoorother'], q: () => ['Prices by the pound, each or by the basket', 'Les prix à la livre, à l’unité ou au panier'],
+    a: () => cat(P(`Open ${YP[0]} and tap <strong>Type them in myself</strong>. Add one line for each thing, with the unit in its name or details, like ${em(X.farm.perPound)[0]} or ${em(X.farm.each)[0]}. You don’t have to list everything: your main ones are plenty.`,
+      `Ouvrez ${YP[1]} et touchez <strong>Je les tape moi-même</strong>. Ajoutez une ligne par produit, avec l’unité dans son nom ou ses détails, comme ${em(X.farm.perPound)[1]} ou ${em(X.farm.each)[1]}. Pas besoin de tout inscrire : vos principaux suffisent.`)),
+    keys: ['by the pound', 'per pound', 'a pound', 'per lb', 'by the basket', 'each'], keysFr: ['a la livre', 'la livre', 'au panier', 'a l unite'] },
+  { id: 'outdoor-farm-feature', kinds: ['farm', 'outdoorother'], q: () => ['A pumpkin patch, corn maze or wagon rides', 'Un champ de citrouilles, un labyrinthe ou des tours de charrette'],
+    a: () => cat(P(`Two quick steps. Say it in one line in ${GTK[0]}, with when it runs, like ${em(X.farm.feature)[0]}. Then, if it starts on a set day, tap <strong>Add an event</strong> on your page so it shows on What’s On too. Its price goes in ${YP[0]}. People book it online? Paste its page in <strong>Booking link</strong>.`,
+      `Deux étapes rapides. Dites-le en une ligne dans ${GTK[1]}, avec les dates, comme ${em(X.farm.feature)[1]}. Puis, si cela commence un jour précis, touchez <strong>Ajouter un événement</strong> sur votre page pour que cela paraisse aussi dans À l’affiche. Son prix va dans ${YP[1]}. On le réserve en ligne? Collez sa page dans <strong>Lien de réservation</strong>.`)),
+    keys: ['pumpkin patch', 'corn maze', 'wagon rides', 'hay rides', 'petting zoo', 'goat yoga', 'yoga', 'workshop', 'workshops'], keysFr: ['champ de citrouilles', 'labyrinthe de mais', 'tours de charrette'] },
   { id: 'outdoor-market', kinds: ['market'], q: () => ['Our vendors and market days', 'Nos marchands et nos jours de marché'],
     a: () => cat(P(`Your market days and times are your hours (tap <strong>Mark closed</strong> on the other days). The vendors go in one line in ${GTK[0]}, like ${em(X.market.vendors)[0]}, and “Rain or shine” too.`, `Vos jours et heures de marché sont vos heures (touchez <strong>Fermé</strong> les autres jours). Les marchands vont en une ligne dans ${GTK[1]}, comme ${em(X.market.vendors)[1]}, et « Beau temps, mauvais temps » aussi.`)),
     keys: ['vendors', 'vendor list', 'market days', 'stalls', 'rain or shine', 'which days'], keysFr: ['marchands', 'exposants', 'jours de marche', 'beau temps mauvais temps'] },
+  { id: 'outdoor-market-no-booking', kinds: ['market', 'nature'], q: (k) => (k === 'market' ? ['Nobody needs to book', 'Personne n’a besoin de réserver'] : ['People don’t need to book', 'Pas besoin de réserver']),
+    a: (k) => (k === 'market' ? cat(P('On <strong>Booking</strong>, keep <strong>Yes, free to visit</strong> and leave the booking link empty. Your page says there’s no need to book, and it shows no Book button.',
+      'À <strong>Réservation</strong>, gardez <strong>Oui, entrée libre</strong> et laissez le lien de réservation vide. Votre page indique qu’il n’est pas nécessaire de réserver, et n’affiche aucun bouton de réservation.'))
+      : cat(P('On <strong>Booking</strong>, tap the first choice (walk-ins welcome) and leave the booking link empty. Your page says there’s no need to book. Your admission stays as it is, in <strong>Price</strong>.',
+        'À <strong>Réservation</strong>, touchez le premier choix (sans réservation) et laissez le lien de réservation vide. Votre page indique qu’il n’est pas nécessaire de réserver. Votre prix d’entrée reste tel quel, dans <strong>Prix</strong>.'))),
+    keys: ['nobody needs to book', 'no need to book', 'no booking', 'dont need to book', 'just show up'], keysFr: ['pas besoin de reserver', 'sans reservation'] },
+  { id: 'outdoor-dogs-part', kinds: ['skihill', 'outdoorother', 'airsport', 'waterpark', 'adventurepark'], q: () => ['No dogs in one part of our place', 'Pas de chiens dans une partie de notre lieu'],
+    a: () => cat(P(`Say it in one line in ${GTK[0]}, in your own words, like <em>No dogs on the runs</em>. Tap <strong>No dogs allowed</strong> only if dogs can’t come at all.`,
+      `Dites-le en une ligne dans ${GTK[1]}, dans vos mots, comme <em>Pas de chiens sur les pistes</em>. Touchez <strong>Chiens non admis</strong> seulement si les chiens ne peuvent pas venir du tout.`)),
+    keys: ['no dogs on the', 'no dogs in the', 'dogs not allowed on the'], keysFr: ['pas de chiens sur', 'pas de chiens dans'] },
+  { id: 'outdoor-snow-opening', kinds: ['skihill'], q: () => ['Our opening day depends on snow', 'Notre ouverture dépend de la neige'],
+    a: () => cat(P(`Keep your planned first day in your season. Then say it in one line in ${GTK[0]}, like <em>Opening day depends on snow: check our website first</em>. With that line, your page says “Reopens mid-December (snow permitting)”, never a promised day.`,
+      `Gardez votre première journée prévue dans votre saison. Puis dites-le en une ligne dans ${GTK[1]}, comme <em>L’ouverture dépend de la neige : consultez notre site avant de venir</em>. Avec cette ligne, votre page indique « Rouvre mi-décembre (selon l’enneigement) », jamais une date promise.`)),
+    keys: ['snow permitting', 'depends on snow', 'enough snow', 'opening day snow'], keysFr: ['selon l enneigement', 'depend de la neige'] },
+  { id: 'outdoor-kids-free-line', kinds: NOT(['market']), q: () => ['Young kids are free (5 and under, under 6)', 'Les jeunes enfants entrent gratuitement'],
+    a: () => cat(P(`Add a line in ${YP[0]} with the ages as you say them, like <em>Kids 5 and under</em>, and type <em>Free</em> as its price. Don’t tap <strong>Free entry</strong>: that’s for a place where nobody pays.`,
+      `Ajoutez une ligne dans ${YP[1]} avec les âges comme vous les dites, comme <em>Enfants de 5 ans et moins</em>, et tapez <em>Gratuit</em> comme prix. Ne touchez pas <strong>Entrée gratuite</strong> : c’est pour un lieu où personne ne paie.`)),
+    keys: ['5 and under free', 'under 6 free', 'kids ski free'], keysFr: ['5 ans et moins gratuit'] },
+  { id: 'outdoor-lessons-book', kinds: LESSON_KINDS_, q: () => ['Lessons are booked ahead (by phone)', 'Les cours se réservent à l’avance (par téléphone)'],
+    a: () => cat(P(`Say it in one line in ${GTK[0]}, like <em>Lessons: book ahead by phone</em>, with your own number. A lesson’s price goes in ${YP[0]}.`,
+      `Dites-le en une ligne dans ${GTK[1]}, comme <em>Cours : réservez par téléphone</em>, avec votre propre numéro. Le prix d’un cours va dans ${YP[1]}.`)),
+    keys: ['lessons need to be booked', 'book lessons', 'lessons by phone'], keysFr: ['reserver un cours'] },
+  { id: 'outdoor-check-first', q: () => ['People should check our website before they come', 'Les gens devraient consulter notre site avant de venir'],
+    a: () => cat(P(`Say it in one line in ${GTK[0]}, like <em>Check our website before you drive up</em>. Your Website button is already on your page.`,
+      `Dites-le en une ligne dans ${GTK[1]}, comme <em>Consultez notre site avant de monter</em>. Le bouton Site Web est déjà sur votre page.`)),
+    keys: ['check the website first', 'check before you come', 'call ahead'], keysFr: ['consultez notre site'] },
+  { id: 'outdoor-rule-line', q: () => ['How it works, or a rule for everyone (sessions, swimmers only)', 'Le fonctionnement, ou une règle pour tous (séances, nageurs seulement)'],
+    a: () => cat(P(`Say it in one line in ${GTK[0]}, in your own words, like <em>Sessions start on the hour</em> or <em>Swimmers only</em>. It shows under “Plan your visit” on your page.`,
+      `Dites-le en une ligne dans ${GTK[1]}, dans vos mots, comme <em>Les séances commencent à l’heure juste</em> ou <em>Nageurs seulement</em>. Elle paraît sous « Planifiez votre visite » sur votre page.`)),
+    keys: ['sessions start', 'every hour', 'on the hour', 'able to swim', 'swimmers only'], keysFr: ['seances commencent', 'savoir nager', 'nageurs seulement'] },
+  { id: 'outdoor-small-extra', kinds: NOT(['market']), q: () => ['A small extra with a price (lockers, towels)', 'Un petit extra payant (casiers, serviettes)'],
+    a: () => cat(P(`Add one line in ${YP[0]}, like <em>Locker $5</em>. Or say it in one line in ${GTK[0]}.`,
+      `Ajoutez une ligne dans ${YP[1]}, comme <em>Casier 5 $</em>. Ou dites-le en une ligne dans ${GTK[1]}.`)),
+    keys: ['lockers cost', 'locker fee', 'towel rental'], keysFr: ['casiers payants', 'location de serviettes'] },
+  { id: 'outdoor-guided-times', kinds: NOT(['market']), q: () => ['Guided walks or tours at set times', 'Des visites guidées à heures fixes'],
+    a: () => cat(P(`Say it in one line in ${GTK[0]}, in your own words, like <em>Guided walks at 10 AM and 2 PM, included with admission</em>. Build My Trip reads it. It costs extra? Add it in ${YP[0]} too.`,
+      `Dites-le en une ligne dans ${GTK[1]}, dans vos mots, comme <em>Visites guidées à 10 h et 14 h, comprises dans l’entrée</em>. Planifier mon voyage la lit. C’est en supplément? Ajoutez-le aussi dans ${YP[1]}.`)),
+    keys: ['guided walks', 'guided walk times', 'guided tours at', 'walks are included'], keysFr: ['visites guidees', 'heures des visites'] },
+  { id: 'outdoor-last-entry', q: () => ['Last entry before closing', 'La dernière entrée avant la fermeture'],
+    a: () => cat(P(`Keep your hours as they are. Say it in one line in ${GTK[0]}, like <em>Last entry 3:30 PM</em>.`,
+      `Gardez vos heures telles quelles. Dites-le en une ligne dans ${GTK[1]}, comme <em>Dernière entrée à 15 h 30</em>.`)),
+    keys: ['last entry', 'last admission', 'last entrance'], keysFr: ['derniere entree', 'derniere admission'] },
+  { id: 'outdoor-service-dogs', kinds: NOT(['market']), q: () => ['No dogs, but service dogs are welcome', 'Pas de chiens, mais les chiens d’assistance sont bienvenus'],
+    a: () => cat(P('On <strong>Who can come</strong>, tap <strong>No dogs allowed</strong>: your page says “No dogs (service dogs welcome)”. Nothing else to add.',
+      'À <strong>Qui peut venir</strong>, touchez <strong>Chiens non admis</strong> : votre page indique « Pas de chiens (chiens d’assistance bienvenus) ». Rien d’autre à ajouter.')),
+    keys: ['service dogs', 'service animals', 'guide dogs'], keysFr: ['chiens d assistance', 'chiens guides'] },
+  { id: 'outdoor-special-day-hours', q: () => ['Longer hours on one special day', 'Des heures prolongées un jour spécial'],
+    a: () => cat(P('Leave your usual hours alone. Tap <strong>Add an event</strong> for that day and give it its own start and end time, like 9 AM to 3 PM: it shows on your page and on What’s On.',
+      'Laissez vos heures habituelles. Touchez <strong>Ajouter un événement</strong> pour ce jour-là et donnez-lui ses propres heures de début et de fin, comme 9 h à 15 h : il paraît sur votre page et dans À l’affiche.')),
+    keys: ['special day hours', 'longer hours one day', 'festival hours'], keysFr: ['heures prolongees', 'jour special'] },
+  { id: 'outdoor-vendors-apply', kinds: ['market'], q: () => ['Where vendors apply', 'Où les marchands s’inscrivent'],
+    a: () => cat(P(`Say it in one line in ${GTK[0]}, in your own words, with your own email or web page, like <em>Vendors: apply by email</em> and your address. Nothing is added for you.`,
+      `Dites-le en une ligne dans ${GTK[1]}, dans vos mots, avec votre propre courriel ou page Web, comme <em>Marchands : inscription par courriel</em> et votre adresse. Rien n’est ajouté pour vous.`)),
+    keys: ['vendors apply', 'vendor application', 'vendor applications', 'become a vendor', 'how to be a vendor'], keysFr: ['inscription des marchands', 'devenir marchand'] },
+  { id: 'outdoor-why-price', kinds: ['market', 'nature', 'farm'], q: () => ['Why does it ask for a price?', 'Pourquoi demande-t-on un prix?'],
+    a: () => cat(P('It doesn’t need one. On <strong>Price</strong>, tap <strong>Free entry</strong> and you’re done: your page says “Free entry”. Everything else about prices is optional.',
+      'Ce n’est pas nécessaire. À <strong>Prix</strong>, touchez <strong>Entrée gratuite</strong> et c’est tout : votre page indique « Entrée gratuite ». Tout le reste sur les prix est facultatif.')),
+    keys: ['why a price', 'why does it want a price', 'why price', 'we dont charge'], keysFr: ['pourquoi un prix'] },
   { id: 'outdoor-visit-length', q: (k) => (k === 'camp' ? ['How long people stay (a night, a week, all winter)', 'La durée du séjour (une nuit, une semaine, tout l’hiver)'] : ['How long a visit takes', 'La durée d’une visite']),
     a: (k) => (k === 'camp'
       ? cat(P(`There’s no visit length for a campground: your page says “a night”, and Build My Trip plans an overnight stay. Weekly, monthly and all-winter stays are rates: one line each in ${YP[0]}, like ${em(X.camp.long1)[0]}.`, `Il n’y a pas de durée de visite pour un camping : votre page dit « la nuit », et Planifier mon voyage prévoit une nuit sur place. Les séjours à la semaine, au mois et tout l’hiver sont des tarifs : une ligne chacun dans ${YP[1]}, comme ${em(X.camp.long1)[1]}.`))
@@ -402,6 +507,47 @@ const TOPICS = [
   { id: 'outdoor-book-season', kinds: NOT(['market', 'nature']), q: (k) => (k === 'camp' ? ['Booked solid in summer, walk-ins the rest of the year', 'Complet l’été, sans réservation le reste de l’année'] : ['Book ahead in the busy season, walk-ins the rest', 'Réserver en haute saison, sans réservation le reste']),
     a: (k) => cat(P(`On Walk-ins or booking, tap the middle choice (some of it needs booking). Then say when in one line in ${GTK[0]}, like ${em(x(k, 'bookSplit'))[0]}.`, `À Sans réservation ou réservation, touchez le choix du milieu (une partie se réserve). Dites ensuite quand en une ligne dans ${GTK[1]}, comme ${em(x(k, 'bookSplit'))[1]}.`)),
     keys: ['booked solid', 'walk ins in winter', 'book ahead in summer'], keysFr: ['complet l ete', 'sans reservation l hiver'] },
+  // Codex outdoor round 4 (2026-11-28; Wendy's plain questions: "we are only open weekends in june how do i put that",
+  // "we dont take bookings", "can i show cash or card and no deposit").
+  { id: 'outdoor-some-days', q: () => ['Only open some days for part of the season (like weekends in June)', 'Ouvert certains jours seulement une partie de la saison (comme les fins de semaine en juin)'],
+    // Codex outdoor round 6 (2026-11-28; "we are only open weekends in october", with a weekends-only October stretch already
+    // saved, was told to change the usual hours): short, and the stretch's own days first.
+    // Codex outdoor round 8 (2026-11-28; "shorten the long hours answer"): the same steps in fewer words.
+    a: () => cat(P('Open <strong>Hours</strong>, then <strong>Change them</strong>. All season? Mark the closed days closed in your usual hours. Only part of the season, like weekends in October? Do it in that stretch’s own hours (its button comes after your usual hours). No stretch yet? Tap <strong>Different hours for part of your season</strong>.',
+      'Ouvrez <strong>Heures</strong>, puis <strong>Les modifier</strong>. Toute la saison? Marquez les jours fermés dans vos heures habituelles. Seulement une partie de la saison, comme les fins de semaine en octobre? Faites-le dans les heures de cette période (son bouton vient après vos heures habituelles). Pas encore de période? Touchez <strong>D’autres heures pour une partie de votre saison</strong>.')),
+    keys: ['weekends only', 'only open weekends', 'only weekends', 'open weekends in june', 'friday to sunday', 'closed weekdays', 'closed on weekdays'], keysFr: ['fins de semaine seulement', 'ouvert les fins de semaine', 'ferme en semaine'] },
+  // Codex outdoor round 8 (2026-11-28; "everything has to be booked online" was told about the middle choice, and "walk ups
+  // only if theres space" was told to pick walk-ups welcome with no booking link): book ahead, with the booking link, and
+  // the walk-up rule in her own words.
+  { id: 'outdoor-book-online', kinds: NOT(['market', 'nature']), q: () => ['Everything is booked ahead (walk-ups only if there’s space)', 'Tout se réserve à l’avance (sans réservation seulement s’il reste de la place)'],
+    a: () => cat(P(`On <strong>Walk-ins or booking</strong>, tap <strong>No, please book ahead</strong> and paste your booking page in <strong>Booking link</strong>: your page gets a Book button. Walk-ups only when there’s space? Say so in one line in ${GTK[0]}, in your own words.`,
+      `À <strong>Sans réservation ou réservation</strong>, touchez <strong>Non, réservez à l’avance</strong> et collez votre page de réservation dans <strong>Lien de réservation</strong> : votre page affiche un bouton de réservation. Sans réservation seulement s’il reste de la place? Dites-le en une ligne dans ${GTK[1]}, dans vos mots.`)),
+    keys: ['everything is booked online', 'booked online', 'book online only', 'walk ups if space'], keysFr: ['tout se reserve en ligne', 'reservation en ligne seulement'] },
+  // Codex outdoor round 8: "youth price is different from adult" and "do we do birthday parties here" reached long
+  // shared answers: one short answer each.
+  { id: 'outdoor-age-prices', kinds: NOT(['market']), q: () => ['A different price for kids or youth', 'Un prix différent pour les enfants ou les jeunes'],
+    a: (k) => cat(P(`Open ${YP[0]} and add one line for each price, with who or what it’s for in its name, like ${em(WORDS.lineAges[k] || WORDS.lineAges._outdoor)[0]}. Your page shows every line, and your card says the adult and the kids’ price.`,
+      `Ouvrez ${YP[1]} et ajoutez une ligne pour chaque prix, avec à qui ou à quoi il s’applique dans son nom, comme ${em(WORDS.lineAges[k] || WORDS.lineAges._outdoor)[1]}. Votre page affiche chaque ligne, et votre carte indique le prix adulte et le prix enfant.`)),
+    keys: ['youth price', 'kids price', 'child price', 'junior price'], keysFr: ['prix enfant', 'prix jeunes', 'tarif enfant'] },
+  { id: 'outdoor-parties', kinds: NOT(['market']), q: () => ['Birthday parties', 'Les fêtes d’anniversaire'],
+    a: () => cat(P('Open <strong>Groups and events</strong> and say it in one line, in your own words, like <em>Birthday parties on request</em>. Search and Build My Trip find you for birthday parties from that line. A party price? Add it in <strong>Your prices</strong>.',
+      'Ouvrez <strong>Groupes et événements</strong> et dites-le en une ligne, dans vos mots, comme <em>Fêtes d’anniversaire sur demande</em>. La recherche et Planifier mon voyage vous trouvent pour les fêtes d’anniversaire grâce à cette ligne. Un prix de fête? Ajoutez-le dans <strong>Vos tarifs</strong>.')),
+    keys: ['do we do birthday parties'], keysFr: ['faisons nous des fetes'] },
+  { id: 'outdoor-no-booking', kinds: NOT(['market', 'nature']), q: () => ['We don’t take bookings', 'Nous ne prenons pas de réservations'],
+    a: () => cat(P(`On <strong>Walk-ins or booking</strong>, tap the first choice (walk-ups welcome) and leave the booking link empty. Your page then says walk-ups are welcome with no need to book, and it shows no Book button. First come, first served? Say so in one line in ${GTK[0]}, in your own words.`,
+      `À <strong>Sans réservation ou réservation</strong>, touchez le premier choix (sans réservation) et laissez le lien de réservation vide. Votre page indique alors qu’on peut venir sans réserver, et elle n’affiche aucun bouton de réservation. Premier arrivé, premier servi? Dites-le en une ligne dans ${GTK[1]}, dans vos mots.`)),
+    keys: ['dont take bookings', 'do not take bookings', 'no bookings', 'no reservations', 'we dont book', 'first come first served', 'walk up only'], keysFr: ['pas de reservations', 'aucune reservation', 'premier arrive premier servi'] },
+  { id: 'outdoor-payment', q: () => ['How people pay (cash or card), or no deposit', 'Les modes de paiement (comptant ou carte), ou aucun dépôt'],
+    // Codex outdoor round 5 (2026-11-28; "can i say card only and $500 deposit" was shown "Cash or card. No deposit", the
+    // opposite policy): no example policy at all; her own words and her own amount.
+    a: () => cat(P(`Yes. Say it in one line in ${GTK[0]}, in your own words: how people can pay, and your deposit with your own amount if you take one. Write it the way you say it at the counter. It shows under “Plan your visit” on your page, and nothing is added or changed for you.`,
+      `Oui. Dites-le en une ligne dans ${GTK[1]}, dans vos mots : comment on peut payer, et votre dépôt avec votre propre montant si vous en demandez un. Écrivez-le comme vous le dites au comptoir. Cela paraît sous « Planifiez votre visite » sur votre page, et rien n’est ajouté ni changé pour vous.`)),
+    keys: ['cash or card', 'cash only', 'take cards', 'debit', 'credit card', 'e transfer', 'no deposit', 'how to pay', 'payment'], keysFr: ['comptant ou carte', 'comptant seulement', 'carte de credit', 'virement', 'aucun depot', 'paiement'] },
+  // Codex outdoor round 2 (2026-11-28; "kayaks and boards are walk-up only but pontoons can be booked online" got "not sure").
+  { id: 'outdoor-book-mixed', kinds: NOT(['market', 'nature']), q: () => ['Some things are booked, others are walk-up only', 'Certaines choses se réservent, d’autres sont sans réservation'],
+    a: (k) => cat(P(`On Walk-ins or booking, tap the middle choice (some of it needs booking). Then say which is which in one line in ${GTK[0]}, in your own words, like ${em(x(k, 'bookMixed'))[0]}. Your page’s Booking line then says it in your words. Your online booking link goes in <strong>Booking link</strong>; nothing is added for you.`,
+      `À Sans réservation ou réservation, touchez le choix du milieu (une partie se réserve). Dites ensuite ce qui se réserve et ce qui ne se réserve pas en une ligne dans ${GTK[1]}, dans vos mots, comme ${em(x(k, 'bookMixed'))[1]}. Votre lien de réservation en ligne va dans <strong>Lien de réservation</strong>; rien n’est ajouté pour vous.`)),
+    keys: ['walk up only', 'walk-up only', 'walk in only', 'booked online', 'book online', 'some need booking', 'only boats need booking'], keysFr: ['sans reservation seulement', 'reserver en ligne', 'se reservent en ligne'] },
   { id: 'outdoor-book-here', q: () => ['Can people book on Okanagan Roam?', 'Peut-on réserver sur Okanagan Roam?'],
     a: (k) => cat(P(`Not on Okanagan Roam: people book with you, and we never take a cut. Your page’s Book button opens your own booking page: paste its link on <strong>Booking</strong>.`, `Pas sur Okanagan Roam : on réserve directement chez vous, et nous ne prenons jamais de commission. Le bouton Réserver de votre page ouvre votre propre page de réservation : collez son lien à <strong>Réservation</strong>.`)),
     keys: ['book on your website', 'book through you', 'book on okanagan roam'], keysFr: ['reserver sur votre site'] },
@@ -414,8 +560,8 @@ const TOPICS = [
       P(`Your policy doesn’t fit the choices? Say it in your own words in the same box, like ${em(x(k, 'groups'))[0]}.`, `Votre façon de faire ne correspond pas aux choix? Dites-le dans vos mots dans la même case, comme ${em(x(k, 'groups'))[1]}.`)),
     keys: ['family reunions', 'reunions', 'group sites', 'side by side', 'groups'], keysFr: ['reunions de famille', 'groupes', 'emplacements de groupe'] },
   { id: 'outdoor-weekly', q: (k) => [`Something every week (like ${x(k, 'weekly')[0].charAt(0).toLowerCase()}${x(k, 'weekly')[0].slice(1)})`, `Une activité chaque semaine (comme ${x(k, 'weekly')[1].charAt(0).toLowerCase()}${x(k, 'weekly')[1].slice(1)})`],
-    a: (k) => cat(P(`${gtkLine(x(k, 'weekly'))[0]} Open to everyone? Put it on What’s On too: on your page, tap <strong>Add an event</strong>, give the first date and time, and write “${esc(x(k, 'weeklyDay')[0])}” in <strong>Repeats or other dates?</strong>. Keep your hours as they are.`,
-      `${gtkLine(x(k, 'weekly'))[1]} Ouvert à tous? Ajoutez-le aussi à À l’affiche : sur votre page, touchez <strong>Ajouter un événement</strong>, donnez la première date et l’heure, et écrivez « ${esc(x(k, 'weeklyDay')[1])} » dans <strong>Se répète ou autres dates?</strong>. Gardez vos heures telles quelles.`)),
+    a: (k) => cat(P(`${gtkLine(x(k, 'weekly'))[0]} Keep your hours as they are. Want it on What’s On too? Tap <strong>Add an event</strong> and write “${esc(x(k, 'weeklyDay')[0])}” in <strong>Repeats or other dates?</strong>.`,
+      `${gtkLine(x(k, 'weekly'))[1]} Gardez vos heures telles quelles. Vous le voulez aussi dans À l’affiche? Touchez <strong>Ajouter un événement</strong> et écrivez « ${esc(x(k, 'weeklyDay')[1])} » dans <strong>Se répète ou autres dates?</strong>.`)),
     keys: ['every saturday', 'weekends', 'every week', 'weekly'], keysFr: ['chaque samedi', 'fins de semaine', 'chaque semaine'] },
   { id: 'outdoor-lessons', kinds: LESSON_KINDS_, q: () => ['Lessons: where do they go?', 'Les cours : où les mettre?'],
     a: (k) => cat(P(`Each lesson is one line in ${YP[0]}, with who and how long in its details, like ${em(x(k, 'lesson'))[0]}. On dates people can join, like a weekend clinic? Add it with <strong>Add an event</strong> on your page.`,
@@ -444,7 +590,70 @@ const FIRST = [
   R('story-fix', 'story-words', ['\\b(description|story|blurb|histoire|texte)\\b', '\\b(fix|change|wrong|edit|correct|incorrect|says|said|mistake|corriger|changer|modifier|faux|fausse|erreur|dit)\\b']),
   R('guests-only', 'outdoor-guests-only', ['\\b(only for|just for|guests only|guest only|registered guests|staying with us|our guests|our campers|campers only|residents only|our snowbirds|not open to the public|not public|pour nos clients|seulement pour|reserve aux|reserves aux|nos campeurs)\\b', '\\b(event|events|potluck|party|parties|bbq|barbecue|night|nights|dinner|bingo|social|gathering|happy hour|activity|activities|evenement|evenements|souper|activite|activites|soiree|soirees|fete)\\b']),
   R('office-holiday', 'outdoor-office-holiday', [OFFICE, CLOSEW, HOLI]),
+  // Codex outdoor round 9 (2026-11-28; "you have to book we dont take walk ins" was told to pick walk-ups welcome): no
+  // walk-ins is the book-ahead answer. A ride, tour or class that only runs some days is not the business's hours.
+  // Codex outdoor round 10 (2026-11-28; Linda's Saturday farmers' market): her own plain words go to the control she
+  // already has. "We only run May to October" is her season (it was told not to use the season); "only open Saturdays"
+  // is her hours with the other days marked closed; "nobody needs to book" is the free-to-visit choice (it was told to
+  // add a booking link); a festival day's longer hours are that event's own times; vendors applying and "why does it
+  // want a price" get one short answer each; free parking is a line of hers, not what the site costs.
+  // Codex outdoor round 11 (2026-11-28; Marcus's paid nature centre): "you dont need to book" is walk-ins welcome, not
+  // free entry; guided walk times, last entry and service dogs each get one short answer; a family rate is a price line;
+  // groups that book go to Groups; a summer student is a person who can log in, not summer hours; a special day's longer
+  // hours are that day's own times on its event.
+  // Codex outdoor round 12 (2026-11-28; Tyler's floating water park): "sessions start every hour" and "everyone has to be
+  // able to swim" got "I'm not sure": each is one line of his own in Good to know. Two prices, a kids' price, a locker
+  // fee and a birthday group rate get the short answer with the action first. « Comment ajouter mes prix ? » is the
+  // price list answer.
+  // Codex outdoor round 13 (2026-11-28; Brenda's community ski hill): an opening that depends on snow is her planned
+  // first day plus one line of hers (the page then never promises the day); "5 and under ski free" keeps her own ages;
+  // one thing's price ("the tube park is 20 for two hours") is a line in Your prices; lessons booked by phone, tickets
+  // at the window and "check the website first" each get one short answer.
+  R('dogs-part', 'outdoor-dogs-part', ['\\b(no|pas de) (dogs|pets|chiens|animaux)\\b', '\\b(on|in|at|inside|near|around|sur|dans) (the|our|les|la|le) [a-z]+'], ['\\b(service|guide)\\b'], ['skihill', 'outdoorother', 'airsport', 'waterpark', 'adventurepark']),
+  R('snow-opening', 'outdoor-snow-opening', ['\\b(snow|neige|enneigement)\\b', '\\b(open|opens|opening|close|closes|closed|depend|depends|permitting|enough|start|starts|season|ouvre|ouvrons|ouverture|fermons)\\b'], ['\\b(tub\\w*|shoe\\w*|report|tires?|chains?|plow\\w*)\\b', '\\b(no snow|not enough snow|pas de neige)\\b', '\\b(chair|chairs|chairlift|lift|lifts|run|runs|tube park|terrain park|summit|t bar|tow)\\b', PRICEW], ['skihill']),
+  R('kids-free-ages', 'outdoor-kids-free-line', ['\\b\\d{1,2} (and|&|et) (under|younger|moins)\\b|\\bunder \\d{1,2}\\b|\\bmoins de \\d{1,2}\\b', '\\b(free|gratuit|gratuitement|no charge)\\b'], null, NOT(['market'])),
+  R('by-age-prices', 'outdoor-age-prices', ['\\b(adults?|youth|kids?|children|seniors?|adultes?|enfants?)\\b.*\\b\\d+\\b.*\\b(adults?|youth|kids?|children|seniors?|adultes?|enfants?)\\b.*\\b\\d+\\b'], ['\\b(free|gratuit)\\b'], NOT(['market'])),
+  R('lessons-book', 'outdoor-lessons-book', ['\\b(lessons?|clinics?|cours)\\b', '\\b(book|booked|booking|reserve|reserved|call|phone|ahead|advance|reserver|telephone)\\b'], [PRICEW, '\\bdollarsign\\b'], LESSON_KINDS_),
+  R('tickets-window', 'outdoor-no-booking', ['\\b(tickets?|lift tickets?|passes|billets?)\\b', '\\b(window|at the hill|at the lodge|at the gate|at the door|on the day|day of|in person|when (you|they) get here|sur place|guichet)\\b'], ['\\b(online|en ligne|dollarsign)\\b'], NOT(['market', 'nature'])),
+  R('check-first', 'outdoor-check-first', ['\\b(check|look at|see|call|verifier|consulter|appeler)\\b', '\\b(website|web site|site|facebook|instagram|snow report|conditions|phone)\\b', '\\b(before|first|coming|come|drive|driving|leave|leaving|avant)\\b'], ['\\b(wrong|google|your site|okanagan roam)\\b']),
+  R('add-prices', 'menu-add', ['\\b(how|comment|where|ou)\\b', '\\b(add|enter|put|type|list|ajouter|mettre|entrer|inscrire)\\b', '\\b(prices?|rates?|prix|tarifs?)\\b'], ['\\b(event|events|evenement|evenements|photo|photos)\\b']),
+  R('how-it-works', 'outdoor-rule-line', ['\\b(sessions?|time slots?|slots?|seances?) (start|starts|run|runs|begin|begins|are|is|last|lasts|commencent|durent)\\b|\\b(every|on the|each|chaque) (hour|half hour|heure)\\b|\\b(able to swim|know how to swim|knows how to swim|must swim|has to swim|have to swim|can swim|swimmers only|strong swimmers?|swim test|savoir nager|sait nager)\\b|\\b(life ?jackets?|gilets? de sauvetage) (are |is )?(required|mandatory|must|obligatoires?)\\b'], [PRICEW, '\\b(book|booking|reserve)\\b', '\\b(kid|kids|child|children|enfants?|under \\d+|ages?|aged)\\b']),
+  R('two-prices', 'outdoor-age-prices', ['\\b\\d+\\b', '\\bfor (an|a|one|two|three|1|2|3|the) (hour|hours|session|sessions|day|pass)\\b|\\b(an|per|a) (hour|session|day)\\b'], ['\\b(online|window|gate|summer|winter|season|weekend|weekends|free|gratuit|which|group|groups|birthday|locker|lockers)\\b'], NOT(['market'])),
+  R('kids-cheaper', 'outdoor-age-prices', ['\\b(kid|kids|child|children|youth|juniors?|teens?|enfants?|jeunes)\\b', '\\b(cheaper|less|pay less|discount|lower|half price|moins cher|rabais)\\b'], ['\\b(free|gratuit)\\b'], NOT(['market'])),
+  R('small-extra', 'outdoor-small-extra', ['\\b(lockers?|towels?|wetsuits?|life ?jackets?|parking|casiers?|serviettes?|stationnement)\\b', '\\b(dollarsign|bucks?|dollars?|\\d+|extra|rent|rental|cost|costs|fee|en plus|payant)\\b'], ['\\b(included|inclus|incluses?|free|gratuit|required|must)\\b'], NOT(['market'])),
+  R('party-rate', 'outdoor-parties', ['\\b(birthday|birthdays|parties|party|fetes?|anniversaires?)\\b', '\\b(group rate|group rates|a rate|special rate|discount|deal|tarif de groupe|rabais)\\b'], ['\\b\\d+\\b', '\\bdollarsign\\b'], NOT(['market'])),
+  R('helper-login', 'staff', ['\\b(summer students?|students?|interns?|assistant|assistants|coordinator|helper|helpers|stagiaires?|etudiants?|adjoint|adjointe)\\b', '\\b(log in|login|sign in|access|update|edit|change|help|too|also|acces|modifier|aussi)\\b'], [PRICEW, '\\b(rate|rates|discount|admission|free|gratuit)\\b']),
+  R('guided-times', 'outdoor-guided-times', ['\\bguided\\b|\\b(walks?|tours?|talks?|visites?) (at|a) \\d', '\\b\\d{1,2}( ?(am|pm|h))?\\b|\\b(included|inclus|incluses?|every day|daily|chaque jour)\\b'], ['\\bdollarsign\\b', '\\b(only|just|seulement)\\b', '\\b(book|booking|reserve)\\b'], NOT(['market'])),
+  R('last-entry', 'outdoor-last-entry', ['\\blast (entry|entries|admission|entrance|ticket|tickets|ride|rides|call|tour|tours)\\b|\\bderniere (entree|admission)\\b|\\bstop letting people in\\b']),
+  R('service-dogs', 'outdoor-service-dogs', ['\\b(service|guide|assistance) (dogs?|animals?)\\b|\\bchiens? (d assistance|guides?)\\b'], null, NOT(['market'])),
+  R('family-rate', 'outdoor-age-prices', ['\\b(family|families|famille|familial|familiale)\\b', '\\b(rate|rates|price|prices|pass|passes|admission|ticket|tickets|deal|tarif|tarifs|forfait|prix)\\b'], ['\\b(free|gratuit|which)\\b'], NOT(['market'])),
+  R('groups-book', 'outdoor-groups', ['\\b(school|schools|groups?|groupes?|classes|bus tours?|tour buses|field trips?|scolaires?)\\b', '\\b(book|books|booking|reserve|reservation|call|email|ahead|advance|reserver|a l avance)\\b'], [PRICEW, '\\b(your site|your website|okanagan roam)\\b'], NOT(['market'])),
+  R('nature-no-book', 'outdoor-market-no-booking', ['\\b(nobody|no one|noone|people don t|people dont|you don t|you dont|they don t|they dont|don t|dont|do not|doesn t|doesnt|no|personne|pas besoin)\\b', '\\b(need|needs|have|has|besoin)\\b', '\\b(book|booking|bookings|reserve|reservation|reservations|reserver)\\b'], ['\\b(your site|your website|okanagan roam|groups?|school|schools|but|except|mais|sauf)\\b'], ['nature']),
+  R('season-months', 'sport-season', ['\\b(we|we re|market|marche|on)\\b', '\\b(only|just|seulement)\\b', `\\b(${MONTHS}) (to|till|until|through|thru|a|au) (the )?(end of |mid |early |late )?(${MONTHS})\\b`], ['\\b(the|our|one|kids|night|that|this) (run|runs|ride|rides|tour|tours|course|courses|lift|lifts|pool|beach|trail|trails|slide|slides|maze)\\b', PRICEW, '\\b(hours|closes at|opens at|until \\d)\\b']),
+  R('market-only-days', 'outdoor-market', ['\\b(only|just|seulement)\\b', '\\b(open|ouvert|ouverts|there|run|runs|on)\\b', '\\b(mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?|weekends?|lundis?|mardis?|mercredis?|jeudis?|vendredis?|samedis?|dimanches?)\\b'], [`\\b(${MONTHS})\\b`, PRICEW], ['market']),
+  R('market-no-book', 'outdoor-market-no-booking', ['\\b(nobody|no one|noone|people don t|people dont|you don t|you dont|they don t|they dont|don t|dont|do not|doesn t|doesnt|no|personne|pas besoin)\\b', '\\b(book|booking|bookings|reserve|reservation|reservations|reserver|tickets?|billets?)\\b'], ['\\b(your site|your website|okanagan roam|vendors?|stalls?|booths?|marchands?)\\b'], ['market']),
+  R('market-special-day', 'outdoor-special-day-hours', ['\\b(festival|harvest|christmas market|holiday market|night market|special market|special day|fete|fair)\\b', '\\b(longer|later|extended|extra|different|special|other|own) (hours|times?)\\b|\\b(runs?|goes|open) (longer|later|till|until)\\b|\\bheures (differentes|prolongees)\\b'], null, ['market']),
+  R('vendors-apply', 'outdoor-vendors-apply', ['\\b(vendor|vendors|stall|stalls|booth|booths|sellers?|crafters?|farmers|marchands?|exposants?)\\b', '\\b(apply|applies|application|applications|sign up|signup|join|become|register|get a (stall|booth|table|spot)|postuler|inscription|s inscrire)\\b'], null, ['market']),
+  R('why-price', 'outdoor-why-price', ['\\b(why|pourquoi)\\b', PRICEW], ['\\b(wrong|different|showing|shows|card)\\b'], ['market', 'nature', 'farm']),
+  R('parking-line', 'indoor-good-to-know', ['\\b(parking|park|stationnement)\\b', '\\b(free|lot|lots|street|behind|across|beside|next to|at the|in the|on the|gratuit|rue|derriere)\\b'], ['\\b(is this free|is it free|do i pay|do we pay|charge us|cost us|dollarsign|paid|pay|payant)\\b'], ['market']),
+  R('volunteer-login', 'staff', ['\\b(volunteer|volunteers|benevole|benevoles|board member|committee)\\b', '\\b(log in|login|sign in|access|update|edit|change|help|too|also|acces|modifier|aussi)\\b']),
+  R('no-walkins', 'outdoor-book-online', ['\\b(don t|dont|do not|no|not|never|cant|can t|cannot|pas de|aucun) (take |accept |allow |do |have |any )*(walk ins?|walkins?|walk ups?|walkups?|drop ins?)\\b|\\b(must|have to|has to|need to|needs to|you have to|they have to) (book|reserve|reserver)\\b'], ['\\b(summer|july|august|winter|weekends|season|group|groups|party|parties|your website|your site|okanagan roam|hours|days|week)\\b'], NOT(['market', 'nature'])),
+  R('one-thing-days', 'outdoor-part-closed', ['\\b(ride|rides|tour|tours|course|courses|class|classes|lesson|lessons|session|sessions|trip|trips|cruise|cruises|yoga|tasting|tastings|walk|walks|hike|hikes|sortie|sorties|visite|visites)\\b', '\\b(only|just|seulement|uniquement)\\b', '\\b(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\\b'], ['\\b(we re|we are|open|opens|closed|close|closes|ouvert|ouverts|ferme|fermes|dollarsign|price|prices)\\b']),
+  R('other-price', 'outdoor-age-prices', [PRICEW, '\\b(different|separate|its own|own price|another)\\b'], ['\\b(online|on line|window|gate|summer|winter|season|weekend|weekends|free|gratuit|which|group|groups)\\b'], NOT(['market'])),
+  R('kids-range', 'outdoor-limits', ['\\b(kid|kids|child|children|little ones|toddlers|enfants?)\\b', '\\b\\d{1,2} (to|and|a|au) \\d{1,2}\\b'], ['\\b(free|gratuit|dollarsign|price|prices|tarif|prix|party|parties|birthday)\\b'], NOT(['market', 'camp'])),
+  R('family-login', 'staff', ['\\b(my daughter|my son|my kids|my kid|my sister|my brother|my mom|my dad|my mother|my father|my niece|my nephew|my friend|bookkeeper|ma fille|mon fils|ma soeur|mon frere)\\b', '\\b(log in|login|sign in|access|update|edit|change|help|too|also|acces|modifier|aussi)\\b']),
   R('staff-login', 'staff', ['\\b(staff|employee|employees|girls|guys|front desk|team|manager|managers|my partner|my wife|my husband|coworkers?|co workers?|personnel|employes|employees|equipe|gerant|gerante|ma femme|mon mari|mon associe)\\b', '\\b(log in|login|logins|sign in|access|update|edit|own login|their own|acces|connecter|se connecter|modifier|mettre a jour)\\b']),
+  R('close-early', 'outdoor-weather', ['\\b(picked out|sold out|sell out|sells out|run out|runs out|close early|closing early|closed early|shut early|fermons plus tot|ferme plus tot|tout cueilli)\\b'], ['\\b(kitchen|cuisine|happy hour)\\b']),
+  R('some-days', 'outdoor-some-days', ['\\b(weekend|weekends|weekdays|week days|fri sat sun|fins de semaine|en semaine)\\b|\\b(?:mon|tues?|wed(?:nes)?|weds|thu(?:rs?)?|fri|sat(?:ur)?|sun|lun|mar|mer|jeu|ven|sam|dim)(?:days?|di|credi|edi|anche)? (?:to|through|thru|til|till|until|and|a|au) (?:mon|tues?|wed(?:nes)?|weds|thu(?:rs?)?|fri|sat(?:ur)?|sun|lun|mar|mer|jeu|ven|sam|dim)(?:days?|di|credi|edi|anche)?\\b', '\\b(only|just|open|closed|seulement|ouvert|ferme|june|may|september|spring|fall|shoulder|juin|mai|septembre|printemps|automne)\\b'], ['\\b(book|booked|booking|bookings|reserve|reserved|reservation|reservations|event|events|every)\\b']),
+  R('payment', 'outdoor-payment', ['\\b(cash|debit|credit|credit card|cards|card|e transfer|etransfer|interac|payment|payments|comptant|carte de credit|carte de debit|par carte|paiement)\\b'], ['\\b(gift|boating|boat card|operator|pcoc|cadeau|conducteur|login|business card)\\b']),
+  R('walkups-if-space', 'outdoor-book-online', ['\\b(walk in|walk ins|walkins|walk up|walk ups|walkups|drop in|drop ins|sans reservation)\\b', '\\b(if (there s |theres |there is |we have |we ve got )?(space|room|spots?|openings?)|space permitting|when (there s|theres|there is) (space|room)|if not full|not full|only if|s il reste de la place|si place)\\b'], null, NOT(['market', 'nature'])),
+  R('book-online-all', 'outdoor-book-online', ['\\b(everything|every thing|everyone|all|always|must|have to|has to|only|tout|toujours|doivent|seulement)\\b', '\\b(booked|book|books|booking|reserve|reserved|reservation|reservations|reserver)\\b', '\\b(online|on line|en ligne)\\b'], ['\\b(walk in|walk ins|walk up|walk ups|drop in|summer|july|august|winter|weekends|season|group|groups|party|parties|your website|your site|okanagan roam|cheaper|hours|days|week)\\b'], NOT(['market', 'nature'])),
+  R('age-prices', 'outdoor-age-prices', ['\\b(youth|youths|kid|kids|child|children|junior|juniors|teen|teens|enfant|enfants|jeunes)\\b', PRICEW, '\\b(different|differs|less|lower|cheaper|than|from adult|from adults|versus|own price|separate|differents?|moins cher)\\b'], ['\\b(free|gratuit)\\b'], NOT(['market'])),
+  R('parties', 'outdoor-parties', ['\\b(birthday|birthdays|birthday party|birthday parties|kids parties|fete d anniversaire|fetes d anniversaire|anniversaires?)\\b'], [PRICEW, '\\b\\d+\\b'], NOT(['market'])),
+  R('kids-age', 'outdoor-limits', ['\\b(kid|kids|child|children|riders?|guests?|they|you|enfants?)\\b', '\\b(have to be|has to be|must be|need to be|needs to be|at least|doivent avoir|au moins)\\b', '\\b\\d{1,2}\\b'], ['\\b(free|gratuit|dollarsign|price|prices|tarif|prix)\\b'], NOT(['market', 'camp'])),
+  R('walk-in', 'outdoor-no-booking', ['\\b(walk in|walk ins|walk up|walk ups|drop in|drop ins|just come|just show up|show up|sans reservation|sans reserver)\\b'], ['\\b(but|book|books|booking|bookings|reserve|reservation|reservations|online|group|groups|except|mais|sauf|groupe|groupes|en ligne|dog|dogs|chien|chiens)\\b'], NOT(['market', 'nature'])),
+  R('no-booking', 'outdoor-no-booking', ['\\b(don t|dont|do not|no|not|never|without|pas de|aucune|ne prenons pas)\\b', '\\b(booking|bookings|reservation|reservations|reserve|book)\\b'], ['\\b(but|online|en ligne|mais|summer|july|august|winter|season|website|your site|okanagan roam|show|shows|no show)\\b'], NOT(['market', 'nature'])),
+  R('book-mixed', 'outdoor-book-mixed', ['\\b(booked|book|books|booking|reserve|reserved|reservation|reservations|reserver|reservent)\\b', '\\b(walk in|walk ins|walkins|walk up|walk ups|drop in|first come|sans reservation)\\b', '\\b(only|but|online|en ligne|seulement|mais)\\b'], ['\\b(summer|july|august|winter|weekends|season|ete|hiver|juillet|aout)\\b'], NOT(['market', 'nature'])),
   R('book-season', 'outdoor-book-season', ['\\b(booked|book|books|booking|reserve|reserved|full|complet)\\b', '\\b(summer|july|august|winter|weekends|season|ete|hiver|juillet|aout)\\b', '\\b(walk in|walk ins|walkins|walk up|walk ups|roll in|rolls in|drop in|show up|first come|sans reservation|arrivent|just come)\\b']),
   R('part-closed-rest', 'outdoor-part-closed', [CLOSEW, REST], ['\\b(office|bureau|accueil)\\b']),
   R('part-closed', 'outdoor-part-closed', [PART, `${CLOSEW}|\\b(own season|own months|only in|opens? (in|on|when|specificdate)|until|till|seulement|jusqu)\\b|\\b(only|just) (runs?|open|opens|from|in|on|during|comes?)\\b|\\b(own hours|its own hours|different hours|own times|ses propres heures|son propre horaire)\\b|\\bonly (${MONTHS})\\b`], ['\\b(whole|entire|all of|tout le|toute la)\\b', '\\b(dogs?|chiens?|fires?|feux)\\b', WXW]),
@@ -475,18 +684,25 @@ const FIRST = [
   R('deposit', 'outdoor-deposit', ['\\b(deposit|deposits|cancel|cancels|cancelled|canceled|cancellation|cancelation|refund|refunds|no show|no shows|caution|depot|depots|annul|annule|annuler|annulation|rembourse|remboursement)\\b'], [WXW]),
   R('weather', 'outdoor-weather', [WXW], ['\\b(rain or shine|beau temps mauvais temps)\\b']),
   R('market', 'outdoor-market', ['\\b(vendor|vendors|stall|stalls|booth|booths|exposant|exposants|kiosques|marchand|marchands|vendeur|vendeurs|rain or shine|beau temps mauvais temps|market days?|jours? de marche)\\b'], null, ['market']),
+  R('free-pay', 'outdoor-free-pay', ['\\b(no admission|no entry fee|no entrance fee|free admission|free entry|free to (come|get) in|pay for what (you|they|people) pick|pay for what (you|they) buy|just pay for|pas d entree|entree gratuite)\\b'], null, ['farm', 'market', 'nature', 'outdoorother']),
+  R('per-pound', 'outdoor-per-pound', ['\\b(by the pound|per pound|a pound|per lb|lb|lbs|by the basket|per basket|by weight|a la livre|la livre|au panier)\\b'], null, ['farm', 'market', 'outdoorother']),
+  R('farm-feature', 'outdoor-farm-feature', ['\\b(pumpkin patch|corn maze|wagon rides?|hay ?rides?|petting (zoo|farm|barn|animals)|goat yoga|yoga|workshops?|atelier|ateliers|champ de citrouilles|labyrinthe|tours? de charrette)\\b'], ['\\b(price|prices|cost|how much|prix|combien|admission|includes|included|include|inclus|incluse|comprend)\\b'], ['farm', 'outdoorother']),
+  // Codex outdoor round 7 (2026-11-28): "how do i show lavender blooms in july" and "families can just walk in" reached "I'm not sure".
+  R('blooms', 'outdoor-upick', ['\\b(bloom|blooms|blooming|in bloom|in season|ripe|ripens|is ready in|are ready in|fleurit|fleurissent|floraison|en fleurs?|murs?|mures?)\\b'], ['\\b(price|prices|cost|how much|prix|combien|event|evenement)\\b'], ['farm', 'outdoorother']),
   R('upick', 'outdoor-upick', ['\\b(u pick|upick|you pick|pick your own|picking|autocueillette|cueillette|cueillir)\\b'], null, ['farm', 'outdoorother']),
   R('crops', 'outdoor-upick', ['\\b(strawberries|cherries|apples|peaches|blueberries|raspberries|pumpkins?|corn|fraises|cerises|pommes|peches|bleuets|framboises|citrouilles)\\b', `\\b(${MONTHS}|season|when|ready|ripe|saison|quand|pret|prets|mur|murs)\\b`], [PRICEW], ['farm', 'outdoorother']),
   R('limits', 'outdoor-limits', ['\\b(height|tall|weight|weigh|lbs|pounds|kg|min age|minimum age|age limit|age limits|years old|how old|taille|poids|age minimum|ans et plus|limite d age)\\b'], ['\\b(free|gratuit|dollarsign|price|prices|tarif|prix)\\b']),
   R('limits-under', 'outdoor-limits', ['\\b(under|over|moins de|plus de) \\d+\\b', '\\b(must|need|needs|have to|has to|with an adult|accompanied|swim test|doivent|doit|accompagnes?|avec un adulte)\\b'], ['\\b(free|gratuit|dollarsign|price|prices|tarif|prix)\\b']),
+  R('no-dogs', 'outdoor-no-dogs', ['\\b(no dogs|no pets|no dog|dogs (are |is )?not allowed|dogs aren t allowed|dogs arent allowed|dogs not allowed|dogs not permitted|pas de chiens|chiens interdits|aucun chien|chiens ne sont pas permis)\\b'], ['\\b(service dogs?|chiens? d assistance|in|on|at|inside|but|except|only|leash|dans|sur|mais|sauf|laisse)\\b']),
   R('dogs', 'outdoor-dogs', ['\\b(dog|dogs|pet|pets|puppy|puppies|chien|chiens|animaux de compagnie)\\b'], ['\\b(service dogs?|chiens? d assistance)\\b']),
   R('bring', 'sport-what-to-bring', ['\\b(life jackets?|pfds?|helmets?|closed toe|shoes|sunscreen|bring|wear|sun hat|bug spray|gilets?( de sauvetage)?|casques?|souliers|apporter|apportez|porter)\\b'], ['\\b(dogs?|chiens?|firewood|bois)\\b']),
   R('free', 'indoor-free', ['\\b(by donation|donation|donations|par don|don volontaire|free to (come|visit|enter|get in)|free entry|free admission|no charge to (come|visit|get in)|its free|it s free|entree gratuite|entree libre|gratuit pour (tous|les visiteurs))\\b'], ['\\b(kids?|children|under \\d+|seniors?|enfants?|night|nights|nuit|nuits)\\b']),
   R('weekly', 'outdoor-weekly', ['\\b(every (monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|week|night|evening)|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekends|on weekends|fins de semaine|chaque (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semaine|fin de semaine)|les (lundis|mardis|mercredis|jeudis|vendredis|samedis|dimanches))\\b'], ['\\b(open|opens|close|closes|closed|hours|am|pm|\\d{1,2}h|ouvert|ouverte|ferme|fermee|heures|book|booked|booking|reserve|walk ins?)\\b', PRICEW]),
   R('lessons', 'outdoor-lessons', ['\\b(lesson|lessons|ski school|snow school|clinic|clinics|instructor|instructors|teach|cours|lecon|lecons|ecole de ski|moniteurs?)\\b'], null, LESSON_KINDS_),
   R('cheaper-online', 'outdoor-which-price', ['\\b(cheaper|cheapest|lower|less|discount|moins cher|rabais)\\b', '\\b(online|on line|en ligne|at the window|at the gate|au guichet)\\b']),
+  R('fuel', 'outdoor-fuel', ['\\b(fuel|gas|gasoline|essence|carburant)\\b'], ['\\b(staff|login|number|phone|numero|gas station|station)\\b'], ['waterrent']),
   R('extras', 'indoor-extras', ['\\b(fuel|gas|extra|extras|add on|add ons|not included|on top|en sus|en plus|non compris|non comprise|essence|supplement|supplements)\\b'], ['\\b(staff|login|number|phone|numero)\\b']),
-  R('capacity', 'outdoor-limits', ['\\b(max|maximum|up to|no more than|jusqu a) \\d+ (people|persons|riders|adults|per boat|on board|personnes|adultes)\\b']),
+  R('capacity', 'outdoor-groups', ['\\b(max|maximum|up to|no more than|jusqu a) \\d+ (people|persons|riders|adults|per boat|on board|personnes|adultes)\\b']),
   R('season-closed', 'sport-season', [CLOSEW, '\\b(whole park|whole campground|whole place|whole farm|whole hill|entire|for the season|for winter|for the winter|over winter|off season|all winter|every winter|tout le camping|toute la saison|pour la saison|pour l hiver)\\b'], [OFFICE]),
   R('season-open', 'sport-season', ['\\b(open|opens|ouvert|ouverts|ouverte|ouvre|ouvrons)\\b', `\\b(${MONTHS}|specificdate)\\b.*\\b(to|until|till|through|thru|a|au|jusqu)\\b.*\\b(${MONTHS}|specificdate)\\b`], [OFFICE, '\\b(am|pm|\\d{1,2}h|hours|heures)\\b']),
   R('public-event', 'event-add', ['\\b(open to (everyone|the public|all|anyone)|everyone welcome|everyone is welcome|all welcome|public welcome|ouvert a tous|ouverte a tous|ouvert au public)\\b', '\\b(event|events|show|concert|fireworks|festival|party|night|day|market|race|evenement|evenements|spectacle|feux d artifice|fete)\\b'], ['\\b(not open|pas ouvert|pas ouverte)\\b']),
@@ -553,6 +769,10 @@ function foreignIn(text, kind) { const m = FOREIGN.filter((re) => !(LESSON_KINDS
 // apply(cfg, kind): cfg is the Help widget's config (server.js ownerHelpWidgetHtml): its topics are swapped for the outdoor
 // set, and cfg.first carries the intent rules (read first by the matcher). The sport intent rules (FIT, SCREENS) are
 // golf and sport intents: an outdoor listing's are its own.
+// Codex outdoor round 7 (2026-11-28; "can my partner update this too" got three paragraphs): the one action first, and
+// nothing about who gets emailed or how to remove someone (People with access has its own answer).
+const STAFF_SHORT = ['<p>Yes. Text or email them your private edit link. They open it and tap <strong>Create a login</strong> with their own email. That’s it: you can both update the page.</p><p>Sharing one phone? Just use it together.</p>',
+  '<p>Oui. Envoyez-lui votre lien de modification privé par texto ou par courriel. La personne l’ouvre et touche <strong>Créer un compte</strong> avec son propre courriel. C’est tout : vous pouvez tous les deux modifier la page.</p><p>Vous partagez un téléphone? Utilisez-le ensemble.</p>'];
 function apply(cfg, kind, frSpacing) {
   const own = topicsFor(kind).map((t) => (frSpacing ? { ...t, aFr: frSpacing.html(t.aFr), qFr: frSpacing.text(t.qFr) } : t));
   const ownIds = new Set(own.map((t) => t.id));
@@ -564,7 +784,7 @@ function apply(cfg, kind, frSpacing) {
     `<p>Choisissez le plus proche à <strong>Quel genre d’endroit</strong>, le principal d’abord (jusqu’à 3) : ${KO[1]}. Rien ne convient? Touchez <strong>Autre chose</strong> et dites ce que vous faites dans votre histoire.</p>`];
   // The price list's own "how do I add my prices" is the outdoor upload answer (never "dishes" or "My menu is on my website").
   const up = own.find((t) => t.id === 'outdoor-price-upload');
-  cfg.topics = own.concat(kept.map((t) => (t.id === 'menu-add' && up ? { ...t, q: 'How do I add all my prices?', qFr: frSpacing ? frSpacing.text('Comment ajouter tous mes prix?') : 'Comment ajouter tous mes prix?', a: up.a, aFr: up.aFr } : t.id === 'sport-kinds-other' ? { ...t, a: kindsOther[0], aFr: frSpacing ? frSpacing.html(kindsOther[1]) : kindsOther[1] } : t)));
+  cfg.topics = own.concat(kept.map((t) => (t.id === 'menu-add' && up ? { ...t, q: 'How do I add all my prices?', qFr: frSpacing ? frSpacing.text('Comment ajouter tous mes prix?') : 'Comment ajouter tous mes prix?', a: up.a, aFr: up.aFr } : t.id === 'staff' ? { ...t, a: STAFF_SHORT[0], aFr: frSpacing ? frSpacing.html(STAFF_SHORT[1]) : STAFF_SHORT[1] } : t.id === 'sport-kinds-other' ? { ...t, a: kindsOther[0], aFr: frSpacing ? frSpacing.html(kindsOther[1]) : kindsOther[1] } : t)));
   const have = new Set(cfg.topics.map((t) => t.id));
   cfg.first = firstFor(kind, have);
   cfg.fit = [];

@@ -42,12 +42,12 @@ K.waterrent = kind({ bookBtn: ['Rent now', 'Louer maintenant'], day: true, gtk: 
     search: ['location de bateau', 'location de planche à pagaie', 'location de kayak', 'location de canot', 'location de motomarine', 'sports nautiques', 'parachute ascensionnel'] } });
 
 K.waterpark = kind({ bookBtn: ['Buy passes', 'Acheter des laissez-passer'], day: true, gtk: 'waterpark', ex: 'waterpark', season: 'summer', planner: 'outdoor',
-  en: { price: { page: 'Passes from {x}.', basis: 'One pass', label: 'Your lowest pass for one person, in dollars', ph: '', lead: 'Your lowest pass for one person: one hour or one session. Day passes, kids and family passes go in your price list. It shows on your card.' },
+  en: { price: { page: 'Passes from {x}.', basis: 'One pass', label: 'One adult, your shortest pass, in dollars', ph: '', lead: 'What one adult pays for your shortest pass: one hour or one session. Kids’, day and family passes go in your price list. It shows on your card.' },
     prices: { noun: 'price list', page: PRICES_PAGE[0], lead: 'Hourly and day passes, kids, family and season passes, with their prices. A photo of your price board or a link to it is perfect. It’s optional.' },
     help: { walkin: 'Book a time online on busy days; walk-ups when there’s room', ages: 'Ages 6+; kids under 12 with an adult; life jackets for everyone', gift: 'Gift cards online', prices: 'One-hour pass $25, day pass $55' },
     groups: { chips: ['Birthday parties', 'Camp and school groups', 'Private park bookings'], lead: 'Tap a size, then add birthday parties, camps or private bookings in your own words.', ex: 'Birthday parties for up to 15' },
     search: ['water park', 'waterpark', 'floating water park', 'inflatable park', 'waterslides', 'water slides', 'splash park'] },
-  fr: { price: { page: 'Laissez-passer à partir de {x}.', basis: 'Un laissez-passer', label: 'Votre laissez-passer le moins cher pour une personne, en dollars', ph: '', lead: 'Votre laissez-passer le moins cher pour une personne : une heure ou une séance. Les laissez-passer à la journée, pour enfants et familiaux vont dans votre liste de prix. Il paraît sur votre fiche.' },
+  fr: { price: { page: 'Laissez-passer à partir de {x}.', basis: 'Un laissez-passer', label: 'Un adulte, votre laissez-passer le plus court, en dollars', ph: '', lead: 'Ce que paie un adulte pour votre laissez-passer le plus court : une heure ou une séance. Les laissez-passer pour enfants, à la journée et familiaux vont dans votre liste de prix. Il paraît sur votre fiche.' },
     prices: { noun: 'liste de prix', page: PRICES_PAGE[1], lead: 'Les laissez-passer à l’heure, à la journée, pour enfants, familiaux et de saison, avec leurs prix. Une photo de votre tableau des prix ou un lien vers celui-ci, c’est parfait. C’est facultatif.' },
     help: { walkin: 'Réservez une heure en ligne les jours achalandés; sans réservation s’il y a de la place', ages: '6 ans et plus; moins de 12 ans avec un adulte; gilet de sauvetage pour tous', gift: 'Cartes-cadeaux en ligne', prices: 'Une heure 25 $, journée 55 $' },
     groups: { chips: ['Fêtes d’anniversaire', 'Groupes de camp et scolaires', 'Réservation privée du parc'], lead: 'Touchez une taille, puis ajoutez les fêtes, les camps ou les réservations privées dans vos mots.', ex: 'Fêtes d’anniversaire jusqu’à 15 personnes' },
@@ -118,20 +118,20 @@ K.market = kind({ bookBtn: ['Visit the market', 'Visiter le marché'], gtk: 'mar
     prices: { noun: 'vendor list', page: 'Vendors', lead: 'Your vendors, or a link to your vendor list. It’s optional.' },
     help: { walkin: 'Free to visit; come early for the best picks', ages: 'All ages; dogs on a leash', gift: 'Market gift tokens at the info booth', prices: 'Free entry' },
     groups: { chips: ['Vendor applications', 'Community groups and buskers', 'Special market days'], lead: 'Tap one, then add vendor or busker details in your own words.', ex: 'Vendor applications open in February' },
-    search: ['farmers market', 'farmers’ market', 'farmer’s market', 'market', 'crafters market', 'night market', 'public market'] },
+    search: ['farmers market', 'farmers’ market', 'farmer’s market', 'market', 'crafters market', 'night market', 'public market', 'local produce', 'produce', 'fresh fruit and vegetables'] },
   fr: { price: { page: 'Entrée gratuite.', basis: 'Entrée gratuite', label: 'Entrée, en dollars', ph: '', lead: 'La plupart des marchés sont gratuits : touchez Entrée gratuite. Il paraît sur votre fiche.' },
     prices: { noun: 'liste des marchands', page: 'Marchands', lead: 'Vos marchands, ou un lien vers votre liste de marchands. C’est facultatif.' },
     help: { walkin: 'Gratuit; venez tôt pour les meilleurs choix', ages: 'Tous les âges; chiens en laisse', gift: 'Jetons-cadeaux du marché au kiosque d’information', prices: 'Entrée gratuite' },
     groups: { chips: ['Demandes des marchands', 'Groupes communautaires et musiciens de rue', 'Journées spéciales du marché'], lead: 'Touchez-en une, puis ajoutez les détails dans vos mots.', ex: 'Demandes des marchands ouvertes en février' },
-    search: ['marché fermier', 'marché public', 'marché des artisans', 'marché de nuit'] } });
+    search: ['marché fermier', 'marché public', 'marché des artisans', 'marché de nuit', 'produits locaux'] } });
 
 K.skihill = kind({ bookBtn: ['Buy lift tickets', 'Acheter des billets de remontée'], day: true, gtk: 'skihill', ex: 'skihill', season: 'winter', planner: 'outdoor',
-  en: { price: { page: 'Lift tickets from {x}.', basis: 'Adult day ticket', label: 'Your lowest adult day lift ticket, in dollars', ph: '', lead: 'Your lowest adult day lift ticket bought online. Kids, half-day, rentals and passes go in your price list. It shows on your card.' },
+  en: { price: { page: 'Lift tickets from {x}.', basis: 'Adult day ticket', label: 'Your adult day lift ticket, in dollars', ph: '', lead: 'Your regular adult day lift ticket. Kids, half-day, tube park, rentals and passes go in your price list. It shows on your card.' },
     prices: { noun: 'rates page', page: 'Lift tickets & rates', lead: 'Lift tickets, half days, kids and seniors, rentals, lessons and season passes. A link to your tickets page is perfect. It’s optional.' },
     help: { walkin: 'Buy lift tickets online to save', ages: 'All ages; kids 5 and under ski free', gift: 'Gift cards online', prices: 'Kids’ day ticket $59' },
     groups: { chips: ['Group and school ski days', 'Ski clubs and races', 'Corporate days'], lead: 'Tap a size, then add group days or clubs in your own words.', ex: 'Group rates for 20 or more' },
     search: ['ski hill', 'ski resort', 'skiing', 'snowboarding', 'lift tickets', 'nordic centre', 'cross-country skiing', 'gondola', 'tube park', 'tubing', 'snowshoeing'] },
-  fr: { price: { page: 'Billets de remontée à partir de {x}.', basis: 'Billet adulte d’un jour', label: 'Votre billet de remontée adulte d’un jour le moins cher, en dollars', ph: '', lead: 'Votre billet de remontée adulte d’un jour le moins cher acheté en ligne. Les prix pour enfants, les demi-journées, la location et les abonnements vont dans votre liste de prix. Il paraît sur votre fiche.' },
+  fr: { price: { page: 'Billets de remontée à partir de {x}.', basis: 'Billet adulte d’un jour', label: 'Votre billet de remontée adulte d’un jour, en dollars', ph: '', lead: 'Votre billet de remontée adulte d’un jour, au prix régulier. Les prix pour enfants, les demi-journées, les glissades sur tube, la location et les abonnements vont dans votre liste de prix. Il paraît sur votre fiche.' },
     prices: { noun: 'page des tarifs', page: 'Billets et tarifs', lead: 'Les billets de remontée, les demi-journées, les enfants et les aînés, la location, les cours et les abonnements de saison. Un lien vers votre page des billets, c’est parfait. C’est facultatif.' },
     help: { walkin: 'Achetez vos billets en ligne pour économiser', ages: 'Tous les âges; les 5 ans et moins skient gratuitement', gift: 'Cartes-cadeaux en ligne', prices: 'Billet enfant d’un jour 59 $' },
     groups: { chips: ['Journées de ski de groupe et scolaires', 'Clubs de ski et courses', 'Journées d’entreprise'], lead: 'Touchez une taille, puis ajoutez les journées de groupe ou les clubs dans vos mots.', ex: 'Tarifs de groupe pour 20 personnes et plus' },
@@ -160,7 +160,7 @@ const TYPER = {
   camp: ['Tent site, one night', 'Sites', 'Emplacement de tente, une nuit', 'Emplacements'], waterrent: ['Paddleboard, one hour', 'Rentals', 'Planche à pagaie, une heure', 'Location'],
   waterpark: ['One-hour pass', 'Passes', 'Laissez-passer d’une heure', 'Laissez-passer'], adventurepark: ['Full course, adult', 'Courses', 'Parcours complet, adulte', 'Parcours'],
   airsport: ['Tandem jump', 'Jumps and flights', 'Saut en tandem', 'Sauts et vols'], horse: ['1-hour trail ride', 'Rides', 'Randonnée d’une heure', 'Randonnées'],
-  farm: ['Adult admission', 'Admission', 'Entrée adulte', 'Entrée'], nature: ['Adult admission', 'Admission', 'Entrée adulte', 'Entrée'],
+  farm: ['U-pick cherries, a pound', 'Prices', 'Cerises en autocueillette, la livre', 'Tarifs'], nature: ['Adult admission', 'Admission', 'Entrée adulte', 'Entrée'],
   market: ['Free entry', 'Market', 'Entrée gratuite', 'Marché'], skihill: ['Adult day ticket', 'Lift tickets', 'Billet adulte d’un jour', 'Billets de remontée'],
   outdoorother: ['One person', 'Prices', 'Une personne', 'Tarifs'],
 };
@@ -248,7 +248,7 @@ const OUTDOOR_KIND_BOOK = { camp: 'busy', waterrent: 'busy', waterpark: 'busy', 
 const OUTDOOR_ALL_AGES_KINDS = ['camp', 'farm', 'nature', 'market', 'skihill'];
 const OUTDOOR_UNTAPPED_AGE_OK_KINDS = ['camp', 'farm', 'nature', 'market'];
 const OUTDOOR_KIND_HINTS = [['market', /farmers[’']? market|farmer[’']?s market|crafters[’']? market|public market|night market/], ['camp', /campground|camping|\bcamp\b|rv park|rv resort|\brv\b|lodge|glamping/], ['waterpark', /water ?park|wibit|splash ?(?:bc|down)|waterslide/],
-  ['waterrent', /boat rental|paddle|\bsup\b|kayak|canoe|sea-?doo|jet ?ski|wake|parasail|marina|surf|water sports|rentals?/], ['adventurepark', /zip ?line|zipzone|adventure park|ropes|treetop|obstacle|warriors/],
+  ['waterrent', /boat rental|paddle|\bsup\b|kayak|canoe|sea-?doo|jet ?ski|wake|parasail|marina|surf|water sports|(?:boat|water|lake|lakeside|beach|beachside|pontoon|kayak|canoe|paddle ?board|sup|wakeboard|toy)s? rentals?/], ['adventurepark', /zip ?line|zipzone|adventure park|ropes|treetop|obstacle|warriors/],
   ['airsport', /sky ?dive|skydiv|paraglid|flight park|flight school|balloon/], ['horse', /stables?|riding|horse|ranch/], ['farm', /\bfarms?\b|orchards?|u-?pick|kangaroo|petting/],
   ['nature', /nature cent|interpretive|gardens?|desert cent|cultural cent|heritage|mission|wildlife|canyon/],
   ['skihill', /ski resort|mountain resort|ski hill|nordic|blackcomb|silverstar|big white|apex|baldy|gondola|olympic park|callaghan/]];

@@ -66,9 +66,12 @@ function stopPerPerson(venue, cfg) {
   const c = v.cost;
   if (c && Number.isSafeInteger(c.cents) && c.cents > 0) {
     // A price for a room, a lane, a group or a boat is not a price per person: never multiplied, never counted.
-    if (c.perGroup || (c.label === 'Rental' && c.unit)) return null;
+    // Codex outdoor round 1 (2026-11-28): nor is a price by the hour, the day or the night ("Rentals from $30 an hour").
+    if (c.perGroup || c.perUnit || c.byAge || (c.label === 'Rental' && c.unit)) return null; // byAge (Codex outdoor round 7): adults and children pay different prices
     return { low: c.cents, high: c.cents };
   }
+  // Codex outdoor round 6 (2026-11-28): free entry with things to pay for inside (u-pick by the pound) is not a free stop.
+  if (v.freeEntry && v.freeEntryPaid) return null;
   if (v.freeTasting || v.freeTour || v.byDonation || v.freeEntry) return { free: true };
   if (MEAL_TYPES.includes(v.type) && intIn(v.price, 1, 4)) {
     const r = ((cfg.mealPerPerson || {})[v.type] || {})[v.price];

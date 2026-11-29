@@ -756,8 +756,34 @@ function kindHelp(t, kind, ctx) {
     case 'sport-season': {
       const m = w('moves');
       t = both(t, [['Opening day moves with the snow, the ice or the greens?', `Opening day moves ${m[0]}?`]], [['Le jour d’ouverture dépend de la neige, de la glace ou des verts?', `Le jour d’ouverture dépend ${m[1]}?`]]);
-      if (ctx.season) t = { ...t, a: `<p>Your season is already in: ${e(ctx.season.en)}, every year. To change it, open your hours (<strong>Hours</strong>, then <strong>Change them</strong>) and change the first or last day.</p>${t.a}`, aFr: `<p>Votre saison est déjà entrée : ${e(ctx.season.fr)}, chaque année. Pour la changer, ouvrez vos heures (<strong>Heures</strong>, puis <strong>Les modifier</strong>) et changez le premier ou le dernier jour.</p>${t.aFr}` };
+      // Codex outdoor round 1 (2026-11-28; Dana's boat rentals, open May 15 – Sep 30 with July and August hours): with the
+      // season saved, the answer is what her page already does outside it, then where to change the dates and the hours
+      // inside it. It never repeats the how-to for a season she has, or reads as open "the rest of the year".
+      if (ctx.season) {
+        const st = ctx.stretches || [];
+        // Ease first (Dayton, 2026-11-28): two short paragraphs, the answer and the one place to change things.
+        const inEn = st.length ? ` Inside your season you have your usual hours and other hours for ${st.map((x) => e(x.en)).join(' and ')}.` : '';
+        const inFr = st.length ? ` Pendant votre saison, vous avez vos heures habituelles et d’autres heures ${st.map((x) => e(x.fr)).join(' et ')}.` : '';
+        t = { ...t,
+          a: `<p>It’s already done. Your season is saved: open ${e(ctx.season.en)}, every year. Outside those dates your page says “Closed for the season” with the day you reopen (${e(ctx.season.reopenEn)}), you never show as open now, and Build My Trip doesn’t plan you.</p>`
+            + `<p>To change the dates or your hours, open <strong>Hours</strong>, then <strong>Change them</strong>.${inEn}</p>`,
+          aFr: `<p>C’est déjà fait. Votre saison est enregistrée : ouvert ${e(ctx.season.fr)}, chaque année. En dehors de ces dates, votre page indique « Fermé pour la saison » avec le jour de réouverture (${e(ctx.season.reopenFr)}), vous ne paraissez jamais ouvert en ce moment, et Planifier mon voyage ne vous propose pas.</p>`
+            + `<p>Pour changer les dates ou vos heures, ouvrez <strong>Heures</strong>, puis <strong>Les modifier</strong>.${inFr}</p>` };
+      }
       return t;
+    }
+    case 'indoor-seasonal': {
+      if (!ctx.season) return t;
+      const st = ctx.stretches || [];
+      return { ...t,
+        a: `<p>Your season is saved: open ${e(ctx.season.en)}, every year. Outside it your page says “Closed for the season” (reopens ${e(ctx.season.reopenEn)}) and Build My Trip doesn’t plan you.</p>`
+          + (st.length ? `<p>Inside your season your page has your usual hours, and other hours for ${st.map((x) => e(x.en)).join(' and ')}. To change your summer (or any) hours, open <strong>Hours</strong>, then <strong>Change them</strong>: after your usual hours, each set of other hours has its own button. Hours you save there go live straight away.</p>`
+            : '<p>Different hours for part of your season, like summer? Open <strong>Hours</strong>, then <strong>Change them</strong>, and after your dates tap <strong>Save, and add different hours for part of your season</strong>. Pick the first and last day and set those hours.</p>')
+          + '<p>Closed for a few weeks inside your season? That’s a closure: <strong>Closures and holidays</strong>.</p>',
+        aFr: `<p>Votre saison est enregistrée : ouvert ${e(ctx.season.fr)}, chaque année. En dehors, votre page indique « Fermé pour la saison » (réouverture : ${e(ctx.season.reopenFr)}) et Planifier mon voyage ne vous propose pas.</p>`
+          + (st.length ? `<p>Pendant votre saison, votre page a vos heures habituelles, et d’autres heures ${st.map((x) => e(x.fr)).join(' et ')}. Pour changer vos heures d’été (ou les autres), ouvrez <strong>Heures</strong>, puis <strong>Les modifier</strong> : après vos heures habituelles, chaque autre horaire a son bouton. Les heures enregistrées là sont en ligne tout de suite.</p>`
+            : '<p>D’autres heures pour une partie de la saison, comme l’été? Ouvrez <strong>Heures</strong>, puis <strong>Les modifier</strong>, et après vos dates touchez <strong>Enregistrer et ajouter d’autres heures pour une partie de la saison</strong>. Choisissez le premier et le dernier jour et indiquez ces heures.</p>')
+          + '<p>Fermé quelques semaines pendant votre saison? C’est une fermeture : <strong>Fermetures et jours fériés</strong>.</p>' };
     }
     case 'indoor-closed-months':
       if (ctx.season) return { ...t, a: `<p>Your season already covers it: outside ${e(ctx.season.en)} your page says “Closed for the season” (reopens ${e(ctx.season.reopenEn)}), so there’s nothing to add. Closed a whole month inside your season? Change your first or last day instead (<strong>Hours</strong>, then <strong>Change them</strong>).</p>`,

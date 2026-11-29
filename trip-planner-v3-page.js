@@ -2226,10 +2226,15 @@ ${d.stays ? ((d.v4 ? V4_PAGE.v4StaySrc : (x) => x)(d.viator ? t3ViatorStaySrc(T3
       var fromWord = cost.label === 'Flight' ? (french ? 'Palettes à partir de ' : 'Flights from ') : cost.label === 'Tasting' ? (french ? 'Dégustations à partir de ' : 'Tastings from ') : cost.label === 'Cocktail' ? (french ? 'Cocktails à partir de ' : 'Cocktails from ') : cost.label === 'Tour' ? (french ? 'À partir de ' : 'From ') : '';
       // Tour test 15 (Whistler, 2026-11-18): a rental asked for shows the operator's own rental price as typed ("Canoe rental:
       // $45 per boat per hour"), not a price per person.
-      if (cost.label === 'Rental' && cost.unit) return '<p class="t3-stop-price" data-cost-cents="' + cost.cents + '"><strong>' + esc((cost.item ? cost.item + ': ' : '') + (french ? cost.unitFr || cost.unit : cost.unit)) + '</strong></p>';
+      // Codex outdoor round 1 (2026-11-28): a rental's price is by the hour or the boat, so it is shown as typed and never
+      // added to the per-person estimate (a 90-minute stop at $30 an hour read "Estimated total per person: $30").
+      if (cost.label === 'Rental' && cost.unit) return '<p class="t3-stop-price t3-per-unit"><strong>' + esc((cost.item ? cost.item + ': ' : '') + (french ? cost.unitFr || cost.unit : cost.unit)) + '</strong></p>';
       // Indoor test 2 (2026-11-19): a price for a whole room, lane or group ("From $120 per room (2–6 players)"): never "per
       // person", and not added to the per-person estimate.
       if (cost.perGroup && cost.unit) return '<p class="t3-stop-price"><strong>' + esc(french ? cost.unitFr || cost.unit : cost.unit) + '</strong></p>';
+      if (cost.perUnit && typeof cost.line === 'string' && cost.line.indexOf('{x}') >= 0) return '<p class="t3-stop-price t3-per-unit"><strong>' + esc((french && typeof cost.lineFr === 'string' ? cost.lineFr : cost.line).replace('{x}', cad(cost.cents)).replace(/[.]$/, '')) + '</strong> · ' + esc(french ? 'prix à confirmer pour votre visite' : 'confirm the price for your visit') + '</p>';
+      // Codex outdoor round 7 (2026-11-28): a price by age, as the owner's list says it; the total depends on who is coming.
+      if (cost.byAge && typeof cost.line === 'string' && cost.line.indexOf('{x}') >= 0) return '<p class="t3-stop-price t3-per-unit"><strong>' + esc((french && typeof cost.lineFr === 'string' ? cost.lineFr : cost.line).replace('{x}', cad(cost.cents))) + '</strong> · ' + esc(french ? 'le total dépend des âges de votre groupe' : 'your total depends on the ages in your group') + '</p>';
       if (fromWord) return '<p class="t3-stop-price" data-cost-cents="' + cost.cents + '"><strong>' + esc(fromWord + cad(cost.cents)) + '</strong></p>';
       // Indoor test 4 (2026-11-19): an indoor place's price in its kind's own words ("From $65", "Tickets from $25").
       if (typeof cost.line === 'string' && cost.line.indexOf('{x}') >= 0) return '<p class="t3-stop-price" data-cost-cents="' + cost.cents + '"><strong>' + esc((french && typeof cost.lineFr === 'string' ? cost.lineFr : cost.line).replace('{x}', cad(cost.cents))) + '</strong></p>';
@@ -2242,6 +2247,9 @@ ${d.stays ? ((d.v4 ? V4_PAGE.v4StaySrc : (x) => x)(d.viator ? t3ViatorStaySrc(T3
     if (v.byDonation) return '<p class="t3-stop-price" data-cost-cents="0" data-donation="' + (typeof v.byDonation === 'number' ? Math.round(v.byDonation * 100) : 0) + '"><strong>' + esc(french ? 'Contribution volontaire' : 'By donation') + '</strong>' + esc(typeof v.byDonation === 'number' ? (french ? ' (suggérée\u00a0: ' + cad(Math.round(v.byDonation * 100)) + ')' : ' (suggested ' + cad(Math.round(v.byDonation * 100)) + ')') : '') + '</p>';
     // Tour test 4 (Whistler, 2026-11-17): a tour its operator marked free, or by donation.
     if (v.freeTour) return '<p class="t3-stop-price" data-cost-cents="0"><strong>' + esc(french ? 'Gratuit' : 'Free') + '</strong>' + esc(v.freeTour === 'donation' ? (french ? ' (contribution volontaire)' : ' (pay what you want)') : '') + '</p>';
+    // Codex outdoor round 6 (2026-11-28): free entry where people pay for what they pick or do says so, and is left out of
+    // the per-person total (it read "Estimated total per person: Free").
+    if (v.freeEntry && v.freeEntryPaid) return '<p class="t3-stop-price t3-per-unit"><strong>' + esc(french ? 'Entrée gratuite' : 'Free entry') + '</strong> · ' + esc(french ? 'ce que vous cueillez ou faites sur place est payant : voyez ses prix' : 'what you pick or do there costs extra: see its prices') + '</p>';
     return '<p class="t3-stop-price"' + (v.freeEntry ? ' data-cost-cents="0"' : '') + '>'
       + esc(v.freeEntry ? (french ? 'Entrée gratuite' : 'Free entry') : (french ? 'Prix par personne à vérifier' : 'Check price per person')) + '</p>';
   }
