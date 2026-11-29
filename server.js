@@ -11447,7 +11447,23 @@ function tripParkAskCheck(plan) {
     }
     const regions = [...new Set([...(((plan.overview && plan.overview.regions) || []).map((r) => r && (r.slug || r.region)).filter(Boolean)), ...(((plan.understood && plan.understood.base) || []).map((r) => r && r.slug).filter(Boolean)), ...stops.map((v) => v.region).filter(Boolean)])];
     const parks = regions.length ? db.prepare(`SELECT id, name, region, hours FROM venues WHERE redirect_to IS NULL AND type = 'outdoor' AND region IN (${regions.map(() => '?').join(', ')})`).all(...regions).filter((v) => isIt(v.id)).slice(0, 3) : [];
-    if (!parks.length) return plan;
+    if (!parks.length) {
+      // Codex outdoor rounds (2026-11-28; "a day in Vernon with paragliding" said nothing matched, though the paragliding
+      // business is in Coldstream, next door): with none in the trip's own towns, the closest one in a town within about
+      // 25 km is named, under its own town's name, in place of "Nothing matching".
+      const here = regions.map((r) => MAP_AREA_CENTERS[r]).filter(Boolean);
+      const km = (p, q) => Math.hypot((p[0] - q[0]) * 111, (p[1] - q[1]) * 111 * Math.cos(p[0] * Math.PI / 180));
+      const towns = Object.keys(MAP_AREA_CENTERS).filter((r) => !regions.includes(r) && here.some((p) => km(p, MAP_AREA_CENTERS[r]) <= 25));
+      const near = towns.length ? db.prepare(`SELECT id, name, region FROM venues WHERE redirect_to IS NULL AND type = 'outdoor' AND region IN (${towns.map(() => '?').join(', ')})`).all(...towns).filter((v) => isIt(v.id))
+        .map((v) => ({ v, d: Math.min(...here.map((p) => km(p, MAP_AREA_CENTERS[v.region]))) })).sort((a, b) => a.d - b.d)[0] : null;
+      if (!near) return plan;
+      const line = `Nothing for ${what} is listed in ${regions.map((r) => REGION_LABELS[r] || r).join(' or ')}; the closest is ${near.v.name} in ${REGION_LABELS[near.v.region] || near.v.region}, about ${Math.max(1, Math.round(near.d))} km away.`;
+      plan.warnings = (strip(plan.warnings) || []).filter((w) => !/^No matching activity fits\b/.test(String(w))).concat([line]);
+      const mine = (i) => i && i.status === 'unmet' && (i.kind === 'venue_kind' || (i.kind === 'activity' && ['skiing', 'winter', 'adventure'].includes(String(i.value))) || (i.kind === 'type' && ['tour', 'outdoor'].includes(String(i.value))));
+      if (plan.requirementResults.some(mine)) { let done = false; plan.requirementResults = plan.requirementResults.filter((i) => !mine(i) || (!done && (done = true))).map((i) => (mine(i) ? { ...i, reason: line } : i)); }
+      else plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: String(ask[2]), strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: line });
+      return plan;
+    }
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const today = todayLocal();
     let date = (((plan.schedule || []).find((r) => r && parseLocalDate(r.date)) || {}).date) || (((plan.days || [])[0] || {}).date) || null;

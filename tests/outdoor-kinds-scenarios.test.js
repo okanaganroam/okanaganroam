@@ -134,4 +134,6 @@ test('air sports: found for paragliding, how to book with the deposit, flight ti
   await run({ kind: 'airsport', in: false, text: `A day in ${town} in July with my dog and paragliding`, says: [/No dogs at the launch/], never: [/Nothing matching paragliding/] });
   await run({ kind: 'airsport', in: true, text: `A day in ${town} on ${on('July', 'Saturday')} with paragliding for someone who weighs 120 kg`, says: [/Weight limit: “Passengers 30–110 kg/], never: [/“kg”/, /“weighs”/] });
   await run({ kind: 'airsport', in: false, text: `A day in ${town} on ${on('January', 'Saturday')} with paragliding`, says: [/closed for the season/] });
+  // The next town over: named as the closest, under its own town.
+  await run({ kind: 'airsport', in: false, text: `A day in Vernon on ${on('July', 'Saturday')} with paragliding`, says: [/the closest is Fixture Blue Sky Tandem Paragliding in Coldstream/], never: [/Nothing matching paragliding/] });
 });
