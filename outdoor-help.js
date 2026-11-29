@@ -120,7 +120,7 @@ const X = {
     place: ['water park', 'parc aquatique'], office: ['front gate', 'entrée'], guests: ['guests', 'visiteurs'], unit: ['pass', 'laissez-passer'],
     part: ['The big slide opens July 1', 'La grande glissade ouvre le 1er juillet'], partWhat: ['one slide or the kids’ area', 'une glissade ou l’aire des enfants'],
     checkin: ['Check in at the front gate 15 minutes before your session', 'Présentez-vous à l’entrée 15 minutes avant votre séance'],
-    long1: ['Season pass $199', 'Laissez-passer de saison 199 $'], long2: ['Day pass $55', 'Laissez-passer d’un jour 55 $'], card: ['your lowest pass for one person', 'votre laissez-passer le moins cher pour une personne'],
+    long1: ['Season pass $199', 'Laissez-passer de saison 199 $'], long2: ['Day pass $55', 'Laissez-passer d’un jour 55 $'], card: ['what one adult pays for your shortest pass', 'ce que paie un adulte pour votre laissez-passer le plus court'],
     limits: ['Ages 6+; swim test for kids under 12; life jackets for everyone', '6 ans et plus; test de nage avant 12 ans; gilet de sauvetage pour tous'],
     weather: ['Closed in lightning: check our website before you come', 'Fermé pendant les orages : voyez notre site Web avant de venir'],
     map: ['Park map at the front gate', 'Plan du parc à l’entrée'], what: ['Slides, a kids’ splash zone and shaded seating', 'Glissades, jeux d’eau pour enfants et places à l’ombre'],
@@ -439,6 +439,14 @@ const TOPICS = [
       : cat(P('On <strong>Booking</strong>, tap the first choice (walk-ins welcome) and leave the booking link empty. Your page says there’s no need to book. Your admission stays as it is, in <strong>Price</strong>.',
         'À <strong>Réservation</strong>, touchez le premier choix (sans réservation) et laissez le lien de réservation vide. Votre page indique qu’il n’est pas nécessaire de réserver. Votre prix d’entrée reste tel quel, dans <strong>Prix</strong>.'))),
     keys: ['nobody needs to book', 'no need to book', 'no booking', 'dont need to book', 'just show up'], keysFr: ['pas besoin de reserver', 'sans reservation'] },
+  { id: 'outdoor-rule-line', q: () => ['How it works, or a rule for everyone (sessions, swimmers only)', 'Le fonctionnement, ou une règle pour tous (séances, nageurs seulement)'],
+    a: () => cat(P(`Say it in one line in ${GTK[0]}, in your own words, like <em>Sessions start on the hour</em> or <em>Swimmers only</em>. It shows under “Plan your visit” on your page.`,
+      `Dites-le en une ligne dans ${GTK[1]}, dans vos mots, comme <em>Les séances commencent à l’heure juste</em> ou <em>Nageurs seulement</em>. Elle paraît sous « Planifiez votre visite » sur votre page.`)),
+    keys: ['sessions start', 'every hour', 'on the hour', 'able to swim', 'swimmers only'], keysFr: ['seances commencent', 'savoir nager', 'nageurs seulement'] },
+  { id: 'outdoor-small-extra', kinds: NOT(['market']), q: () => ['A small extra with a price (lockers, towels)', 'Un petit extra payant (casiers, serviettes)'],
+    a: () => cat(P(`Add one line in ${YP[0]}, like <em>Locker $5</em>. Or say it in one line in ${GTK[0]}.`,
+      `Ajoutez une ligne dans ${YP[1]}, comme <em>Casier 5 $</em>. Ou dites-le en une ligne dans ${GTK[1]}.`)),
+    keys: ['lockers cost', 'locker fee', 'towel rental'], keysFr: ['casiers payants', 'location de serviettes'] },
   { id: 'outdoor-guided-times', kinds: NOT(['market']), q: () => ['Guided walks or tours at set times', 'Des visites guidées à heures fixes'],
     a: () => cat(P(`Say it in one line in ${GTK[0]}, in your own words, like <em>Guided walks at 10 AM and 2 PM, included with admission</em>. Build My Trip reads it. It costs extra? Add it in ${YP[0]} too.`,
       `Dites-le en une ligne dans ${GTK[1]}, dans vos mots, comme <em>Visites guidées à 10 h et 14 h, comprises dans l’entrée</em>. Planifier mon voyage la lit. C’est en supplément? Ajoutez-le aussi dans ${YP[1]}.`)),
@@ -573,6 +581,16 @@ const FIRST = [
   // free entry; guided walk times, last entry and service dogs each get one short answer; a family rate is a price line;
   // groups that book go to Groups; a summer student is a person who can log in, not summer hours; a special day's longer
   // hours are that day's own times on its event.
+  // Codex outdoor round 12 (2026-11-28; Tyler's floating water park): "sessions start every hour" and "everyone has to be
+  // able to swim" got "I'm not sure": each is one line of his own in Good to know. Two prices, a kids' price, a locker
+  // fee and a birthday group rate get the short answer with the action first. « Comment ajouter mes prix ? » is the
+  // price list answer.
+  R('add-prices', 'menu-add', ['\\b(how|comment|where|ou)\\b', '\\b(add|enter|put|type|list|ajouter|mettre|entrer|inscrire)\\b', '\\b(prices?|rates?|prix|tarifs?)\\b'], ['\\b(event|events|evenement|evenements|photo|photos)\\b']),
+  R('how-it-works', 'outdoor-rule-line', ['\\b(sessions?|time slots?|slots?|seances?) (start|starts|run|runs|begin|begins|are|is|last|lasts|commencent|durent)\\b|\\b(every|on the|each|chaque) (hour|half hour|heure)\\b|\\b(able to swim|know how to swim|knows how to swim|must swim|has to swim|have to swim|can swim|swimmers only|strong swimmers?|swim test|savoir nager|sait nager)\\b|\\b(life ?jackets?|gilets? de sauvetage) (are |is )?(required|mandatory|must|obligatoires?)\\b'], [PRICEW, '\\b(book|booking|reserve)\\b', '\\b(kid|kids|child|children|enfants?|under \\d+|ages?|aged)\\b']),
+  R('two-prices', 'outdoor-age-prices', ['\\b\\d+\\b', '\\bfor (an|a|one|two|three|1|2|3|the) (hour|hours|session|sessions|day|pass)\\b|\\b(an|per|a) (hour|session|day)\\b', '\\band\\b|\\bet\\b'], ['\\b(online|window|gate|summer|winter|season|weekend|weekends|free|gratuit|which|group|groups|birthday|locker|lockers)\\b'], NOT(['market'])),
+  R('kids-cheaper', 'outdoor-age-prices', ['\\b(kid|kids|child|children|youth|juniors?|teens?|enfants?|jeunes)\\b', '\\b(cheaper|less|pay less|discount|lower|half price|moins cher|rabais)\\b'], ['\\b(free|gratuit)\\b'], NOT(['market'])),
+  R('small-extra', 'outdoor-small-extra', ['\\b(lockers?|towels?|wetsuits?|life ?jackets?|parking|casiers?|serviettes?|stationnement)\\b', '\\b(dollarsign|bucks?|dollars?|\\d+|extra|rent|rental|cost|costs|fee|en plus|payant)\\b'], ['\\b(included|inclus|incluses?|free|gratuit|required|must)\\b'], NOT(['market'])),
+  R('party-rate', 'outdoor-parties', ['\\b(birthday|birthdays|parties|party|fetes?|anniversaires?)\\b', '\\b(group rate|group rates|a rate|special rate|discount|deal|tarif de groupe|rabais)\\b'], ['\\b\\d+\\b', '\\bdollarsign\\b'], NOT(['market'])),
   R('helper-login', 'staff', ['\\b(summer students?|students?|interns?|assistant|assistants|coordinator|helper|helpers|stagiaires?|etudiants?|adjoint|adjointe)\\b', '\\b(log in|login|sign in|access|update|edit|change|help|too|also|acces|modifier|aussi)\\b'], [PRICEW, '\\b(rate|rates|discount|admission|free|gratuit)\\b']),
   R('guided-times', 'outdoor-guided-times', ['\\bguided\\b|\\b(walks?|tours?|talks?|visites?) (at|a) \\d', '\\b\\d{1,2}( ?(am|pm|h))?\\b|\\b(included|inclus|incluses?|every day|daily|chaque jour)\\b'], ['\\bdollarsign\\b', '\\b(only|just|seulement)\\b', '\\b(book|booking|reserve)\\b'], NOT(['market'])),
   R('last-entry', 'outdoor-last-entry', ['\\blast (entry|entries|admission|entrance|ticket|tickets|ride|rides|call|tour|tours)\\b|\\bderniere (entree|admission)\\b|\\bstop letting people in\\b']),

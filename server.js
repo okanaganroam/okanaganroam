@@ -4720,7 +4720,9 @@ function sportGolfSearchFacts(row) {
 const OUTDOOR_SEARCH_OWN_WORDS = [[/\bfarmers?\W{0,2}s?\W* markets?\b/i, 'local produce ; produce ; fresh fruit and vegetables'],
   [/\bwheelchairs?(?: and strollers?)?[- ](?:friendly|accessible)\b|\baccessible (?:by|to|for) wheelchairs?\b/i, 'wheelchair accessible ; wheelchair friendly ; accessible'],
   [/\bstrollers?[- ](?:friendly|accessible)\b|\bwheelchair and stroller friendly\b/i, 'stroller friendly'],
-  [/\bkids? (?:under )?\d|\bchildren (?:under )?\d|\bfamily\b.{0,20}\badults? and kids\b|\ball ages\b/i, 'kids ; with kids ; things to do with kids ; family']];
+  [/\bkids? (?:under )?\d|\bchildren (?:under )?\d|\bfamily\b.{0,20}\badults? and kids\b|\ball ages\b/i, 'kids ; with kids ; things to do with kids ; family'],
+  // Round 12: "Birthday groups of 8 or more: email … for the group rate" is somewhere for a birthday party.
+  [/\bbirthdays?\b/i, 'birthday party ; birthday parties ; birthdays']];
 const OUTDOOR_SEARCH_ALSO = [[/\bpetting (?:barn|farm|zoo|area|pen)s?\b|\bfarm animals\b/i, 'petting zoo ; petting farm ; farm animals'], [/\bu[- ]?pick\b|\bpick[- ]your[- ]own\b/i, 'u-pick ; upick ; pick your own'], [/\blavender\b/i, 'lavender farm ; lavender fields'], [/\bpumpkins?\b/i, 'pumpkin patch'], [/\bcorn maze\b/i, 'corn maze'], [/\baerial (?:adventure )?parks?\b|\btree ?tops?\b|\bropes? courses?\b|\bhigh ropes\b/i, 'ropes course ; high ropes ; aerial park ; treetop adventure ; adventure park'], [/\bzip ?lin/i, 'zipline ; ziplining ; zip line'], [/\btrail rides?\b|\bhorse ?back\b|\bpony rides?\b|\bstables?\b|\bhorse riding\b/i, 'stables ; stable ; riding stable ; horseback riding ; horse riding ; trail rides ; pony rides'], [/\bwagon rides?\b|\bhay ?rides?\b/i, 'wagon ride ; hayride']];
 // The towns within about 25 km of each town, by their names in lower case: { osoyoos: 'oliver', ... }.
 function browseNearTowns() {
@@ -11205,9 +11207,9 @@ const TRIP_DOG_WORDS_RE = /\b(?:dogs?|pups?|puppy|puppies|pooch|chiens?|chienne|
 // the trip inputs and "Where to stay"). The travel agent chat (POST /api/trip/chat) plans through this too.
 const tripPlanDecorated = (a, n) => withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(a, n)))));
 function runTripPlanRequest(value, staysOn) {
-  return tripGuidedWalkCheck(tripMarketStopTidy(tripParkAskCheck(tripFarmAskCheck(tripFruitPickingCheck(tripFreeTimeTrue(tripClosedRentalTidy(tripJetSkiCheck(staysOn
+  return tripSessionBookingCheck(tripGuidedWalkCheck(tripMarketStopTidy(tripParkAskCheck(tripFarmAskCheck(tripFruitPickingCheck(tripFreeTimeTrue(tripClosedRentalTidy(tripJetSkiCheck(staysOn
     ? runTripPlanWithStay(value, (a, n) => withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(a, n))))))
-    : tripHonestEvidence(withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(value))))), !!(value && value.v4))))))))));
+    : tripHonestEvidence(withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(value))))), !!(value && value.v4)))))))))));
 }
 // Codex outdoor round 8 (2026-11-28; "a day in West Kelowna on Tuesday June 8 with a zipline", "… in July with a dog and a
 // zipline" and "… kids are 5 and 9" each said nothing matching ziplining, tours & experiences and Adventure was available,
@@ -11224,7 +11226,10 @@ const TRIP_PARK_ASKS = [[/\bzip ?lin(?:e|es|ing)\b|\bzip ?trek\b/i, /\bzip ?lin/
   [/\b(?:horse ?back(?: riding| rides?)?|horse riding|horse rides?|trail rides?|pony rides?|riding stables?)\b/i, null, 'horse', 'horseback riding', 'horseback riding|horse riding|horseback|trail rides?|pony rides?', ''],
   // Codex outdoor round 11 (2026-11-28; a desert centre's dog and winter plans said nothing matched "Nature & Wildlife" and
   // “centre”, the winter reason twice): a nature, interpretive, desert or wildlife centre is one request too.
-  [/\b(?:nature|interpretive|interpretation|desert|wildlife|discovery) cent(?:re|er)s?\b/i, null, 'nature', 'a nature centre', 'Nature & Wildlife|nature cent(?:re|er)s?|“cent(?:re|er)s?”', '']];
+  [/\b(?:nature|interpretive|interpretation|desert|wildlife|discovery) cent(?:re|er)s?\b/i, null, 'nature', 'a nature centre', 'Nature & Wildlife|nature cent(?:re|er)s?|“cent(?:re|er)s?”', ''],
+  // Codex outdoor round 12 (2026-11-28; a floating water park left out for a 4-year-old, a dog and the winter, each time
+  // with only "Nothing matching “water park” was available"): a water park or aqua park is one request too.
+  [/\b(?:water ?parks?|aqua ?parks?|inflatable (?:water |aqua )?parks?|floating (?:water |aqua )?parks?|splash parks?)\b/i, null, 'waterpark', 'a water park', 'water ?parks?|aqua ?parks?|“water ?parks?”|“aqua ?parks?”|“parks?”', '']];
 // Codex outdoor round 10: a listed farmers' market planned as a stop is called that, once ("Wineries and outdoor
 // destinations", "focused on outdoor destinations and “farmers market”").
 function tripMarketStopTidy(plan) {
@@ -11293,6 +11298,38 @@ function tripGuidedWalkCheck(plan) {
   } catch (e) { /* the plan stands as it is */ }
   return plan;
 }
+// Codex outdoor round 12 (2026-11-28; a water park with sessions on the hour and 1-hour, 2-hour and all-day passes was
+// shown 10–11:30 AM with only "Book ahead"): a planned owner-set-up place that is booked ahead says how, from the owner's
+// own answers: its booking page when it has one, its own walk-up line ("Walk-ups only if space"), its own session line
+// ("Sessions start on the hour"), and that the time shown is a suggestion, never a booking. The same rule said twice
+// ("under 10 must have an adult on the park" and "Under 10s come with an adult") is said once, in the owner's words.
+function tripSessionBookingCheck(plan) {
+  try {
+    if (!plan || typeof plan !== 'object' || plan.kind === 'events') return plan;
+    for (const x of tripHonestPlan.venueStops(plan)) {
+      if (!x.v || !x.v.id || !x.s || !Array.isArray(x.s.caveats) || x.v.type !== 'outdoor') continue;
+      const cav = x.s.caveats;
+      // One adult rule: the generic line goes when her own line already says that age with an adult.
+      for (let i = cav.length - 1; i >= 0; i--) {
+        const m = /^Under (\d{1,2})s come with an adult\b/.exec(String(cav[i]));
+        if (m && cav.some((c, j) => j !== i && new RegExp(`\\bunder ${m[1]}\\b`, 'i').test(String(c)) && /\badults?\b/i.test(String(c)))) cav.splice(i, 1);
+      }
+      const at = cav.indexOf('Book ahead (the owner’s own answer).');
+      if (at < 0) continue;
+      const own = tripOwnText(x.v.id).split(/\s+·\s+|(?<=[.!?;])\s+/).map((s) => s.trim().replace(/[.;]+$/, '')).filter((s) => s && s.length <= 110);
+      const walk = own.find((s) => /\bwalk[- ]?(?:ups?|ins?)\b/i.test(s) && /\b(?:if|when|only|space|room)\b/i.test(s));
+      const sess = own.find((s) => /\bsessions?\b/i.test(s) && /\b(?:start|starts|begin|begins|on the hour|every|hourly)\b/i.test(s) && !/\$|\d{2,}/.test(s));
+      let link = ''; try { link = String((venueLinks(x.v.id) || {}).booking_url || ''); } catch (e) { link = ''; }
+      const row = (plan.schedule || []).find((r) => r && r.venueId === x.v.id && Number.isFinite(r.startMinutes) && Number.isFinite(r.endMinutes));
+      const clock = (n) => clockText12(`${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`);
+      const lines = [`Book ahead${link ? ' on their own booking page (the Book button on their listing opens it)' : ''}${walk ? `. ${walk}` : ''} (the owner’s own ${walk ? 'words' : 'answer'}).`];
+      if (sess) lines.push(`${sess} (the owner’s own words).`);
+      lines.push(row ? `The time shown here (${clock(row.startMinutes)} – ${clock(row.endMinutes)}) is a suggestion: nothing is booked.` : 'The time shown here is a suggestion: nothing is booked.');
+      cav.splice(at, 1, ...lines.filter((l) => !cav.includes(l)));
+    }
+  } catch (e) { /* the plan stands as it is */ }
+  return plan;
+}
 function tripParkAskCheck(plan) {
   try {
     const text = String((plan && plan.query) || '');
@@ -11351,6 +11388,9 @@ function tripParkAskCheck(plan) {
       const petText = dog ? tripOwnText(f.id) : '';
       const noPets = /\bno (?:pets|animals)\b|\bpets(?: are)? not (?:allowed|permitted|welcome)\b|\bpas d animaux\b/i.test(petText.replace(/[’']/g, ' '));
       const noDogs = venueNotOffered(f.id).includes('dogs') || /\bno dogs\b|\bdogs(?: are)? not (?:allowed|permitted|welcome)\b|\bpas de chiens\b/i.test(petText.replace(/[’']/g, ' '));
+      // Round 12: her own short dog line is quoted when it says where ("No dogs on the dock"), never widened.
+      const dogLine = dog ? petText.split(/\s+·\s+|(?<=[.!?;])\s+/).map((s) => s.trim().replace(/[.;]+$/, '')).find((s) => /^no (?:dogs|pets)\b.{3,40}$/i.test(s) && !/\bservice\b/i.test(s)) : null;
+      if (dog && dogLine) { lines.push(`${f.name} says “${dogLine}”, so it isn’t in this plan for a day with your dog.`); continue; }
       if (dog && (noPets || noDogs)) { lines.push(`${f.name} doesn’t allow ${noPets ? 'pets' : 'dogs'}${/\bservice (?:dogs?|animals?)\b/i.test(petText) ? ' (service dogs are welcome)' : ''}, so it isn’t in this plan for a day with your dog.`); continue; }
       const min = /^\d+$/.test(String((venueIndoorInfo(f.id) || {}).age || '')) ? Number(venueIndoorInfo(f.id).age) : null;
       if (young != null && min != null && young < min) lines.push(`${f.name} is for ages ${min} and up, so it isn’t in this plan for your ${young}-year-old.`);
@@ -11363,7 +11403,7 @@ function tripParkAskCheck(plan) {
     plan.warnings = (drop(plan.warnings) || []).concat(lines);
     if (Array.isArray(plan.notes)) plan.notes = plan.notes.filter((w) => !own(w));
     if (Array.isArray(plan.contextNotes)) plan.contextNotes = plan.contextNotes.filter((w) => !own(w));
-    plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: ask[2] === 'nature' ? 'nature_centre' : ask[2] === 'horse' ? 'horseback' : ask[1] ? 'zipline' : 'adventure_park', strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: lines[0] });
+    plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: ask[2] === 'waterpark' ? 'water_park' : ask[2] === 'nature' ? 'nature_centre' : ask[2] === 'horse' ? 'horseback' : ask[1] ? 'zipline' : 'adventure_park', strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: lines[0] });
   } catch (e) { /* the plan stands as it is */ }
   return plan;
 }
@@ -50899,7 +50939,7 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
     } : {}),
   }) : '';
   const page = `<!DOCTYPE html>
-<html lang="${fr ? 'fr' : 'en'}"${hasFrench ? ` data-page-lang="${fr ? 'fr' : 'en'}"` : ''}>
+<html lang="${fr ? 'fr' : 'en'}" data-page-lang="${hasFrench && fr ? 'fr' : 'en'}">
 <head>
 ${pageHead(title, description, canonical, [breadcrumb, localBusiness], { noindex: (fr && !FRENCH_INDEXABLE) || venuePageIsThin(venue), alternates: hasFrench && FRENCH_INDEXABLE ? venueAlternates(venue) : null, locale: hasFrench ? (fr ? 'fr_CA' : null) : null, shareImage: venueShareCardUrl(venue, fr ? 'fr' : 'en'), golfTheme: themedShell, beachTheme: venue.type === 'beach', outdoorTheme: venue.type === 'outdoor', indoorTheme: venue.type === 'indoor', tourTheme: venue.type === 'tour', sportTheme: venue.type === 'sport', shopTheme: venue.type === 'shop', advisoryStyles: venueAdvisoryNote !== undefined, golfDataStyles: !!golfDetail, savedSidecar: venuePageUsesEngagement(venue.type) })}${themedShell ? '\n' + renderGolfVenuePolishStyles() + '\n' + renderVenuePageLayoutStyles() : ''}${venuePageUsesEngagement(venue.type) && !themedShell ? '\n' + renderEngagementControlStyles() : ''}
 ${golfEngagementHeadHtml(venue.type, true, 'venue')}${venueMenu ? `
@@ -80936,7 +80976,11 @@ ${golfEngagementHeadHtml('fd', true, 'listing_form')}
   body.owner-page .op-taskbar { margin: 8px 0 4px; }
   body.owner-page .op-helpme { margin: 14px 0; padding: 14px 16px; border-radius: 14px; background: var(--paper, #FBF7F0); border: 1px dashed rgba(42,32,25,0.3); font-size: 0.98rem; line-height: 1.5; }
   @media (max-width: 640px) {
-    body.owner-page .op-task-grid { grid-template-columns: 1fr; }
+    /* Codex outdoor round 12 (2026-11-28): a long status pill ("Sent Nov 29: waiting for review") in one task tile made the
+       whole edit page wider than a phone screen, which pushed the Help panel's Ask and Close buttons off the right edge. */
+    body.owner-page .op-task-grid { grid-template-columns: minmax(0, 1fr); }
+    body.owner-page .op-task, body.owner-page .op-task-text { min-width: 0; }
+    body.owner-page .op-task-text .op-status { white-space: normal; overflow-wrap: anywhere; align-self: flex-start; max-width: 100%; }
   }
   ${OWNER_STATUS_CSS}
   @media (max-width: 640px) {

@@ -131,3 +131,16 @@ test('Round 11 (nature centre): family price line, guided walks met by the owner
   const help = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
   for (const id of ["R('helper-login', 'staff'", "R('guided-times', 'outdoor-guided-times'", "R('last-entry', 'outdoor-last-entry'", "R('service-dogs', 'outdoor-service-dogs'", "R('family-rate', 'outdoor-age-prices'", "R('groups-book', 'outdoor-groups'", "R('nature-no-book', 'outdoor-market-no-booking'", "R('market-special-day', 'outdoor-special-day-hours'", "R('season-months', 'sport-season'"]) assert.ok(help.includes(id), id);
 });
+
+test('Round 12 (water park): one trip request with its reason, session lengths, booking note, phone-width edit page, Help and wording', () => {
+  const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
+  for (const s of ["'waterpark', 'a water park'", 'function tripSessionBookingCheck(', 'is a suggestion: nothing is booked.', 'grid-template-columns: minmax(0, 1fr)', 'birthday party ; birthday parties ; birthdays', "data-page-lang=\"${hasFrench && fr ? 'fr' : 'en'}\""]) assert.ok(server.includes(s), s);
+  const planner = require('node:fs').readFileSync(require.resolve('../trip-planner.js'), 'utf8');
+  assert.ok(planner.includes('function ownerSessionMinutes('));
+  const sold = require('../trip-planner.js');
+  assert.ok(sold);
+  const help = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
+  for (const id of ["R('add-prices', 'menu-add'", "R('how-it-works', 'outdoor-rule-line'", "R('two-prices', 'outdoor-age-prices'", "R('kids-cheaper', 'outdoor-age-prices'", "R('small-extra', 'outdoor-small-extra'", "R('party-rate', 'outdoor-parties'"]) assert.ok(help.includes(id), id);
+  assert.ok(require('node:fs').readFileSync(require.resolve('../outdoor-kinds.js'), 'utf8').includes('One adult, your shortest pass, in dollars'));
+  assert.ok(require('node:fs').readFileSync(require.resolve('../owner-setup-text.js'), 'utf8').includes('ibookSpaceHint'));
+});

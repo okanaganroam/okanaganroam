@@ -2409,6 +2409,17 @@ function ownerProductAsked(v, ctx) {
 // counted $30 a person): when the request names the children's ages and one of them fits the owner's kids' line, the card
 // shows that line beside her lowest regular one ("Pony ride — kids 3 to 7: $30 · 1-hour trail ride: $85") and the stop is
 // left out of the per-person total (who rides what is confirmed when booking).
+// The session lengths an owner's own price list sells ("1-hour session", "2-hour session"), in minutes, shortest first.
+function ownerSessionMinutes(v) {
+  const out = new Set();
+  for (const p of (v && Array.isArray(v.ownerProducts) ? v.ownerProducts : [])) {
+    const name = String((p && p.name) || '');
+    if (!/\b(?:sessions?|pass(?:es)?|tickets?|admission|entry)\b/i.test(name)) continue;
+    const m = /\b(\d)(?:\.5)?[- ]?(?:hours?|hrs?|heures?)\b/i.exec(name);
+    if (m && Number(m[1]) >= 1 && Number(m[1]) <= 4) out.add(Number(m[1]) * 60 + (/\.5/.test(m[0]) ? 30 : 0));
+  }
+  return [...out].sort((a, b) => a - b);
+}
 function ownerProductsByAge(v, ctx) {
   const ps = v && v.kindOwn && Array.isArray(v.ownerProducts) ? v.ownerProducts.filter((p) => p && p.name && p.price > 0) : null;
   const ages = !ctx ? [] : Array.isArray(ctx.kidAges) && ctx.kidAges.length ? ctx.kidAges : requestKidAges(ctx.queryText || '');
@@ -5915,6 +5926,10 @@ function scheduleTripByHours(plan, input, requirements, options = {}) {
         // Codex outdoor round 11 (a nature centre whose owner said "Up to 1 hour" got a 90-minute slot): an owner-set-up
         // outdoor place is planned for the visit length its owner chose.
         if(candidate.type==='outdoor'&&candidate.kindOwn&&TOUR_LENGTH_MINUTES[candidate.indoorLength]&&!stop.gapFill&&!stop.afterSki&&!trailTime&&!longHike)duration=TOUR_LENGTH_MINUTES[candidate.indoorLength];
+        // Codex outdoor round 12 (a water park sold by the 1-hour and 2-hour session was shown for 90 minutes): a place
+        // whose own price list is sessions or passes by the hour is planned for one of those lengths, the shortest when
+        // the planned one isn't sold.
+        if(candidate.type==='outdoor'&&candidate.kindOwn&&!stop.gapFill&&!stop.afterSki&&!trailTime&&!longHike){const sold=ownerSessionMinutes(candidate);if(sold.length&&!sold.includes(duration))duration=sold[0];}
         if(stop.campBase)duration=45;
         // Build My Trip fixes (2026-11-18): a spa visit (a Nordic spa's hot-cold circuit) is about two and a half hours, not a
         // 90-minute stop with an unasked-for museum after it.
