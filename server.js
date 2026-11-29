@@ -62193,6 +62193,8 @@ function ownerLinkUrl(token) {
 }
 
 function venueListingUrl(v) {
+  // Codex stay round 1 (2026-11-29): a place to stay's page is /<town>/stays/<slug> ("See your page" went to the home page).
+  if (v && v.type === 'stay' && v.region && v.slug) return `https://okanaganroam.com/${v.region}/${placesToStay.STAY_SEGMENT}/${v.slug}`;
   const slug = CATEGORY_SLUGS[v.type];
   return slug && v.region && v.slug ? `https://okanaganroam.com/${v.region}/${slug}/${v.slug}` : 'https://okanaganroam.com/';
 }
@@ -69297,6 +69299,17 @@ function setupProgress(venueId) {
         else if (db.prepare("SELECT 1 FROM venue_menus WHERE venue_id = ? AND status = 'pending' AND help_kind IS NULL AND (source IS NULL OR source != 'research') LIMIT 1").get(venueId)) done.menu = 'day';
       } catch (e) { /* as stored */ }
     }
+    // Codex stay round 1 (2026-11-29): a place to stay's description sent from the edit page (approved: live; waiting: within
+    // a day) answers "Your story" in the setup list too.
+    if (!['live', 'day'].includes(done.story)) {
+      try {
+        if (setupTypeOf(venueId) === 'stay') {
+          const rows = db.prepare("SELECT status, changes FROM owner_change_requests WHERE venue_id = ? AND status IN ('approved', 'pending') ORDER BY id DESC LIMIT 40").all(venueId);
+          const has = (st) => rows.some((r) => r.status === st && /"description(?:_fr)?":/.test(String(r.changes || '')));
+          if (has('approved')) done.story = 'live'; else if (has('pending')) done.story = 'day';
+        }
+      } catch (e) { /* as stored */ }
+    }
     const out = { done };
     if (o && o.blocks && typeof o.blocks === 'object') out.blocks = o.blocks;
     if (o && o.done_for_now) out.done_for_now = true;
@@ -70189,6 +70202,11 @@ const STAY_HELP_TOPICS = [
     keysFr: ['arrivee', 'heure d arrivee', 'depart', 'heure de depart', 'sejour minimum', 'animaux', 'chiens', 'acceptons les chiens', 'nous acceptons les chiens', 'cuisine', 'cuisinette', 'piscine', 'bain a remous', 'spa', 'stationnement', 'chambre accessible', 'fauteuil roulant', 'adultes seulement', 'familles', 'enfants', 'combien de personnes', 'commodites'],
     a: '<p>Open <strong>Set up your page</strong> (or the <strong>Your stay details</strong> tile), tap <strong>Change an answer</strong>, then the line you want: <strong>Check-in and check-out</strong>, or <strong>Guests and extras</strong> for pets, kitchens, pool, hot tub, parking, an accessible room and families or adults only.</p><p>They’re all taps. Tap <strong>Save</strong> and your page shows it straight away.</p>',
     aFr: '<p>Ouvrez <strong>Configurez votre page</strong> (ou la tuile <strong>Détails de votre hébergement</strong>), touchez <strong>Changer une réponse</strong>, puis la ligne voulue : <strong>Arrivée et départ</strong>, ou <strong>Clients et commodités</strong> pour les animaux, les cuisines, la piscine, le bain à remous, le stationnement, une chambre accessible et les familles ou les adultes seulement.</p><p>Ce ne sont que des touchers. Touchez <strong>Enregistrer</strong> et votre page l’affiche tout de suite.</p>' },
+  { id: 'stay-fee', over: ['features', 'badges', 'stay-details', 'stay-price', 'cost', 'price'], q: 'Where do I say dogs cost extra?', qFr: 'Où indiquer que les chiens coûtent un supplément?', pages: ['setup', 'edit'],
+    keys: ['dog fee', 'pet fee', 'dogs are', 'dogs cost', 'dollars a night', 'a night for dogs', 'per night for a dog', 'per dog', 'pet charge', 'extra for dogs', 'extra for pets', 'cleaning fee', 'deposit', 'resort fee', 'where do i say', 'two night minimum in summer', 'minimum in july', 'pool season', 'pool is open'],
+    keysFr: ['frais pour chien', 'frais pour animaux', 'supplement pour chien', 'supplement pour animaux', 'par nuit pour un chien', 'frais de menage', 'depot', 'ou indiquer', 'saison de la piscine'],
+    a: '<p>Details like a pet fee, a summer-only minimum stay or your pool season go in <strong>Your story</strong>, in your own words: for example “Dogs welcome in four ground-floor rooms, $20 a night.”</p><p>Open <strong>Set up your page</strong> → <strong>Change an answer</strong> → <strong>Your story</strong>. We check a new description first, usually within a day. Keep <strong>Pets: In some rooms</strong> ticked under <strong>Guests and extras</strong> so people travelling with a dog still find you.</p>',
+    aFr: '<p>Les détails comme des frais pour animaux, un séjour minimum en été seulement ou la saison de votre piscine vont dans <strong>Votre histoire</strong>, dans vos mots : par exemple « Chiens acceptés dans quatre chambres du rez-de-chaussée, 20 $ la nuit. »</p><p>Ouvrez <strong>Configurez votre page</strong> → <strong>Changer une réponse</strong> → <strong>Votre histoire</strong>. Nous vérifions d’abord une nouvelle description, en général d’ici un jour. Gardez <strong>Animaux : Dans certaines chambres</strong> coché sous <strong>Clients et commodités</strong> pour que les gens qui voyagent avec un chien vous trouvent.</p>' },
   { id: 'stay-price', over: ['price', 'price-range', 'cost'], q: 'What price shows on my page?', qFr: 'Quel prix paraît sur ma page?', pages: ['setup', 'edit'],
     keys: ['price', 'prices', 'rate', 'rates', 'room rate', 'nightly rate', 'price per night', 'how much', 'dollar signs', 'my rates changed', 'cost per night', 'seasonal rates'],
     keysFr: ['prix', 'quel prix', 'prix parait', 'prix sur ma page', 'quel prix parait sur ma page', 'tarif', 'tarifs', 'prix par nuit', 'combien', 'signes de dollar', 'mes tarifs ont change'],
@@ -70200,8 +70218,8 @@ const STAY_HELP_TOPICS = [
     a: '<p>We don’t take bookings or payments. Your page has a <strong>Check rates</strong> button and your phone number: guests book with you, or on the booking site they choose.</p><p>Make sure your <strong>website</strong> is right (<strong>Set up your page</strong> → <strong>Change an answer</strong> → <strong>Address, phone and website</strong>): a new website is checked first, usually within a day. Listing and updating your page is free.</p>',
     aFr: '<p>Nous ne prenons ni réservations ni paiements. Votre page a un bouton <strong>Voir les tarifs</strong> et votre numéro de téléphone : les clients réservent chez vous, ou sur le site de réservation de leur choix.</p><p>Vérifiez que votre <strong>site Web</strong> est exact (<strong>Configurez votre page</strong> → <strong>Changer une réponse</strong> → <strong>Adresse, téléphone et site Web</strong>) : un nouveau site Web est vérifié d’abord, en général d’ici un jour. Inscrire et mettre à jour votre page est gratuit.</p>' },
   { id: 'stay-season', over: ['seasonal-hours', 'season', 'setup-season', 'closures'], q: 'We close for the winter', qFr: 'Nous fermons l’hiver', pages: ['setup', 'edit'],
-    keys: ['closed for winter', 'close for the winter', 'we close for the winter', 'close for winter', 'seasonal', 'season', 'open all year', 'only open in summer', 'closed in winter', 'months open', 'reopen', 'off season'],
-    keysFr: ['ferme l hiver', 'fermons l hiver', 'nous fermons l hiver', 'fermons', 'hiver', 'saisonnier', 'saison', 'ouvert toute l annee', 'ouvert seulement l ete', 'mois d ouverture', 'reouverture', 'hors saison'],
+    keys: ['close for january', 'close for', 'closed in january', 'january', 'february', 'march', 'november', 'december', 'closed months', 'months we are closed', 'close for a month', 'closed for winter', 'close for the winter', 'we close for the winter', 'close for winter', 'seasonal', 'season', 'open all year', 'only open in summer', 'closed in winter', 'months open', 'reopen', 'off season'],
+    keysFr: ['fermer en janvier', 'fermer en', 'janvier', 'fevrier', 'novembre', 'decembre', 'mois fermes', 'ferme l hiver', 'fermons l hiver', 'nous fermons l hiver', 'fermons', 'hiver', 'saisonnier', 'saison', 'ouvert toute l annee', 'ouvert seulement l ete', 'mois d ouverture', 'reouverture', 'hors saison'],
     a: '<p>Open <strong>Set up your page</strong> → <strong>Change an answer</strong> → <strong>Open all year?</strong>, tap <strong>No, only some months</strong>, tap every month you take guests, then <strong>Save</strong>. Your page then says which months you’re open, and trip plans leave you out of the closed months.</p>',
     aFr: '<p>Ouvrez <strong>Configurez votre page</strong> → <strong>Changer une réponse</strong> → <strong>Ouvert toute l’année?</strong>, touchez <strong>Non, certains mois seulement</strong>, touchez chaque mois où vous recevez des clients, puis <strong>Enregistrer</strong>. Votre page indique alors vos mois d’ouverture, et les plans de voyage vous laissent de côté pendant les mois fermés.</p>' },
 ];
@@ -79411,7 +79429,7 @@ const OWNER_BADGE_LABELS_FR = { dog_friendly: 'Accepte les chiens', vegan: 'Vég
 const OWNER_FIELD_LABELS_FR = { hours: 'Heures', phone: 'Téléphone', website: 'Site Web', description: 'Description', description_fr: 'Description en français', badges: 'Caractéristiques', happy_hour: '5 à 7',
   name: 'Nom de l’entreprise', address: 'Adresse', menu_url: 'Lien du menu', booking_url: 'Lien de réservation', instagram_url: 'Instagram', facebook_url: 'Facebook', tiktok_url: 'TikTok', open_months: 'Saison',
   price_range: 'Gamme de prix', hours_seasons: 'Heures saisonnières', hours_holidays: 'Ouvert les jours fériés', closures: 'Fermetures spéciales', happy_hour_deals: 'Spéciaux du 5 à 7', specials: 'Spéciaux de la semaine', weekly_nights: 'Soirées de la semaine', avg_spend: 'Dépense moyenne par personne', not_offered: 'Ce que vous n’offrez pas', cuisine: 'Cuisine', hours_checked: 'Heures confirmées', visit_rows: 'Planifier la visite',
-  pub_info: 'Cuisine, âge des clients et sports', stay_facts: 'Détails de votre hébergement', cafe_info: 'Réponses sur votre café', cafe_links: 'Liens pour commander', winery_info: 'Réponses sur votre vignoble', tasting_fee: 'Prix de la dégustation', brewery_info: 'Réponses sur votre salle', flight_fee: 'Prix de la palette de dégustation', cocktail_price: 'Prix d’un cocktail', tour_info: 'Réponses sur vos activités', tour_price: 'Prix par personne', indoor_info: 'Vos réponses', indoor_price: 'Prix adulte' };
+  pub_info: 'Cuisine, âge des clients et sports', stay_facts: 'Détails de votre hébergement', page_checked: 'Page confirmée comme toujours exacte', cafe_info: 'Réponses sur votre café', cafe_links: 'Liens pour commander', winery_info: 'Réponses sur votre vignoble', tasting_fee: 'Prix de la dégustation', brewery_info: 'Réponses sur votre salle', flight_fee: 'Prix de la palette de dégustation', cocktail_price: 'Prix d’un cocktail', tour_info: 'Réponses sur vos activités', tour_price: 'Prix par personne', indoor_info: 'Vos réponses', indoor_price: 'Prix adulte' };
 // "We don't have one" answers in the owner's words, for "Your updates" (restaurants).
 const OWNER_NONE_WORDS = { website: ['a website', 'de site Web'], dietary: ['vegan, vegetarian or gluten-free options', 'd’options véganes, végétariennes ou sans gluten'], happy_hour: ['a happy hour', 'de 5 à 7'],
   specials: ['weekly specials', 'de spéciaux de la semaine'], entertainment: ['music or events', 'de musique ni d’événements'], pyv_reservations: ['reservations', 'de réservations'],
@@ -88775,7 +88793,7 @@ module.exports = {
   validateOwnerChanges,
   approveOwnerChange,
   // Instant owner edits, seasonal hours and closures (2026-10-18).
-  undoOwnerInstantChange, stayOwnerFacts, stayKnownFacts, STAY_SETUP_PART1, STAY_SETUP_PART2,
+  undoOwnerInstantChange, venueListingUrl, stayOwnerFacts, stayKnownFacts, STAY_SETUP_PART1, STAY_SETUP_PART2,
   recentInstantOwnerChanges,
   pendingOwnerChange,
   OWNER_INSTANT_FIELDS, ownerSocialLink, ownerCompletenessLiveFields,

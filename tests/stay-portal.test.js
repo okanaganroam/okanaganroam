@@ -124,3 +124,55 @@ test('Help: a stay owner’s questions land on the stay answers', async () => {
     assert.deepEqual(wrong, []);
   } finally { srv.close(); }
 });
+
+// Codex stay round 1 (2026-11-29).
+test('stay round 1: See your page, the story in the setup list, the French check-in label, Help for a fee and for closed months, seasonal minimum in words', async () => {
+  const vm = require('node:vm');
+  const app = require('../server.js'); const db = require('../db.js');
+  const T = require('../trip-stays.js');
+  const srv = http.createServer(app.server.listeners('request')[0]); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const v = app.createVenue({ name: 'Round One Motel', slug: 'round-one-motel', region: 'penticton', type: 'stay', cuisine: 'motel', latitude: 49.5, longitude: -119.6, address: '4 Lake Dr, Penticton', description: 'A motel.' });
+    const token = app.createOwnerLink(v.id, {}).url.split('/owner/')[1];
+    const get = (p) => fetch(base + p).then((r) => r.text());
+    // 1. "See your page" goes to the stay's own page.
+    assert.equal(app.venueListingUrl({ type: 'stay', region: 'penticton', slug: 'round-one-motel' }), 'https://okanaganroam.com/penticton/stays/round-one-motel');
+    assert.match(await get(`/owner/${token}`), /href="[^"]*\/penticton\/stays\/round-one-motel"[^>]*>See your page/);
+    // 4. A description approved from the edit page answers "Your story" in the setup list; the story example is a stay's.
+    assert.ok(!app.setupProgress(v.id).done.story);
+    db.prepare("INSERT INTO owner_change_requests (venue_id, status, changes, previous, submitted_at) VALUES (?, 'pending', ?, '{}', datetime('now'))").run(v.id, JSON.stringify({ description: 'A family-run motel across from the beach, with a pool.' }));
+    assert.equal(app.setupProgress(v.id).done.story, 'day');
+    db.prepare("UPDATE owner_change_requests SET status = 'approved', reviewed_at = datetime('now') WHERE venue_id = ?").run(v.id);
+    assert.equal(app.setupProgress(v.id).done.story, 'live');
+    const setup = await get(`/owner/${token}/setup`);
+    assert.doesNotMatch(setup, /family bistro/); assert.match(setup, /A family-run motel across from the beach\. Ground-floor rooms welcome dogs/);
+    // 5. The French check-in label.
+    db.prepare("INSERT INTO owner_change_requests (venue_id, status, changes, previous, submitted_at, reviewed_at, reviewed_by) VALUES (?, 'approved', ?, '{}', datetime('now'), datetime('now'), 'owner')").run(v.id, JSON.stringify({ page_checked: app.todayLocal() }));
+    const frEdit = await get(`/fr/owner/${token}`);
+    assert.doesNotMatch(frEdit, /Page_checked|page_checked</); assert.match(frEdit, /Page confirmée comme toujours exacte/);
+    // 3. Help.
+    const helpBot = (html) => {
+      const m = /<script type="application\/json" id="ohbCfg">([\s\S]*?)<\/script>\s*<script>([\s\S]*?)<\/script>/.exec(html);
+      const stub = () => ({ addEventListener() {}, appendChild() {}, querySelector() { return null; } });
+      const ctx = { window: {}, document: { getElementById: (id) => (id === 'ohbCfg' ? { textContent: m[1] } : stub()), createElement: stub, querySelectorAll: () => [] }, setTimeout };
+      vm.createContext(ctx); vm.runInContext(m[2], ctx);
+      return { best: (q) => ctx.window.__ohbBest(q) };
+    };
+    const bots = { setup: helpBot(setup), edit: helpBot(await get(`/owner/${token}`)), fredit: helpBot(frEdit) };
+    const Q = [['edit', 'where do i say dogs are 20 dollars a night', ['stay-fee']], ['setup', 'we charge a pet fee', ['stay-fee']], ['edit', 'how do i close for january and february', ['stay-season']],
+      ['setup', 'how do I change my check-in time', ['stay-details']], ['edit', 'what price shows on my page', ['stay-price']], ['edit', 'how do guests book with me', ['stay-booking']], ['edit', 'we close for the winter', ['stay-season']],
+      ['fredit', 'où indiquer les frais pour chien', ['stay-fee']], ['fredit', 'nous voulons fermer en janvier', ['stay-season']]];
+    const wrong = [];
+    for (const [pg, q, want] of Q) { const r = bots[pg].best(q); if (!r || !want.includes(r.id)) wrong.push(`[${pg}] "${q}" -> ${r && r.id}`); }
+    assert.deepEqual(wrong, []);
+    // 2. A minimum stay said in words for some months: never offered as fitting a shorter trip in those months.
+    const words = 'A family-run motel. Two-night minimum in July and August; one night the rest of the year.';
+    assert.equal(T.stayFails({ min_nights: 1 }, { months: [7], nights: 1, guests: 2 }, words), 'min_nights');
+    assert.equal(T.stayFails({ min_nights: 1 }, { months: [7], nights: 2, guests: 2 }, words), null);
+    assert.equal(T.stayFails({ min_nights: 1 }, { months: [11], nights: 1, guests: 2 }, words), null);
+    assert.equal(T.stayFails({ min_nights_note: '2 nights on summer weekends' }, { months: [7], nights: 1, guests: 2 }, ''), 'min_nights');
+    assert.equal(T.wordsMinNights('Séjour minimum de deux nuits en été.', [8]), 2);
+    assert.equal(T.wordsMinNights('Open all year. Two queens in every room.', [7]), 0);
+  } finally { srv.close(); }
+});

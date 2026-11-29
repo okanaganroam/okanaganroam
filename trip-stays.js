@@ -427,14 +427,40 @@ function isCampingStay(stay) {
   return units.length > 0 && units.every((u) => CAMP_UNITS.includes(u) || u === 'glamping');
 }
 
+// Codex stay round 1 (2026-11-29): a minimum stay the place states in words, often for some months only ("Two-night
+// minimum in July and August; one night the rest of the year", in its description or research's min_nights_note). -> the
+// most nights asked for the trip's months (0 when none applies). Months named in the same sentence limit it; none named:
+// it applies all year.
+const MIN_WORD_N = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7 };
+const MIN_MONTH_RE = [/\bjan(?:uary|vier)?\b/i, /\bf[eé]v(?:rier)?\b|\bfeb(?:ruary)?\b/i, /\bmar(?:ch|s)\b/i, /\bapr(?:il)?\b|\bavr(?:il)?\b/i, /\bmay\b|\bmai\b/i, /\bjune?\b|\bjuin\b/i, /\bjuly?\b|\bjuil(?:let)?\b/i, /\baug(?:ust)?\b|\bao[uû]t\b/i, /\bsep(?:t|tember|tembre)?\b/i, /\boct(?:ober|obre)?\b/i, /\bnov(?:ember|embre)?\b/i, /\bd[eé]c(?:ember|embre)?\b/i];
+function wordsMinNights(words, months, loose) {
+  let most = 0;
+  // loose: the text is itself a minimum-stay note ("2 nights on summer weekends"), so any "N nights" in it counts.
+  const LOOSE = /\b(\d{1,2}|one|two|three|four|five|six|seven|une?|deux|trois|quatre|cinq|sept)[- ](?:nights?|nuits?)\b/i;
+  for (const part of String(words || '').split(/[.;!?\n]+/)) {
+    const m = /\b(\d{1,2}|one|two|three|four|five|six|seven)[- ]nights?[- ]minimum\b|\bminimum (?:stay )?(?:of )?(\d{1,2}|one|two|three|four|five|six|seven)[- ]nights?\b|\bminimum (?:de )?(\d{1,2}|une?|deux|trois|quatre|cinq|sept) nuits?\b|\b(\d{1,2}|une?|deux|trois|quatre|cinq|sept) nuits? minimum\b/i.exec(part);
+    const lm = !m && loose ? LOOSE.exec(part) : null;
+    if (!m && !lm) continue;
+    const raw = String(m ? (m[1] || m[2] || m[3] || m[4]) : lm[1]).toLowerCase();
+    const n = /^\d+$/.test(raw) ? Number(raw) : MIN_WORD_N[raw] || 0;
+    if (!(n > 1 && n <= 30)) continue;
+    const named = MIN_MONTH_RE.map((re, i) => (re.test(part) ? i + 1 : 0)).filter(Boolean);
+    if (/\bsummer\b|\b[ée]t[ée]\b/i.test(part)) named.push(6, 7, 8);
+    if (/\bwinter\b|\bhiver\b/i.test(part)) named.push(12, 1, 2);
+    if (!named.length || (months || []).some((x) => named.includes(x))) most = Math.max(most, n);
+  }
+  return most;
+}
 // -> the reason a stay is dropped ('open_months', 'max_guests', 'adults_only', 'pets', 'min_nights') or null.
-function stayFails(info, ctx) {
+function stayFails(info, ctx, words) {
   const f = isObj(info) ? info : {};
   if (Array.isArray(f.open_months) && f.open_months.length && ctx.months.some((m) => !f.open_months.includes(m))) return 'open_months';
   if (ctx.guests !== null && intIn(f.max_guests, 1, 1000) && f.max_guests < ctx.guests) return 'max_guests';
   if (ctx.withKids && f.adults_only === true) return 'adults_only';
   if (ctx.dog && f.pets === 'no') return 'pets';
   if (intIn(f.min_nights, 1, 1000) && f.min_nights > ctx.nights) return 'min_nights';
+  // The place's own words about a minimum stay for these months: never offered as fitting a shorter trip.
+  if (Math.max(wordsMinNights(typeof f.min_nights_note === 'string' ? f.min_nights_note : '', ctx.months, true), wordsMinNights(words, ctx.months)) > ctx.nights) return 'min_nights';
   return null;
 }
 
@@ -530,7 +556,7 @@ function stayCard(stay, scored) {
 // -> { pick, alternatives } (up to 2 alternatives) or null when no stay fits.
 function pickTripStays(ctx, stays) {
   if (!ctx || !Array.isArray(stays)) return null;
-  const usable = stays.map((s) => ({ ...s, coords: coords(s.latitude, s.longitude), camping: isCampingStay(s) })).filter((s) => s.coords && Number.isInteger(s.id) && s.url && !stayFails(s.info, ctx));
+  const usable = stays.map((s) => ({ ...s, coords: coords(s.latitude, s.longitude), camping: isCampingStay(s) })).filter((s) => s.coords && Number.isInteger(s.id) && s.url && !stayFails(s.info, ctx, s.description));
   const poolOf = (list) => {
     let pool = list.filter((s) => ctx.regions.includes(s.region));
     // Planner round 4 (2026-11-22; "a cheaper hotel" for a Whistler Village plan was the Pemberton Hotel, 30 km away): a
@@ -622,7 +648,7 @@ module.exports = {
   MAX_NIGHTS, MAX_ADULTS, MAX_KIDS, NEAR_KM, MIN_IN_TOWN,
   roomsInText, roomsGiven, roomsChat, tripRooms, MAX_ROOMS,
   stayDatesChat, stayDateState,
-  parseTripStayInput, parseStayPref, staysForPref, STAY_AMENITIES, stayHas, stayHasNot, prefAmenities, STAY_KIND_SETS, tripStayContext, partyOf, stayFails, scoreStay, pickTripStays, whereToStay, planStops, km, addDays, daysBetween,
+  parseTripStayInput, parseStayPref, staysForPref, STAY_AMENITIES, stayHas, stayHasNot, prefAmenities, STAY_KIND_SETS, tripStayContext, partyOf, stayFails, wordsMinNights, scoreStay, pickTripStays, whereToStay, planStops, km, addDays, daysBetween,
   wantsCamping, isCampingStay, CAMPING_RE,
   v4DormStay, V4_COUPLE_RE, V4_BUDGET_STAY_RE,
 };
