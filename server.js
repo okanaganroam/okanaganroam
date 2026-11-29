@@ -5149,7 +5149,7 @@ function tripListedMarketAsk(extracted, intent, text, now = new Date()) {
     const open = rows.filter((v) => listedMarketOpenOn(v, date, seasons));
     if (!open.length) return false;
     const v = open[0], first = asked[0];
-    extracted.items = items.filter((i) => !asked.includes(i) || i === first).map((i) => (i === first ? { id: first.id, kind: 'venue', value: v.id, strength: 'must', sourceText: first.sourceText, dayIndex: first.dayIndex == null ? null : first.dayIndex, weekday: first.weekday || null, venueType: v.type, venueName: v.name } : i));
+    extracted.items = items.filter((i) => !asked.includes(i) || i === first).map((i) => (i === first ? { id: first.id, kind: 'venue', value: v.id, strength: 'must', sourceText: first.sourceText, dayIndex: first.dayIndex == null ? null : first.dayIndex, weekday: first.weekday || null, venueType: v.type, venueName: v.name, phraseHint: 'market' } : i));
     return true;
   } catch (e) { return false; }
 }
@@ -11237,7 +11237,13 @@ const TRIP_PARK_ASKS = [[/\bzip ?lin(?:e|es|ing)\b|\bzip ?trek\b/i, /\bzip ?lin/
   // words say tube park; skiing or a ski day by a ski hill. Each with the hill's own reason when it is left out (closed
   // that weekday, or for the season with its opening day).
   [/^(?!.*\b(?:river|float\w*|lake|channel|summer|june|july|august)\b).*\b(?:snow ?tubing|tubing|tube parks?)\b/i, /\btub(?:e parks?|ing)\b/i, 'skihill', 'tubing', 'tubing|snow tubing|tube parks?|“tubing”|Winter', ''],
-  [/\b(?:ski(?:ing|s)?|ski days?|ski hills?|ski trips?|snowboard(?:ing)?|night skiing)\b/i, null, 'skihill', 'skiing', 'skiing|ski hills?|night skiing|snowboarding|Winter', '']];
+  [/\b(?:ski(?:ing|s)?|ski days?|ski hills?|ski trips?|snowboard(?:ing)?|night skiing)\b/i, null, 'skihill', 'skiing', 'skiing|ski hills?|night skiing|snowboarding|Winter', ''],
+  // Air sports (2026-11-28, before a tester asked): paragliding, skydiving, hang gliding and a balloon ride are each one
+  // request, met by a place its owner set up as air sports whose own words say that one.
+  [/\b(?:tandem )?para ?glid\w*|\bparapent\w*/i, /para ?glid|parapent/i, 'airsport', 'paragliding', 'paragliding|paraglide|Adventure', 'adventure|'],
+  [/\bsky ?div\w*|\btandem jumps?\b|\bparachut\w*/i, /sky ?div|tandem jump|parachut/i, 'airsport', 'skydiving', 'skydiving|skydive|paragliding|Adventure', 'adventure|'],
+  [/\bhang ?glid\w*|\bdeltaplane\w*/i, /hang ?glid|deltaplane/i, 'airsport', 'hang gliding', 'hang gliding|paragliding|Adventure', 'adventure|'],
+  [/\bhot[- ]?air balloons?\b|\bballoon(?:ing| rides?| flights?)\b|\bmontgolfi[èe]res?\b/i, /balloon|montgolfi/i, 'airsport', 'a balloon ride', 'hot[- ]?air balloons?|ballooning|balloon rides?|Adventure', 'adventure|']];
 // Codex outdoor round 10: a listed farmers' market planned as a stop is called that, once ("Wineries and outdoor
 // destinations", "focused on outdoor destinations and “farmers market”").
 function tripMarketStopTidy(plan) {
@@ -11362,7 +11368,7 @@ function tripOwnerTubingAsk(extracted, intent, text, now = new Date()) {
       .filter((v) => { try { return (venueIndoorInfo(v.id).kinds || [])[0] === 'skihill' && /\btub(?:e parks?|ing)\b/i.test(tripOwnText(v.id)) && v.hours && listedMarketOpenOn(v, date, seasons); } catch (e) { return false; } });
     if (!hills.length || items.some((i) => i.kind === 'venue' && i.value === hills[0].id)) return false;
     const v = hills[0];
-    extracted.items = items.concat([{ id: `r${items.length + 1}`, kind: 'venue', value: v.id, strength: 'must', sourceText: 'tubing', dayIndex: null, weekday: null, venueType: v.type, venueName: v.name }]);
+    extracted.items = items.concat([{ id: `r${items.length + 1}`, kind: 'venue', value: v.id, strength: 'must', sourceText: 'tubing', dayIndex: null, weekday: null, venueType: v.type, venueName: v.name, phraseHint: 'tub' }]);
     return true;
   } catch (e) { return false; }
 }
@@ -11380,14 +11386,34 @@ function tripSessionBookingCheck(plan) {
       const at = cav.indexOf('Book ahead (the owner’s own answer).');
       if (at < 0) continue;
       const own = tripOwnText(x.v.id).split(/\s+·\s+|(?<=[.!?;])\s+/).map((s) => s.trim().replace(/[.;]+$/, '')).filter((s) => s && s.length <= 110);
-      const walk = own.find((s) => /\bwalk[- ]?(?:ups?|ins?)\b/i.test(s) && /\b(?:if|when|only|space|room)\b/i.test(s));
+      const walk = own.find((s) => /\bwalk[- ]?(?:ups?|ins?)\b/i.test(s) && /\b(?:if|when|only|space|room|no)\b/i.test(s));
+      // Her own deposit line, and her own set times ("Flights at 9 AM, 11 AM, 2 PM and 5 PM") with whether the time shown
+      // starts at one of them.
+      const deposit = own.find((s) => /\bdeposits?\b|\bd[ée]p[ôo]ts?\b/i.test(s) && s !== walk);
+      const clockTimes = (s) => [...s.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)/gi)].map((m) => ((Number(m[1]) % 12) + (/^p/i.test(m[3]) ? 12 : 0)) * 60 + Number(m[2] || 0));
+      const setTimes = own.find((s) => clockTimes(s).length >= 2 && /\b(?:flights?|departures?|tours?|rides?|trips?|launch\w*|jumps?|sessions?|cruises?|vols?|d[ée]parts?)\b/i.test(s) && !/\bnight ski|\boffice\b|\bphone\b/i.test(s));
       const sess = own.find((s) => /\bsessions?\b/i.test(s) && /\b(?:start|starts|begin|begins|on the hour|every|hourly)\b/i.test(s) && !/\$|\d{2,}/.test(s));
       let link = ''; try { link = String((venueLinks(x.v.id) || {}).booking_url || ''); } catch (e) { link = ''; }
       const row = (plan.schedule || []).find((r) => r && r.venueId === x.v.id && Number.isFinite(r.startMinutes) && Number.isFinite(r.endMinutes));
       const clock = (n) => clockText12(`${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`);
-      const lines = [`Book ahead${link ? ' on their own booking page (the Book button on their listing opens it)' : ''}${walk ? `. ${walk}` : ''} (the owner’s own ${walk ? 'words' : 'answer'}).`];
+      const extra = [walk, deposit].filter(Boolean);
+      const lines = [`Book ahead${link ? ' on their own booking page (the Book button on their listing opens it)' : ''}${extra.length ? `. ${extra.join('. ')}` : ''} (the owner’s own ${extra.length ? 'words' : 'answer'}).`];
       if (sess) lines.push(`${sess} (the owner’s own words).`);
-      lines.push(row ? `The time shown here (${clock(row.startMinutes)} – ${clock(row.endMinutes)}) is a suggestion: nothing is booked.` : 'The time shown here is a suggestion: nothing is booked.');
+      if (setTimes && setTimes !== sess) lines.push(`${setTimes} (the owner’s own words).`);
+      const onOne = setTimes && row ? clockTimes(setTimes).includes(row.startMinutes) : null;
+      lines.push(row ? `The time shown here (${clock(row.startMinutes)} – ${clock(row.endMinutes)}) ${onOne === false ? 'doesn’t start at one of those times: choose one when you book. Nothing is booked.' : 'is a suggestion: nothing is booked.'}` : 'The time shown here is a suggestion: nothing is booked.');
+      // A weight the request gives ("for someone who weighs 120 kg") gets her own weight line, never a promise.
+      if (/\b\d{2,3} ?(?:kg|kgs|kilos?|kilograms?|lbs?|pounds)\b/i.test(String(plan.query || ''))) {
+        const weight = own.find((s) => /\b\d{2,3} ?(?:kg|kgs|kilos?|lbs?|pounds)\b/i.test(s) || /\bweigh/i.test(s));
+        lines.unshift(weight ? `Weight limit: “${weight}” (the owner’s own words). Check it fits before you book.` : 'This listing gives no weight limit: ask before you book.');
+        // The weight's own words are not things to look for ("Nothing matching “kg” was available").
+        const wt = /^“?(?:weighs?|weight|kg|kgs|kilos?|kilograms?|lbs?|pounds|someone)”?$/i;
+        if (Array.isArray(plan.warnings)) plan.warnings = plan.warnings.filter((w) => !/^Nothing matching “(?:weighs?|weight|kg|kgs|kilos?|kilograms?|lbs?|pounds|someone)”/i.test(String(w)));
+        const tidy = (t) => String(t || '').replace(/(focused on )([^.—]+?)( —|\.|$)/, (m0, a, list, z) => { const xs = list.split(/, | and /).map((s0) => s0.trim()).filter((s0) => s0 && !wt.test(s0)); return xs.length ? `${a}${xs.join(', ').replace(/, ([^,]*)$/, ' and $1')}${z}` : m0; });
+        if (typeof plan.summary === 'string') plan.summary = tidy(plan.summary);
+        if (plan.overview && typeof plan.overview.summary === 'string') plan.overview.summary = tidy(plan.overview.summary);
+        if (plan.understood && Array.isArray(plan.understood.interests)) plan.understood.interests = plan.understood.interests.filter((s0) => !wt.test(String(s0)));
+      }
       cav.splice(at, 1, ...lines.filter((l) => !cav.includes(l)));
     }
   } catch (e) { /* the plan stands as it is */ }
@@ -11416,6 +11442,7 @@ function tripParkAskCheck(plan) {
       plan.warnings = strip(plan.warnings);
       // Round 13: the request the planned place meets is marked met ("skiing — Not included" beside the planned hill).
       if (ask[2] === 'skihill') plan.requirementResults = plan.requirementResults.map((i) => (i && i.status === 'unmet' && i.kind === 'activity' && ['skiing', 'winter'].includes(String(i.value)) ? { ...i, status: 'satisfied', reason: 'Matched an actual listing.' } : i));
+      if (ask[2] === 'airsport') plan.requirementResults = plan.requirementResults.map((i) => (i && i.status === 'unmet' && ((i.kind === 'venue_kind' && ['paragliding', 'scenic_flight'].includes(String(i.value))) || (i.kind === 'type' && String(i.value) === 'tour') || (i.kind === 'activity' && String(i.value) === 'adventure')) ? { ...i, status: 'satisfied', reason: 'Matched an actual listing.' } : i));
       return plan;
     }
     const regions = [...new Set([...(((plan.overview && plan.overview.regions) || []).map((r) => r && (r.slug || r.region)).filter(Boolean)), ...(((plan.understood && plan.understood.base) || []).map((r) => r && r.slug).filter(Boolean)), ...stops.map((v) => v.region).filter(Boolean)])];
@@ -11458,7 +11485,7 @@ function tripParkAskCheck(plan) {
       const noDogs = venueNotOffered(f.id).includes('dogs') || /\bno dogs\b|\bdogs(?: are)? not (?:allowed|permitted|welcome)\b|\bpas de chiens\b/i.test(petText.replace(/[’']/g, ' '));
       // Round 12: her own short dog line is quoted when it says where ("No dogs on the dock"), never widened.
       const dogLine = dog ? petText.split(/\s+·\s+|(?<=[.!?;])\s+/).map((s) => s.trim().replace(/[.;]+$/, '')).find((s) => /^no (?:dogs|pets)\b.{3,40}$/i.test(s) && !/\bservice\b/i.test(s)) : null;
-      if (dog && dogLine) { lines.push(`${f.name} says “${dogLine}”, so it isn’t in this plan for a day with your dog.`); continue; }
+      if (dog && dogLine) { lines.push(`${f.name} says “${dogLine}”${/\bservice (?:dogs?|animals?)\b/i.test(petText) ? ' (service dogs are welcome)' : ''}, so it isn’t in this plan for a day with your dog.`); continue; }
       if (dog && (noPets || noDogs)) { lines.push(`${f.name} doesn’t allow ${noPets ? 'pets' : 'dogs'}${/\bservice (?:dogs?|animals?)\b/i.test(petText) ? ' (service dogs are welcome)' : ''}, so it isn’t in this plan for a day with your dog.`); continue; }
       const min = /^\d+$/.test(String((venueIndoorInfo(f.id) || {}).age || '')) ? Number(venueIndoorInfo(f.id).age) : null;
       if (young != null && min != null && young < min) lines.push(`${f.name} is for ages ${min} and up, so it isn’t in this plan for your ${young}-year-old.`);
@@ -11472,11 +11499,16 @@ function tripParkAskCheck(plan) {
     if (Array.isArray(plan.notes)) plan.notes = plan.notes.filter((w) => !own(w));
     if (Array.isArray(plan.contextNotes)) plan.contextNotes = plan.contextNotes.filter((w) => !own(w));
     // Round 13: a ski request the planner already listed as not met takes the hill's reason; it is said once.
+    // The same for an air sport the planner listed as not met ("No selected stop meets paragliding").
+    if (ask[2] === 'airsport' && plan.requirementResults.some((i) => i && i.status === 'unmet' && i.kind === 'venue_kind' && String(i.value) === 'paragliding')) {
+      plan.requirementResults = plan.requirementResults.filter((i) => !(i && i.status === 'unmet' && ((i.kind === 'type' && String(i.value) === 'tour') || (i.kind === 'activity' && String(i.value) === 'adventure')))).map((i) => (i && i.status === 'unmet' && i.kind === 'venue_kind' && String(i.value) === 'paragliding' ? { ...i, reason: lines[0] } : i));
+      return plan;
+    }
     if (ask[2] === 'skihill' && plan.requirementResults.some((i) => i && i.status === 'unmet' && i.kind === 'activity' && String(i.value) === 'skiing')) {
       plan.requirementResults = plan.requirementResults.filter((i) => !(i && i.status === 'unmet' && ((i.kind === 'activity' && String(i.value) === 'winter') || (i.kind === 'type' && String(i.value) === 'outdoor')))).map((i) => (i && i.status === 'unmet' && i.kind === 'activity' && String(i.value) === 'skiing' ? { ...i, reason: lines[0] } : i));
       return plan;
     }
-    plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: ask[2] === 'skihill' ? (ask[1] ? 'tubing' : 'skiing') : ask[2] === 'waterpark' ? 'water_park' : ask[2] === 'nature' ? 'nature_centre' : ask[2] === 'horse' ? 'horseback' : ask[1] ? 'zipline' : 'adventure_park', strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: lines[0] });
+    plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: ask[2] === 'airsport' ? 'air_sport' : ask[2] === 'skihill' ? (ask[1] ? 'tubing' : 'skiing') : ask[2] === 'waterpark' ? 'water_park' : ask[2] === 'nature' ? 'nature_centre' : ask[2] === 'horse' ? 'horseback' : ask[1] ? 'zipline' : 'adventure_park', strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: lines[0] });
   } catch (e) { /* the plan stands as it is */ }
   return plan;
 }
@@ -15148,8 +15180,8 @@ function runTripPlanCore({ text, seed = 0, excludeVenueIds = [], avoidVenueIds =
           return dinner >= lunch ? null : 'midday';
         } catch (e) { return null; }
       })();
-      if (ex) { ex.venueId = i.value; ex.phrase = i.venueName; ex.types = [i.venueType]; ex.cuisines = []; }
-      else comps[mealFirst && !morningPlace ? 'push' : 'unshift']({ kind: 'venue', types: [i.venueType], phrase: i.venueName, venueId: i.value, ...(nightNamed.has(i.value) ? { daypart: 'evening' } : morningPlace ? { daypart: 'morning' } : servesMost ? { daypart: servesMost } : {}), activities: [], features: [], collections: [], cuisines: [], dog: !!trip.party?.dog, kids: !!trip.party?.kids, meal: null, generic: false });
+      if (ex) { ex.venueId = i.value; ex.phrase = i.venueName; ex.types = [i.venueType]; ex.cuisines = []; if (i.phraseHint) ex.posHint = i.phraseHint; }
+      else comps[mealFirst && !morningPlace ? 'push' : 'unshift']({ kind: 'venue', types: [i.venueType], phrase: i.venueName, venueId: i.value, ...(i.phraseHint ? { posHint: i.phraseHint } : {}), ...(nightNamed.has(i.value) ? { daypart: 'evening' } : morningPlace ? { daypart: 'morning' } : servesMost ? { daypart: servesMost } : {}), activities: [], features: [], collections: [], cuisines: [], dog: !!trip.party?.dog, kids: !!trip.party?.kids, meal: null, generic: false });
     }
     // The name itself can also read as a generic place to eat ("Bearfoot Bistro" as "a bistro"): once a named restaurant
     // fills a part, a generic eating part without a meal of its own is dropped (it booked two dinners).
@@ -15162,6 +15194,30 @@ function runTripPlanCore({ text, seed = 0, excludeVenueIds = [], avoidVenueIds =
     const namedWords = comps.filter((c) => c.venueId).map((c) => ` ${n(c.phrase)} `);
     const fromName = (c) => !c.venueId && !c.meal && c.phrase && namedWords.some((w) => w.includes(` ${n(c.phrase).replace(/ restaurants?$/, '')} `));
     trip = { ...trip, components: comps.filter((c) => !(c.kind === 'venue' && ((namedDining && !c.venueId && !c.meal && (c.types || []).length && (c.types || []).every((x) => DINING.includes(x))) || fromName(c)))) };
+  }
+  // Codex outdoor rounds (2026-11-28; "a farmers market and lunch" planned lunch and dropped the Saturday-morning market,
+  // which had been put after lunch): a place asked for by what it is keeps its place before a meal the request names after it.
+  if (trip.multi && requirements && Array.isArray(trip.components)) {
+    const lower = String(requirementsText || interpretationText || '').toLowerCase();
+    for (const i of requirements.items.filter((x) => x.kind === 'venue' && x.phraseHint)) {
+      let comps = trip.components.slice(), at = comps.findIndex((c) => c.venueId === i.value);
+      const hintAt = lower.indexOf(String(i.phraseHint).toLowerCase());
+      // A place that closes by early afternoon on the trip's date is the morning's stop.
+      if (at >= 0 && !comps[at].daypart && requirements.startDate) {
+        try {
+          const row = db.prepare('SELECT * FROM venues WHERE id = ?').get(i.value), week = JSON.parse(weekJsonOn(row, requirements.startDate) || 'null');
+          const spans = week && Array.isArray(week[localWeekdayKey(requirements.startDate)]) ? week[localWeekdayKey(requirements.startDate)] : [];
+          const close = spans.length ? Math.max(...spans.map((sp) => Number(String(sp[1]).slice(0, 2)) * 60 + Number(String(sp[1]).slice(3, 5)))) : null;
+          if (close != null && close <= 14 * 60) { comps = comps.map((c, j) => (j === at ? { ...c, daypart: 'morning' } : c)); trip = { ...trip, components: comps }; }
+        } catch (e) { /* its hours say nothing */ }
+      }
+      if (at < 1 || hintAt < 0) continue;
+      const before = comps.findIndex((c, j) => j < at && c.meal && lower.search(new RegExp('\\b' + c.meal + '\\b')) > hintAt);
+      if (before < 0) continue;
+      const [mine] = comps.splice(at, 1);
+      comps.splice(before, 0, mine);
+      trip = { ...trip, components: comps };
+    }
   }
   // "I have 6 hours in Squamish" (2026-10-25) is a short day to plan, not a list.
   if (requirements && requirements.items.some((i) => i.kind === 'duration') && ['find', 'recommend'].includes(intent.mode) && !trip.multi) { intent.mode = 'plan'; intent.days = 1; }

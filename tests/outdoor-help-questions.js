@@ -153,6 +153,14 @@ const QUESTIONS = {
     ['fr', 'setup', 'remboursement jusqu a 24 h avant', [DEP]],
   ],
   skihill: [
+    // Codex outdoor rounds (2026-11-28): the tester-as-owner’s own questions, each fixed in its round.
+    ['en', 'setup', 'we open when theres enough snow', ['outdoor-snow-opening'], 'round'],
+    ['en', 'setup', 'the tube park is 20 for two hours', ['outdoor-age-prices'], 'round'],
+    ['en', 'setup', 'lessons need to be booked', ['outdoor-lessons-book'], 'round'],
+    ['en', 'setup', 'you just buy your ticket at the window', ['outdoor-no-booking'], 'round'],
+    ['en', 'setup', 'people should check the website before they come', ['outdoor-check-first'], 'round'],
+    ['en', 'setup', 'no dogs on the runs', ['outdoor-dogs-part'], 'round'],
+    ['en', 'setup', 'we close if theres no snow', [WX], 'round'],
     ['en', 'setup', 'ticket office opens at 8, lifts run 9 to 4', [OH]],
     ['en', 'setup', 'the summit chair only opens when theres enough snow', [PC]],
     ['en', 'setup', 'night skiing fridays only in january and february', [PC]],
@@ -170,6 +178,14 @@ const QUESTIONS = {
     ['fr', 'setup', 'carte des pistes', [MAP]],
   ],
   nature: [
+    // Codex outdoor rounds (2026-11-28): the tester-as-owner’s own questions, each fixed in its round.
+    ['en', 'setup', 'you dont need to book', ['outdoor-market-no-booking'], 'round'],
+    ['en', 'setup', 'guided walks at 10 and 2 are included', ['outdoor-guided-times'], 'round'],
+    ['en', 'setup', 'last entry is an hour before we close', ['outdoor-last-entry'], 'round'],
+    ['en', 'setup', 'service dogs are fine', ['outdoor-service-dogs'], 'round'],
+    ['en', 'setup', 'can my summer student update this', [STAFF], 'round'],
+    ['en', 'setup', 'we have a family rate', ['outdoor-age-prices'], 'round'],
+    ['en', 'setup', 'school groups need to book', [GR], 'round'],
     ['en', 'setup', 'trails are open dawn to dusk', ['sport-dawn-dusk']],
     ['en', 'setup', 'the boardwalk closes nov to march, rest of the trails are open', [PC]],
     ['en', 'setup', 'no dogs on the trails', [DOG]],
@@ -184,6 +200,14 @@ const QUESTIONS = {
     ['fr', 'setup', 'entree par don', [FREE]],
   ],
   waterpark: [
+    // Codex outdoor rounds (2026-11-28): the tester-as-owner’s own questions, each fixed in its round.
+    ['en', 'setup', 'sessions start every hour', ['outdoor-rule-line'], 'round'],
+    ['en', 'setup', 'everyone has to be able to swim', ['outdoor-rule-line'], 'round'],
+    ['en', 'setup', 'its 28 for an hour and 45 for two', ['outdoor-age-prices'], 'round'],
+    ['en', 'setup', 'kids are cheaper', ['outdoor-age-prices'], 'round'],
+    ['en', 'setup', 'birthday parties get a group rate', ['outdoor-parties'], 'round'],
+    ['en', 'setup', 'lockers are 5 bucks', ['outdoor-small-extra'], 'round'],
+    ['fr', 'setup', 'comment ajouter mes prix', ['menu-add'], 'round'],
     ['en', 'setup', 'kids under 12 must have an adult and pass a swim test', [LIM]],
     ['en', 'setup', 'closed for lightning, rain checks', [WX]],
     ['en', 'setup', 'the big slide opens july 1', [PC]],
@@ -208,6 +232,8 @@ const QUESTIONS = {
     ['fr', 'setup', 'tout le monde signe une decharge', [WV]],
   ],
   horse: [
+    // Codex outdoor rounds (2026-11-28): the tester-as-owner’s own questions, each fixed in its round.
+    ['en', 'setup', 'you have to book we dont take walk ins', ['outdoor-book-online'], 'round'],
     ['en', 'setup', 'riders must be 8+ and under 240 lbs', [LIM]],
     ['en', 'setup', 'check in at the barn 15 min before', [CI]],
     ['en', 'setup', 'please no dogs, they spook the horses', [DOG, 'outdoor-no-dogs']],
@@ -220,6 +246,15 @@ const QUESTIONS = {
     ['fr', 'setup', 'pas de chiens svp', [DOG, 'outdoor-no-dogs']],
   ],
   market: [
+    // Codex outdoor rounds (2026-11-28): the tester-as-owner’s own questions, each fixed in its round.
+    ['en', 'setup', 'we only run may to october', ['sport-season', 'season'], 'round'],
+    ['en', 'setup', 'we are only open saturdays', [MKT], 'round'],
+    ['en', 'setup', 'nobody needs to book', ['outdoor-market-no-booking'], 'round'],
+    ['en', 'setup', 'the harvest festival runs longer hours', ['outdoor-special-day-hours'], 'round'],
+    ['en', 'setup', 'where do vendors apply', ['outdoor-vendors-apply'], 'round'],
+    ['en', 'setup', 'why does it want a price', ['outdoor-why-price'], 'round'],
+    ['en', 'setup', 'parking is free at the arena', ['indoor-good-to-know'], 'round'],
+    ['en', 'setup', 'can another volunteer update this', [STAFF], 'round'],
     ['en', 'setup', 'about 80 vendors every saturday', [MKT]],
     ['en', 'setup', 'were rain or shine', [MKT]],
     ['en', 'setup', 'were only open saturdays 8 to 1, which days do i set', [MKT, 'hours']],

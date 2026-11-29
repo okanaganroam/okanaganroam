@@ -51,7 +51,8 @@ const landed = (r, want) => !!r && !!r.id && want.includes(r.id);
 
 test('the outdoor Help questions: about 25 for a campground, rentals, a farm and an adventure park, about 10 for every other kind, a third in French', () => {
   for (const k of OH.KINDS) {
-    const rows = FX.QUESTIONS[k] || [];
+    // The Codex-round questions (marked 'round') are extra: the counts are for each kind's own set.
+    const rows = (FX.QUESTIONS[k] || []).filter((r) => r[4] !== 'round');
     const big = ['camp', 'waterrent', 'farm', 'adventurepark'].includes(k);
     assert.ok(rows.length >= (big ? 25 : 10), `${k}: ${rows.length} questions`);
     assert.ok(rows.filter((r) => r[0] === 'fr').length * 3.4 >= rows.length, `${k}: ${rows.filter((r) => r[0] === 'fr').length} in French of ${rows.length}`);

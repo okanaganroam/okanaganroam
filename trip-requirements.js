@@ -500,6 +500,9 @@ function inferPlannerKinds(v) {
     // Tour test 14: the lesson kinds read the operator's own words only (name, category, Known for, typed tours), with
     // "snow board" as one word; never a story that mentions a ski school next door.
     if (kind==='ski_lessons'||kind==='kite_lessons'||kind==='shooting') { if (v.type!=='tour') return false; const own=norm([v.name,v.cuisine,v.textName,v.knownFor,...(Array.isArray(v.tourItems)?v.tourItems.map(it=>it&&it.name):[])].filter(Boolean).join(' ')).replace(/\bsnow board/g,'snowboard'); return re.test(own)||(kind==='ski_lessons'&&/\b(?:ski|snowboard|nordic)\b.{0,30}\b(?:lessons?|schools?|clinics?|instructors?)\b/.test(own)); }
+    // Codex outdoor rounds (2026-11-28): a place its owner set up as air sports (listed outdoors) is paragliding, skydiving
+    // or hang gliding when its own name, story or typed prices say so.
+    if (kind==='paragliding'&&v.type==='outdoor'&&Array.isArray(v.sportKinds)&&v.sportKinds.includes('airsport')) return re.test(norm([v.name,v.cuisine,v.textName,text,...(Array.isArray(v.indoorPriceItems)?v.indoorPriceItems.map(it=>Array.isArray(it)?it[0]:it&&it.name):[])].filter(Boolean).join(' ')));
     if (kind==='paragliding') return v.type==='tour'&&re.test(norm([v.name,v.cuisine,v.textName,v.knownFor,...(Array.isArray(v.tourItems)?v.tourItems.map(it=>it&&it.name):[])].filter(Boolean).join(' ')));
     if (kind==='snowshoe_tour') return v.type==='tour'&&(re.test(text)||/\bsnowshoe\w*/.test(text));
     // Tour test 6: a shop that rents is a rental place too (after the tours that rent: trip-planner.js scoreVenue).
@@ -1173,8 +1176,10 @@ function explicitOutingComponents(trip,requirements) {
   if(kinds.some(i=>SPORT_KINDS[i.value])&&/\blunch\b/.test(text)&&/\b(?:dinner|supper)\b/.test(text)&&!/\b(?:no|without|skip|avoid) lunch\b/.test(text))parts.push(make(['restaurant'],'lunch',{meal:'lunch',daypart:'afternoon'}));
   for(const i of items.filter(i=>i.kind==='venue'&&i.strength==='must')) {
     const existing=parts.find(c=>c.kind==='venue'&&c.types.includes(i.venueType)&&!c.venueId);
-    if(existing){existing.venueId=i.value;existing.phrase=i.venueName;}
-    else if(i.venueType)parts.push(make([i.venueType],i.venueName,{venueId:i.value}));
+    // Codex outdoor rounds (2026-11-28): a place asked for by what it is ('a farmers market and lunch' is the town's listed
+    // market) keeps its place in the request's order by those words (it was sorted after lunch, when a morning market is shut).
+    if(existing){existing.venueId=i.value;existing.phrase=i.venueName;if(i.phraseHint)existing.posHint=i.phraseHint;}
+    else if(i.venueType)parts.push(make([i.venueType],i.venueName,{venueId:i.value,...(i.phraseHint?{posHint:i.phraseHint}:{})}));
   }
   // Round 14 (2026-10-20): a part of the request with no requirement of its own ("drinks" in "drinks and dinner tonight
   // in Squamish") is kept; the plan was dinner alone.
@@ -1183,7 +1188,7 @@ function explicitOutingComponents(trip,requirements) {
     parts.push({...c,daypart:c.daypart||requirements.daypart});for(const t of c.types)represented.add(t);
   }
   if(parts.length<2&&!((requirements.outingScope==='short'||requirements.daypart||requirements.onlyRequested||items.some(i=>i.kind==='transport'))&&parts.length===1))return trip;
-  const pos=c=>{const needle=c.phrase==='BMX'?'bmx':c.phrase==='walk'?'walk':c.phrase;const n=text.indexOf(needle);return n<0?10000:n;};
+  const pos=c=>{const needle=c.phrase==='BMX'?'bmx':c.phrase==='walk'?'walk':c.phrase;let n=text.indexOf(needle);if(n<0&&c.posHint)n=text.indexOf(String(c.posHint).toLowerCase());return n<0?10000:n;};
   parts.sort((a,b)=>pos(a)-pos(b));
   return {...trip,multi:true,components:parts,leftoverTerms:[],explicitStops:true,outingOccasion:trip?.outingOccasion,regions:trip?.regions||[],party:trip?.party||{dog:false,kids:false},when:trip?.when||null,route:trip?.route||null,unknownPlaces:trip?.unknownPlaces||[]};
 }
