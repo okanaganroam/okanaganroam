@@ -80343,6 +80343,14 @@ function ownerPointsTaken(venueId) {
 }
 const POINTS_MONTH_NAMES = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] };
 function pointsMonthText(ym, fr) { const [y, m] = String(ym).split('-').map(Number); return `${POINTS_MONTH_NAMES[fr ? 'fr' : 'en'][m - 1]} ${y}`; }
+// The "These hours are right" button is only on pages with weekly hours (not by-appointment wineries), so the points
+// fold names it only there (2026-11-29).
+function ownerPointsHasHoursButton(venue, live) {
+  try {
+    const h = typeof (live || venue).hours === 'string' ? JSON.parse((live || venue).hours) : (live || venue).hours;
+    return !!h && OWNER_DAYS.some((d) => Array.isArray(h[d]) && h[d].length);
+  } catch (e) { return false; }
+}
 // The points block under the checklist on the edit page: one line, a short "How points work", and "Use my points".
 function ownerPointsHtml(found, token, lang, live) {
   try {
@@ -80377,7 +80385,7 @@ function ownerPointsHtml(found, token, lang, live) {
         <p>${L('Keep your page up to date and earn free marketing on our Instagram, Facebook and weekend email. Points come in once a change is live or approved.', 'Gardez votre page à jour et gagnez de la promotion gratuite sur notre Instagram, notre Facebook et notre courriel de la fin de semaine. Les points arrivent une fois le changement en ligne ou approuvé.')}</p>
         <ul>
           <li>${L('Finish your setup: 100. Each checklist item: 10. A login: 20.', 'Terminer votre configuration : 100. Chaque élément de la liste : 10. Un compte : 20.')}</li>
-          <li>${L('Once a month, tap “These hours are right”: 25 (and 50 more for 3 months in a row).', 'Une fois par mois, touchez « Ces heures sont exactes » : 25 (et 50 de plus pour 3 mois de suite).')}</li>
+          ${ownerPointsHasHoursButton(venue, live) ? `<li>${L('Once a month, tap “These hours are right” under Opening hours: 25 (and 50 more for 3 months in a row).', 'Une fois par mois, touchez « Ces heures sont exactes » sous Heures d’ouverture : 25 (et 50 de plus pour 3 mois de suite).')}</li>` : ''}
           <li>${L('A change to your page: 20 (2 a month). A closure added a week ahead: 10 more. A photo: 10. Your price list: 30, then 15 when you update it. An event: 15.', 'Un changement à votre page : 20 (2 par mois). Une fermeture ajoutée une semaine à l’avance : 10 de plus. Une photo : 10. Votre liste de prix : 30, puis 15 à chaque mise à jour. Un événement : 15.')}</li>
           <li>${L('Rewards: a spot in a themed carousel 150, your own story 250, your own spotlight post 400, the weekend email 500. One reward a month; they’re marked “Featured partner”.', 'Récompenses : une place dans un carrousel thématique 150, votre propre story 250, votre propre publication vedette 400, le courriel de la fin de semaine 500. Une récompense par mois; elles portent la mention « Partenaire en vedette ».')}</li>
           <li>${L('Points for keeping your page current last 12 months. Points for setting up stay.', 'Les points pour garder votre page à jour durent 12 mois. Ceux de la configuration restent.')}</li>
