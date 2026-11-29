@@ -76568,6 +76568,11 @@ function renderOwnerLoginPage({ lang = 'en' } = {}) {
     <span class="eyebrow">${L('For businesses', 'Pour les entreprises')}</span>
     <h1>${L('Business login', 'Espace entreprises')}</h1>
     <p>${L('Sign in to update your listing on Okanagan Roam, add events and send photos.', 'Connectez-vous pour mettre à jour votre fiche sur Okanagan Roam, ajouter des événements et envoyer des photos.')}</p>
+    <div class="ol-nolink" style="margin:14px 0 18px;padding:12px 14px;border:2px solid rgba(42,32,25,0.14);border-radius:14px;background:#FFFCF6">
+      <p style="margin:0 0 8px"><strong>${L('No login yet?', 'Pas encore de compte?')}</strong> ${L('Most businesses use the private edit link we emailed them. Can’t find it?', 'La plupart des entreprises utilisent le lien de modification privé reçu par courriel. Vous ne le trouvez pas?')}</p>
+      <a class="op-btn" href="${ownerPath(OWNER_NEW_LINK_PATH, lang)}" style="display:inline-block">${L('Email me my edit link', 'Recevoir mon lien par courriel')}</a>
+    </div>
+    <h2 style="font-size:1.1rem;margin:0 0 6px">${L('Have a login?', 'Vous avez un compte?')}</h2>
     <form class="venue-form" id="olForm" novalidate>
       <div class="form-field"><label for="olEmail">${L('Email', 'Courriel')}</label><input type="email" id="olEmail" autocomplete="username" maxlength="254"></div>
       <div class="form-field"><label for="olPassword">${L('Password', 'Mot de passe')}</label><input type="password" id="olPassword" autocomplete="current-password" maxlength="200"></div>
@@ -76575,10 +76580,8 @@ function renderOwnerLoginPage({ lang = 'en' } = {}) {
       <button type="submit" class="venue-form-submit" id="olSubmit">${L('Sign in', 'Se connecter')}</button>
       <p class="op-hint" style="margin:10px 0 0"><a href="/owner/forgot">${L('Forgot your password?', 'Mot de passe oublié?')}</a></p>
     </form>
-    ${fr ? `<p class="op-hint" style="margin-top:20px"><strong>Pas encore de compte?</strong> Ouvrez le lien de modification privé que nous vous avons envoyé par courriel et choisissez-y un mot de passe. Vous ne le trouvez pas? <a href="${OWNER_NEW_LINK_PATH}">Recevoir un nouveau lien par courriel</a>.
-    <br><strong>Pas encore inscrit?</strong> <a href="/list-your-venue">Inscrivez votre entreprise gratuitement</a>.</p>
-    ${ownerEntryHelpFr()}` : `<p class="op-hint" style="margin-top:20px"><strong>No login yet?</strong> Open the private edit link we emailed you and choose a password there. Can&rsquo;t find it? <a href="${OWNER_NEW_LINK_PATH}">Email me a new link</a>.
-    <br><strong>Not listed yet?</strong> <a href="/list-your-venue">List your business for free</a>.</p>`}
+    ${fr ? `<p class="op-hint" style="margin-top:20px"><strong>Pas encore inscrit?</strong> <a href="/list-your-venue">Inscrivez votre entreprise gratuitement</a>.</p>
+    ${ownerEntryHelpFr()}` : `<p class="op-hint" style="margin-top:20px"><strong>Not listed yet?</strong> <a href="/list-your-venue">List your business for free</a>.</p>`}
 ${ownerEntryMessagesJson(fr)}<script>
 ${ownerEntryMessagesScript(fr)}
 (function(){
