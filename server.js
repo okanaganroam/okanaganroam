@@ -63448,6 +63448,11 @@ function validateOwnerChanges(venue, happyHourTimes, body) {
     // them. New hours in the same save are checked today anyway, so that comes first; "We don't have your hours yet" is
     // only for a tap on "These hours are right" with nothing stored.
     else if ('hours' in changes) { /* new hours being saved are checked today anyway */ }
+    // Dashboard (2026-11-29: 12 of 112 link saves sent back for this): the setup's hours step sends hours_checked with
+    // the hours. Saved unchanged while new hours wait for review, or with every day closed, it was refused with words
+    // for the button ("confirm them here", "add them above"). With hours in the same save it is never refused: the
+    // hours' own check speaks, and hours waiting for review stand.
+    else if ('hours' in input && (!venue.hours || ownerHoursWaiting(venue.id))) { /* nothing to confirm; no refusal */ }
     else if (!venue.hours) errors.hours_checked = OWNER_HOURS_CHECKED_ERRORS.none;
     else if (ownerHoursWaiting(venue.id)) errors.hours_checked = OWNER_HOURS_CHECKED_ERRORS.waiting;
     else if (current.hours_checked !== todayLocal() || (ownerHoursSource(venue.id) !== 'venue_owner')) changes.hours_checked = todayLocal();

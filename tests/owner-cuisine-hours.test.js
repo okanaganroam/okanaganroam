@@ -192,6 +192,14 @@ test('"These hours are right" is refused without hours, while new hours wait for
   assert.match(w.body.errors.hours_checked, /waiting for review/);
   const wFr = await postFr(token, { hours_checked: true });
   assert.match(wFr.body.errors.hours_checked, /attendent notre vérification/);
+  // Dashboard (2026-11-29): the setup's hours step saved with hours while new hours wait is not refused (saving the live
+  // hours puts them back, as before); a week with every day closed gets only the hours' own message.
+  const again = await post(token, { hours: JSON.parse(week), hours_checked: true });
+  assert.ok(again.status < 300 && !(again.body.errors || {}).hours_checked, JSON.stringify(again.body));
+  const empty = Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => [d, []]));
+  const closed = await post(tokenFor(none.id), { hours: empty, hours_checked: true });
+  assert.equal(closed.status, 400);
+  assert.ok(closed.body.errors.hours && !closed.body.errors.hours_checked, JSON.stringify(closed.body));
 });
 
 test('panel: cuisine and fresh hours are in "Still to add", not "We\'re adding these"', async () => {
