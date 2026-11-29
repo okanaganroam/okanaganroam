@@ -68,6 +68,11 @@ test('owner page: the points block, "Use my points", and Dayton schedules or dec
     assert.match(page, /id="opPoints"/);
     assert.match(page, /You have <strong>\d+ points<\/strong>/);
     assert.match(page, /How points work/);
+    assert.match(page, /tap “These hours are right” under Opening hours: 25/, 'a page with weekly hours names the button');
+    const noHours = app.createVenue({ name: 'Points Test Tours', slug: 'points-test-tours', region: 'kelowna', type: 'tour', address: '2 Main St', website: 'https://tours.example.com/', description: 'Tours.' });
+    const t2 = app.createOwnerLink(noHours.id, {}).url.split('/owner/')[1];
+    const page2 = await (await fetch(`${base}/owner/${t2}`)).text();
+    if (/id="opPoints"/.test(page2)) assert.doesNotMatch(page2.slice(page2.indexOf('id="opPoints"')), /under Opening hours: 25/, 'no weekly hours: no button named');
     const pts = await (await fetch(`${base}/owner/${token}/points`)).json();
     assert.ok(pts.ok && pts.balance >= 250, JSON.stringify(pts));
     const month = new Date().toISOString().slice(8, 10) >= '25' ? null : new Date().toISOString().slice(0, 7);
