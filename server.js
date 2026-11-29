@@ -413,8 +413,9 @@ const PORTAL_FIELDS_BY_TYPE = Object.freeze({
   outdoor: portalRow({ bookingFirst: true, activityBadges: true, foodBadgesHidden: true, arrivalTile: false }),
   beach: portalRow({ activityBadges: true, foodBadgesHidden: true, hiddenBadges: Object.freeze(['patio']), arrivalTile: false }),
   shop: portalRow({ price: false, foodBadgesHidden: true, hiddenBadges: Object.freeze(['patio']), arrivalTile: false }),
-  // Places to stay (2026-11-29): their facts are the stay answers (stay_info), not badges or a restaurant price range.
-  stay: portalRow({ price: false, foodBadgesHidden: true, hiddenBadges: Object.freeze(['patio', 'happy_hour', 'live_music', 'sports_tv', 'great_groups', 'nonalcoholic']), arrivalTile: false }),
+  // Places to stay (2026-11-29): their facts are the stay answers (stay_info), not food badges. The public price rule is
+  // unchanged; the owner page leaves the restaurant price range out for a stay (renderOwnerEdit).
+  stay: portalRow({ foodBadgesHidden: true, hiddenBadges: Object.freeze(['patio', 'happy_hour', 'live_music', 'sports_tv', 'great_groups', 'nonalcoholic']), arrivalTile: false }),
 });
 // Indoor easy setup (2026-11-19): the setup, the % checklist and the indoor answers for type 'indoor'. Off: the classic
 // edit page only, as before. Whistler's port reads the same switch.
@@ -81844,7 +81845,7 @@ ${cuisineHtml()}${visitRowsHtml()}      <details class="op-fold op-sec" id="badg
       </div>
       <p class="lyv-error" id="opBadgesError" hidden></p>
       </details>
-      ${!portalFields(venue.type).price || priceInSpend || (venue.type === 'outdoor' && sportSetupType(venue)) ? '' : `
+      ${!portalFields(venue.type).price || priceInSpend || (venue.type === 'outdoor' && sportSetupType(venue)) || (venue.type === 'stay' && STAY_SETUP_ON) ? '' : `
       <details class="op-fold op-sec" id="price" data-task="more"${waitingFields.has('price_range') ? ' open' : ''}>
       <summary><span class="lyv-section-label" id="opPriceLabel">${L('Price range', 'Gamme de prix')}${waitChip('price_range')}</span> <span class="op-fold-hint">${priceHint}</span></summary>
 ${priceFieldHtml}      </details>`}${!avgSpendOn ? '' : `

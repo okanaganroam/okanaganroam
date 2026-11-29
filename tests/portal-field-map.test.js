@@ -18,7 +18,8 @@ const LEGACY = {
 };
 // Old inline rule in the owner form: food-only badges were hidden for booking-first types except golf.
 // PR 2 (2026-11-08) deliberately also hides them for beaches and shops (see portal-hide-irrelevant.test.js).
-const legacyFoodBadgesHidden = (type) => (LEGACY.bookingFirst.has(type) && type !== 'golf') || type === 'beach' || type === 'shop';
+// The stay portal (2026-11-29) deliberately hides them for places to stay too (their facts are the stay answers).
+const legacyFoodBadgesHidden = (type) => (LEGACY.bookingFirst.has(type) && type !== 'golf') || type === 'beach' || type === 'shop' || type === 'stay';
 
 const TYPES = [...new Set([...Object.keys(app.CATEGORY_SLUGS), ...Object.keys(app.PORTAL_FIELDS_BY_TYPE), 'a-type-added-later'])];
 
