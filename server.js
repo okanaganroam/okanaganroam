@@ -77035,8 +77035,12 @@ function ownerNewLinkEmailText(items, lang = 'en', { fromForgot = false } = {}) 
 async function sendOwnerEditLinks(email, fr, { fromForgot = false } = {}) {
   const now = Date.now();
   const recent = (ownerNewLinkRecent.get(email) || []).filter((t) => now - t < 3600000);
-  const venues = db.prepare(`SELECT v.id, v.name FROM venue_owner_links l JOIN venues v ON v.id = l.venue_id
-    WHERE LOWER(l.contact_email) = ? AND v.redirect_to IS NULL ORDER BY v.name LIMIT 10`).all(email);
+  // New-link page (2026-11-29: 43 opened it on both sites in a month, 2 asked): the email on the edit link, or the
+  // owner's own login email for a business on that login (their own address either way).
+  const venues = db.prepare(`SELECT v.id, v.name FROM venues v WHERE v.redirect_to IS NULL AND v.id IN (
+      SELECT l.venue_id FROM venue_owner_links l WHERE LOWER(l.contact_email) = ?
+      UNION SELECT av.venue_id FROM owner_account_venues av JOIN owner_accounts a ON a.id = av.account_id WHERE LOWER(a.email) = ?)
+    ORDER BY v.name LIMIT 10`).all(email, email);
   if (!venues.length || recent.length >= 3) return 0;
   recent.push(now); ownerNewLinkRecent.set(email, recent);
   const items = [];
@@ -77076,18 +77080,17 @@ function renderOwnerNewLinkPage({ lang = 'en' } = {}) {
   return ownerSimplePage(L('Get your edit link', 'Recevoir votre lien de modification'), `
     <span class="eyebrow">${L('For businesses', 'Pour les entreprises')}</span>
     <h1>${L('Get your edit link', 'Recevoir votre lien de modification')}</h1>
-    <p>${L('Can&rsquo;t find the private link we emailed you? Enter the email address we have for your business and we&rsquo;ll send you a new one straight away.', 'Vous ne trouvez plus le lien privé que nous vous avons envoyé? Entrez l’adresse courriel que nous avons pour votre entreprise et nous vous en enverrons un nouveau tout de suite.')}</p>
+    <p>${L('Type your business email and we’ll send your private edit link in a minute or two.', 'Entrez le courriel de votre entreprise et nous vous enverrons votre lien de modification privé d’ici une minute ou deux.')}</p>
     <form class="venue-form" id="onlForm" novalidate>
       <div class="form-field"><label for="onlEmail">${L('Your business email', 'Courriel de votre entreprise')}</label><input type="email" id="onlEmail" autocomplete="email" maxlength="254"><p class="lyv-error" id="onlEmailError" hidden></p></div>
       <p class="lyv-error" id="onlError" hidden></p>
       <button type="submit" class="venue-form-submit" id="onlSubmit">${L('Email me my link', 'M’envoyer mon lien')}</button>
     </form>
-    <p class="op-done" id="onlDone" hidden>${L('If we have that email for a business, a new link is on its way. Check your inbox (and spam folder). Your old link keeps working until you open the new one.', 'Si nous avons ce courriel pour une entreprise, un nouveau lien est en route. Vérifiez votre boîte de réception (et vos courriels indésirables). Votre ancien lien fonctionne jusqu’à ce que vous ouvriez le nouveau.')}</p>
-    ${fr ? `<p class="op-hint" style="margin-top:20px"><strong>Nous n’avons pas votre courriel, ou il a changé?</strong> Ouvrez la page de votre entreprise sur Okanagan Roam et touchez <strong>Réclamer cette fiche</strong>. Nous vérifierons qu’il s’agit bien de vous et vous enverrons un lien.
-    <br><strong>Vous ne savez pas quel courriel nous avons?</strong> Écrivez à <a href="mailto:info@okanaganroam.com">info@okanaganroam.com</a> et nous réglerons la question.
-    <br><strong>Vous avez déjà un compte?</strong> <a href="/owner/login">Connectez-vous ici</a>.</p>` : `<p class="op-hint" style="margin-top:20px"><strong>We don&rsquo;t have your email, or it changed?</strong> Open your business&rsquo;s page on Okanagan Roam and tap <strong>Claim this listing</strong>. We&rsquo;ll check it&rsquo;s you and send you a link.
-    <br><strong>Not sure which email we have?</strong> Email <a href="mailto:info@okanaganroam.com">info@okanaganroam.com</a> and we&rsquo;ll sort it out.
-    <br><strong>Already have a login?</strong> <a href="/owner/login">Sign in here</a>.</p>`}
+    <div class="op-done" id="onlDone" hidden>
+      <p style="margin:0 0 8px">${L('Check your inbox (and spam folder). Your old link keeps working until you open the new one.', 'Vérifiez votre boîte de réception (et vos courriels indésirables). Votre ancien lien fonctionne jusqu’à ce que vous ouvriez le nouveau.')}</p>
+      <p style="margin:0">${L('Nothing after 5 minutes? We may have a different email for you. Open your business’s page on Okanagan Roam and tap <strong>Claim this listing</strong>, or email <a href="mailto:info@okanaganroam.com">info@okanaganroam.com</a>, and we’ll sort it out.', 'Rien après 5 minutes? Nous avons peut-être un autre courriel pour vous. Ouvrez la page de votre entreprise sur Okanagan Roam et touchez <strong>Réclamer cette fiche</strong>, ou écrivez à <a href="mailto:info@okanaganroam.com">info@okanaganroam.com</a>, et nous réglerons la question.')}</p>
+    </div>
+    <p class="op-hint" style="margin-top:20px"><strong>${L('Have a login?', 'Vous avez un compte?')}</strong> <a href="${ownerPath('/owner/login', lang)}">${L('Sign in here', 'Connectez-vous ici')}</a>.</p>
 ${ownerEntryMessagesJson(fr)}<script>
 ${ownerEntryMessagesScript(fr)}
 (function(){
