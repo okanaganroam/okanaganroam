@@ -50417,10 +50417,18 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
     };
     const tempClosure = datedWeek ? (parsedHours.closures || []).find((c) => isTemp(c) && c.to >= clockNow.date && c.from <= hoursModule.shiftDate(clockNow.date, 6)) : null;
     const tempClosureLine = tempClosure ? `<p class="venue-hours-temp-closed"><span aria-hidden="true">${uiIcon('calendar')}</span> ${escapeHtml(hoursTempClosureText(tempClosure.from, tempClosure.to, fr))}</p>` : '';
-    const rowsFor = (dayOf) => hoursModule.HOURS_WEEKDAYS.map((d) => {
+    // Returning-owner test 1 (2026-11-29): when other hours start or end inside the coming week (winter hours from Dec 1,
+    // seen on Nov 29), the rows mix the two sets, so each day says its date ("Sunday, Nov 29") and a visitor can't take
+    // this Sunday's old hours for a December Sunday.
+    const seasonKey = (date) => { const s = (parsedHours.seasons || []).find((x) => x && hoursModule.mdInRange(date.slice(5), x.from, x.to)); return s ? `${s.from}-${s.to}` : ''; };
+    const weekDates = datedWeek ? hoursModule.HOURS_WEEKDAYS.map(dateOf) : [];
+    const datedLabels = datedWeek && new Set(weekDates.map(seasonKey)).size > 1;
+    const dayOrder = datedLabels ? hoursModule.HOURS_WEEKDAYS.map((x, k, w) => w[(w.indexOf(today) + k) % 7]) : hoursModule.HOURS_WEEKDAYS;
+    const rowsFor = (dayOf) => dayOrder.map((d) => {
       const day = dayOf(d);
       const text = day && day.closure ? closedWord(day.closure) : escapeHtml(venueDayHoursText(day, fr));
-      return `<li${d === today && !shut ? ' class="is-today"' : ''}${day && day.closure ? ' data-closed-date="1"' : ''}><span>${dayNames[d]}</span><span>${text}</span></li>`;
+      const label = datedLabels ? `${dayNames[d]}, ${escapeHtml(hoursExtraDayText(dateOf(d), fr))}` : dayNames[d];
+      return `<li${d === today && !shut ? ' class="is-today"' : ''}${day && day.closure ? ' data-closed-date="1"' : ''}><span>${label}</span><span>${text}</span></li>`;
     }).join('');
     const rows = datedWeek ? rowsFor((d) => dayOnShown(dateOf(d))) : rowsFor((d) => parsedHours.days[d]);
     hoursHtml = seasonShut
@@ -79424,6 +79432,16 @@ function ownerVenueActivity(venueId, limit = 12, lang = 'en') {
       items.push({ kind: 'menu', at: m.submitted_at || m.updated_at, sent: m.submitted_at || m.updated_at, status: 'pending', reason: null, title: tt });
     }
   } catch (e) { /* no menus table */ }
+  // Returning-owner test 1 (2026-11-29): a menu or price list the owner changed (typed, imported or photographed) had no
+  // line of its own, while the summary said it was waiting. Each owner menu now shows, waiting or live (never research's).
+  try {
+    const vt = db.prepare('SELECT type FROM venues WHERE id = ?').get(venueId);
+    const mt = vt && vt.type === 'tour' ? (fr ? 'Vos sorties et tarifs' : 'Your tours and prices') : (fr ? 'Votre menu' : 'Your menu');
+    const ms = { pending: 'pending', ready: 'pending', reading: 'pending', published: 'approved', superseded: 'approved', rejected: 'rejected', removed: 'removed' };
+    for (const m of db.prepare("SELECT id, status, submitted_at, published_at, reviewed_at, updated_at FROM venue_menus WHERE venue_id = ? AND status IN ('pending', 'ready', 'reading', 'published', 'rejected', 'removed') AND (source IS NULL OR source <> 'research') AND submitted_at IS NOT NULL ORDER BY id DESC LIMIT 6").all(venueId)) {
+      items.push({ kind: 'menu', at: m.published_at || m.reviewed_at || m.submitted_at, sent: m.submitted_at, status: ms[m.status], reason: null, title: mt });
+    }
+  } catch (e) { /* no menus table */ }
   items.sort((a, b) => String(b.sent).localeCompare(String(a.sent)));
   // The same update sent several times in a row (the setup saves one answer per screen) is one line.
   const merged = [];
@@ -79801,8 +79819,9 @@ function ownerSeasonSummary(season, lang = 'en') {
   if (!season || !season.from || !season.to) return '';
   const fr = lang === 'fr';
   const label = seasonLabelText(season.label, fr) || (fr ? 'Heures saisonnières' : 'Seasonal hours');
-  return fr ? `${label} du ${hoursExtraDayText(season.from, true)} ${frAuDay(hoursExtraDayText(season.to, true))}`
-    : `${label} ${hoursExtraDayText(season.from)}–${hoursExtraDayText(season.to)}`;
+  // Returning-owner test 1 (2026-11-29): the same dates every year, said in the summary too (not a one-time end).
+  return fr ? `${label} du ${hoursExtraDayText(season.from, true)} ${frAuDay(hoursExtraDayText(season.to, true))}, chaque année`
+    : `${label} ${hoursExtraDayText(season.from)}–${hoursExtraDayText(season.to)}, every year`;
 }
 function ownerClosuresSummary(closures, lang = 'en', today = todayLocal()) {
   // Café test 2: a yearly closure counts once, at its next run.
@@ -80368,10 +80387,12 @@ function ownerPointsHtml(found, token, lang, live) {
       ? L(`You have <strong>${n(p.balance)} points</strong>. ${n(p.next.needed)} more for: ${rw(p.next)}.`, `Vous avez <strong>${n(p.balance)} points</strong>. Encore ${n(p.next.needed)} pour : ${rw(p.next)}.`)
       : L(`You have <strong>${n(p.balance)} points</strong>.`, `Vous avez <strong>${n(p.balance)} points</strong>.`);
     const { taken, own } = ownerPointsTaken(venue.id);
+    // Returning-owner test 1 (2026-11-29): "We'll confirm the date by email" only when we hold an email for them.
+    const hasEmail = ownerPointsEmails(venue.id, found.account).length > 0;
     const requested = (() => { try { return db.prepare("SELECT reward, month, status FROM owner_point_redemptions WHERE venue_id = ? AND status IN ('requested', 'scheduled') ORDER BY month").all(venue.id); } catch (e) { return []; } })();
     const choices = p.rewards.filter((r) => r.affordable).map((r) => ({ r, months: portalPoints.openMonths(r.key, todayLocal(), taken, own) })).filter((x) => x.months.length);
     const base = token ? ownerPath(`${OWNER_LINK_PATH}${token}/points`, lang) : ownerPath(`/owner/account/venue/${venue.id}/points`, lang);
-    const reqLines = requested.map((r) => `<li>${rw(portalPoints.REWARD_BY_KEY[r.reward] || { en: r.reward, fr: r.reward })}, ${escapeHtml(pointsMonthText(r.month, fr))}${L(':', '\u00a0:')} ${r.status === 'scheduled' ? L('scheduled', 'prévu') : L('asked for, we’ll confirm by email', 'demandé, nous confirmerons par courriel')}</li>`).join('');
+    const reqLines = requested.map((r) => `<li>${rw(portalPoints.REWARD_BY_KEY[r.reward] || { en: r.reward, fr: r.reward })}, ${escapeHtml(pointsMonthText(r.month, fr))}${L(':', '\u00a0:')} ${r.status === 'scheduled' ? L('scheduled', 'prévu') : hasEmail ? L('asked for, we’ll confirm by email', 'demandé, nous confirmerons par courriel') : L('asked for, we’ll confirm it here', 'demandé, nous le confirmerons ici')}</li>`).join('');
     const recent = p.lines.slice(0, 5).map((l) => `<li>+${l.points} · ${escapeHtml(fr ? l.fr : l.en)}</li>`).join('');
     const form = choices.length ? `<form class="op-pts-use" id="opPtsUse" data-base="${escapeHtml(base)}" hidden>
         <label class="op-pts-l" for="opPtsReward">${L('Your reward', 'Votre récompense')}</label>
@@ -80401,8 +80422,14 @@ function ownerPointsHtml(found, token, lang, live) {
     <style>body.owner-page .op-pts{margin:18px 0;padding:14px 16px;border:2px solid rgba(42,32,25,0.14);border-radius:16px;background:#FFFCF6}body.owner-page .op-pts-h{font-size:1.2rem;margin:0 0 4px}body.owner-page .op-pts-line{margin:0 0 10px;font-size:1.02rem}body.owner-page .op-pts-req{margin:0 0 10px;padding-left:18px}body.owner-page .op-pts{min-width:0;max-width:100%;box-sizing:border-box}body.owner-page .op-pts-use{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:10px;max-width:420px}body.owner-page .op-pts-use[hidden],body.owner-page .op-pts-btn[hidden]{display:none}body.owner-page .op-pts-use select{min-height:44px;font-size:1rem;width:100%;max-width:100%;min-width:0;box-sizing:border-box}body.owner-page .op-pts-how{margin-top:8px}body.owner-page .op-pts-how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}body.owner-page .op-pts-how ul{padding-left:18px}</style>
     <script>(function(){var o=document.getElementById('opPtsOpen'),f=document.getElementById('opPtsUse');if(!o||!f)return;var r=document.getElementById('opPtsReward'),m=document.getElementById('opPtsMonth'),msg=document.getElementById('opPtsMsg');var N=${JSON.stringify(POINTS_MONTH_NAMES[fr ? 'fr' : 'en'])};function months(){var opt=r.options[r.selectedIndex];m.innerHTML='';(opt.getAttribute('data-months')||'').split(',').filter(Boolean).forEach(function(k){var p=k.split('-'),e=document.createElement('option');e.value=k;e.textContent=N[Number(p[1])-1]+' '+p[0];m.appendChild(e);});}
     o.addEventListener('click',function(){f.hidden=false;o.hidden=true;months();r.focus();});r.addEventListener('change',months);
-    f.addEventListener('submit',function(e){e.preventDefault();msg.textContent='';var b=f.querySelector('button');b.disabled=true;fetch(f.getAttribute('data-base'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reward:r.value,month:m.value})}).then(function(x){return x.json().then(function(j){return{ok:x.ok,j:j};});}).then(function(res){if(res.ok&&res.j.ok){msg.textContent=${JSON.stringify(L('Thanks! We’ll confirm the date by email.', 'Merci! Nous confirmerons la date par courriel.'))};f.querySelectorAll('select').forEach(function(s){s.disabled=true;});}else{msg.textContent=(res.j&&res.j.error)||${JSON.stringify(L('Please try again.', 'Veuillez réessayer.'))};b.disabled=false;}}).catch(function(){msg.textContent=${JSON.stringify(L('Please try again.', 'Veuillez réessayer.'))};b.disabled=false;});});})();</script>`;
+    f.addEventListener('submit',function(e){e.preventDefault();msg.textContent='';var b=f.querySelector('button');b.disabled=true;fetch(f.getAttribute('data-base'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reward:r.value,month:m.value})}).then(function(x){return x.json().then(function(j){return{ok:x.ok,j:j};});}).then(function(res){if(res.ok&&res.j.ok){msg.textContent=${JSON.stringify(hasEmail ? L('Thanks! We’ll confirm the date by email.', 'Merci! Nous confirmerons la date par courriel.') : L('Thanks! We’ll confirm the date here, under Your points.', 'Merci! Nous confirmerons la date ici, sous Vos points.'))};f.querySelectorAll('select').forEach(function(s){s.disabled=true;});}else{msg.textContent=(res.j&&res.j.error)||${JSON.stringify(L('Please try again.', 'Veuillez réessayer.'))};b.disabled=false;}}).catch(function(){msg.textContent=${JSON.stringify(L('Please try again.', 'Veuillez réessayer.'))};b.disabled=false;});});})();</script>`;
   } catch (e) { return ''; }
+}
+// The emails we hold for a business (its logins and the email on its edit link), for the points confirmation.
+function ownerPointsEmails(venueId, account) {
+  const out = new Set(badgeReminderEmails(venueId));
+  if (account && account.email) out.add(String(account.email).trim().toLowerCase());
+  return [...out];
 }
 // GET <base>/points -> the owner's points; POST { reward, month } asks for a reward (Dayton schedules it from /admin/points).
 async function handleOwnerPoints(req, res, method, found) {
@@ -80417,7 +80444,7 @@ async function handleOwnerPoints(req, res, method, found) {
   let body;
   try { body = await readLimitedJsonBody(req, 2048); } catch (e) { return send(400, { ok: false, error: 'Please try again.' }); }
   try {
-    if (db.prepare("SELECT 1 FROM owner_point_redemptions WHERE venue_id = ? AND status = 'requested'").get(venue.id)) return send(409, { ok: false, error: 'You already asked for a reward; we’ll confirm it by email first.' });
+    if (db.prepare("SELECT 1 FROM owner_point_redemptions WHERE venue_id = ? AND status = 'requested'").get(venue.id)) return send(409, { ok: false, error: 'You already asked for a reward; we’ll confirm that one first.' });
   } catch (e) { /* table missing: the insert below says so */ }
   const reward = portalPoints.REWARD_BY_KEY[body && body.reward];
   if (!reward || !/^\d{4}-\d{2}$/.test(String(body.month || ''))) return send(400, { ok: false, error: 'Please pick a reward and a month.' });
@@ -80426,7 +80453,7 @@ async function handleOwnerPoints(req, res, method, found) {
   const { taken, own } = ownerPointsTaken(venue.id);
   if (!portalPoints.openMonths(reward.key, todayLocal(), taken, own).includes(body.month)) return send(409, { ok: false, error: 'That month is full or you already have a reward then. Please pick another month.' });
   let email = null;
-  try { email = (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(venue.id) || {}).contact_email || (found.account && found.account.email) || null; } catch (e) { email = null; }
+  try { email = ownerPointsEmails(venue.id, found.account).join(', ') || null; } catch (e) { email = null; }
   const id = Number(db.prepare('INSERT INTO owner_point_redemptions (venue_id, reward, month, points, contact_email) VALUES (?, ?, ?, ?, ?)').run(venue.id, reward.key, body.month, reward.points, email).lastInsertRowid);
   try {
     await venueSubmissionTransport({ _subject: `[POINTS] ${venue.name} asked for: ${reward.en} (${pointsMonthText(body.month, false)})`, _template: 'table', _captcha: 'false',
@@ -80443,12 +80470,14 @@ function renderAdminPointsPage() {
   const row = (r) => {
     const rw = portalPoints.REWARD_BY_KEY[r.reward] || { en: r.reward, slots: '?' };
     const acts = r.status === 'requested' ? ['schedule', 'decline'] : r.status === 'scheduled' ? ['done', 'decline'] : [];
-    return `<tr><td>#${r.id}</td><td><a href="${escapeHtml(venueListingUrl(r))}">${escapeHtml(r.name)}</a></td><td>${escapeHtml(rw.en)}</td><td>${escapeHtml(pointsMonthText(r.month, false))} (${counts[`${r.reward}:${r.month}`] || 0} of ${rw.slots})</td><td>${r.points}</td><td>${escapeHtml(r.status)}</td><td>${escapeHtml(r.contact_email || '')}</td><td>${acts.map((a) => `<button type="button" data-id="${r.id}" data-act="${a}">${a === 'schedule' ? 'Schedule' : a === 'done' ? 'Mark done' : 'Decline (points back)'}</button>`).join(' ')}</td></tr>`;
+    return `<tr><td>#${r.id}</td><td><a href="${escapeHtml(venueListingUrl(r))}">${escapeHtml(r.name)}</a></td><td>${escapeHtml(rw.en)}</td><td>${escapeHtml(pointsMonthText(r.month, false))} (${counts[`${r.reward}:${r.month}`] || 0} of ${rw.slots})</td><td>${r.points}</td><td>${escapeHtml(r.status)}</td><td>${escapeHtml(r.contact_email || ownerPointsEmails(r.venue_id).join(', ') || 'No email: they see the date on their page')}</td><td>${acts.map((a) => `<button type="button" data-id="${r.id}" data-act="${a}">${a === 'schedule' ? 'Schedule' : a === 'done' ? 'Mark done' : 'Decline (points back)'}</button>`).join(' ')}</td></tr>`;
   };
   return ownerSimplePage('Points rewards', `<h1>Points rewards</h1>
     <p>Businesses ask for a reward with their points. Schedule it (then email them the date), mark it done once it's posted or sent, or decline it to give the points back. Rewards are always labelled “Featured partner”.</p>
-    ${rows.length ? `<table class="pts-admin"><thead><tr><th>#</th><th>Business</th><th>Reward</th><th>Month (slots)</th><th>Points</th><th>Status</th><th>Contact</th><th></th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table>` : '<p>No requests yet.</p>'}
-    <style>.pts-admin{border-collapse:collapse;width:100%;font-size:.95rem}.pts-admin td,.pts-admin th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}.pts-admin button{min-height:36px;margin:2px}</style>
+    ${rows.length ? `<div class="pts-wrap"><table class="pts-admin"><thead><tr><th>#</th><th>Business</th><th>Reward</th><th>Month (slots)</th><th>Points</th><th>Status</th><th>Contact</th><th></th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>` : '<p>No requests yet.</p>'}
+    <style>.pts-admin{border-collapse:collapse;width:100%;font-size:.95rem}.pts-admin td,.pts-admin th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}.pts-admin button{min-height:44px;margin:2px;position:relative;z-index:1}
+    /* Returning-owner test 1 (2026-11-29): on a phone each request is a card, so the buttons are never under the header. */
+    @media (max-width:699px){.pts-admin thead{display:none}.pts-admin,.pts-admin tbody,.pts-admin tr,.pts-admin td{display:block;width:100%}.pts-admin tr{border:1px solid #ddd;border-radius:10px;padding:8px;margin:0 0 12px}.pts-admin td{border:0;padding:3px 0}.pts-admin td:last-child button{width:100%;margin:4px 0}}</style>
     <script>document.addEventListener('click',function(e){var b=e.target.closest('button[data-act]');if(!b)return;b.disabled=true;fetch('/admin/points/'+b.getAttribute('data-id')+'/'+b.getAttribute('data-act'),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(x){if(x.ok)location.reload();else x.json().then(function(j){alert(j.error||'Could not save.');b.disabled=false;});});});</script>`);
 }
 function adminPointsAction(id, act) {

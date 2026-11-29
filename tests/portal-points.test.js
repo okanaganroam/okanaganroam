@@ -92,3 +92,35 @@ test('owner page: the points block, "Use my points", and Dayton schedules or dec
     assert.equal(row(), 'requested');
   } finally { srv.close(); }
 });
+
+// Returning-owner test 1 (2026-11-29): no email on file, no promise of one; an owner menu has its own line in Your
+// updates; and when other hours start inside the coming week, the public hours say each day's date, from today.
+test('returning owner: points confirm on the page without an email, the menu line, dated hours across a season start', async () => {
+  srv = http.createServer(app.server.listeners('request')[0]); await new Promise((r) => srv.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const WK = JSON.stringify(Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => [d, [['07:00', '15:00']]])));
+    const v = app.createVenue({ name: 'Returning Test Cafe', slug: 'returning-test-cafe', region: 'kelowna', type: 'cafe', cuisine: 'Coffee', hours: WK, address: '3 Main St', website: 'https://returning.example.com/', description: 'A cafe.' });
+    const token = app.createOwnerLink(v.id, {}).url.split('/owner/')[1];
+    db.prepare("INSERT INTO owner_setup_progress (venue_id, state) VALUES (?, ?)").run(v.id, JSON.stringify({ done: {} }));
+    for (const at of ['2026-09-01', '2026-10-02', '2026-11-03']) db.prepare("INSERT INTO owner_change_requests (venue_id, status, changes, previous, submitted_at, reviewed_at) VALUES (?, 'approved', ?, '{}', ?, ?)").run(v.id, JSON.stringify({ hours_checked: true }), at, at);
+    for (let k = 1; k <= 5; k++) db.prepare("INSERT INTO owner_photos (venue_id, file, preview_key, credit, rights_confirmed_at, status, reviewed_at) VALUES (?, ?, ?, 'Owner', '2026-11-01', 'approved', ?)").run(v.id, `r${k}.jpg`, `rk${k}`, `2026-11-0${k}`);
+    const page = await (await fetch(`${base}/owner/${token}`)).text();
+    if (/id="opPtsOpen"/.test(page)) {
+      assert.match(page, /We’ll confirm the date here, under Your points/);
+      assert.doesNotMatch(page, /We’ll confirm the date by email/);
+    }
+    db.prepare("INSERT INTO venue_menus (venue_id, status, source, submitted_by, submitted_at, published_at) VALUES (?, 'published', 'owner', 'owner-link', datetime('now'), datetime('now'))").run(v.id);
+    const page2 = await (await fetch(`${base}/owner/${token}`)).text();
+    assert.match(page2, /Your menu/, 'the owner menu has its own line in Your updates');
+    // A season starting in three days: the public rows say their dates, today first.
+    const md = (n) => { const d = new Date(`${app.todayLocal()}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(5, 10); };
+    const winter = Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, [['07:00', '14:00']]]));
+    db.prepare('INSERT OR REPLACE INTO venue_hours_extra (venue_id, seasons, closures) VALUES (?, ?, NULL)').run(v.id, JSON.stringify([{ from: md(3), to: md(60), label: 'Winter hours', hours: { ...winter, sun: null } }]));
+    if (app.clearHoursExtraCache) app.clearHoursExtraCache();
+    const pub = await (await fetch(`${base}/kelowna/cafes/returning-test-cafe`)).text();
+    const hrs = pub.slice(pub.indexOf('id="venueHours"'), pub.indexOf('id="venueHours"') + 4000);
+    const first = /<li[^>]*><span>([^<]+)<\/span>/.exec(hrs);
+    assert.ok(first && /, [A-Z][a-z]{2} \d{1,2}$/.test(first[1]), `dated rows: ${first && first[1]}`);
+    assert.ok(/class="is-today"/.test(hrs.slice(0, hrs.indexOf('</li>') + 5)), 'today is the first row');
+  } finally { srv.close(); }
+});
