@@ -3181,4 +3181,60 @@ for (const T of [en.outdoor, fr.outdoor]) if (T.kindText && T.kindText.outdoorot
     else if (o[k] && typeof o[k] === 'object') frSpacesOutdoor(o[k]);
   }
 })(fr.outdoor);
+// Places to stay (2026-11-29, the stay portal): the base words with the stay words and its five screens on top.
+en.stay = {
+  hiLead: 'Let’s get your page ready, one question at a time. About 5 to 10 minutes, mostly taps. You can stop any time and carry on later.',
+  labels: { stay: 'Your place and how many it sleeps', staytimes: 'Check-in and check-out', stayguests: 'Guests and extras', stayrate: 'Typical price', stayyear: 'Open all year?', story: 'Your story', photos: 'Photos' },
+  photosLead: 'A room, the outside, the view. Three photos is perfect.',
+  storyLead: 'A few sentences in your own words: what staying with you is like.',
+  storyEx: 'A family-run motel across from the beach. Ground-floor rooms welcome dogs ($20 a night), and the pool is open June to September.',
+  monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  stayGuess: 'We filled these in from what we found online. Change anything that’s wrong, then save.',
+  staySave: 'Save', timeLine: 'About 5 to 10 minutes. You can stop any time and carry on later.',
+  stayRateGuess: 'We ticked one from what we found online. Tap the one that’s right.',
+  stayKindQ: 'What kind of place is it?', stayKindNeed: 'Please tap what kind of place it is.',
+  staySleepsQ: 'How many people can your biggest room sleep?', staySleepsHint: 'Your biggest room, suite, cabin or site. Families and groups look for this.',
+  stayTimesQ: 'When can guests check in and out?', stayInLabel: 'Check-in from', stayOutLabel: 'Check-out by',
+  stayMinQ: 'Shortest stay you take (optional)', stayMin1: '1 night', stayMin2: '2 nights', stayMin3: '3 nights', stayMin7: 'A week',
+  stayGuestsQ: 'Guests and extras', stayGuestsLead: 'Tap what’s true for you. Leave any line you’re not sure about.', stayGuestsNeed: 'Please tap at least one answer, or skip this for now.',
+  stayPetsQ: 'Pets', stayPetsYes: 'Welcome', stayPetsSome: 'In some rooms', stayNo: 'No', stayNone: 'None',
+  stayKitchenQ: 'Kitchen or kitchenette', stayKitchenAll: 'In every unit', stayKitchenSome: 'In some',
+  stayPoolQ: 'Pool', stayHotTubQ: 'Hot tub', stayParkingQ: 'Parking', stayParkFree: 'Free', stayParkPaid: 'Paid',
+  stayAccessQ: 'A room that works for a wheelchair', stayFamilyQ: 'Who can stay', stayFamilies: 'Families welcome', stayAdults: 'Adults only',
+  stayRateQ: 'About how much is one night?', stayRateLead: 'A summer weekend night in a standard room, before tax. Your page shows the $ signs only, never a price.',
+  stayRate1: '$ · under $150', stayRate2: '$$ · $150 to $249', stayRate3: '$$$ · $250 to $399', stayRate4: '$$$$ · $400 and up',
+  stayYearQ: 'Are you open all year?', stayYearLead: 'So nobody plans a stay in a month you’re closed.', stayYearAll: 'Yes, all year', stayYearPart: 'No, only some months', stayYearAllBack: 'Actually, we’re open all year',
+  stayMonthsQ: 'Tap every month you take guests', stayMonthsNeed: 'Please tap the months you take guests.',
+};
+fr.stay = {
+  hiLead: 'Préparons votre page, une question à la fois. Environ 5 à 10 minutes, surtout des touchers. Vous pouvez arrêter à tout moment et continuer plus tard.',
+  labels: { stay: 'Votre endroit et sa capacité', staytimes: 'Arrivée et départ', stayguests: 'Clients et commodités', stayrate: 'Prix habituel', stayyear: 'Ouvert toute l’année?', story: 'Votre histoire', photos: 'Photos' },
+  photosLead: 'Une chambre, l’extérieur, la vue. Trois photos, c’est parfait.',
+  storyLead: 'Quelques phrases dans vos mots : à quoi ressemble un séjour chez vous.',
+  storyEx: 'Un motel familial en face de la plage. Les chambres du rez-de-chaussée acceptent les chiens (20 $ la nuit), et la piscine est ouverte de juin à septembre.',
+  monthsShort: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juill.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+  stayGuess: 'Nous avons rempli ces réponses d’après ce que nous avons trouvé en ligne. Corrigez ce qui est faux, puis enregistrez.',
+  staySave: 'Enregistrer', timeLine: 'Environ 5 à 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
+  stayRateGuess: 'Nous en avons coché une d’après ce que nous avons trouvé en ligne. Touchez la bonne.',
+  stayKindQ: 'Quel genre d’endroit est-ce?', stayKindNeed: 'Touchez le genre d’endroit.',
+  staySleepsQ: 'Combien de personnes peuvent dormir dans votre plus grande chambre?', staySleepsHint: 'Votre plus grande chambre, suite, votre plus grand chalet ou emplacement. Les familles et les groupes cherchent cela.',
+  stayTimesQ: 'Quand les clients peuvent-ils arriver et partir?', stayInLabel: 'Arrivée à partir de', stayOutLabel: 'Départ au plus tard à',
+  stayMinQ: 'Séjour le plus court accepté (facultatif)', stayMin1: '1 nuit', stayMin2: '2 nuits', stayMin3: '3 nuits', stayMin7: 'Une semaine',
+  stayGuestsQ: 'Clients et commodités', stayGuestsLead: 'Touchez ce qui est vrai chez vous. Laissez les lignes dont vous n’êtes pas certain.', stayGuestsNeed: 'Touchez au moins une réponse, ou sautez cette étape pour l’instant.',
+  stayPetsQ: 'Animaux', stayPetsYes: 'Acceptés', stayPetsSome: 'Dans certaines chambres', stayNo: 'Non', stayNone: 'Aucun', stayNoneF: 'Aucune',
+  stayKitchenQ: 'Cuisine ou cuisinette', stayKitchenAll: 'Dans chaque unité', stayKitchenSome: 'Dans certaines',
+  stayPoolQ: 'Piscine', stayHotTubQ: 'Bain à remous', stayParkingQ: 'Stationnement', stayParkFree: 'Gratuit', stayParkPaid: 'Payant',
+  stayAccessQ: 'Une chambre adaptée à un fauteuil roulant', stayFamilyQ: 'Qui peut séjourner', stayFamilies: 'Familles bienvenues', stayAdults: 'Adultes seulement',
+  stayRateQ: 'Environ combien coûte une nuit?', stayRateLead: 'Une nuit de fin de semaine en été dans une chambre standard, avant taxes. Votre page montre seulement les signes $, jamais un prix.',
+  stayRate1: '$ · moins de 150 $', stayRate2: '$$ · de 150 $ à 249 $', stayRate3: '$$$ · de 250 $ à 399 $', stayRate4: '$$$$ · 400 $ et plus',
+  stayYearQ: 'Êtes-vous ouvert toute l’année?', stayYearLead: 'Pour que personne ne prévoie un séjour pendant un mois où vous êtes fermé.', stayYearAll: 'Oui, toute l’année', stayYearPart: 'Non, certains mois seulement', stayYearAllBack: 'Finalement, nous sommes ouverts toute l’année',
+  stayMonthsQ: 'Touchez chaque mois où vous recevez des clients', stayMonthsNeed: 'Touchez les mois où vous recevez des clients.',
+};
+(function frSpacesStay(o) {
+  for (const k of Object.keys(o)) {
+    if (typeof o[k] === 'string') o[k] = frSpacing(o[k]);
+    else if (Array.isArray(o[k])) o[k] = o[k].map((x) => (typeof x === 'string' ? frSpacing(x) : x));
+    else if (o[k] && typeof o[k] === 'object') frSpacesStay(o[k]);
+  }
+})(fr.stay);
 module.exports = { en, fr, frSpacing };

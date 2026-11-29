@@ -484,7 +484,10 @@ function photoCreditFor(url) {
 // Every field is optional and may be null ("not known"; never guessed).
 const STAY_INFO_KEYS = ['max_guests', 'unit_types', 'bedrooms_max', 'price_level', 'pets', 'kitchen', 'pool', 'hot_tub', 'parking',
   'accessible', 'adults_only', 'kid_friendly', 'check_in', 'check_out', 'min_nights', 'min_nights_note', 'open_months',
-  'booking', 'sources', 'confidence', 'checked_at'];
+  'booking', 'sources', 'confidence', 'checked_at',
+  // Stay portal (2026-11-29): which facts the owner answered themselves (STAY_OWNER_PARTS), when, and what research had
+  // for each before (put back if the owner's answer is undone). Research never replaces an owner's answer.
+  'owner_keys', 'owner_at', 'research_was'];
 const STAY_UNIT_TYPES = ['room', 'suite', 'studio', 'apartment', 'cabin', 'cottage', 'house', 'condo', 'rv_site', 'tent_site', 'dorm_bed', 'glamping'];
 const STAY_INFO_ENUMS = { pets: ['yes', 'no', 'some'], kitchen: ['all', 'some', 'none'], parking: ['free', 'paid', 'none'], confidence: ['high', 'medium', 'low'] };
 const STAY_INFO_BOOLEANS = ['pool', 'hot_tub', 'accessible', 'adults_only', 'kid_friendly'];
@@ -545,6 +548,9 @@ function validateStayInfo(obj) {
     else if (new Set(m).size !== m.length) errors.push('open_months lists a month twice.');
   }
   if (has('checked_at') && !validDate(obj.checked_at)) errors.push('checked_at must be a date like 2026-11-20, or null.');
+  if (has('owner_keys') && (!Array.isArray(obj.owner_keys) || !obj.owner_keys.every((k) => STAY_OWNER_PARTS.includes(k)))) errors.push('owner_keys must be a list of the owner’s answers.');
+  if (has('owner_at') && !validDate(obj.owner_at)) errors.push('owner_at must be a date like 2026-11-20, or null.');
+  if (has('research_was') && (typeof obj.research_was !== 'object' || Array.isArray(obj.research_was))) errors.push('research_was must be an object.');
   if (has('sources')) {
     if (!Array.isArray(obj.sources) || obj.sources.length > 30) errors.push('sources must be a list of at most 30 URLs.');
     else obj.sources.forEach((s, i) => { const e = stayUrlError(s, `sources[${i}]`); if (e) errors.push(e); });
@@ -583,6 +589,116 @@ function normalizeStayInfo(obj) {
     out[k] = v;
   }
   return out;
+}
+
+// ---- The owner's answers (stay portal, 2026-11-29) ----
+// What a place to stay answers in "Set up your page": each part optional, every one a tap or a number (no free text, no
+// links). 'kind' is the card's kind (venues.cuisine); 'family' is 'families' (kid_friendly) or 'adults' (adults_only);
+// the rest are stay_info's own keys. An owner's answer is marked in owner_keys and research can't replace it.
+const STAY_OWNER_PARTS = ['kind', 'max_guests', 'check_in', 'check_out', 'min_nights', 'pets', 'kitchen', 'pool', 'hot_tub', 'parking', 'accessible', 'family', 'price_level', 'open_months'];
+const STAY_OWNER_INFO_KEYS = { family: ['kid_friendly', 'adults_only'] };
+const stayOwnerInfoKeys = (part) => (part === 'kind' ? [] : STAY_OWNER_INFO_KEYS[part] || [part]);
+const STAY_FACT_ERROR = 'Some of the information could not be read. Please reload the page and try again.';
+// One part, cleaned. -> { value } (null clears it) | { error }.
+function cleanStayFact(part, raw) {
+  if (!STAY_OWNER_PARTS.includes(part)) return { error: STAY_FACT_ERROR };
+  if (raw == null || raw === '') return { value: null };
+  if (part === 'kind') { const k = stayKind(raw); return k ? { value: k.key } : { error: STAY_FACT_ERROR }; }
+  if (part === 'max_guests') return intIn(raw, 1, 500) ? { value: raw } : { error: 'How many people: a whole number from 1 to 500.' };
+  if (part === 'min_nights') return intIn(raw, 1, 30) ? { value: raw } : { error: 'Minimum stay: a whole number of nights from 1 to 30.' };
+  if (part === 'price_level') return intIn(raw, 1, 4) ? { value: raw } : { error: STAY_FACT_ERROR };
+  if (part === 'check_in' || part === 'check_out') return typeof raw === 'string' && TIME_RE.test(raw) ? { value: raw } : { error: 'Please pick a time.' };
+  if (part === 'pets' || part === 'kitchen' || part === 'parking') return STAY_INFO_ENUMS[part].includes(raw) ? { value: raw } : { error: STAY_FACT_ERROR };
+  if (part === 'pool' || part === 'hot_tub' || part === 'accessible') return typeof raw === 'boolean' ? { value: raw } : { error: STAY_FACT_ERROR };
+  if (part === 'family') return raw === 'families' || raw === 'adults' ? { value: raw } : { error: STAY_FACT_ERROR };
+  if (part === 'open_months') {
+    if (!Array.isArray(raw) || !raw.length || !raw.every((x) => intIn(x, 1, 12))) return { error: 'Please tick the months you take guests.' };
+    return { value: [...new Set(raw)].sort((a, b) => a - b) };
+  }
+  return { error: STAY_FACT_ERROR };
+}
+// A part's value as stored. `kind` is the listing's kind (venues.cuisine).
+function stayPartValue(info, part, kind) {
+  const i = info || {};
+  if (part === 'kind') { const k = stayKind(kind); return k ? k.key : null; }
+  if (part === 'family') return i.adults_only === true ? 'adults' : i.kid_friendly === true ? 'families' : null;
+  if (part === 'open_months') return Array.isArray(i.open_months) && i.open_months.length ? i.open_months.slice().sort((a, b) => a - b) : null;
+  const v = i[part];
+  return v == null ? null : v;
+}
+// The owner's own answers ({} when none), in STAY_OWNER_PARTS order.
+function stayOwnerAnswers(info, kind) {
+  const keys = info && Array.isArray(info.owner_keys) ? info.owner_keys : [];
+  const out = {};
+  for (const p of STAY_OWNER_PARTS) { if (!keys.includes(p)) continue; const v = stayPartValue(info, p, kind); if (v != null) out[p] = v; }
+  return out;
+}
+// Everything known (research and the owner's), for the setup to start from.
+function stayKnownAnswers(info, kind) {
+  const out = {};
+  for (const p of STAY_OWNER_PARTS) { const v = stayPartValue(info, p, kind); if (v != null) out[p] = v; }
+  return out;
+}
+// The stored facts with the owner's answers becoming exactly `answers` (a part left out is no longer the owner's: what
+// research had comes back). -> { info, kind } (kind: the new venues.cuisine key, or undefined when it doesn't change).
+function withStayOwnerAnswers(infoIn, answers, today, kindNow) {
+  const info = { ...(infoIn || {}) };
+  const was = { ...(info.research_was || {}) };
+  const before = Array.isArray(info.owner_keys) ? info.owner_keys : [];
+  const next = STAY_OWNER_PARTS.filter((p) => answers && answers[p] != null);
+  let kind;
+  const setPart = (p, v) => {
+    if (p === 'kind') { kind = v; return; }
+    if (p === 'family') { info.kid_friendly = v == null ? null : v === 'families'; info.adults_only = v == null ? null : v === 'adults'; return; }
+    info[p] = v;
+  };
+  for (const p of STAY_OWNER_PARTS) {
+    if (next.includes(p)) {
+      if (!before.includes(p)) was[p] = stayPartValue(info, p, kindNow);
+      setPart(p, answers[p]);
+    } else if (before.includes(p)) {
+      // No longer the owner's answer: research's value (or nothing) comes back.
+      if (p === 'family') { const w = Object.prototype.hasOwnProperty.call(was, p) ? was[p] : null; setPart(p, w); }
+      else setPart(p, Object.prototype.hasOwnProperty.call(was, p) ? was[p] : null);
+      delete was[p];
+    }
+  }
+  if (next.length) { info.owner_keys = next; info.owner_at = today; } else { delete info.owner_keys; delete info.owner_at; }
+  if (Object.keys(was).length && next.length) info.research_was = was; else delete info.research_was;
+  return { info, kind };
+}
+// New research laid over the stored facts: every fact the owner answered stays the owner's.
+function researchKeepingOwner(newInfo, existing) {
+  const keys = existing && Array.isArray(existing.owner_keys) ? existing.owner_keys : [];
+  if (!keys.length) return newInfo;
+  const out = { ...newInfo };
+  const was = { ...(existing.research_was || {}) };
+  for (const p of keys) {
+    for (const k of stayOwnerInfoKeys(p)) { if (Object.prototype.hasOwnProperty.call(newInfo, k)) was[p] = p === 'family' ? stayPartValue(newInfo, 'family') : newInfo[k]; out[k] = existing[k] == null ? null : existing[k]; }
+  }
+  out.owner_keys = keys.slice(); out.owner_at = existing.owner_at || null;
+  if (Object.keys(was).length) out.research_was = was;
+  return out;
+}
+// One line for the review page and "Your updates".
+function stayAnswersText(a) {
+  const o = a && typeof a === 'object' ? a : {};
+  const parts = [];
+  if (o.kind) parts.push(`Kind: ${stayKindLabel(o.kind) || o.kind}`);
+  if (o.max_guests) parts.push(`Sleeps up to ${o.max_guests}`);
+  if (o.check_in) parts.push(`Check-in from ${formatStayTime(o.check_in)}`);
+  if (o.check_out) parts.push(`Check-out ${formatStayTime(o.check_out)}`);
+  if (o.min_nights) parts.push(`Minimum ${o.min_nights} night${o.min_nights === 1 ? '' : 's'}`);
+  if (o.pets) parts.push({ yes: 'Pets welcome', some: 'Pets in some units', no: 'No pets' }[o.pets]);
+  if (o.kitchen) parts.push({ all: 'Kitchen in every unit', some: 'Kitchen in some units', none: 'No kitchens' }[o.kitchen]);
+  if (typeof o.pool === 'boolean') parts.push(o.pool ? 'Pool' : 'No pool');
+  if (typeof o.hot_tub === 'boolean') parts.push(o.hot_tub ? 'Hot tub' : 'No hot tub');
+  if (o.parking) parts.push({ free: 'Free parking', paid: 'Paid parking', none: 'No parking' }[o.parking]);
+  if (typeof o.accessible === 'boolean') parts.push(o.accessible ? 'Accessible rooms' : 'No accessible rooms');
+  if (o.family) parts.push(o.family === 'adults' ? 'Adults only' : 'Families welcome');
+  if (o.price_level) parts.push(`Typical price ${'$'.repeat(o.price_level)}`);
+  if (Array.isArray(o.open_months)) parts.push(o.open_months.length === 12 ? 'Open all year' : openMonthsText(o.open_months) || 'Seasonal');
+  return parts.length ? parts.join(' · ') : '(none)';
 }
 
 // ---- Showing it ----
@@ -666,6 +782,8 @@ function stayInfoLines(info, lang = 'en') {
   ].filter(Boolean);
   if (extras.length) out.push({ key: 'amenities', text: extras.join(' · ') });
   if (info.adults_only === true) out.push({ key: 'adults_only', text: fr ? 'Adultes seulement' : 'Adults only' });
+  // Stay portal (2026-11-29): accessible rooms, only when the place itself says so (research or the owner).
+  if (info.accessible === true) out.push({ key: 'accessible', text: fr ? 'Chambres accessibles' : 'Accessible rooms' });
   const open = openMonthsText(info.open_months, lang);
   if (open) out.push({ key: 'open_months', text: open });
   return out;
@@ -701,4 +819,5 @@ module.exports = {
   TOWN_NOTES_FILE, loadTownNotes, setTownNotes, townNoteFor,
   hasTrackingParams,
   STAY_INFO_KEYS, STAY_UNIT_TYPES, validateStayInfo, normalizeStayInfo, stayInfoLines, stayInfoHtml, staySleepsChip, formatStayTime, openMonthsText,
+  STAY_OWNER_PARTS, STAY_FACT_ERROR, cleanStayFact, stayPartValue, stayOwnerAnswers, stayKnownAnswers, withStayOwnerAnswers, researchKeepingOwner, stayAnswersText,
 };

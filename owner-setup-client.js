@@ -50,6 +50,8 @@
   // indoor_info / indoor_price; the kinds screen is 'indoor'. Tour-only parts (pickups, private tours, weather ticks,
   // kind seasons) stay TOUR only.
   var INDOOR = !!C.indoor, TL = TOUR || INDOOR;
+  // Places to stay (2026-11-29): five short screens of taps (stay, staytimes, stayguests, stayrate, stayyear).
+  var STAY = !!C.stay;
   var INFO_F = INDOOR ? 'indoor_info' : 'tour_info', PRICE_F = INDOOR ? 'indoor_price' : 'tour_price';
   var INDOOR_PER = ['room', 'lane', 'game', 'group'];
   function tinfo(o){ var x = {}; x[INFO_F] = o; return x; }
@@ -1563,6 +1565,125 @@
   function readMinors(){ var mt = el('suMto'), mn = el('suMnote'); if (mt) S.minors.until = mt.value; if (mn) S.minors.note = mn.value.trim(); }
   function addNot(key){ var l = S.notOffered.slice(); if (l.indexOf(key) < 0) l.push(key); return l; }
 
+
+  // ---------- Places to stay (2026-11-29) ----------
+  // Every answer is a tap or a number. The screens start from what we already have (research's facts, or the owner's own
+  // answers); saving a screen makes its answers the owner's. Nothing here is free text or a link.
+  var STAY_STEPS = ['stay', 'staytimes', 'stayguests', 'stayrate', 'stayyear'];
+  var STAY_PARTS = { stay: ['kind', 'max_guests'], staytimes: ['check_in', 'check_out', 'min_nights'], stayguests: ['pets', 'kitchen', 'pool', 'hot_tub', 'parking', 'accessible', 'family'], stayrate: ['price_level'], stayyear: ['open_months'] };
+  function stayS(){
+    if (!S.stay) {
+      var k = C.stayKnown || {}, o = {};
+      for (var p in k) if (Object.prototype.hasOwnProperty.call(k, p)) o[p] = Array.isArray(k[p]) ? k[p].slice() : k[p];
+      if (o.max_guests == null) o.max_guests = 2;
+      if (!o.check_in) { o.check_in = '15:00'; o.ciGuess = true; }
+      if (!o.check_out) { o.check_out = '11:00'; o.coGuess = true; }
+      S.stay = o; S.stayPart = !!(o.open_months && o.open_months.length && o.open_months.length < 12);
+    }
+    return S.stay;
+  }
+  function stayMine(part){ return CUR.stay_facts && CUR.stay_facts[part] != null; }
+  // "We had this from our research" under a screen whose answers aren't the owner's yet.
+  function stayGuessLine(step){
+    var known = C.stayKnown || {}, parts = STAY_PARTS[step];
+    var guessed = parts.some(function(p){ return known[p] != null && !stayMine(p); });
+    return guessed && T.stayGuess ? '<p class="su-sent su-research" id="suStayGuess">' + h(T.stayGuess) + '</p>' : '';
+  }
+  function stayTimeLabel(t){
+    var hh = Number(t.slice(0, 2)), mm = t.slice(3);
+    if (C.lang === 'fr') return hh + ' h' + (mm === '00' ? '' : ' ' + mm);
+    var ap = hh < 12 ? 'AM' : 'PM', h12 = hh % 12 === 0 ? 12 : hh % 12;
+    return h12 + (mm === '00' ? '' : ':' + mm) + ' ' + ap;
+  }
+  function stayTimeSel(id, label, value, from, to){
+    var opts = '';
+    for (var m = from * 60; m <= to * 60; m += 30) { var t = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); opts += '<option value="' + t + '"' + (t === value ? ' selected' : '') + '>' + h(stayTimeLabel(t)) + '</option>'; }
+    if (value && opts.indexOf('value="' + value + '"') < 0) opts = '<option value="' + h(value) + '" selected>' + h(stayTimeLabel(value)) + '</option>' + opts;
+    return '<label class="su-q" for="' + id + '">' + h(label) + '</label><select class="su-field su-staysel" id="' + id + '">' + opts + '</select>';
+  }
+  function stayRead(){ var ci = el('suStayIn'), co = el('suStayOut'), st = stayS(); if (ci) st.check_in = ci.value; if (co) st.check_out = co.value; }
+  function stayRow(label, part, opts){
+    var st = stayS();
+    return '<p class="su-q su-stayq">' + h(label) + '</p><div class="su-samerow su-stayrow" role="group" aria-label="' + h(label) + '">' + opts.map(function(o){
+      return '<button type="button" class="su-toggle su-okon" aria-pressed="' + (st[part] === o.v ? 'true' : 'false') + '" data-act="stset:' + part + ':' + String(o.v) + '">' + h(o.t) + '</button>';
+    }).join('') + '</div>';
+  }
+  function stayScreen(s){
+    var st = stayS(), x = '';
+    if (s === 'stay') {
+      x = doneLine('stay') + q(T.stayKindQ) + stayGuessLine('stay') + msgs()
+        + '<div class="su-chips su-staykinds" role="group" aria-label="' + h(T.stayKindQ) + '">' + (C.stayKinds || []).map(function(kd){ return '<button type="button" class="su-chip" aria-pressed="' + (st.kind === kd.k ? 'true' : 'false') + '" data-act="stset:kind:' + h(kd.k) + '">' + h(kd.t) + '</button>'; }).join('') + '</div>'
+        + '<p class="su-q su-stayq" id="suSleepsQ">' + h(T.staySleepsQ) + '</p><p class="su-hint">' + h(T.staySleepsHint) + '</p>'
+        + '<div class="su-num"><button type="button" data-act="stnum:-1" aria-label="' + h(T.less) + '">−</button><output id="suStaySleeps" aria-live="polite">' + st.max_guests + '</output><button type="button" data-act="stnum:1" aria-label="' + h(T.more) + '">+</button></div>'
+        + '<div class="su-stack">' + big('✓', T.staySave, '', false, 'stsave:stay') + '</div>' + skip('stay');
+    } else if (s === 'staytimes') {
+      x = doneLine('staytimes') + q(T.stayTimesQ) + stayGuessLine('staytimes') + msgs()
+        + stayTimeSel('suStayIn', T.stayInLabel, st.check_in, 6, 23.5) + stayTimeSel('suStayOut', T.stayOutLabel, st.check_out, 6, 18)
+        + stayRow(T.stayMinQ, 'min_nights', [{ v: 1, t: T.stayMin1 }, { v: 2, t: T.stayMin2 }, { v: 3, t: T.stayMin3 }, { v: 7, t: T.stayMin7 }])
+        + '<div class="su-stack" style="margin-top:18px">' + big('✓', T.staySave, '', false, 'stsave:staytimes') + '</div>' + skip('staytimes');
+    } else if (s === 'stayguests') {
+      x = doneLine('stayguests') + q(T.stayGuestsQ, T.stayGuestsLead) + stayGuessLine('stayguests') + msgs()
+        + stayRow(T.stayPetsQ, 'pets', [{ v: 'yes', t: T.stayPetsYes }, { v: 'some', t: T.stayPetsSome }, { v: 'no', t: T.stayNo }])
+        + stayRow(T.stayKitchenQ, 'kitchen', [{ v: 'all', t: T.stayKitchenAll }, { v: 'some', t: T.stayKitchenSome }, { v: 'none', t: T.stayNoneF || T.stayNone }])
+        + stayRow(T.stayPoolQ, 'pool', [{ v: true, t: T.yes }, { v: false, t: T.no }])
+        + stayRow(T.stayHotTubQ, 'hot_tub', [{ v: true, t: T.yes }, { v: false, t: T.no }])
+        + stayRow(T.stayParkingQ, 'parking', [{ v: 'free', t: T.stayParkFree }, { v: 'paid', t: T.stayParkPaid }, { v: 'none', t: T.stayNone }])
+        + stayRow(T.stayAccessQ, 'accessible', [{ v: true, t: T.yes }, { v: false, t: T.no }])
+        + stayRow(T.stayFamilyQ, 'family', [{ v: 'families', t: T.stayFamilies }, { v: 'adults', t: T.stayAdults }])
+        + '<div class="su-stack" style="margin-top:18px">' + big('✓', T.staySave, '', false, 'stsave:stayguests') + '</div>' + skip('stayguests');
+    } else if (s === 'stayrate') {
+      var bands = [T.stayRate1, T.stayRate2, T.stayRate3, T.stayRate4];
+      x = doneLine('stayrate') + q(T.stayRateQ, T.stayRateLead) + (C.stayKnown && C.stayKnown.price_level != null && !stayMine('price_level') && T.stayRateGuess ? '<p class="su-sent su-research" id="suStayGuess">' + h(T.stayRateGuess) + '</p>' : '') + msgs()
+        + '<div class="su-stack" role="group" id="suStayRates">' + bands.map(function(b, i){ var on = st.price_level === i + 1; return '<button type="button" class="su-big' + (on ? '' : ' su-alt') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-act="strate:' + (i + 1) + '"><span class="su-ico" aria-hidden="true">' + (on ? '✓' : '○') + '</span><span>' + h(b) + '</span></button>'; }).join('') + '</div>' + skip('stayrate');
+    } else if (s === 'stayyear') {
+      var months = st.open_months || [];
+      x = doneLine('stayyear') + q(T.stayYearQ, T.stayYearLead) + stayGuessLine('stayyear') + msgs();
+      if (!S.stayPart) x += '<div class="su-stack">' + big('✓', T.stayYearAll, '', false, 'styear:all') + big('✎', T.stayYearPart, '', true, 'styear:part') + '</div>' + skip('stayyear');
+      else x += '<p class="su-q su-stayq">' + h(T.stayMonthsQ) + '</p><div class="su-chips su-staymonths" role="group" aria-label="' + h(T.stayMonthsQ) + '">' + (T.monthsShort || []).map(function(mn, i){ return '<button type="button" class="su-chip" aria-pressed="' + (months.indexOf(i + 1) >= 0 ? 'true' : 'false') + '" data-act="stmonth:' + (i + 1) + '">' + h(mn) + '</button>'; }).join('') + '</div>'
+        + '<div class="su-stack">' + big('✓', T.staySave, '', false, 'stsave:stayyear') + big('✕', T.stayYearAllBack, '', true, 'styear:all') + '</div>' + skip('stayyear');
+    }
+    return x;
+  }
+  function staySaveStep(step, facts){ S.nudge = ''; return saveAll(step, [{ stay_facts: facts }], null, null, function(){ CUR.stay_facts = CUR.stay_facts || {}; for (var p in facts) if (Object.prototype.hasOwnProperty.call(facts, p)) CUR.stay_facts[p] = facts[p]; }); }
+  function stayAct(k, v){
+    var st = stayS();
+    if (k === 'stset') {
+      stayRead(); mark();
+      var i = v.indexOf(':'), part = v.slice(0, i), raw = v.slice(i + 1);
+      var val = raw === 'true' ? true : raw === 'false' ? false : /^\d+$/.test(raw) ? Number(raw) : raw;
+      st[part] = val; S.nudge = ''; render(); return true;
+    }
+    if (k === 'stnum') { mark(); st.max_guests = Math.max(1, Math.min(500, (st.max_guests || 1) + Number(v))); var o = el('suStaySleeps'); if (o) o.textContent = st.max_guests; return true; }
+    if (k === 'strate') { st.price_level = Number(v); staySaveStep('stayrate', { price_level: st.price_level }); return true; }
+    if (k === 'stmonth') { mark(); var m = Number(v), list = (st.open_months || []).slice(), at = list.indexOf(m); if (at >= 0) list.splice(at, 1); else list.push(m); list.sort(function(a, b){ return a - b; }); st.open_months = list; S.nudge = ''; render(); return true; }
+    if (k === 'styear') {
+      if (v === 'part') { S.stayPart = true; if (st.open_months && st.open_months.length === 12) st.open_months = []; S.nudge = ''; render(); return true; }
+      S.stayPart = false; st.open_months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; staySaveStep('stayyear', { open_months: st.open_months }); return true;
+    }
+    if (k === 'stsave') {
+      stayRead();
+      if (v === 'stay') {
+        if (!st.kind) { S.nudge = T.stayKindNeed; render(); return true; }
+        staySaveStep('stay', { kind: st.kind, max_guests: st.max_guests }); return true;
+      }
+      if (v === 'staytimes') {
+        var ft = { check_in: st.check_in, check_out: st.check_out }; if (st.min_nights) ft.min_nights = st.min_nights;
+        staySaveStep('staytimes', ft); return true;
+      }
+      if (v === 'stayguests') {
+        var fg = {}, any = false;
+        STAY_PARTS.stayguests.forEach(function(p){ if (st[p] != null) { fg[p] = st[p]; any = true; } });
+        if (!any) { S.nudge = T.stayGuestsNeed; render(); return true; }
+        staySaveStep('stayguests', fg); return true;
+      }
+      if (v === 'stayyear') {
+        if (!st.open_months || !st.open_months.length) { S.nudge = T.stayMonthsNeed; render(); return true; }
+        staySaveStep('stayyear', { open_months: st.open_months }); return true;
+      }
+    }
+    return false;
+  }
+
   // ---------- Navigation ----------
   function base(s){ return String(s).split(':')[0]; }
   // Part 1 (the essentials) is asked in order and ends on 'ess'; Part 2 is a menu ('more') of optional questions.
@@ -2119,7 +2240,7 @@
     var seq = []; if (C.pub && !CK && S.badges.sports_tv) seq.push('offer:sports'); if (S.badges.dog_friendly) seq.push('offer:dogs'); if (C.pub || C.brewery) seq.push('offer:minors');
     return seq[(from === 'offer' ? -1 : seq.indexOf(from)) + 1] || null;
   }
-  var P2_ICONS = { stay: '💻', order: '🛍️', diet: '🌱', coffee: '🫘', sellout: '⏰', happy: '🍻', spend: '🍽️', specials: '⭐', music: '🎸', story: '✍️', book: '📅', takeout: '🥡', known: '👍', groups: '👥', instagram: '📸', facebook: '📘', door: '📍', social: '📸', experiences: '🍇', menu: '🍷' };
+  var P2_ICONS = { stayyear: '📆', stay: '💻', order: '🛍️', diet: '🌱', coffee: '🫘', sellout: '⏰', happy: '🍻', spend: '🍽️', specials: '⭐', music: '🎸', story: '✍️', book: '📅', takeout: '🥡', known: '👍', groups: '👥', instagram: '📸', facebook: '📘', door: '📍', social: '📸', experiences: '🍇', menu: '🍷' };
   // Distillery test 3 (2026-11-13): a cocktail glass for a distillery's happy hour.
   // Cocktail test 1 (2026-11-13): a lounge's too.
   if (C.distillery || CK) P2_ICONS.happy = '🍸';
@@ -2602,6 +2723,8 @@
       var restOpen = S.moreOpen || rest2.some(function(k){ return S.done[k] && S.done[k] !== 'skip'; });
       x = q(T.moreQ, T.moreLead) + msgs() + '<div class="su-tiles">' + top4.map(tile2).join('') + '</div>' + (rest2.length ? '<details class="su-fold" id="suFold"' + (restOpen ? ' open' : '') + '><summary>' + h(T.fewMore) + '</summary><div class="su-tiles">' + rest2.map(tile2).join('') + '</div></details>' : '')
         + '<div class="su-stack">' + big('➜', allDone() ? T.seeFinish : T.doneNow, '', !allDone(), allDone() ? 'go:finish' : 'doneNow2') + '</div>';
+    } else if (STAY && STAY_STEPS.indexOf(s) >= 0) {
+      x = stayScreen(s);
     } else if (s === 'basics') {
       x = doneLine('basics') + q(T.basicsQ) + msgs() + '<div class="su-box"><div><span>' + h(T.address) + '</span><span>' + h(CUR.address || '—') + '</span></div><div><span>' + h(T.phone) + '</span><span>' + h(phoneShow(CUR.phone) || '—') + '</span></div><div><span>' + h(T.website) + '</span><span>' + h(siteShown()) + '</span></div></div>'
         // Tour test 11 (Whistler, 2026-11-18; Min-jun picks guests up at their hotels): the pickup option of this question.
@@ -4367,6 +4490,7 @@
   function act(a){
     var p = a.split(':'), k = p[0], v = p.slice(1).join(':');
     if (k === 'go') return go(v);
+    if (STAY && stayAct(k, v)) return;
     // Tour test 2 (Whistler, 2026-11-16): Next (or Skip) on the closures screen with a closure added but not saved saves
     // it first (it was left behind without a word). Every type.
     if ((k === 'skip' || k === 'after') && v === 'closures' && S.step === 'closures' && closuresKey() !== S.closuresWas && (S.closures.length || S.extra.length)) k = 'closuresSave';
