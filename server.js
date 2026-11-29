@@ -50766,8 +50766,8 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
     // kayak rentals · Winter: snowshoeing").
     venue.type === 'tour' && tourKindSeasonWords(venue.id, fr) ? [L('Category', 'Cat\u00e9gorie'), escapeHtml(tourKindSeasonWords(venue.id, fr))] :
     // Shop portal (2026-11-29): a shop's line is what it sells ("Category"), in French from the owner's answers.
-    venue.type === 'shop' && venue.cuisine ? ((line) => (line ? [L('Category', 'Cat\u00e9gorie'), escapeHtml(line)] : null))(fr ? shopKindLine(shopFactsAnswers(venue.id), true) : venue.cuisine) :
-    venue.cuisine && (!fr || venueCuisineList(venue).some((c) => frCuisineShown(c)) || placeTypeBesideCuisines(venue, fr)) ? [venue.type === 'tour' || kindSetupType(venue) ? L('Category', 'Cat\u00e9gorie') : 'Cuisine', venueCuisineList(venue).map((c) => (fr ? frCuisineShown(c) : c)).filter(Boolean).map((c) => escapeHtml(c)).concat(placeTypeBesideCuisines(venue, fr) ? [escapeHtml(placeTypeBesideCuisines(venue, fr))] : []).join(' \u00b7 ')] : null,
+    venue.type === 'shop' && venue.cuisine && shopKindLine(shopFactsAnswers(venue.id)) ? [L('Category', 'Cat\u00e9gorie'), escapeHtml(fr ? shopKindLine(shopFactsAnswers(venue.id), true) : venue.cuisine)] :
+    venue.cuisine && (!fr || venueCuisineList(venue).some((c) => frCuisineShown(c)) || placeTypeBesideCuisines(venue, fr)) ? [venue.type === 'tour' || venue.type === 'shop' || kindSetupType(venue) ? L('Category', 'Cat\u00e9gorie') : 'Cuisine', venueCuisineList(venue).map((c) => (fr ? frCuisineShown(c) : c)).filter(Boolean).map((c) => escapeHtml(c)).concat(placeTypeBesideCuisines(venue, fr) ? [escapeHtml(placeTypeBesideCuisines(venue, fr))] : []).join(' \u00b7 ')] : null,
     // The French page shows the address's French when listed (directions like "Trailhead at the end of ..."); the map
     // link and the schema keep the stored English.
     // Tour test 4 (Whistler, 2026-11-17): a tour whose operator confirmed the setup's "Is this where people meet you?"
