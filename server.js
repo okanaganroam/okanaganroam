@@ -11254,7 +11254,7 @@ function tripMarketStopTidy(plan) {
     if (!all.some((x) => isMarket(x.v))) return plan;
     const onlyOutdoor = !all.some((x) => x.v && x.v.type === 'outdoor' && !isMarket(x.v));
     const quoted = /“farmers[’']?s? markets?”/i;
-    const fix = (t) => { let s = String(t || '').replace(new RegExp(` and ${quoted.source}|${quoted.source} and |${quoted.source}`, 'i'), ''); if (onlyOutdoor) s = s.replace(/\boutdoor destinations\b/i, 'the farmers’ market').replace(/^Wineries and the farmers’ market\b/, 'A winery and the farmers’ market'); return s; };
+    const fix = (t) => { let s = String(t || '').replace(new RegExp(` and ${quoted.source}|${quoted.source} and |${quoted.source}`, 'i'), ''); if (onlyOutdoor) s = s.replace(/\boutdoor destinations\b/i, 'the farmers’ market').replace(/^Wineries and the farmers’ market\b/, 'A winery and the farmers’ market'); return s.charAt(0).toUpperCase() + s.slice(1); };
     if (typeof plan.summary === 'string') plan.summary = fix(plan.summary);
     if (plan.overview && typeof plan.overview.summary === 'string') plan.overview.summary = fix(plan.overview.summary);
     if (plan.understood && Array.isArray(plan.understood.interests)) plan.understood.interests = plan.understood.interests.map((x) => (quoted.test(String(x)) ? 'farmers’ market' : x));
