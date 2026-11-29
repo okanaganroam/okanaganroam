@@ -2386,7 +2386,8 @@ function indoorAskedPriceLine(v, ctx) {
 // per-person total (the group's ages are not known). -> { cents, line, lineFr, byAge? } or null.
 const PRODUCT_PLAIN_WORDS = new Set(['tour', 'tours', 'pass', 'passes', 'park', 'parks', 'and', 'the', 'ticket', 'tickets', 'day', 'hour', 'hours', 'admission', 'entry', 'with', 'for', 'our', 'full', 'half']);
 function ownerProductAsked(v, ctx) {
-  const ps = v && v.kindOwn && Array.isArray(v.ownerProducts) ? v.ownerProducts.filter((p) => p && p.base) : null;
+  // Outdoor businesses only: a sports place's asked lesson keeps its own price rules (the child's line for the age named).
+  const ps = v && v.kindOwn && v.type === 'outdoor' && Array.isArray(v.ownerProducts) ? v.ownerProducts.filter((p) => p && p.base) : null;
   if (!ps || !ps.length || !ctx) return null;
   const own = normWords(v.name || '');
   const q = normWords(`${ctx.askText || ''} ${ctx.queryText || ''}`).split(own).join(' ').split(' ').filter(Boolean);
@@ -2424,7 +2425,8 @@ function ownerSessionMinutes(v) {
   return [...out].sort((a, b) => a - b);
 }
 function ownerProductsByAge(v, ctx) {
-  const ps = v && v.kindOwn && Array.isArray(v.ownerProducts) ? v.ownerProducts.filter((p) => p && p.name && p.price > 0) : null;
+  // Outdoor businesses only: a sports place keeps its own rule (a child's price is the owner's line for that age).
+  const ps = v && v.kindOwn && v.type === 'outdoor' && Array.isArray(v.ownerProducts) ? v.ownerProducts.filter((p) => p && p.name && p.price > 0) : null;
   const ages = !ctx ? [] : Array.isArray(ctx.kidAges) && ctx.kidAges.length ? ctx.kidAges : requestKidAges(ctx.queryText || '');
   if (!ps || !ps.length || !ages.length) return null;
   const low = (xs) => xs.reduce((m, p) => (m == null || p.price < m.price ? p : m), null);
