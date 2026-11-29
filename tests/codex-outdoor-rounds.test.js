@@ -144,3 +144,14 @@ test('Round 12 (water park): one trip request with its reason, session lengths, 
   assert.ok(require('node:fs').readFileSync(require.resolve('../outdoor-kinds.js'), 'utf8').includes('One adult, your shortest pass, in dollars'));
   assert.ok(require('node:fs').readFileSync(require.resolve('../owner-setup-text.js'), 'utf8').includes('ibookSpaceHint'));
 });
+
+test('Round 13 (ski hill): own open days and hours on a ski day, lift-ticket price, tubing, snow wording, event price condition, Help', () => {
+  const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
+  for (const s of ["if (k0 === 'skihill') return ['winter', 'skiing'];", 'SKI_LIFT_LINE_RE', "'skihill', 'tubing'", "'skihill', 'skiing'", 'function tripSkiHillNotes(', 'function tripOwnerTubingAsk(', 'function ownerSnowLine(', 'its planned opening is', 'tubing ; snow tubing ; tube park']) assert.ok(server.includes(s), s);
+  const planner = require('node:fs').readFileSync(require.resolve('../trip-planner.js'), 'utf8');
+  for (const s of ['function ownHoursOn(', 'const ownClosed = resort && resort.kindOwn', "if (q.includes('tubing') && !q.includes('tube')) q.push('tube');"]) assert.ok(planner.includes(s), s);
+  const help = require('node:fs').readFileSync(require.resolve('../outdoor-help.js'), 'utf8');
+  for (const id of ["R('snow-opening', 'outdoor-snow-opening'", "R('kids-free-ages', 'outdoor-kids-free-line'", "R('lessons-book', 'outdoor-lessons-book'", "R('tickets-window', 'outdoor-no-booking'", "R('check-first', 'outdoor-check-first'", "R('dogs-part', 'outdoor-dogs-part'"]) assert.ok(help.includes(id), id);
+  const kinds = require('node:fs').readFileSync(require.resolve('../outdoor-kinds.js'), 'utf8');
+  assert.ok(!kinds.includes('bought online'));
+});

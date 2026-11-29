@@ -2390,6 +2390,8 @@ function ownerProductAsked(v, ctx) {
   if (!ps || !ps.length || !ctx) return null;
   const own = normWords(v.name || '');
   const q = normWords(`${ctx.askText || ''} ${ctx.queryText || ''}`).split(own).join(' ').split(' ').filter(Boolean);
+  // Codex outdoor round 13: 'tubing' asks for her 'Tube park' line.
+  if (q.includes('tubing') && !q.includes('tube')) q.push('tube');
   const said = (t) => q.some((w) => w === t || (t.length >= 5 && w.startsWith(t.slice(0, t.length - 1))) || (w.length >= 5 && t.startsWith(w.slice(0, w.length - 1))));
   let best = null;
   for (const base of [...new Set(ps.map((p) => p.base))]) {
@@ -2403,7 +2405,8 @@ function ownerProductAsked(v, ctx) {
   if (!adult) return null;
   const money = (n, fr) => { const t = Number.isInteger(n) ? String(n) : n.toFixed(2); return fr ? `${t.replace('.', ',')} $` : `$${t}`; };
   return kid ? { cents: Math.round(adult.price * 100), line: `${best.base}: adults {x} · ${kid.label[0]} ${money(kid.price, false)}`, lineFr: `${best.base} : adultes {x} · ${kid.label[1]} ${money(kid.price, true)}`, byAge: true, asked: true }
-    : { cents: Math.round(adult.price * 100), line: `${best.base}: {x}`, lineFr: `${best.base} : {x}`, asked: true };
+    // Round 13: one line of hers is shown as she typed it ('Tube park, 2 hours: $20'), with its length.
+    : { cents: Math.round(adult.price * 100), line: `${mine.length === 1 ? adult.name : best.base}: {x}`, lineFr: `${mine.length === 1 ? adult.name : best.base} : {x}`, asked: true };
 }
 // Codex outdoor round 9 (2026-11-28; "kids are 5 and 9" at a riding stable showed only "Pony ride — kids 3 to 7: $30" and
 // counted $30 a person): when the request names the children's ages and one of them fits the owner's kids' line, the card
@@ -2429,7 +2432,14 @@ function ownerProductsByAge(v, ctx) {
   // Codex outdoor round 11 (a desert centre, kids 4 and 9, showed "Kids 6 to 17: $8 · Seniors and students: $10"): the
   // adults' line is her regular one (never a seniors', students', group or family rate); a child her list says is free
   // is said ("under 6 free"); and her family rate is shown as she typed it, with her own conditions, never applied.
-  const adult = low(ps.filter((p) => !p.kid && !p.family && !p.concession)) || low(ps.filter((p) => !p.kid && !p.family));
+  // Codex outdoor round 13 (a ski hill's family card read "Kids 6 to 12 lift ticket: $29 · Tube park, 2 hours: $20"): the
+  // adults' line is the same thing as the child's (a line that says adult and shares a word with the child's product),
+  // then any line that says adult, before the lowest other line.
+  const regular = ps.filter((p) => !p.kid && !p.family && !p.concession);
+  const saysAdult = regular.filter((p) => /\badults?\b|\badultes?\b/i.test(p.name));
+  const kidWords = kid ? normWords(kid.base || '').split(' ').filter((w) => w.length >= 4) : [];
+  const sameThing = (list) => list.filter((p) => kidWords.some((w) => normWords(p.name).split(' ').includes(w)));
+  const adult = low(sameThing(saysAdult)) || low(saysAdult) || low(sameThing(regular)) || low(regular) || low(ps.filter((p) => !p.kid && !p.family));
   const free = (Array.isArray(v.ownerFreeKids) ? v.ownerFreeKids : []).filter((r) => Array.isArray(r) && ages.some((a) => a >= r[0] && a <= r[1])).sort((a, b) => a[1] - b[1])[0] || null;
   if ((!kid && !free) || !adult) return null;
   const family = low(ps.filter((p) => p.family));
@@ -5239,6 +5249,18 @@ function skiOffSeasonNote(month, opening) {
   if (opening && /^\d{4}-\d{2}-\d{2}$/.test(opening.date || '')) return `${opening.name} opens for the season on ${MONTH_NAMES[Number(opening.date.slice(5, 7)) - 1]} ${Number(opening.date.slice(8, 10))}, so skiing isn’t part of this ${month} plan.`;
   return `${SITE.french.skiLead}, so skiing isn’t part of this ${month} plan.`;
 }
+// A place's own stored hours on a date: { status: 'open' | 'closed', ranges } or null when they say nothing for that day.
+function ownHoursOn(v, date) {
+  if (!v || !v.hours || !/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) return null;
+  try {
+    const key = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(`${date}T12:00:00Z`).getUTCDay()];
+    const all = (v._hours || parseVenueHours(v.hours)).days, d = all[key];
+    if (d && d.status === 'open' && Array.isArray(d.ranges) && d.ranges.length) return d;
+    // A day left empty in a week that has open days is a closed day.
+    if (d && (d.status === 'closed' || (d.status === 'unknown' && Object.values(all).some((x) => x && x.status === 'open')))) return { status: 'closed', ranges: [] };
+    return null;
+  } catch (e) { return null; }
+}
 function buildSkiDays(facts, ctx, days, pinned) {
   const text = ctx.requirements?.text ? normWords(ctx.requirements.text) : ctx.queryText || '';
   const dayRegions = skiDayRegions(facts, ctx, days);
@@ -5280,9 +5302,16 @@ function buildSkiDays(facts, ctx, days, pinned) {
     // A kept stop wins over the Swap exclusion (2026-10-19): the same place on another day (the ski resort, a repeated
     // village dinner) is still kept when one copy of it is swapped.
     const pin = (part) => { const id = pinned && pinned[`${d}-${part}`]; const v = id && byId.get(id); return v || null; };
-    const resort = pin('morning') || resorts.filter((v) => v.region === region && !ctx.exclude.has(v.id)).sort((a, b) => a.id - b.id)[0] || null;
+    let resort = pin('morning') || resorts.filter((v) => v.region === region && !ctx.exclude.has(v.id)).sort((a, b) => a.id - b.id)[0] || null;
     const stops = [];
-    if (resort) {
+    // Codex outdoor round 13 (2026-11-28; "a ski day in Lumby on Tuesday January 19" planned a hill whose owner's hours
+    // say Thursday to Sunday): a hill with its owner's own hours is not planned on a day those hours say it is closed.
+    // (The reason is said after the plan, from the hill's own answers.)
+    const ownClosed = resort && resort.kindOwn && datedTrip && ownHoursOn(resort, date) && ownHoursOn(resort, date).status === 'closed';
+    if (ownClosed) {
+      resort = null;
+      stops.push({ daypart: 'morning', label: PLAN_DAYPART_LABELS.morning, venue: null, reasons: [], why: [], caveats: [] });
+    } else if (resort) {
       // Only a date the visitor gave counts as "your dates" (ctx.tripDate is today when none was given).
       const note = skiSeasonNote(resort, ctx, ctx.requirements && ctx.requirements.startDate ? date : null);
       if (note && !notes.includes(note)) notes.push(note);
@@ -6076,7 +6105,12 @@ function scheduleTripByHours(plan, input, requirements, options = {}) {
       // Round 8 (2026-10-19): a ski day is on the hill from about 9 AM to 3:30 PM; lunch is a break on the hill inside
       // it (it does not move the day on), and the optional activity comes after the lifts.
       let skiResume=null;
-      if(stop.skiDay&&v&&cursor!=null){const start=Math.max(cursor,540);timed={start,end:Math.max(start+120,SKI_DAY_END),wait:0,transfer:0,provisional:true};skiWindow={start:timed.start,end:timed.end,v};}
+      if(stop.skiDay&&v&&cursor!=null){
+        // Round 13: a hill with its owner's hours skis from its own opening time to its own close (9:30 AM, not 9).
+        const own=v.kindOwn&&date?ownHoursOn(v,date):null,span=own&&own.status==='open'?own.ranges[0]:null;
+        const start=Math.max(cursor,span?span[0]:540);
+        timed={start,end:span?Math.max(start+60,span[1]):Math.max(start+120,SKI_DAY_END),wait:0,transfer:0,provisional:true};skiWindow={start:timed.start,end:timed.end,v};
+      }
       else if(stop.onHill&&v&&skiWindow&&cursor!=null){const start=Math.max(skiWindow.start+150,720);timed={start,end:start+SKI_LUNCH_MINUTES,wait:0,transfer:0,provisional:true};skiResume=skiWindow;}
       // Round 8: Swap's keep-in-place pins are not locks, so a kept stop that no longer fits can still give way.
       const protectedStop=Object.entries(input.pinned||{}).some(([k,id])=>id===v?.id&&!softPins.has(k))||requirements.items.some(i=>i.kind==='venue'&&i.value===v?.id)||stop.skiDay||stop.onHill;

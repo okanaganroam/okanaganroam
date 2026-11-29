@@ -4722,7 +4722,10 @@ const OUTDOOR_SEARCH_OWN_WORDS = [[/\bfarmers?\W{0,2}s?\W* markets?\b/i, 'local 
   [/\bstrollers?[- ](?:friendly|accessible)\b|\bwheelchair and stroller friendly\b/i, 'stroller friendly'],
   [/\bkids? (?:under )?\d|\bchildren (?:under )?\d|\bfamily\b.{0,20}\badults? and kids\b|\ball ages\b/i, 'kids ; with kids ; things to do with kids ; family'],
   // Round 12: "Birthday groups of 8 or more: email … for the group rate" is somewhere for a birthday party.
-  [/\bbirthdays?\b/i, 'birthday party ; birthday parties ; birthdays']];
+  [/\bbirthdays?\b/i, 'birthday party ; birthday parties ; birthdays'],
+  // Round 13: a hill whose own words say tube park, night skiing or lessons is found for them.
+  [/\btube parks?\b|\btubing\b/i, 'tubing ; snow tubing ; tube park'], [/\bnight ski/i, 'night skiing'], [/\bski hill\b[\s\S]*\blessons?\b|\blessons?\b[\s\S]*\bski hill\b/i, 'ski lessons ; snowboard lessons'],
+  [/\bski hill\b|\blift tickets?\b|\bt[- ]bar\b/i, 'skiing ; ski ; ski hill ; snowboarding']];
 const OUTDOOR_SEARCH_ALSO = [[/\bpetting (?:barn|farm|zoo|area|pen)s?\b|\bfarm animals\b/i, 'petting zoo ; petting farm ; farm animals'], [/\bu[- ]?pick\b|\bpick[- ]your[- ]own\b/i, 'u-pick ; upick ; pick your own'], [/\blavender\b/i, 'lavender farm ; lavender fields'], [/\bpumpkins?\b/i, 'pumpkin patch'], [/\bcorn maze\b/i, 'corn maze'], [/\baerial (?:adventure )?parks?\b|\btree ?tops?\b|\bropes? courses?\b|\bhigh ropes\b/i, 'ropes course ; high ropes ; aerial park ; treetop adventure ; adventure park'], [/\bzip ?lin/i, 'zipline ; ziplining ; zip line'], [/\btrail rides?\b|\bhorse ?back\b|\bpony rides?\b|\bstables?\b|\bhorse riding\b/i, 'stables ; stable ; riding stable ; horseback riding ; horse riding ; trail rides ; pony rides'], [/\bwagon rides?\b|\bhay ?rides?\b/i, 'wagon ride ; hayride']];
 // The towns within about 25 km of each town, by their names in lower case: { osoyoos: 'oliver', ... }.
 function browseNearTowns() {
@@ -11207,9 +11210,9 @@ const TRIP_DOG_WORDS_RE = /\b(?:dogs?|pups?|puppy|puppies|pooch|chiens?|chienne|
 // the trip inputs and "Where to stay"). The travel agent chat (POST /api/trip/chat) plans through this too.
 const tripPlanDecorated = (a, n) => withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(a, n)))));
 function runTripPlanRequest(value, staysOn) {
-  return tripSessionBookingCheck(tripGuidedWalkCheck(tripMarketStopTidy(tripParkAskCheck(tripFarmAskCheck(tripFruitPickingCheck(tripFreeTimeTrue(tripClosedRentalTidy(tripJetSkiCheck(staysOn
+  return tripSkiHillNotes(tripSessionBookingCheck(tripGuidedWalkCheck(tripMarketStopTidy(tripParkAskCheck(tripFarmAskCheck(tripFruitPickingCheck(tripFreeTimeTrue(tripClosedRentalTidy(tripJetSkiCheck(staysOn
     ? runTripPlanWithStay(value, (a, n) => withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(a, n))))))
-    : tripHonestEvidence(withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(value))))), !!(value && value.v4)))))))))));
+    : tripHonestEvidence(withTripWeeklyNights(withTripSpecials(withTripFrenchUrls(withTripHappyHourDeals(runTripPlan(value))))), !!(value && value.v4))))))))))));
 }
 // Codex outdoor round 8 (2026-11-28; "a day in West Kelowna on Tuesday June 8 with a zipline", "… in July with a dog and a
 // zipline" and "… kids are 5 and 9" each said nothing matching ziplining, tours & experiences and Adventure was available,
@@ -11229,7 +11232,12 @@ const TRIP_PARK_ASKS = [[/\bzip ?lin(?:e|es|ing)\b|\bzip ?trek\b/i, /\bzip ?lin/
   [/\b(?:nature|interpretive|interpretation|desert|wildlife|discovery) cent(?:re|er)s?\b/i, null, 'nature', 'a nature centre', 'Nature & Wildlife|nature cent(?:re|er)s?|“cent(?:re|er)s?”', ''],
   // Codex outdoor round 12 (2026-11-28; a floating water park left out for a 4-year-old, a dog and the winter, each time
   // with only "Nothing matching “water park” was available"): a water park or aqua park is one request too.
-  [/\b(?:water ?parks?|aqua ?parks?|inflatable (?:water |aqua )?parks?|floating (?:water |aqua )?parks?|splash parks?)\b/i, null, 'waterpark', 'a water park', 'water ?parks?|aqua ?parks?|“water ?parks?”|“aqua ?parks?”|“parks?”', '']];
+  [/\b(?:water ?parks?|aqua ?parks?|inflatable (?:water |aqua )?parks?|floating (?:water |aqua )?parks?|splash parks?)\b/i, null, 'waterpark', 'a water park', 'water ?parks?|aqua ?parks?|“water ?parks?”|“aqua ?parks?”|“parks?”', ''],
+  // Codex outdoor round 13 (2026-11-28; a community ski hill its owner set up): snow tubing is met by a hill whose own
+  // words say tube park; skiing or a ski day by a ski hill. Each with the hill's own reason when it is left out (closed
+  // that weekday, or for the season with its opening day).
+  [/^(?!.*\b(?:river|float\w*|lake|channel|summer|june|july|august)\b).*\b(?:snow ?tubing|tubing|tube parks?)\b/i, /\btub(?:e parks?|ing)\b/i, 'skihill', 'tubing', 'tubing|snow tubing|tube parks?|“tubing”|Winter', ''],
+  [/\b(?:ski(?:ing|s)?|ski days?|ski hills?|ski trips?|snowboard(?:ing)?|night skiing)\b/i, null, 'skihill', 'skiing', 'skiing|ski hills?|night skiing|snowboarding|Winter', '']];
 // Codex outdoor round 10: a listed farmers' market planned as a stop is called that, once ("Wineries and outdoor
 // destinations", "focused on outdoor destinations and “farmers market”").
 function tripMarketStopTidy(plan) {
@@ -11303,6 +11311,61 @@ function tripGuidedWalkCheck(plan) {
 // own answers: its booking page when it has one, its own walk-up line ("Walk-ups only if space"), its own session line
 // ("Sessions start on the hour"), and that the time shown is a suggestion, never a booking. The same rule said twice
 // ("under 10 must have an adult on the park" and "Under 10s come with an adult") is said once, in the owner's words.
+// Codex outdoor round 13 (2026-11-28; a community ski hill): what a planned ski hill's own words add to its card. Night
+// skiing asked for: her own night line, and that the time shown is the daytime ski day. An opening that depends on snow:
+// her own line, so the plan never reads as confirmed conditions. A stop timed inside the ski day (lunch) says it is a
+// break in it.
+function tripSkiHillNotes(plan) {
+  try {
+    if (!plan || typeof plan !== 'object' || plan.kind === 'events') return plan;
+    const text = String(plan.query || '');
+    const all = tripHonestPlan.venueStops(plan);
+    const clock = (n) => clockText12(`${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`);
+    for (const x of all) {
+      if (!x.v || !x.v.id || !x.s || x.v.type !== 'outdoor') continue;
+      let hill = false; try { hill = (venueIndoorInfo(x.v.id).kinds || [])[0] === 'skihill'; } catch (e) { hill = false; }
+      if (!hill) continue;
+      const cav = Array.isArray(x.s.caveats) ? x.s.caveats : (x.s.caveats = []);
+      const own = tripOwnText(x.v.id).split(/\s+·\s+|(?<=[.!?;])\s+/).map((s) => s.trim().replace(/[.;]+$/, '')).filter((s) => s && s.length <= 140);
+      if (/\bnight ski/i.test(text)) {
+        const night = own.find((s) => /\bnight ski/i.test(s));
+        const line = night ? `${night} (the owner’s own words). The time shown here is the daytime ski day: for night skiing, go at those hours.` : 'Night skiing isn’t in this listing’s own details: ask the hill before you plan on it.';
+        if (!cav.includes(line)) cav.unshift(line);
+      }
+      const snow = ownerSnowLine(x.v.id);
+      if (snow) { const line = `${snow.replace(/[.\s]+$/, '')} (the owner’s own words).`; if (!cav.includes(line)) cav.push(line); }
+      const row = (plan.schedule || []).find((r) => r && r.venueId === x.v.id && Number.isFinite(r.startMinutes) && Number.isFinite(r.endMinutes));
+      if (!row) continue;
+      for (const y of all) {
+        if (y === x || !y.v || !y.s || y.day !== x.day) continue;
+        const r2 = (plan.schedule || []).find((r) => r && r.venueId === y.v.id && (r.day == null || row.day == null || r.day === row.day) && Number.isFinite(r.startMinutes) && Number.isFinite(r.endMinutes));
+        if (!r2 || !(r2.startMinutes >= row.startMinutes && r2.endMinutes <= row.endMinutes)) continue;
+        const c2 = Array.isArray(y.s.caveats) ? y.s.caveats : (y.s.caveats = []);
+        const line = `A break in the middle of the ski day (the hill’s day here is ${clock(row.startMinutes)} – ${clock(row.endMinutes)}).`;
+        if (!c2.includes(line)) c2.unshift(line);
+      }
+    }
+  } catch (e) { /* the plan stands as it is */ }
+  return plan;
+}
+// "A day in Lumby on Saturday January 16 with tubing": snow tubing is the town's ski hill when its owner's own words say
+// tube park and it is open that day (its own week and season); it is then planned as that place.
+function tripOwnerTubingAsk(extracted, intent, text, now = new Date()) {
+  try {
+    const t = String(text || '');
+    if (!TRIP_PARK_ASKS.some((a) => a[2] === 'skihill' && a[1] && a[0].test(t))) return false;
+    const items = (extracted && extracted.items) || [];
+    const date = extracted.startDate && parseLocalDate(extracted.startDate) ? extracted.startDate : null;
+    if (!date || (extracted.endDate && extracted.endDate !== date) || !(intent.regions || []).length) return false;
+    const seasons = getSeasonRows(todayLocal(now));
+    const hills = db.prepare(`SELECT * FROM venues WHERE redirect_to IS NULL AND type = 'outdoor' AND slug IS NOT NULL AND region IN (${intent.regions.map(() => '?').join(', ')})`).all(...intent.regions)
+      .filter((v) => { try { return (venueIndoorInfo(v.id).kinds || [])[0] === 'skihill' && /\btub(?:e parks?|ing)\b/i.test(tripOwnText(v.id)) && v.hours && listedMarketOpenOn(v, date, seasons); } catch (e) { return false; } });
+    if (!hills.length || items.some((i) => i.kind === 'venue' && i.value === hills[0].id)) return false;
+    const v = hills[0];
+    extracted.items = items.concat([{ id: `r${items.length + 1}`, kind: 'venue', value: v.id, strength: 'must', sourceText: 'tubing', dayIndex: null, weekday: null, venueType: v.type, venueName: v.name }]);
+    return true;
+  } catch (e) { return false; }
+}
 function tripSessionBookingCheck(plan) {
   try {
     if (!plan || typeof plan !== 'object' || plan.kind === 'events') return plan;
@@ -11349,7 +11412,12 @@ function tripParkAskCheck(plan) {
     if (plan.understood && Array.isArray(plan.understood.interests)) { const xs = plan.understood.interests.filter((x) => !part.test(String(x))); if (xs.length !== plan.understood.interests.length) plan.understood.interests = [what].concat(xs); }
     const stops = tripHonestPlan.venueStops(plan).map((x) => x.v).filter((v) => v && v.id);
     if (!Array.isArray(plan.requirementResults)) plan.requirementResults = [];
-    if (stops.some((v) => isIt(v.id))) { plan.warnings = strip(plan.warnings); return plan; }
+    if (stops.some((v) => isIt(v.id))) {
+      plan.warnings = strip(plan.warnings);
+      // Round 13: the request the planned place meets is marked met ("skiing — Not included" beside the planned hill).
+      if (ask[2] === 'skihill') plan.requirementResults = plan.requirementResults.map((i) => (i && i.status === 'unmet' && i.kind === 'activity' && ['skiing', 'winter'].includes(String(i.value)) ? { ...i, status: 'satisfied', reason: 'Matched an actual listing.' } : i));
+      return plan;
+    }
     const regions = [...new Set([...(((plan.overview && plan.overview.regions) || []).map((r) => r && (r.slug || r.region)).filter(Boolean)), ...(((plan.understood && plan.understood.base) || []).map((r) => r && r.slug).filter(Boolean)), ...stops.map((v) => v.region).filter(Boolean)])];
     const parks = regions.length ? db.prepare(`SELECT id, name, region, hours FROM venues WHERE redirect_to IS NULL AND type = 'outdoor' AND region IN (${regions.map(() => '?').join(', ')})`).all(...regions).filter((v) => isIt(v.id)).slice(0, 3) : [];
     if (!parks.length) return plan;
@@ -11367,7 +11435,7 @@ function tripParkAskCheck(plan) {
     for (const f of parks) {
       const os = tourOpenSeason(f.id), md = date.slice(5, 10);
       const shut = os && !(os.from <= os.to ? md >= os.from && md <= os.to : md >= os.from || md <= os.to);
-      if (shut) { lines.push(`${f.name} is closed for the season then (it opens ${MONTHS[Number(os.from.slice(0, 2)) - 1]} ${Number(os.from.slice(3, 5))}), so it isn’t in this plan.`); continue; }
+      if (shut) { lines.push(`${f.name} is closed for the season then (${tourSnowOpenSafe(f.id) ? 'its planned opening is' : 'it opens'} ${MONTHS[Number(os.from.slice(0, 2)) - 1]} ${Number(os.from.slice(3, 5))}${tourSnowOpenSafe(f.id) ? ', snow permitting' : ''}), so it isn’t in this plan.`); continue; }
       // The week it keeps on that date: a stretch of other hours that covers the date, else its usual hours.
       let week = null; try { week = JSON.parse(f.hours || 'null'); } catch (e) { week = null; }
       try { const st = ((venueHoursExtras(f.id) || {}).seasons || []).find((x) => x && x.hours && (x.from <= x.to ? md >= x.from && md <= x.to : md >= x.from || md <= x.to)); if (st) week = st.hours; } catch (e) { /* its usual hours */ }
@@ -11403,7 +11471,12 @@ function tripParkAskCheck(plan) {
     plan.warnings = (drop(plan.warnings) || []).concat(lines);
     if (Array.isArray(plan.notes)) plan.notes = plan.notes.filter((w) => !own(w));
     if (Array.isArray(plan.contextNotes)) plan.contextNotes = plan.contextNotes.filter((w) => !own(w));
-    plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: ask[2] === 'waterpark' ? 'water_park' : ask[2] === 'nature' ? 'nature_centre' : ask[2] === 'horse' ? 'horseback' : ask[1] ? 'zipline' : 'adventure_park', strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: lines[0] });
+    // Round 13: a ski request the planner already listed as not met takes the hill's reason; it is said once.
+    if (ask[2] === 'skihill' && plan.requirementResults.some((i) => i && i.status === 'unmet' && i.kind === 'activity' && String(i.value) === 'skiing')) {
+      plan.requirementResults = plan.requirementResults.filter((i) => !(i && i.status === 'unmet' && ((i.kind === 'activity' && String(i.value) === 'winter') || (i.kind === 'type' && String(i.value) === 'outdoor')))).map((i) => (i && i.status === 'unmet' && i.kind === 'activity' && String(i.value) === 'skiing' ? { ...i, reason: lines[0] } : i));
+      return plan;
+    }
+    plan.requirementResults.push({ id: 'park-ask', kind: 'venue_kind', value: ask[2] === 'skihill' ? (ask[1] ? 'tubing' : 'skiing') : ask[2] === 'waterpark' ? 'water_park' : ask[2] === 'nature' ? 'nature_centre' : ask[2] === 'horse' ? 'horseback' : ask[1] ? 'zipline' : 'adventure_park', strength: 'prefer', sourceText: what, dayIndex: null, weekday: null, status: 'unmet', reason: lines[0] });
   } catch (e) { /* the plan stands as it is */ }
   return plan;
 }
@@ -11451,7 +11524,7 @@ function tripFarmAskCheck(plan) {
     for (const f of farms) {
       const os = tourOpenSeason(f.id), md = date.slice(5, 10);
       const shut = os && !(os.from <= os.to ? md >= os.from && md <= os.to : md >= os.from || md <= os.to);
-      if (shut) { lines.push(`${f.name} is closed for the season then (it opens ${MONTHS[Number(os.from.slice(0, 2)) - 1]} ${Number(os.from.slice(3, 5))}), so it isn’t in this plan.`); continue; }
+      if (shut) { lines.push(`${f.name} is closed for the season then (${tourSnowOpenSafe(f.id) ? 'its planned opening is' : 'it opens'} ${MONTHS[Number(os.from.slice(0, 2)) - 1]} ${Number(os.from.slice(3, 5))}${tourSnowOpenSafe(f.id) ? ', snow permitting' : ''}), so it isn’t in this plan.`); continue; }
       if (!dated) continue;
       // The week it keeps on that date: a stretch of other hours that covers the date, else its usual hours.
       let week = null; try { week = JSON.parse(f.hours || 'null'); } catch (e) { week = null; }
@@ -14928,6 +15001,7 @@ function runTripPlanCore({ text, seed = 0, excludeVenueIds = [], avoidVenueIds =
     trip.regions = [TRIP_SITE.defaultRegion];
   }
   const extracted = requirementModule.extractTripRequirements({ text: requirementsText, intent, trip, taxonomy, referenceDate:todayLocal(now) });
+  tripOwnerTubingAsk(extracted, intent, requirementsText, now);
   if (tripListedMarketAsk(extracted, intent, requirementsText, now)) {
     // The market is a place in this plan now: the What's On part for it goes, and a request that was only the market is a day plan.
     if (trip && Array.isArray(trip.components)) trip = { ...trip, components: trip.components.filter((c) => !(c.kind === 'event' && c.event && c.event.kind === 'market')) };
@@ -16459,6 +16533,9 @@ function plannerCampActivity(v) {
     // is in no curated activity list): the owner's main kind names its activity, for search and Build My Trip alike.
     const k0 = OUTDOOR_SETUP_ON ? (venueIndoorInfo(v.id).kinds || [])[0] : null;
     const byKind = { camp: 'camping', waterrent: 'water', waterpark: 'water', skihill: 'winter', nature: 'nature', adventurepark: 'adventure' }[k0];
+    // Codex outdoor round 13 (2026-11-28; a ski day at a hill its owner set up said "skiing — Not included"): a ski hill is
+    // skiing, as well as a winter place.
+    if (k0 === 'skihill') return ['winter', 'skiing'];
     if (byKind) return [byKind];
   } catch (e) { /* no answers */ }
   return /\b(?:campground|campgrounds|campsites?|rv park|rv resort)\b/i.test(String(v.name || '')) ? ['camping'] : [];
@@ -31770,6 +31847,8 @@ function sportGolfEighteen(venueId, menu, main = null) {
     return items.some((it) => SPORT_EIGHTEEN_LINE_RE.test(String(it.name || '')));
   } catch (e) { return false; }
 }
+const SKI_LIFT_LINE_RE = /\b(?:lifts?|tickets?|day pass(?:es)?|half[- ]days?|full[- ]days?|remont[ée]es?|billets?)\b/i;
+const SKI_NOT_LIFT_LINE_RE = /\b(?:tub(?:e|es|ing)|rentals?|lessons?|snowshoe\w*|nordic|cross[- ]country|season pass(?:es)?|location|cours|glissades?)\b/i;
 function indoorLowestTyped(venueId) {
   try {
     const menu = publishedMenu(venueId);
@@ -31778,9 +31857,13 @@ function indoorLowestTyped(venueId) {
     const kinds = venueIndoorInfo(venueId).kinds;
     const sportKind = Array.isArray(kinds) && kinds.length && indoorKindsModule.SPORT_KIND_TEXT_KINDS.includes(kinds[0]) ? kinds[0] : null;
     const eighteen = sportKind === 'golf' && sportGolfEighteen(venueId, menu, Number((venueIndoorInfo(venueId) || {}).price) || null);
+    // Codex outdoor round 13 (2026-11-28; a ski hill with a $49 adult lift ticket read "Lift tickets from $20", its tube
+    // park's price): a ski hill's lowest lift ticket is a lift ticket line, never its tube park, rentals or lessons.
+    const liftOnly = Array.isArray(kinds) && kinds[0] === 'skihill';
     for (const sec of menu.data.sections || []) for (const it of sec.items || []) {
       const raw = String(it && it.price || '');
       if (!it || !it.name || INDOOR_NOT_A_PRICE_RE.test(String(it.name)) || /%/.test(raw) || INDOOR_ONE_DAY_DEAL_RE.test(`${it.name} ${it.description || ''}`)) continue;
+      if (liftOnly && (!SKI_LIFT_LINE_RE.test(String(it.name)) || SKI_NOT_LIFT_LINE_RE.test(String(it.name)))) continue;
       if (sportKind && !sportPriceLineCounts(sportKind, String(it.name), String(it.description || ''), String(sec.name || ''), { eighteen })) continue;
       const m = /(\d+(?:[.,]\d{1,2})?)/.exec(raw.replace(/,(?=\d{3}\b)/g, ''));
       const n = m ? Number(m[1].replace(',', '.')) : NaN;
@@ -40550,7 +40633,25 @@ function appointmentLineFor(venueId, noticeText) {
   const winter = rows.filter((r) => r.label === 'Winter' || r.label === 'Tastings').map((r) => r.text).join(' ');
   return /appointment|by reservation|reservations? (?:only|(?:are |is )?required)/i.test(`${noticeText || ''} ${winter}`) ? 'By appointment \u00b7 call ahead' : null;
 }
-function tourSnowOpenSafe(venueId) { try { return tourSnowOpen(venueId); } catch (e) { return false; } }
+// Codex outdoor round 13 (2026-11-28; a community ski hill's page said "Reopens December 12" though its owner wrote
+// "Opening December 12 and any day depend on snow"): a ski hill whose owner's own Plan your visit lines say the opening
+// depends on snow reads like a tour that ticked it: "Reopens mid-December (snow permitting)", never a promised day.
+const OWNER_SNOW_OPEN_RE = /\bsnow permitting\b|\bdepend(?:s|ing)? on (?:the )?snow\b|\bif (?:we have|there(?:’|')?s|there is) (?:enough )?snow\b|\bwhen (?:we have|there(?:’|')?s|there is) (?:enough )?snow\b|\bselon l.enneigement\b/i;
+const ownerSnowMemo = new Map();
+function ownerSnowLine(venueId) {
+  const hit = ownerSnowMemo.get(venueId);
+  if (hit && Date.now() - hit.at < 60000) return hit.line;
+  let line = '';
+  try {
+    if (OUTDOOR_SETUP_ON && (venueIndoorInfo(venueId).kinds || [])[0] === 'skihill') {
+      const text = (((venueVisitInfo(venueId) || {}).rows) || []).map((r) => (r && r.text) || '').join(' ');
+      line = text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).find((s) => OWNER_SNOW_OPEN_RE.test(s)) || '';
+    }
+  } catch (e) { line = ''; }
+  ownerSnowMemo.set(venueId, { at: Date.now(), line });
+  return line;
+}
+function tourSnowOpenSafe(venueId) { try { return tourSnowOpen(venueId) || !!ownerSnowLine(venueId); } catch (e) { return false; } }
 function shortReopenDate(iso, today) {
   if (!iso || !parseLocalDate(iso)) return '';
   const md = `${SEASON_TAG_MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
@@ -50477,7 +50578,7 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
   let venueAdvisoryHtml = venueAdvisoryNote !== undefined ? `\n  ${fr ? advisoryNoticeHtml(venueAdvisoryNote, frAdvisoryText).replace(/Check before you go/g, '\u00c0 v\u00e9rifier avant d\u2019y aller').replace('Official source: ', 'Source officielle : ').replace('Official source', 'Source officielle') : advisoryNoticeHtml(venueAdvisoryNote)}` : '';
   // Tour test 15 (Whistler, 2026-11-18; Dave): an opening day that depends on snow reads the same in the notice as in the
   // hours: "Closed for the season. Reopens mid-December (snow permitting)." (it said "Reopens December 15.").
-  if (venue.type === 'tour' && venueAdvisoryHtml && tourSnowOpenSafe(venue.id)) {
+  if ((venue.type === 'tour' || venue.type === 'outdoor') && venueAdvisoryHtml && tourSnowOpenSafe(venue.id)) {
     const os = tourOpenSeason(venue.id), when = os ? tourSnowWhen(os.from, fr) : '';
     const said = /^Closed for the season\. Reopens ([A-Z][a-z]+) (\d{1,2})(?:, \d{4})?\./.exec(parseAdvisoryNote(venueAdvisoryNote).text || '');
     if (when && said && MONTH_LONG.indexOf(said[1]) + 1 === Number(os.from.slice(0, 2)) && Number(said[2]) === Number(os.from.slice(3))) {
@@ -51643,6 +51744,8 @@ function eventPriceFromText(text, { priceField = false } = {}) {
   if (!t) return null;
   if (EVENT_DONATION_RE.test(t) || (priceField && /\bdonations?\b/i.test(t) && !/\$\s?\d/.test(t))) return { price_kind: 'donation', price_text: null };
   const p = parseEventPrice(priceField && /^\s*\d/.test(t) ? `$${t}` : t);
+  // Codex outdoor round 13: "Free with a lift ticket" typed in the price box keeps its condition (it showed "Free").
+  if (priceField && /^free\b.{0,4}\b(?:with|for|if|when|after|avec|pour)\b.{3,}/i.test(t) && !/\$\s?\d/.test(t) && t.length <= 80) return { price_kind: 'free', price_text: `${t.charAt(0).toUpperCase()}${t.slice(1)}`.replace(/[.\s]+$/, '') };
   if (p && p.price === '0') return { price_kind: 'free', price_text: null };
   // Codex outdoor round 11 (2026-11-28; "$20 per person" typed in the event's price box showed "PRICE $20"): the unit the
   // organizer typed in the price box stays with the price ("$20 per person", "$40 per car").
@@ -51658,7 +51761,7 @@ function eventPriceFromText(text, { priceField = false } = {}) {
 // given). Not stated -> null.
 function eventPriceLabel(event) {
   const kind = event && (event.price_kind || event.priceKind);
-  if (kind === 'free') return 'Free';
+  if (kind === 'free') { const own = String(event.price_text || event.priceText || '').trim(); return /^free\b.{3,}/i.test(own) ? own : 'Free'; }
   if (kind === 'donation') return 'By donation';
   if (kind === 'paid') return (event.price_text || event.priceText || '').trim() || 'Ticketed';
   return null;
