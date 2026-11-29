@@ -427,7 +427,35 @@ const OUTDOOR_ITEMS = INDOOR_ITEMS.map((i) => (OUTDOOR_WORDS[i.key] ? { ...i, ..
 // built by server.js sportKindWhy from sport-kinds.js; this module stays pure).
 // Distilleries (Dayton, 2026-11-13; SPEC-distilleries.md "Decided"): the brewery items and 100 points, with spirits words
 // (each item's `distillery` words, laid over for a distillery only). "What kind of place" counts as done (Decided 1).
-const ITEMS_BY_TYPE = { restaurant: ITEMS, pub: PUB_ITEMS, cafe: CAFE_ITEMS, winery: WINERY_ITEMS, brewery: BREWERY_ITEMS, distillery: BREWERY_ITEMS, cocktail: COCKTAIL_ITEMS, tour: TOUR_ITEMS, indoor: INDOOR_ITEMS, sport: SPORT_ITEMS, golf: SPORT_ITEMS, outdoor: OUTDOOR_ITEMS };
+// Places to stay (2026-11-29, the stay portal: hotels, motels, B&Bs, inns, lodges, resorts, cabins, campgrounds, guest
+// houses). Their own 100 points, every answer a tap or a number in the setup. A fact counts once the OWNER has answered
+// it (research's guess shows in the setup as the starting answer; "Yes, that's right" makes it theirs). No hours, menu,
+// happy hour or door step.
+const S = (key, w, setup, en, fr, whyEn, whyFr, icon, btnEn = 'Answer', btnFr = 'Répondre') => ({ key, group: 'stay', w, fix: true, target: { setup }, fields: ['stay_facts'], en, fr, whyEn, whyFr, btnEn, btnFr, icon });
+const STAY_ITEMS = [
+  R('address_pin', { w: 6, target: { setup: 'basics' }, whyEn: 'So guests can find you and the map pin lands on your front desk.', whyFr: 'Pour que les clients vous trouvent et que l’épingle soit à votre réception.' }),
+  R('phone', { w: 5, target: { setup: 'basics' }, whyEn: 'The number guests call to book or ask a question.', whyFr: 'Le numéro que les clients appellent pour réserver ou poser une question.' }),
+  R('website', { w: 4, target: { setup: 'basics' } }),
+  S('stay_kind', 4, 'stay', 'What kind of place', 'Quel genre d’endroit', 'Hotel, motel, B&B, inn, lodge, resort, cabins, campground or guest house.', 'Hôtel, motel, gîte, auberge, lodge, complexe hôtelier, chalets, camping ou maison d’hôtes.', '🏨', 'Pick one', 'Choisir'),
+  S('stay_sleeps', 6, 'stay', 'How many people you can sleep', 'Combien de personnes peuvent dormir', 'The most people your biggest room, cabin or site sleeps. Families and groups search by it.', 'Le plus grand nombre de personnes dans votre plus grande chambre, votre plus grand chalet ou emplacement. Les familles et les groupes cherchent selon ce nombre.', '🛏️'),
+  S('stay_times', 8, 'staytimes', 'Check-in and check-out times', 'Heures d’arrivée et de départ', 'So guests plan their arrival and their last morning.', 'Pour que les clients planifient leur arrivée et leur dernier matin.', '🕒'),
+  S('stay_min', 2, 'staytimes', 'Minimum stay', 'Séjour minimum', 'One night is fine, or two or more.', 'Une nuit suffit, ou deux et plus.', '🌙'),
+  S('stay_pets', 6, 'stayguests', 'Pets', 'Animaux', 'Welcome, welcome in some rooms, or not allowed. People travelling with a dog look for this first.', 'Acceptés, acceptés dans certaines chambres, ou non acceptés. Les gens qui voyagent avec un chien cherchent cela en premier.', '🐕'),
+  S('stay_kitchen', 4, 'stayguests', 'Kitchens', 'Cuisines', 'In every unit, in some, or none.', 'Dans chaque unité, dans certaines, ou aucune.', '🍳'),
+  S('stay_extras', 4, 'stayguests', 'Pool, hot tub and parking', 'Piscine, bain à remous et stationnement', 'Tap what you have.', 'Touchez ce que vous avez.', '🏊'),
+  S('stay_access', 4, 'stayguests', 'Accessible rooms', 'Chambres accessibles', 'Do you have a room or site that works for a wheelchair?', 'Avez-vous une chambre ou un emplacement adapté à un fauteuil roulant?', '♿'),
+  S('stay_family', 4, 'stayguests', 'Families or adults only', 'Familles ou adultes seulement', 'Families welcome, or adults only.', 'Familles bienvenues, ou adultes seulement.', '👪'),
+  S('stay_price', 8, 'stayrate', 'Typical price', 'Prix habituel', 'A price band for a summer weekend night, never an exact price.', 'Une gamme de prix pour une nuit de fin de semaine en été, jamais un prix exact.', '💲'),
+  S('stay_season', 6, 'stayyear', 'Open all year?', 'Ouvert toute l’année?', 'All year, or only some months? Say so, so nobody plans a stay in a closed month.', 'Toute l’année, ou certains mois seulement? Dites-le, pour que personne ne prévoie un séjour pendant un mois fermé.', '📆'),
+  R('photo_main', { w: 9, target: { setup: 'photos' }, whyEn: 'Real photos only, taken by you. Your rooms, your view, your front.', whyFr: 'De vraies photos seulement, prises par vous. Vos chambres, votre vue, votre façade.' }),
+  R('photo_extra', { w: 7, target: { setup: 'photos' }, whyEn: 'A room, the outside, the view, the pool or breakfast.', whyFr: 'Une chambre, l’extérieur, la vue, la piscine ou le déjeuner.' }),
+  R('description', { w: 5, target: { setup: 'story' }, whyEn: 'A few sentences about your place, in your words.', whyFr: 'Quelques phrases sur votre endroit, dans vos mots.' }),
+  R('instagram', { w: 3, target: { setup: 'instagram' } }),
+  R('facebook', { w: 3, target: { setup: 'facebook' } }),
+  R('owner_confirmed', { w: 2 }),
+];
+if (STAY_ITEMS.reduce((a, i) => a + i.w, 0) !== 100) throw new Error('portal-completeness: stay weights must sum to 100');
+const ITEMS_BY_TYPE = { restaurant: ITEMS, pub: PUB_ITEMS, cafe: CAFE_ITEMS, winery: WINERY_ITEMS, brewery: BREWERY_ITEMS, distillery: BREWERY_ITEMS, cocktail: COCKTAIL_ITEMS, tour: TOUR_ITEMS, indoor: INDOOR_ITEMS, sport: SPORT_ITEMS, golf: SPORT_ITEMS, outdoor: OUTDOOR_ITEMS, stay: STAY_ITEMS };
 const itemsFor = (type) => ITEMS_BY_TYPE[type] || ITEMS;
 // "We don't have one" (2026-11-08): the items a restaurant may genuinely not offer. Never the core of a page (address,
 // phone, hours, photos, menu, average spend, description, storefront spot): those are always worth adding.
@@ -557,6 +585,8 @@ const GROUPS = [
   { key: 'tour', en: 'Your tours', fr: 'Vos activités' },
   // Indoor places (2026-11-19).
   { key: 'indoor', en: 'Your place', fr: 'Votre endroit' },
+  // Places to stay (2026-11-29).
+  { key: 'stay', en: 'Your stay details', fr: 'Détails de votre hébergement' },
 ];
 
 const nonBlank = (s) => typeof s === 'string' && s.trim() !== '';
@@ -673,6 +703,16 @@ function doneMap(input, today) {
         access: ['wheelchair_accessible', 'free_parking', 'rv_parking'].some((k) => feats.has(k)) || !!i.offerAnswered,
       };
     })() : {}),
+    // Places to stay (2026-11-29): the owner's own answers (stay_info.owner_keys); research's facts don't count until
+    // the owner confirms them in the setup.
+    ...(i.type === 'stay' ? (() => {
+      const f = i.stayFacts && typeof i.stayFacts === 'object' ? i.stayFacts : {};
+      return {
+        stay_kind: !!f.kind, stay_sleeps: Number.isInteger(f.max_guests), stay_times: !!f.check_in && !!f.check_out, stay_min: Number.isInteger(f.min_nights),
+        stay_pets: !!f.pets, stay_kitchen: !!f.kitchen, stay_extras: typeof f.pool === 'boolean' && typeof f.hot_tub === 'boolean' && !!f.parking,
+        stay_access: typeof f.accessible === 'boolean', stay_family: !!f.family, stay_price: Number.isInteger(f.price_level), stay_season: Array.isArray(f.open_months) && f.open_months.length > 0,
+      };
+    })() : {}),
     // Tours (2026-11-16): venue_tour_info (owner-only, never researched) and the owner's price per person. "By booking
     // only" (no set hours) answers the hours, their check and the season, as a winery by appointment does.
     ...(i.type === 'tour' ? (() => {
@@ -780,7 +820,7 @@ function scoreCompleteness(input, opts) {
   const unsure = new Set(((input && input.unsureKeys) || []).filter((k) => k === 'instagram' || k === 'facebook'));
   // Tour test 17 (Whistler, 2026-11-18; Sarah: Instagram set, Facebook blank, held at 97%): for tours, Instagram or Facebook
   // is done; the other one isn't asked for. Tours only (the other types keep both items as they were).
-  if (input && ['tour', 'indoor', 'sport', 'golf', 'outdoor'].includes(input.type) && (done.instagram || done.facebook)) { unsure.add('instagram'); unsure.add('facebook'); }
+  if (input && ['tour', 'indoor', 'sport', 'golf', 'outdoor', 'stay'].includes(input.type) && (done.instagram || done.facebook)) { unsure.add('instagram'); unsure.add('facebook'); }
   const pending = o.pending || new Set();
   const photosWaiting = Math.max(0, Number(input && input.pendingPhotos) || 0);
   const na = {};
