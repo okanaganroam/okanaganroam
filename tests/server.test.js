@@ -22004,7 +22004,8 @@ test('Email me my edit link (2026-10-15): a fresh link to the email on file, the
   const sent = [];
   try {
     assert.match(await fetch(`${base}/owner/link`).then((r) => r.text()), /Get your edit link[\s\S]*Email me my link/);
-    assert.match(await fetch(`${base}/owner/login`).then((r) => r.text()), /Can&rsquo;t find it\? <a href="\/owner\/link">Email me a new link<\/a>/);
+    // Login page (2026-11-29): "No login yet?" comes first, with the edit-link button.
+    assert.match(await fetch(`${base}/owner/login`).then((r) => r.text()), /No login yet\?[\s\S]*?<a class="op-btn" href="\/owner\/link"[^>]*>Email me my edit link<\/a>[\s\S]*?id="olForm"/);
     assert.match(await fetch(`${base}/owner/not-a-real-token-123`).then((r) => r.text()), /href="\/owner\/link"><strong>Email me a new link/);
     app.setOwnerEmailTransport(async (m) => { sent.push(m); });
     // Unknown email: same answer, nothing sent.
