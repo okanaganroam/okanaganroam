@@ -915,8 +915,8 @@ test('winery test 3: a winery’s owner home has no Happy hour or Add an event t
   const r = mk('restaurant');
   const rh = (await get(`/owner/${tokenFor(r.id)}`)).text;
   assert.match(rh, /class="op-task" data-pick="events"/);
-  assert.match(rh, /class="op-task" data-pick="happy"/);
-  assert.match((await get(`/fr/owner/${tokenFor(r.id)}`)).text, /data-pick="happy"><span class="op-task-icon" aria-hidden="true">[^<]*<\/span><span class="op-task-text"><strong>5 à 7<\/strong>/);
+  assert.match(rh, /class="op-task" href="[^"]+#happy" data-step="happy"/); // portal review (2026-11-30): the tile opens the setup's Happy hour screen
+  assert.match((await get(`/fr/owner/${tokenFor(r.id)}`)).text, /data-step="happy"><span class="op-task-icon" aria-hidden="true">[^<]*<\/span><span class="op-task-text"><strong>5 à 7<\/strong>/);
   // The French wording table.
   const f = text.fr, fw = text.fr.winery;
   assert.equal(f.stDayPlural, 'nous les ajouterons d’ici un jour');

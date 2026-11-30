@@ -166,9 +166,9 @@ test('2: hours.js happyHourState takes the closures (the map runs the same funct
 });
 
 // ---------- 3: one honest time promise ----------
-test('3: the time promise is "About 15 to 30 minutes. You can stop any time and carry on later." everywhere (EN + FR)', async () => {
+test('3: the time promise is "About 10 minutes. You can stop any time and carry on later." everywhere (EN + FR)', async () => {
   for (const lang of ['en', 'fr']) {
-    assert.match(TEXT[lang].timeLine, lang === 'en' ? /^About 15 to 30 minutes\. You can stop any time and carry on later\.$/ : /^Environ 15 à 30 minutes\. Vous pouvez arrêter à tout moment et continuer plus tard\.$/);
+    assert.match(TEXT[lang].timeLine, lang === 'en' ? /^About 10 minutes\. You can stop any time and carry on later\.$/ : /^Environ 10 minutes\. Vous pouvez arrêter à tout moment et continuer plus tard\.$/);
     assert.ok(TEXT[lang].hiLead.endsWith(TEXT[lang].timeLine));
     assert.ok(TEXT[lang].pub.hiLead.endsWith(TEXT[lang].timeLine));
   }

@@ -759,7 +759,7 @@ function stayInfoLines(info, lang = 'en') {
   const out = [];
   if (intIn(info.max_guests, 1, 500)) out.push({ key: 'max_guests', text: fr ? `Jusqu’à ${info.max_guests} personne${info.max_guests > 1 ? 's' : ''}` : `Sleeps up to ${info.max_guests}` });
   const units = Array.isArray(info.unit_types) ? info.unit_types.filter((t) => UNIT_TYPE_LABELS[t]).map((t) => UNIT_TYPE_LABELS[t][fr ? 'fr' : 'en']) : [];
-  if (units.length) out.push({ key: 'unit_types', text: upperFirst(units.join(', ')) });
+  if (units.length) out.push({ key: 'unit_types', text: `${fr ? 'Hébergement : ' : 'Stay in: '}${units.join(', ')}` });
   if (intIn(info.price_level, 1, 4)) out.push({ key: 'price_level', text: `${fr ? 'Prix habituel :' : 'Typical price:'} ${'$'.repeat(info.price_level)}` });
   const ci = formatStayTime(info.check_in, lang); const co = formatStayTime(info.check_out, lang);
   const times = [ci ? (fr ? `Arrivée dès ${ci}` : `Check-in from ${ci}`) : '', co ? (fr ? `Départ ${co}` : `Check-out ${co}`) : ''].filter(Boolean);

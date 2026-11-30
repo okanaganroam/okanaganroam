@@ -5,7 +5,7 @@
 
 const en = {
   title: 'Set up your page', exit: 'Exit setup', back: '← Back', skip: 'Skip this for now', step: 'Step {n} of {total}', allDone: 'All done',
-  hi: 'Hi {name} 👋', hiLead: 'Let’s get your page ready, one question at a time. About 15 to 30 minutes. You can stop any time and carry on later.', start: 'Start',
+  hi: 'Hi {name} 👋', hiLead: 'Let’s get your page ready, one question at a time. About 10 minutes. You can stop any time and carry on later.', start: 'Start',
   welcome: 'Welcome back 👋', welcomeLead: 'Here’s what you’ve done so far.', carryOn: 'Carry on', draftWaiting: 'You have unsaved changes from earlier', stDraft: 'unsaved changes from earlier', stMenuDraft: '{n} prices saved, not sent yet', stMenuDraft1: '1 price saved, not sent yet', nextIs: 'Next: {step}', seeFinish: 'See how your page looks',
   st: { live: 'on your page', day: 'on your page within a day', email: 'waiting for your email', skip: 'skipped', later: 'next time you’re at your place', none: 'not done yet', half: 'hours saved, holidays and closures still to do' },
   labels: {
@@ -93,7 +93,7 @@ const en = {
 
 const fr = {
   title: 'Configurez votre page', exit: 'Quitter', back: '← Retour', skip: 'Passer pour l’instant', step: 'Étape {n} sur {total}', allDone: 'Terminé',
-  hi: 'Bonjour {name} 👋', hiLead: 'Préparons votre page, une question à la fois. Environ 15 à 30 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.', start: 'Commencer',
+  hi: 'Bonjour {name} 👋', hiLead: 'Préparons votre page, une question à la fois. Environ 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.', start: 'Commencer',
   welcome: 'Bon retour 👋', welcomeLead: 'Voici ce que vous avez déjà fait.', carryOn: 'Continuer', draftWaiting: 'Vous avez des changements non enregistrés', stDraft: 'changements non enregistrés', stMenuDraft: '{n} prix enregistrés, pas encore envoyés', stMenuDraft1: '1 prix enregistré, pas encore envoyé', nextIs: 'Suivant : {step}', seeFinish: 'Voir à quoi ressemble votre page',
   st: { live: 'sur votre page', day: 'sur votre page d’ici un jour', email: 'en attente de votre courriel', skip: 'passé', later: 'la prochaine fois que vous serez sur place', none: 'pas encore fait', half: 'heures enregistrées, jours fériés et fermetures à faire' },
   labels: {
@@ -182,7 +182,7 @@ const fr = {
 // ----- Split in two + fresh-eyes fixes (2026-11-09) -----
 // Part 1 "the essentials" (8 questions, in order), then Part 2 "more about your place" (optional, any order).
 Object.assign(en, {
-  hiLead: 'Let’s get your page ready, one question at a time. About 15 to 30 minutes. You can stop any time and carry on later.',
+  hiLead: 'Let’s get your page ready, one question at a time. About 10 minutes. You can stop any time and carry on later.',
   welcomeLead: 'Your answers so far are saved.',
   essBar: 'The essentials: done', moreProg: 'More about your place · {n} of {total} done', moreDone: 'Optional · {n} of {total} done',
   essQ: 'The essentials are done!', moreOpt: 'Add more about your place', moreOptSub: 'Optional: happy hour, specials, your story and more', doneNow: 'I’m done for now',
@@ -208,7 +208,7 @@ Object.assign(en, {
 });
 en.st.no = 'no';
 Object.assign(fr, {
-  hiLead: 'Préparons votre page, une question à la fois. Environ 15 à 30 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
+  hiLead: 'Préparons votre page, une question à la fois. Environ 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
   welcomeLead: 'Vos réponses sont enregistrées.',
   essBar: 'L’essentiel : terminé', moreProg: 'Plus de détails · {n} sur {total}', moreDone: 'Facultatif · {n} sur {total}',
   essQ: 'L’essentiel est fait!', moreOpt: 'Ajouter plus de détails', moreOptSub: 'Facultatif : 5 à 7, spéciaux, votre histoire et plus', doneNow: 'J’ai terminé pour l’instant',
@@ -236,7 +236,7 @@ fr.st.no = 'non';
 
 // Fresh-eyes fixes (2026-11-10).
 Object.assign(en, {
-  hiLead: 'Let’s get your page ready, one question at a time. About 15 to 30 minutes. You can stop any time and carry on later.',
+  hiLead: 'Let’s get your page ready, one question at a time. About 10 minutes. You can stop any time and carry on later.',
   nextPlain: 'Next', backToList: 'Back to the list', changeQ: 'Change something?', changeLead: 'Tap anything to change it.', welcomeLead: 'Your answers are saved. Tap any line to change it.',
   menuSentEmail: '✓ You said you’ll email your menu.',
   pctWill: 'Your page will be about {n}% complete', pctWillSub: 'once we add what you sent, usually within a day.', pctRightNow: 'It’s {n}% right now.',
@@ -251,7 +251,7 @@ Object.assign(en, {
 });
 en.noLabels = Object.assign({}, en.noLabels, { groups: 'no big groups' });
 Object.assign(fr, {
-  hiLead: 'Préparons votre page, une question à la fois. Environ 15 à 30 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
+  hiLead: 'Préparons votre page, une question à la fois. Environ 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
   nextPlain: 'Suivant', backToList: 'Retour à la liste', changeQ: 'Changer quelque chose?', changeLead: 'Touchez une ligne pour la modifier.', welcomeLead: 'Vos réponses sont enregistrées. Touchez une ligne pour la modifier.',
   menuSentEmail: '✓ Vous avez dit que vous enverrez votre menu par courriel.',
   pctWill: 'Votre fiche sera complète à environ {n} %', pctWillSub: 'dès que nous aurons ajouté ce que vous avez envoyé, habituellement d’ici un jour.', pctRightNow: 'Elle est à {n} % en ce moment.',
@@ -311,7 +311,7 @@ fr.offers.dog_friendly = 'Chiens bienvenus (même juste dehors ou sur la terrass
 // Pubs (Dayton, 2026-11-10; mockup drafts/pub-portal-2026-11-10/pub-setup.html): pub examples and the pub-only screens,
 // laid over the words above for a pub's setup (server.js renderOwnerSetupPage). Restaurants never see these.
 en.pub = {
-  hiLead: 'Let’s get your pub’s page ready, one question at a time. About 15 to 30 minutes. You can stop any time and carry on later.',
+  hiLead: 'Let’s get your pub’s page ready, one question at a time. About 10 minutes. You can stop any time and carry on later.',
   cuisineLead: 'We picked Pub Fare. Add up to 2 more, or change it.', cuisineLeadEmpty: 'Pick up to 3. Serving food now? Pick what you serve.', noFood: 'We don’t serve food',
   placeQ: 'What kind of pub is it?', placeLead: 'Pick the one that fits best.',
   groupsLead: 'Birthdays, work parties, team nights.', knownEx: 'Wing night and the hockey on the big screen', igLead: 'Type your Instagram name, like @yourpub.',
@@ -330,7 +330,7 @@ en.pub = {
   quick: Object.assign({}, en.quick, { groups: ['Call ahead for 10 or more', 'Private room available', 'Book the patio'] }),
 };
 fr.pub = {
-  hiLead: 'Préparons la page de votre pub, une question à la fois. Environ 15 à 30 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
+  hiLead: 'Préparons la page de votre pub, une question à la fois. Environ 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
   cuisineLead: 'Nous avons choisi Cuisine de pub. Ajoutez-en jusqu’à 2 autres, ou changez-la.', cuisineLeadEmpty: 'Choisissez-en jusqu’à 3. Vous servez à manger maintenant? Choisissez ce que vous servez.', noFood: 'Nous ne servons pas de nourriture',
   placeQ: 'Quel genre de pub est-ce?', placeLead: 'Choisissez celui qui convient le mieux.',
   groupsLead: 'Anniversaires, fêtes de bureau, soirées d’équipe.', knownEx: 'La soirée ailes de poulet et le hockey sur grand écran', igLead: 'Écrivez votre nom Instagram, comme @votrepub.',
@@ -353,7 +353,7 @@ fr.pub = {
 // words instead of "Roam Now map", and only two ways of saying "when" (Saved ✓ / Sent ✓).
 Object.assign(en, {
   hi: 'Hi, welcome to your page for {name} 👋',
-  hiLead: 'Let’s get your page ready, one question at a time. About 15 to 30 minutes. You can stop any time and carry on later.',
+  hiLead: 'Let’s get your page ready, one question at a time. About 10 minutes. You can stop any time and carry on later.',
   doorLead: 'So visitors can walk right to your door. It takes one photo, taken outside your {type}.',
   doorHere: 'Are you at your {type} right now?',
   helpYes: 'Yes. When you see <strong>Saved ✓</strong> or <strong>Sent ✓</strong>, we have it. Here’s what we have from you right now:',
@@ -362,10 +362,10 @@ Object.assign(en, {
   allDay: 'All day (open to close)', everyYear: 'This year and next', everyYearSub: 'Ticked: we also mark you closed on that day next year.',
   moreKinds: 'More kinds', andMore: 'and more',
 });
-en.pub.hiLead = 'Let’s get your pub’s page ready, one question at a time. About 15 to 30 minutes. You can stop any time and carry on later.';
+en.pub.hiLead = 'Let’s get your pub’s page ready, one question at a time. About 10 minutes. You can stop any time and carry on later.';
 Object.assign(fr, {
   hi: 'Bonjour, bienvenue sur votre page pour {name} 👋',
-  hiLead: 'Préparons votre page, une question à la fois. Environ 15 à 30 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
+  hiLead: 'Préparons votre page, une question à la fois. Environ 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
   doorLead: 'Pour que les visiteurs marchent jusqu’à votre porte. Il suffit d’une photo, prise devant votre {type}.',
   doorHere: 'Êtes-vous à votre {type} en ce moment?',
   helpYes: 'Oui. Quand vous voyez <strong>Enregistré ✓</strong> ou <strong>Envoyé ✓</strong>, nous l’avons. Voici ce que nous avons reçu de vous en ce moment :',
@@ -374,7 +374,7 @@ Object.assign(fr, {
   allDay: 'Toute la journée (de l’ouverture à la fermeture)', everyYear: 'cette année et l’an prochain', everyYearSub: 'Si coché, nous l’indiquons aussi l’an prochain.',
   moreKinds: 'Autres genres', andMore: 'et plus',
 });
-fr.pub.hiLead = 'Préparons la page de votre pub, une question à la fois. Environ 15 à 30 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.';
+fr.pub.hiLead = 'Préparons la page de votre pub, une question à la fois. Environ 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.';
 
 // Second first-time pub test (2026-11-10). Shared with restaurants (same setup), except the pub-only lines.
 Object.assign(en, {
@@ -613,8 +613,8 @@ Object.assign(fr, {
 
 // The one time promise (pub test 6, 2026-11-10: the essentials took a careful owner about 30 minutes, not 10 to 15).
 // The start screen, the green card and the help topic all use these exact words.
-en.timeLine = 'About 15 to 30 minutes. You can stop any time and carry on later.';
-fr.timeLine = 'Environ 15 à 30 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.';
+en.timeLine = 'About 10 minutes. You can stop any time and carry on later.';
+fr.timeLine = 'Environ 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.';
 
 // Ninth first-time pub test (2026-11-10; drafts/fresh-eyes-pub9-2026-11-10/REPORT.md). Shared with restaurants.
 Object.assign(en, {
@@ -642,7 +642,7 @@ Object.assign(fr, {
 // screens, laid over the words above for a café's setup (server.js renderOwnerSetupPage). Restaurants and pubs never see
 // these. {words} is the price wording for the café's kind ("a coffee and a pastry", "a single scoop", "one drink"...).
 en.cafe = {
-  hiLead: 'Let’s get your café’s page ready, one question at a time. About 15 to 30 minutes. You can stop any time and carry on later.',
+  hiLead: 'Let’s get your café’s page ready, one question at a time. About 10 minutes. You can stop any time and carry on later.',
   labels: { cuisine: 'Kind of café and what you serve', spend: 'Price per person', stay: 'Staying a while', order: 'Ordering', diet: 'Dietary details', coffee: 'Your coffee', sellout: 'Sells out early?' },
   photosLead: 'Your counter, your coffee, your baking. Three photos is perfect.',
   kindQ: 'What kind of café is it?', kindLead: 'Pick the one that fits best. Chocolatiers and donut shops: pick “Dessert & sweets”.',
@@ -681,7 +681,7 @@ en.cafe = {
   happyQ: 'Do you have a happy hour?', styleDone: 'Done', aPersonCafe: 'about ${n} for {words}', noWifi: 'No Wi-Fi', noWifiSub: 'We don’t have Wi-Fi for guests',
 };
 fr.cafe = {
-  hiLead: 'Préparons la page de votre café, une question à la fois. Environ 15 à 30 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
+  hiLead: 'Préparons la page de votre café, une question à la fois. Environ 10 minutes. Vous pouvez arrêter à tout moment et continuer plus tard.',
   labels: { cuisine: 'Genre de café et ce que vous servez', spend: 'Prix par personne', stay: 'Rester un moment', order: 'Commander', diet: 'Détails alimentaires', coffee: 'Votre café', sellout: 'Épuisé tôt?' },
   photosLead: 'Votre comptoir, votre café, vos pâtisseries. Trois photos, c’est parfait.',
   kindQ: 'Quel genre de café est-ce?', kindLead: 'Choisissez celui qui convient le mieux. Chocolatiers et beigneries : choisissez « Desserts et sucreries ».',
@@ -901,7 +901,7 @@ Object.assign(en, {
   // The price question while prices aren't on pages (AVG_SPEND_PUBLIC off): why we ask, and an after-save line that says
   // what it's for ("Prices don't show on pages yet" made it sound pointless).
   spendWhyOff: 'We’ll use this to show your price range once prices go on pages.',
-  savedSpendOff: 'When prices go on pages, yours will show as your price range.',
+  savedSpendOff: 'Your price will show as your price range when prices go on pages.',
 });
 Object.assign(fr, {
   holCovered: 'Compris dans vos dates de fermeture', holSeason: 'Vous êtes fermé pour la saison',
@@ -909,7 +909,7 @@ Object.assign(fr, {
   fbFromSite: 'C’est votre page Facebook. Nous l’avons ajoutée comme votre lien Facebook.', fbFromWebsite: 'Votre site Web est votre page Facebook, alors nous l’avons inscrite ici. Modifiez-la si ce n’est pas la bonne.', igFromWebsite: 'Votre site Web est votre Instagram, alors nous l’avons inscrit ici. Modifiez-le si ce n’est pas le bon.', menuFbKnown: 'Votre Facebook : {x}',
   sendBeforeLeave: 'Touchez Envoyer avant de quitter cet écran.',
   spendWhyOff: 'Nous l’utiliserons pour afficher votre gamme de prix quand les prix seront sur les pages.',
-  savedSpendOff: 'Quand les prix seront sur les pages, le vôtre s’affichera comme votre gamme de prix.',
+  savedSpendOff: 'Votre prix s’affichera comme votre gamme de prix quand les prix seront sur les pages.',
 });
 
 // Café setup in 13 screens (Dayton, 2026-11-11: "seems like a lot of questions for a café"). Holidays and closures are the
@@ -936,7 +936,7 @@ Object.assign(en, {
   savedDayMany: 'We’ll add them within a day.', sentMeansMany: 'We check them first, then add them to your page within a day.',
   copyWeekend: 'Sat–Sun', rightsAsk: 'Tick this box, then tap Send.',
   photosBackAsk: 'Your photos aren’t sent yet. Tick the box and tap Send, or tap Back again to leave without them.',
-  spendWhyOff: 'This helps visitors know what to expect. It will show on your page when we add prices.', savedSpendOff: 'It will show on your page when we add prices.',
+  spendWhyOff: 'This helps visitors know what to expect. It will show on your page when we add prices.', savedSpendOff: 'Your price will show on your page when we add prices.',
 });
 Object.assign(fr, {
   savedDayMany: 'Nous les ajouterons d’ici un jour.', sentMeansMany: 'Nous les vérifions d’abord, puis nous les ajoutons à votre page d’ici un jour.',
@@ -3137,7 +3137,7 @@ en.outdoor = sportStrings(en.sport, {
   menuLead: 'Every pass, rental, site or ticket and what it costs. A photo of your price list or a link to your prices page is perfect. It’s optional.',
   menuFreeSub: 'Anything that costs extra, like rentals or tours? Optional',
   // Codex outdoor round 12: one line under the booking choices (no new question).
-  ibookSpaceHint: 'Walk-ups only if there’s space? Tap “No, please book ahead” and say so in Good to know.',
+  ibookSpaceHint: 'Walk-ups only if there’s space? Tap the “No” choice and say so in Good to know.',
   menuLeadFree: 'Entry is free. Anything people pay for once they’re in, like what they pick, rentals or rides? Type it in, or a photo of the price list or a link is perfect. Nothing to charge for? Skip this.',
   menuTypeSub: 'Each pass, rental, site or ticket and its price, one line at a time',
   // A campground's or a ski hill's guests stay the day or the night: the longest answer says so.
@@ -3158,7 +3158,7 @@ fr.outdoor = sportStrings(fr.sport, {
   groupsLead: 'Touchez une taille, puis ajoutez les fêtes, les groupes scolaires ou les réservations privées dans vos mots.',
   menuLead: 'Chaque laissez-passer, location, emplacement ou billet et son prix. Une photo de votre liste de prix ou un lien vers votre page de prix, c’est parfait. C’est facultatif.',
   menuFreeSub: 'Quelque chose coûte en plus, comme la location ou les visites? Facultatif',
-  ibookSpaceHint: 'Sans réservation seulement s’il reste de la place? Touchez « Non, réservez à l’avance » et dites-le dans Bon à savoir.',
+  ibookSpaceHint: 'Sans réservation seulement s’il reste de la place? Touchez le choix « Non » et dites-le dans Bon à savoir.',
   menuLeadFree: 'L’entrée est gratuite. Quelque chose de payant sur place, comme la cueillette, la location ou les tours? Tapez-le, ou une photo de la liste de prix ou un lien, c’est parfait. Rien de payant? Passez cette étape.',
   menuTypeSub: 'Chaque laissez-passer, location, emplacement ou billet et son prix, une ligne à la fois',
   tlengthQ: 'Combien de temps dure la plupart des visites?', tlengths: { '1h': 'Jusqu’à 1 heure', '1-2h': '1 à 2 heures', '2-3h': '2 à 3 heures', half: 'Une demi-journée ou plus, ou une nuit' },

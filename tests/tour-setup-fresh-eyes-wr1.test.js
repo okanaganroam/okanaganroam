@@ -241,7 +241,7 @@ test('B6: the edit page and the meeting spot read like a tour; a restaurant keep
   // Tour test 15 (Dayton, 2026-11-18): no meeting-spot tile for tours.
   assert.doesNotMatch(e, /Help people find your meeting spot/);
   assert.match(e, /Special trips, classes and more/);
-  assert.match(e, /Dogs, parking, access, price range…/);
+  assert.match(e, /Dogs, parking, access…/);
   assert.match(e, /your trips, your guides and your guests/);
   assert.match(e, /of one of your trips\?/);
   assert.match(e, /A photo of your price list, or just a few words/);

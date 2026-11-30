@@ -381,7 +381,9 @@ test('edit page intro: a restaurant on the edit link says which quick answers go
   const r = mk('restaurant');
   const en = await get(`/owner/${tokenFor(r.id)}`);
   // One short line (fresh-eyes 2026-11-08), in both places, with a link to the public page.
-  assert.equal(en.split('Quick answers go live right away. Other changes go live after a quick check, usually within a day.').length - 1, 2);
+  // Portal review (2026-11-30): the tiles save as you go ("Tap one. It saves as you go."); the full page keeps this line.
+  assert.equal(en.split('Quick answers go live right away. Other changes go live after a quick check, usually within a day.').length - 1, 1);
+  assert.match(en, /Tap one\. It saves as you go\./);
   assert.match(en, /usually within a day\. <a href="[^"]+">See your page<\/a>/);
   assert.ok(!en.includes('Nothing changes until you press the Send button'), 'the old "nothing changes" line is gone for restaurants');
   assert.ok(!en.includes('We review every change'), 'and so is "we review every change"');

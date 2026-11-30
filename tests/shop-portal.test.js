@@ -97,7 +97,7 @@ test('Help: the setup answer for a stay and a shop says 5 to 10 minutes', async 
         const easy = topics.filter((t) => t.id === 'easy-setup');
         assert.equal(easy.length, 1, `${type} ${p}: one setup answer`);
         assert.match(easy[0].a, /About 5 to 10 minutes/, `${type} ${p}`);
-        assert.doesNotMatch(JSON.stringify(topics), /15 to 30 minutes/, `${type} ${p}: no 15 to 30 anywhere in Help`);
+        assert.doesNotMatch(JSON.stringify(topics), /About 10 minutes\./, `${type} ${p}: the restaurant time line is nowhere in Help`);
       }
     }
   } finally { srv.close(); }
