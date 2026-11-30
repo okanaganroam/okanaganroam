@@ -43,12 +43,12 @@ const withNights = async (type) => { const v = mk(type); const t = tokenFor(v.id
 test('a restaurant’s edit page says Weekly events (EN + FR)', async () => {
   const { v, t } = await withNights('restaurant');
   const edit = plain((await get(`/owner/${t}`)).text);
-  assert.match(edit, /Weekly events: days and how often/);
+  assert.match(edit, /Weekly events\s*Days and how often/);
   assert.match(edit, /Weekly events\s+2 events/);
   assert.match(edit, /Event 1/); assert.match(edit, /\+ Add an event/);
   assert.doesNotMatch(edit, /Weekly nights|2 nights|Add a night|Night 1|regular nights/);
   const editFr = plain((await get(`/fr/owner/${t}`)).text);
-  assert.match(editFr, /Événements de la semaine : jours et fréquence/);
+  assert.match(editFr, /Événements de la semaine\s*Jours et fréquence/);
   assert.match(editFr, /Événements de la semaine\s+2 événements/);
   assert.match(editFr, /Événement 1/); assert.match(editFr, /\+ Ajouter un événement/);
   assert.doesNotMatch(editFr, /Soirées de la semaine|2 soirées|Ajouter une soirée|Soirée 1|soirées régulières/);
@@ -69,7 +69,7 @@ test('a restaurant’s venue page heading and tab say events', async () => {
 test('a pub keeps Weekly nights everywhere; a brewery is unchanged', async () => {
   const pub = await withNights('pub');
   const pedit = plain((await get(`/owner/${pub.t}`)).text);
-  assert.match(pedit, /Weekly nights: days and how often/); assert.match(pedit, /Weekly nights\s+2 nights/); assert.match(pedit, /\+ Add a night/); assert.match(pedit, /Night 1/);
+  assert.match(pedit, /Weekly nights\s*Days and how often/); assert.match(pedit, /Weekly nights\s+2 nights/); assert.match(pedit, /\+ Add a night/); assert.match(pedit, /Night 1/);
   const peditFr = plain((await get(`/fr/owner/${pub.t}`)).text);
   assert.match(peditFr, /Soirées de la semaine/); assert.match(peditFr, /\+ Ajouter une soirée/);
   assert.match(page(pub.v, 'en'), /<h2 id="venueNightsTitle">Weekly nights<\/h2>/);

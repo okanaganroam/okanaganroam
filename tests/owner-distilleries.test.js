@@ -763,7 +763,7 @@ test('fe3 #1 the full edit page fits a phone with pending photos: the status chi
 test('fe3 #2 a direct route to "how often": owner home link, #tours-events opens and scrolls, the setup note and the help answer link there', async () => {
   const d = mk('distillery'); const t = tokenFor(d.id);
   const html = await editPage(t);
-  assert.match(html, /<p class="op-all-link op-nights-link"><a href="#tours-events">Tours &amp; events: days and how often<\/a><\/p>/);
+  assert.match(html, /<a class="op-task op-nights-link" href="#tours-events">[\s\S]*?<strong>Tours &amp; events<\/strong><span>Days and how often<\/span>/);
   assert.match(html, /<summary id="tours-events"><span class="lyv-section-label" id="opNightsLabel">Tours &amp; events/);
   assert.match(html, /'weekly-nights': 'more', 'tours-events': 'more'/);
   assert.match(html, /function goSection\(hash\)/);
@@ -779,8 +779,8 @@ test('fe3 #2 a direct route to "how often": owner home link, #tours-events opens
   assert.doesNotMatch(wn.a, /Weekly nights|Trivia/);
   assert.doesNotMatch(JSON.stringify(cfg.topics), /\{EDIT\}/);
   // Other types: the link names their own section; a winery has none.
-  assert.match(await editPage(tokenFor(mk('pub').id)), /<a href="#tours-events">Weekly nights: days and how often<\/a>/);
-  assert.match(await editPage(tokenFor(mk('cafe').id)), /<a href="#tours-events">Weekly events: days and how often<\/a>/);
+  assert.match(await editPage(tokenFor(mk('pub').id)), /<a class="op-task op-nights-link" href="#tours-events">[\s\S]*?<strong>Weekly nights<\/strong>/);
+  assert.match(await editPage(tokenFor(mk('cafe').id)), /<a class="op-task op-nights-link" href="#tours-events">[\s\S]*?<strong>Weekly events<\/strong>/);
   assert.doesNotMatch(await editPage(tokenFor(mk('winery').id)), /op-nights-link/);
   // The setup (pub test 3, Whistler, 2026-11-14): "How often?" is on the events screen itself; the help says so, and its
   // edit-page answer still links straight to the edit page's section.

@@ -40582,15 +40582,24 @@ const FD_SORTS = [
 ];
 // 'nearest' is chosen in the page (it needs the visitor's location, which is never sent to us), so it is never a ?sort= value.
 const FD_SORT_KEYS = new Set(FD_SORTS.filter((s) => s.key !== 'nearest').map((s) => s.key));
+// Complete & Verified lift (2026-11-30; Dayton): about a tenth of a star in the Recommended order.
+const COMPLETE_VERIFIED_LIFT = 0.12;
+let completeLiftBusy = false;
+function completeVerifiedLift(v) {
+  if (!v || v.id == null || completeLiftBusy) return 0;
+  completeLiftBusy = true;
+  try { return completeVerifiedIds().has(v.id) ? COMPLETE_VERIFIED_LIFT : 0; } catch (e) { return 0; } finally { completeLiftBusy = false; }
+}
 function foodDrinkRecommendedScore(v) {
   const rating = Number(v.rating) || 0;
   const reviews = Number(v.reviews) || 0;
+  const lift = completeVerifiedLift(v);
   // No rating at all: placed just under an average rated venue.
-  if (!rating) return 3.9 + (v.hours ? 0.04 : 0) + (String(v.description || '').length >= 120 ? 0.04 : 0);
+  if (!rating) return 3.9 + (v.hours ? 0.04 : 0) + (String(v.description || '').length >= 120 ? 0.04 : 0) + lift;
   const n = reviews > 0 ? reviews : 20; // unknown count: treat as a small sample
   const m = 40, prior = 4.2;
   const weighted = (rating * n + prior * m) / (n + m);
-  return weighted + (v.hours ? 0.04 : 0) + (String(v.description || '').length >= 120 ? 0.04 : 0);
+  return weighted + (v.hours ? 0.04 : 0) + (String(v.description || '').length >= 120 ? 0.04 : 0) + lift;
 }
 function sortFoodDrinkVenues(venues, sort = 'recommended', now = new Date()) {
   const byName = (a, b) => String(a.name).localeCompare(String(b.name), 'en', { sensitivity: 'base' });
@@ -80664,6 +80673,44 @@ function ownerPointsHasHoursButton(venue, live) {
   } catch (e) { return false; }
 }
 // The points block under the checklist on the edit page: one line, a short "How points work", and "Use my points".
+// One dashboard (2026-11-30; Dayton): the top of the edit page shows, as a picture, how much of the page is complete and the
+// points so far. A tap opens the checklist and points (the More fold). Also carries the fold's own style and script, so it
+// works before the setup is done too (they used to come with the "Everything's still right" button only).
+function ownerProgressHtml(venue, live, happyHourTimes, waitingReq, found, lang, signedIn) {
+  const fr = lang === 'fr', L = (en, f) => (fr ? f : en);
+  let pct = null, pts = null;
+  try {
+    const sc = portalCompleteness.scoreCompleteness(gatherCompletenessInput(venue, live, happyHourTimes), { today: todayLocal(), pending: ownerCompletenessPendingKeys(live, waitingReq), liveFields: ownerCompletenessLiveFields(signedIn) });
+    pct = Math.max(0, Math.min(100, Math.round(Number(sc.pct) || 0)));
+  } catch (e) { pct = null; }
+  try { const p = ownerPointsOf(venue, live); pts = p && Number.isFinite(p.balance) ? p.balance : null; } catch (e) { pts = null; }
+  const n = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, fr ? '\u202f' : ',');
+  const style = `<style>body.owner-page .op-progress{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0 6px;padding:14px 16px;border:2px solid #E4DED3;border-radius:16px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
+body.owner-page .op-ring{position:relative;flex:0 0 72px;width:72px;height:72px}body.owner-page .op-ring svg{width:72px;height:72px;transform:rotate(-90deg)}body.owner-page .op-ring circle{fill:none;stroke-width:3.4}
+body.owner-page .op-ring .op-ring-bg{stroke:#EAE4D9}body.owner-page .op-ring .op-ring-fg{stroke:#1E6B3A;stroke-linecap:round}body.owner-page .op-ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;color:#1E6B3A}
+body.owner-page .op-progress-text{display:flex;flex-direction:column;gap:4px}body.owner-page .op-progress-text strong{font-size:1.05rem}body.owner-page .op-progress-pts{display:inline-flex;align-self:flex-start;padding:3px 10px;border-radius:999px;background:#FFF4D6;color:#7A5200;font-weight:800;font-size:.95rem}
+body.owner-page .op-progress-badge{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:2px}body.owner-page .op-progress-badge .chip{font-size:.82rem;padding:4px 10px}body.owner-page .op-progress-badge.is-off .chip{opacity:.5}body.owner-page .op-progress-badge small{font-size:.85rem;color:rgba(42,32,25,.72)}
+body.owner-page .op-flash{margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:#E3F1E8;color:#1E6B3A;font-weight:800}body.owner-page .op-flash[hidden]{display:none}
+body.owner-page:not(.op-more-open):not([data-op-task="all"]) .op-extra{display:none !important}
+body.owner-page #opLogin > summary{cursor:pointer;list-style:none}body.owner-page #opLogin > summary .op-task-text{display:flex;flex-direction:column;gap:2px}body.owner-page #opLogin > summary::-webkit-details-marker{display:none}
+body.owner-page #opLogin > summary::before{content:'\\1F511';font-size:1.6rem;line-height:1}body.owner-page #opLogin{background:none;border:0;padding:0}</style>`;
+  const script = `<script>(function(){
+function fold(on){document.body.classList.toggle('op-more-open',on);var mb=document.getElementById('opMoreBtn');if(mb)mb.setAttribute('aria-expanded',on?'true':'false');if(on){var x=document.getElementById('opExtra');if(x)setTimeout(function(){var y=x.getBoundingClientRect().top+window.pageYOffset-70;window.scrollTo({top:y<0?0:y,behavior:'instant'});},0);}}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#opMoreBtn,#opProgress'):null;if(!t)return;if(t.id==='opProgress')return fold(true);fold(!document.body.classList.contains('op-more-open'));});
+var f=document.getElementById('opFlash'),k='opFlash:'+location.pathname.replace(/^\\/fr(?=\\/owner\\/)/,'');try{var t=sessionStorage.getItem(k);if(t&&f){sessionStorage.removeItem(k);f.textContent=t;f.hidden=false;}}catch(e){}
+})();</script>`;
+  const flash = '<p class="op-flash" id="opFlash" role="status" data-task="home" hidden></p>';
+  if (pct == null) return style + flash + script;
+  let earned = false;
+  try { earned = portalCompleteness.badgeState(portalCompleteness.scoreCompleteness(gatherCompletenessInput(venue, live, happyHourTimes), { today: todayLocal() }), venueIsClaimed(venue.id)) === 'earned'; } catch (e) { earned = false; }
+  const done = pct >= 100;
+  const head = done ? L('Your page is complete', 'Votre fiche est complète') : L(`Your page is ${pct}% complete`, `Votre fiche est complète à ${pct} %`);
+  const ptsLine = pts != null ? `<span class="op-progress-pts">&#11088; ${n(pts)} ${L('points', 'points')}</span>` : '';
+  const ring = `<span class="op-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="op-ring-bg" cx="18" cy="18" r="15.9155"/><circle class="op-ring-fg" cx="18" cy="18" r="15.9155" stroke-dasharray="${pct} 100"/></svg><span class="op-ring-num">${done ? '&#10003;' : `${pct}%`}</span></span>`;
+  // The badge (cards, the map and the venue page show it at 100%; display only, it never changes ranking).
+  const badge = `<span class="op-progress-badge${earned ? '' : ' is-off'}">${portalCompleteness.badgeChipHtml(fr)}<small>${earned ? L('On your card and page, and you show higher in our search', 'Sur votre carte et votre fiche, et vous paraissez plus haut dans nos recherches') : L('Reach 100%: this badge on your card and page, and you show higher in our search', 'Atteignez 100 % : ce badge sur votre carte et votre fiche, et vous paraissez plus haut dans nos recherches')}</small></span>`;
+  return `${style}<button type="button" class="op-progress" id="opProgress" data-task="home" data-pct="${pct}"${pts != null ? ` data-points="${pts}"` : ''} aria-label="${escapeHtml(`${head}${pts != null ? `. ${n(pts)} ${L('points', 'points')}` : ''}. ${L('See your checklist and points', 'Voir votre liste et vos points')}`)}">${ring}<span class="op-progress-text"><strong>${head}</strong>${ptsLine}${badge}</span></button>${flash}${script}`;
+}
 function ownerPointsHtml(found, token, lang, live) {
   try {
     const venue = found.venue, fr = lang === 'fr', L = (en, f) => (fr ? f : en);
@@ -80697,9 +80744,16 @@ function ownerPointsHtml(found, token, lang, live) {
     const hoursBtn = ownerPointsHasHoursButton(venue, live);
     const setUp = (() => { try { return ['done', 'essentials', 'nearly'].includes(setupState(venue.id)); } catch (e) { return false; } })();
     const checkTap = false && !hoursBtn && setUp && !ownerCheckedInRecently(venue.id) ? `<p class="op-pts-check" id="opPtsCheckRow">${L('Nothing changed since last time?', 'Rien n’a changé depuis la dernière fois?')} <button type="button" class="op-btn op-pts-btn" id="opPtsCheck" data-base="${escapeHtml(base)}">${L('Everything’s still right', 'Tout est encore exact')}</button></p><p class="op-hint" id="opPtsCheckMsg" role="status" aria-live="polite"></p>` : '';
+    const nextPct = p.next ? Math.max(4, Math.min(100, Math.round((p.balance / p.next.points) * 100))) : 100;
+    const earn = [['&#9989;', L('Monthly check', 'Vérification du mois'), portalPoints.RULES.checkIn], ['&#128247;', L('A photo', 'Une photo'), portalPoints.RULES.photo], ['&#9999;&#65039;', L('A change', 'Un changement'), portalPoints.RULES.change],
+      ['&#128197;', L('An event', 'Un événement'), portalPoints.RULES.event], ['&#129513;', L('A checklist item', 'Un élément de la liste'), portalPoints.RULES.checklistItem], ...(found.account ? [] : [['&#128273;', L('A login', 'Un compte'), portalPoints.RULES.login]])];
+    void head;
     return `<section class="op-pts" id="opPoints" aria-labelledby="opPtsH">
       <h2 class="op-pts-h" id="opPtsH">${L('Your points', 'Vos points')}</h2>
-      <p class="op-pts-line">${head}</p>
+      <p class="op-pts-hero"><span class="op-pts-star" aria-hidden="true">&#11088;</span><strong class="op-pts-num">${n(p.balance)}</strong><span class="op-pts-unit">${L('points', 'points')}</span></p>
+      ${p.next ? `<div class="op-pts-next"><p class="op-pts-goal"><span aria-hidden="true">&#127873;</span> <strong>${L('Next reward', 'Prochaine récompense')}</strong> ${rw(p.next)}</p><div class="op-pts-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.next.points}" aria-valuenow="${p.balance}"><i style="width:${nextPct}%"></i></div><p class="op-pts-togo">${L(`${n(p.next.needed)} to go`, `Encore ${n(p.next.needed)}`)}</p></div>` : `<p class="op-pts-goal"><span aria-hidden="true">&#127881;</span> ${L('You can pick any reward.', 'Vous pouvez choisir n’importe quelle récompense.')}</p>`}
+      <p class="op-pts-earn-h">${L('Ways to earn', 'Pour en gagner')}</p>
+      <ul class="op-pts-earn">${earn.map(([ic, t, pts]) => `<li><span aria-hidden="true">${ic}</span><span>${t}</span><b>+${pts}</b></li>`).join('')}</ul>
       ${checkTap}
       ${reqLines ? `<ul class="op-pts-req">${reqLines}</ul>` : ''}
       ${choices.length && !requested.some((r) => r.status === 'requested') ? `<button type="button" class="op-btn op-pts-btn" id="opPtsOpen">${L('Use my points', 'Utiliser mes points')}</button>${form}` : ''}
@@ -80715,7 +80769,7 @@ function ownerPointsHtml(found, token, lang, live) {
         ${recent ? `<p class="op-pts-recent-h">${L('Your latest points', 'Vos derniers points')}</p><ul class="op-pts-recent">${recent}</ul>` : ''}
       </details>
     </section>
-    <style>body.owner-page .op-pts{margin:18px 0;padding:14px 16px;border:2px solid rgba(42,32,25,0.14);border-radius:16px;background:#FFFCF6}body.owner-page .op-pts-h{font-size:1.2rem;margin:0 0 4px}body.owner-page .op-pts-line{margin:0 0 10px;font-size:1.02rem}body.owner-page .op-pts-req{margin:0 0 10px;padding-left:18px}body.owner-page .op-pts{min-width:0;max-width:100%;box-sizing:border-box}body.owner-page .op-pts-use{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:10px;max-width:420px}body.owner-page .op-pts-use[hidden],body.owner-page .op-pts-btn[hidden]{display:none}body.owner-page .op-pts-use select{min-height:44px;font-size:1rem;width:100%;max-width:100%;min-width:0;box-sizing:border-box}body.owner-page .op-pts-how{margin-top:8px}body.owner-page .op-pts-how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}body.owner-page .op-pts-how ul{padding-left:18px}</style>
+    <style>body.owner-page .op-pts{margin:18px 0;padding:16px;border:2px solid #F1D48A;border-radius:18px;background:linear-gradient(180deg,#FFF7E0 0%,#FFFCF6 70%)}body.owner-page .op-pts-h{font-size:.85rem;margin:0;text-transform:uppercase;letter-spacing:.08em;color:#7A5200}body.owner-page .op-pts-hero{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px}body.owner-page .op-pts-star{font-size:1.9rem;align-self:center}body.owner-page .op-pts-num{font-size:2.4rem;line-height:1;color:#2A2019}body.owner-page .op-pts-unit{font-weight:800;color:#7A5200}body.owner-page .op-pts-next{padding:10px 12px;border-radius:14px;background:#fff;border:1.5px solid #EFE3C4;margin:0 0 12px}body.owner-page .op-pts-goal{margin:0 0 8px;line-height:1.35}body.owner-page .op-pts-bar{height:12px;border-radius:999px;background:#F2EBDD;overflow:hidden}body.owner-page .op-pts-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#E0A526,#1E6B3A)}body.owner-page .op-pts-togo{margin:6px 0 0;font-weight:800;font-size:.9rem;color:#1E6B3A;text-align:right}body.owner-page .op-pts-earn-h{margin:4px 0 6px;font-weight:800}body.owner-page .op-pts-earn{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}body.owner-page .op-pts-earn li{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;background:#fff;border:1.5px solid #EFE3C4;font-size:.9rem;line-height:1.2}body.owner-page .op-pts-earn li b{margin-left:auto;color:#1E6B3A}body.owner-page .op-pts-line{margin:0 0 10px;font-size:1.02rem}body.owner-page .op-pts-req{margin:0 0 10px;padding-left:18px}body.owner-page .op-pts{min-width:0;max-width:100%;box-sizing:border-box}body.owner-page .op-pts-use{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:10px;max-width:420px}body.owner-page .op-pts-use[hidden],body.owner-page .op-pts-btn[hidden]{display:none}body.owner-page .op-pts-use select{min-height:44px;font-size:1rem;width:100%;max-width:100%;min-width:0;box-sizing:border-box}body.owner-page .op-pts-how{margin-top:8px}body.owner-page .op-pts-how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}body.owner-page .op-pts-how ul{padding-left:18px}</style>
     <script>(function(){var c=document.getElementById('opPtsCheck');if(!c)return;c.addEventListener('click',function(){var msg=document.getElementById('opPtsCheckMsg');c.disabled=true;msg.textContent='';fetch(c.getAttribute('data-base'),{method:'POST',headers:{'Content-Type':'application/json'},body:'{"checkin":true}'}).then(function(x){return x.json().then(function(j){return{ok:x.ok,j:j};});}).then(function(res){if(res.ok&&res.j.ok){var row=document.getElementById('opPtsCheckRow');if(row)row.hidden=true;msg.textContent=${JSON.stringify(L('Thanks! Your page is marked as checked today. Your points update next time you open this page.', 'Merci! Votre page est marquée comme vérifiée aujourd’hui. Vos points seront à jour la prochaine fois que vous ouvrirez cette page.'))};}else{msg.textContent=(res.j&&res.j.error)||${JSON.stringify(L('Please try again.', 'Veuillez réessayer.'))};c.disabled=false;}}).catch(function(){msg.textContent=${JSON.stringify(L('Please try again.', 'Veuillez réessayer.'))};c.disabled=false;});});})();</script>
     <script>(function(){var o=document.getElementById('opPtsOpen'),f=document.getElementById('opPtsUse');if(!o||!f)return;var r=document.getElementById('opPtsReward'),m=document.getElementById('opPtsMonth'),msg=document.getElementById('opPtsMsg');var N=${JSON.stringify(POINTS_MONTH_NAMES[fr ? 'fr' : 'en'])};function months(){var opt=r.options[r.selectedIndex];m.innerHTML='';(opt.getAttribute('data-months')||'').split(',').filter(Boolean).forEach(function(k){var p=k.split('-'),e=document.createElement('option');e.value=k;e.textContent=N[Number(p[1])-1]+' '+p[0];m.appendChild(e);});}
     o.addEventListener('click',function(){f.hidden=false;o.hidden=true;months();r.focus();});r.addEventListener('change',months);
@@ -80738,9 +80792,8 @@ function ownerAllGoodHtml(found, token, lang, live) {
       ${doneToday ? '' : `<button type="button" class="op-btn op-allgood-btn" id="opAllGoodBtn"><span aria-hidden="true">&#10003;</span> ${L('Everything’s still right', 'Tout est encore exact')}</button>`}
       <p class="op-allgood-msg" id="opAllGoodMsg" role="status" aria-live="polite">${doneToday ? `<span aria-hidden="true">&#10003;</span> ${L('Checked today. Thanks!', 'Vérifié aujourd’hui. Merci!')}` : ''}</p>
     </div>
-    <style>body.owner-page .op-allgood{margin:14px 0 4px}body.owner-page .op-allgood-btn{width:100%;min-height:52px;font-size:1.08rem;font-weight:800;border-radius:14px;background:#1E6B3A;color:#fff;border:0;cursor:pointer}body.owner-page .op-allgood-btn[disabled]{opacity:.6}body.owner-page .op-allgood-btn[hidden]{display:none}body.owner-page .op-allgood-btn span{margin-right:8px}body.owner-page .op-allgood-msg{margin:6px 0 0;color:#1E6B3A;font-weight:800}body.owner-page .op-allgood-msg:empty{display:none}body.owner-page .op-more-row{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:14px 0 6px}body.owner-page .op-more-row a,body.owner-page .op-more-row button{min-height:44px;display:inline-flex;align-items:center;font-weight:800}body.owner-page:not(.op-more-open):not([data-op-task="all"]) .op-extra{display:none !important}</style>
+    <style>body.owner-page .op-allgood{margin:14px 0 4px}body.owner-page .op-allgood-btn{width:100%;min-height:52px;font-size:1.08rem;font-weight:800;border-radius:14px;background:#1E6B3A;color:#fff;border:0;cursor:pointer}body.owner-page .op-allgood-btn[disabled]{opacity:.6}body.owner-page .op-allgood-btn[hidden]{display:none}body.owner-page .op-allgood-btn span{margin-right:8px}body.owner-page .op-allgood-msg{margin:6px 0 0;color:#1E6B3A;font-weight:800}body.owner-page .op-allgood-msg:empty{display:none}</style>
     <script>(function(){var box=document.getElementById('opAllGood'),b=document.getElementById('opAllGoodBtn'),msg=document.getElementById('opAllGoodMsg');
-    var mb=document.getElementById('opMoreBtn');if(mb)mb.addEventListener('click',function(){var on=document.body.classList.toggle('op-more-open');mb.setAttribute('aria-expanded',on?'true':'false');});
     if(!box||!b)return;
     function ok(){b.hidden=true;msg.textContent=box.getAttribute('data-thanks');}
     function fail(){msg.textContent=box.getAttribute('data-again');b.disabled=false;}
@@ -80878,8 +80931,8 @@ function sportHelpMissing(venue) {
 }
 // ---------- Complete & Verified badge (2026-11-09) ----------
 // One rule for every place the badge shows: portalCompleteness.badgeState() on the same score the portal shows, from live
-// data only (nothing waiting for our check counts) and only for a listing the business manages. Display only: ranking,
-// sorting, indexing, the sitemap and robots never read it.
+// data only (nothing waiting for our check counts) and only for a listing the business manages. Since 2026-11-30 (Dayton) it
+// gives a small lift in our own Recommended order (completeVerifiedLift); indexing, the sitemap and robots never read it.
 function venueBadgeState(venue, now = new Date()) {
   if (!venue || venue.redirect_to || !completenessListing(venue)) return 'none';
   if (!venueIsClaimed(venue.id)) return 'none';
@@ -81453,7 +81506,7 @@ function renderOwnerPageHtml(found, token, pending, lang = 'en') {
   const opSetupDone = completeOn && ['done', 'essentials', 'nearly'].includes(setupState(venue.id));
   const opSetupCard = completeOn ? ownerSetupCardHtml(token ? ownerPath(`${OWNER_LINK_PATH}${token}/setup`, lang) : ownerPath(`/owner/account/venue/${venue.id}/setup`, lang), lang, setupState(venue.id, { nearly: true }), venue.type) : '';
   const opAllGood = opSetupDone ? ownerAllGoodHtml(found, token, lang, live) : '';
-  const completeHtml = completeOn ? ownerCompletenessHtmlFor(venue, live, happyHourTimes, waitingReq, token, lang, !!found.account) + ownerPointsHtml(found, token, lang, live) : '';
+  const completeHtml = completeOn ? ownerPointsHtml(found, token, lang, live) + ownerCompletenessHtmlFor(venue, live, happyHourTimes, waitingReq, token, lang, !!found.account) : '';
   const parseWeek =(json) => { try { return json ? (typeof json === 'string' ? JSON.parse(json) : json) : null; } catch (e) { return null; } };
   const hours = parseWeek(snap.hours) || {};
   // No hours on file yet: start every day blank, not ticked "Closed".
@@ -81918,6 +81971,7 @@ ${renderGolfHeaderHtml()}
       ${/* Sport test 10 (2026-11-21; Lorraine): after Create a login, "You're signed in" was in the full page only, far below
          where the page opens. It sits under the name now. */ ''}
       ${found.welcome ? `<p class="op-done show" id="opWelcome" role="status">${L(`You&rsquo;re signed in.${found.welcome.live.length ? ` What you sent from your link is now live: ${escapeHtml(ownerFieldNames(found.welcome.live, 'en'))}.` : ''} From now on your changes go live as soon as you save them.${sportSetupType(venue) ? ' Your story is still checked first, usually within a day.' : ''} Next time, sign in at <a href="/owner/login">okanaganroam.com/owner/login</a>.`, `Vous êtes connecté.${found.welcome.live.length ? ` Ce que vous avez envoyé avec votre lien est maintenant en ligne : ${escapeHtml(ownerFieldNames(found.welcome.live, 'fr'))}.` : ''} Désormais, vos modifications sont en ligne dès que vous les enregistrez.${sportSetupType(venue) ? ' Votre histoire est encore vérifiée d’abord, en général d’ici un jour.' : ''} La prochaine fois, connectez-vous à <a href="/fr/owner/login">okanaganroam.com/fr/owner/login</a>.`)}</p>` : ''}
+      ${completeOn ? ownerProgressHtml(venue, live, happyHourTimes, waitingReq, found, lang, !!found.account) : ''}
       <p class="op-free" id="opFree" style="display:inline-block;margin:6px 0 4px;padding:6px 14px;border-radius:999px;background:#E3F1E8;color:#1E6B3A;font-weight:800"><span aria-hidden="true">&#10003;</span> ${L('Free. No cost, ever.', 'Gratuit. Sans frais, pour toujours.')}</p>${opSetupDone ? '' : opSetupCard}${opAllGood}
       ${(() => {
         const menuHref = token ? P(`${OWNER_LINK_PATH}${token}/menu`) : P(`/owner/account/venue/${venue.id}/menu`);
@@ -81932,7 +81986,7 @@ ${renderGolfHeaderHtml()}
         const setupBase = token ? ownerPath(`${OWNER_LINK_PATH}${token}/setup`, lang) : ownerPath(`/owner/account/venue/${venue.id}/setup`, lang);
         const setupStepsHere = completeOn ? setupStepsFor(venue.type, venue.id) : [];
         const hasStep = (step) => setupStepsHere.includes(step) || (step === 'closures' && setupStepsHere.includes('hours'));
-        const stepLink = (step, icon, title, sub) => `<a class="op-task" href="${escapeHtml(setupBase)}${step ? `#${step}` : ''}" data-step="${step || 'list'}"><span class="op-task-icon" aria-hidden="true">${icon}</span><span class="op-task-text"><strong>${title}</strong><span>${sub}</span></span></a>`;
+        const stepLink = (step, icon, title, sub) => `<a class="op-task" href="${escapeHtml(setupBase)}?home=1${step ? `#${step}` : ''}" data-step="${step || 'list'}"><span class="op-task-icon" aria-hidden="true">${icon}</span><span class="op-task-text"><strong>${title}</strong><span>${sub}</span></span></a>`;
         const stepTile = (step, task, icon, title, sub) => (hasStep(step) ? stepLink(step, icon, title, sub) : tile(task, icon, title, sub));
         const mailHref = `mailto:info@okanaganroam.com?subject=${encodeURIComponent(L(`Please update ${venue.name}`, `Mise à jour de ${venue.name}`))}`;
         return `<section class="op-tasks" id="opTasks" data-task="home" hidden aria-labelledby="opTasksHead">
@@ -81952,15 +82006,18 @@ ${renderGolfHeaderHtml()}
           ${showHappyHour && !happyTileOff && venue.type !== 'winery' ? stepTile('happy', 'happy', venue.type === 'cocktail' ? '&#127864;' : fr ? '&#127865;' : venue.type === 'distillery' ? '&#127864;' : '&#127867;', L('Happy hour', '5 à 7'), L('Your times and what’s on special', 'Vos heures et vos spéciaux')) : ''}
           ${/* Indoor test 11 (2026-11-19; Kim's science centre was offered "patio, price range"): an indoor place's own words. */ ''}${venue.type === 'stay' ? '' : hasStep('offer') ? stepLink('offer', '&#11088;', L('Features', 'Caractéristiques'), kindSetupType(venue) ? L('Kids, access, parking, groups…', 'Enfants, accès, stationnement, groupes…') : venue.type === 'tour' ? L('Dogs, parking, access…', 'Chiens, stationnement, accès…') : L('Dog friendly, patio, parking…', 'Chiens admis, terrasse, stationnement…')) : venue.type === 'shop' && SHOP_SETUP_ON ? tile('more', '&#11088;', L('Features', 'Caractéristiques'), L('Dog friendly, accessible, parking…', 'Chiens acceptés, accessible, stationnement…')) : kindSetupType(venue) ? tile('more', '&#11088;', L('Features', 'Caractéristiques'), L('Kids, access, parking, groups…', 'Enfants, accès, stationnement, groupes…')) : venue.type === 'tour' ? tile('more', '&#11088;', L('Features', 'Caractéristiques'), L('Dogs, parking, access, price range…', 'Chiens, stationnement, accès, gamme de prix…')) : tile('more', '&#11088;', L('Features and deals', 'Caractéristiques et spéciaux'), L('Dog friendly, patio, price range…', 'Chiens admis, terrasse, gamme de prix…'))}
           ${completeOn ? stepLink('', '&#9999;&#65039;', L('Change another answer', 'Modifier une autre réponse'), L('All your answers, one tap each', 'Toutes vos réponses, une touche chacune')) : ''}
+          ${/* One dashboard (2026-11-30; Dayton: "turn the text into buttons"): the weekly events editor, the page and the
+             More fold are tiles too. */ ''}${showNights && venue.type !== 'winery' ? `<a class="op-task op-nights-link" href="#tours-events"><span class="op-task-icon" aria-hidden="true">&#128467;&#65039;</span><span class="op-task-text"><strong>${venue.type === 'distillery' ? L('Tours &amp; events', 'Visites et événements') : venue.type === 'cocktail' ? L('Events', 'Événements') : venue.type === 'cafe' || venue.type === 'brewery' || venue.type === 'restaurant' ? L('Weekly events', 'Événements de la semaine') : L('Weekly nights', 'Soirées de la semaine')}</strong><span>${L('Days and how often', 'Jours et fréquence')}</span></span></a>` : ''}
+          ${completeOn ? `<a class="op-task op-see-page" href="${escapeHtml(listing)}"><span class="op-task-icon" aria-hidden="true">&#128064;</span><span class="op-task-text"><strong>${L('See your page', 'Voir votre fiche')}</strong><span>${L('What visitors see', 'Ce que voient les visiteurs')}</span></span></a>
+          <button type="button" class="op-task" id="opMoreBtn" aria-expanded="false" aria-controls="opExtra"><span class="op-task-icon" aria-hidden="true">&#128203;</span><span class="op-task-text"><strong>${L('More', 'Plus')}</strong><span>${L('Checklist, points and stats', 'Liste, points et statistiques')}</span></span></button>` : ''}
         </div>
         ${/* Distillery test 3 (2026-11-13): the weekly tours/nights editor (how often, every other week) is one tap from the list. */ ''}
-        ${showNights && venue.type !== 'winery' ? `<p class="op-all-link op-nights-link"><a href="#tours-events">${venue.type === 'distillery' ? L('Tours &amp; events: days and how often', 'Visites et événements : jours et fréquence') : venue.type === 'cocktail' ? L('Events: days and how often', 'Événements : jours et fréquence') : venue.type === 'cafe' || venue.type === 'brewery' || venue.type === 'restaurant' ? L('Weekly events: days and how often', 'Événements de la semaine : jours et fréquence') : L('Weekly nights: days and how often', 'Soirées de la semaine : jours et fréquence')}</a></p>${pendingOftenHtml}` : ''}
+        ${showNights && venue.type !== 'winery' ? pendingOftenHtml : ''}
         <p class="op-all-link${completeOn ? ' op-extra' : ''}"><button type="button" class="op-linkbtn" data-pick="all">${L('Show me the full page instead', 'Afficher plutôt la page complète')}</button></p>
       </section>
       <div class="op-taskbar" id="opTaskBar" data-task="hours photos arrival video events contact happy more" hidden><button type="button" class="op-back" data-pick="">&larr; ${L('Back to the list', 'Retour à la liste')}</button></div>
-      <aside class="op-helpme${completeOn ? ' op-extra' : ''}" id="opHelpMe" data-task="home hours photos arrival video events contact happy more" hidden><strong>${L('Would you rather have us do it?', 'Vous préférez que nous le fassions?')}</strong> ${venue.type === 'stay' || venue.type === 'shop' ? L('That&rsquo;s no problem. Email us what you&rsquo;d like changed. Just a few words is plenty.', 'Aucun problème. Écrivez-nous ce que vous voulez changer. Quelques mots suffisent.') : isPriceList(venue) ? L('That&rsquo;s no problem. Email us what you&rsquo;d like changed. A photo of your price list, or just a few words, is plenty.', 'Aucun problème. Écrivez-nous ce que vous voulez changer. Une photo de votre liste de prix, ou simplement quelques mots, suffit.') : L('That&rsquo;s no problem. Email us what you&rsquo;d like changed. A photo of your menu, or just a few words, is plenty.', 'Aucun problème. Écrivez-nous ce que vous voulez changer. Une photo de votre menu, ou simplement quelques mots, suffit.')} <a href="${mailHref}">info@okanaganroam.com</a></aside>`;
+      <aside class="op-helpme${completeOn ? ' op-extra' : ''}" id="opHelpMe" data-task="home hours photos arrival video events contact happy more" hidden><strong>${L('Rather we do it?', 'Vous préférez que nous le fassions?')}</strong> ${L('Email us a photo or a few words:', 'Écrivez-nous une photo ou quelques mots :')} <a href="${mailHref}">info@okanaganroam.com</a></aside>`;
       })()}
-      ${completeOn ? `<p class="op-more-row" data-task="home"><a class="op-see-page" href="${escapeHtml(listing)}">${L('See your page', 'Voir votre fiche')} &#8599;</a><button type="button" class="op-linkbtn" id="opMoreBtn" aria-expanded="false" aria-controls="opExtra">${L('More: checklist, points, stats', 'Plus : liste, points, statistiques')}</button></p>` : ''}
       <div id="opExtra"${completeOn ? ' class="op-extra"' : ''}>${opSetupDone ? opSetupCard : ''}${ownerSisterLineHtml(venue, lang)}${completeHtml}
       <p class="op-staff" id="opStaff">${ownerStaffLineHtml(lang, !!token)}</p>
       ${(() => { try { return ownerStatsModule.ownerStatsHtml(ownerStatsModule.ownerStats(db, venue.id), lang, { listKind: venue.type === 'tour' ? 'tours' : isPriceList(venue) ? 'prices' : '' }); } catch (e) { return ''; } })()}</div>
@@ -81995,7 +82052,7 @@ ${renderGolfHeaderHtml()}
         <p class="lyv-error" id="olsAddError" hidden></p>
       </div>` : `
       <details class="op-login" id="opLogin" data-task="home all">
-        <summary>${L(`<strong>Create a login</strong> (30 seconds): your photos${menuListing(venue) ? ` and ${isPriceList(venue) ? 'prices' : 'menu'}` : ''} then go live straight away, and you won&rsquo;t need this link next time`, `<strong>Créer un compte</strong> (30 secondes) : vos photos${menuListing(venue) ? ` et ${menuWord}` : ''} seront mis en ligne tout de suite, et vous n’aurez plus besoin de ce lien`)}</summary>
+        <summary class="op-task"><span class="op-task-text">${L(`<strong>Create a login</strong><span>30 seconds. Your photos${menuListing(venue) ? ` and ${isPriceList(venue) ? 'prices' : 'menu'}` : ''} then go live straight away, and you won&rsquo;t need this link next time.</span>`, `<strong>Créer un compte</strong><span>30 secondes. Vos photos${menuListing(venue) ? ` et ${menuWord}` : ''} seront mis en ligne tout de suite, et vous n’aurez plus besoin de ce lien.</span>`)}</span></summary>
         <form id="olsForm" novalidate>
           <p class="op-hint">${L('Choose a password. Next time, sign in at <strong>okanaganroam.com/owner/login</strong>. Already have a login? Use the same email and password to add this business to it. <a href="/owner/forgot">Forgot your password?</a>', 'Choisissez un mot de passe. La prochaine fois, connectez-vous à <strong>okanaganroam.com/fr/owner/login</strong>. Vous avez déjà un compte? Utilisez le même courriel et le même mot de passe pour y ajouter cette entreprise. <a href="/fr/owner/forgot">Mot de passe oublié?</a>')}</p>
           <div class="form-row">

@@ -289,7 +289,7 @@ test('edit page: "Add your tap list" for a taproom with no kitchen, gone once a 
 test('a brewery’s edit page, venue page and tab say events; a pub’s keeps "nights"', async () => {
   const { v, t } = await priya();
   const edit = plain((await get(`/owner/${t}`)).text);
-  assert.match(edit, /Weekly events: days and how often/); assert.match(edit, /Weekly events\s+2 events/); assert.match(edit, /\+ Add an event/);
+  assert.match(edit, /Weekly events\s*Days and how often/); assert.match(edit, /Weekly events\s+2 events/); assert.match(edit, /\+ Add an event/);
   assert.doesNotMatch(edit, /Weekly nights|2 nights|Add a night|Night 1/);
   const editFr = plain((await get(`/fr/owner/${t}`)).text);
   assert.match(editFr, /Événements de la semaine/); assert.doesNotMatch(editFr, /Soirées de la semaine|2 soirées/);
@@ -311,7 +311,7 @@ test('a brewery’s edit page, venue page and tab say events; a pub’s keeps "n
   const pub = mk('pub'); const pt = tokenFor(pub.id);
   ok(await change(pt, { weekly_nights: [{ days: ['thu'], kind: 'trivia', title: 'Trivia', start: '19:30', frequency: 'weekly' }] }));
   const pedit = plain((await get(`/owner/${pt}`)).text);
-  assert.match(pedit, /Weekly nights: days and how often/); assert.match(pedit, /\+ Add a night/);
+  assert.match(pedit, /Weekly nights\s*Days and how often/); assert.match(pedit, /\+ Add a night/);
   assert.match(page(pub, 'en', jan), /<h2 id="venueNightsTitle">Weekly nights<\/h2>/);
 });
 
