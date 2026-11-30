@@ -42,6 +42,7 @@ const whatsChanged = require('./whats-changed');
 const trackingHealth = require('./health');
 const seoGoals = require('./seo-goals');
 const whatsChangedPage = require('./whats-changed-page');
+const dashboardTodo = require('./dashboard-todo');
 const { renderErrorsPage } = require('./errors-page');
 const { renderFunnelsPage } = require('./funnels-page');
 const { renderPagesPage, renderRoamNowPage, renderEventsPage, renderEmailPage, renderHelpPage } = require('./pages-page');
@@ -87395,6 +87396,8 @@ const server = http.createServer(async (req, res) => {
           const notice = { sent: 'Sent to the site inbox.', email_off: 'Email is off until BREVO_API_KEY is set in Railway, so nothing was sent.', failed: 'The email could not be sent right now.', rate: 'Three a hour is the limit; try again later.' }[query.digest] || '';
           const inboxes = Object.fromEntries(sites.map((x) => [x.key, x.data && x.data.inbox]));
           home = whatsChangedPage.homeHtml(await weeklyDigestSites(), { notice, goals: await goalsData(), inboxes, commissions: commissionMonth() });
+          // To-do list (2026-11-29): Dayton's dated jobs, first thing on the page.
+          home.body = dashboardTodo.cardHtml(db) + home.body;
           // Weekend email list (2026-11-16): the subscriber count, linking to its page.
           const wk = weekendEmail.counts().total;
           home.body += `<div class="card"><h3>Weekend email</h3><p><a href="/admin/weekend-email"><b>${wk.confirmed}</b> confirmed subscriber${wk.confirmed === 1 ? '' : 's'}</a> · ${wk.pending} waiting to confirm · ${wk.unsubscribed} unsubscribed</p></div>`;
@@ -87597,6 +87600,17 @@ const server = http.createServer(async (req, res) => {
       if (!requireAdminToken(req, res)) return;
       res.setHeader('Cache-Control', 'no-store');
       return sendJSON(res, 200, await ownWhatsChanged());
+    }
+    // To-do list Done / Undo (2026-11-29). Signed-in admin, same site; back to the dashboard.
+    {
+      const m = /^\/admin\/dashboard\/todo\/([A-Za-z0-9_-]{1,80})\/(done|undo)$/.exec(pathname);
+      if (m && method === 'POST') {
+        if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
+        if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+        if (!dashboardTodo.setDone(db, m[1], m[2] === 'done')) return sendJSON(res, 404, { error: 'No such to-do.' });
+        res.writeHead(303, { Location: '/admin/dashboard', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
     }
     // "Email me this now" on the dashboard card: sends the same summary as the Monday email. Signed-in admin, same site, 3 an hour.
     if (pathname === '/admin/dashboard/digest-send' && method === 'POST') {
@@ -88490,7 +88504,7 @@ async function sendWeeklyDigest(now = new Date()) {
     const sites = await weeklyDigestSites(now);
     const goals = await goalsData(now);
     const w = whatsChanged.windows(now);
-    await send({ to: String(process.env.DIGEST_EMAIL || 'okanaganroam@gmail.com').trim(), subject: `What changed this week: ${w.cur.start} to ${w.cur.end}`, text: whatsChangedPage.emailText(sites, { goals, commissions: commissionMonth(now) }), html: whatsChangedPage.emailHtml(sites, { goals, commissions: commissionMonth(now) }) });
+    await send({ to: String(process.env.DIGEST_EMAIL || 'okanaganroam@gmail.com').trim(), subject: `What changed this week: ${w.cur.start} to ${w.cur.end}`, text: whatsChangedPage.emailText(sites, { goals, commissions: commissionMonth(now) }) + dashboardTodo.emailText(db, { now }), html: whatsChangedPage.emailHtml(sites, { goals, commissions: commissionMonth(now) }) + dashboardTodo.emailHtml(db, { now }) });
     return 'sent';
   } catch (e) { console.error('[digest] send failed:', e.message); return 'failed'; }
 }

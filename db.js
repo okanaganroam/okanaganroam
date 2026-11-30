@@ -1477,6 +1477,14 @@ CREATE TABLE IF NOT EXISTS digest_log (
 );
 `);
 
+// Dayton's dashboard to-do list (2026-11-29): which items in data/dashboard-todo.json he tapped Done on.
+db.exec(`
+CREATE TABLE IF NOT EXISTS dashboard_todo_done (
+  id TEXT PRIMARY KEY,
+  done_at TEXT NOT NULL
+);
+`);
+
 // Daily tracking-health check (2026-11-06): one row per day so an outage email is sent once.
 db.exec(`
 CREATE TABLE IF NOT EXISTS health_alert_log (
