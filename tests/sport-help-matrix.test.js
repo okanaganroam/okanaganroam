@@ -35,7 +35,7 @@ const helpBot = (html) => {
 };
 let n = 0;
 const GOLF_KINDS = ['golf', 'simgolf', 'range'];
-const PRICE = { golf: 65, simgolf: 45, range: 12, rink: 5, skatepark: 'free', discgolf: 'free', bike: 10, swim: 5, courts: 'free', skischool: 89, sportsctr: 6, sportother: 15 };
+const PRICE = { golf: 65, simgolf: 45, range: 12, rink: 5, skatepark: 'free', discgolf: 'free', bike: 10, swim: 5, courts: 'free', skischool: 89, sportsctr: 6, climbgym: 22, sportother: 15 };
 const bots = {};
 const botsFor = async (kind) => {
   if (bots[kind]) return bots[kind];
@@ -191,6 +191,22 @@ const MATRIX = {
     ['fr', 'location non comprise', [RN]],
     ['fr', 'ça dépend de la neige', [OD]],
   ],
+  // Portal review (2026-11-30): a climbing or bouldering gym filed under Sports.
+  climbgym: [
+    ['en', 'day pass is 22, kids 16', [P]],
+    ['en', 'everyone has to sign a waiver before they climb', [GTK]],
+    ['en', 'can people just drop in same day', ['sport-same-day', BK]],
+    ['en', 'kids under 14 need an adult with them', [A]],
+    ['en', 'birthday parties for up to 12 kids', [G]],
+    ['en', 'summer camps', [CAMP, LS]],
+    ['en', 'wheelchair accessible with an elevator', ['indoor-access']],
+    ['en', 'ladies climb night every wednesday', [TH]],
+    ['en', 'lockers available', [GTK]],
+    ['en', 'do i have to fill all of this in', [FA]],
+    ['fr', 'fêtes d’anniversaire', [G]],
+    ['fr', 'camps d’été', [CAMP, LS]],
+    ['fr', 'soirée d’escalade pour femmes le mercredi', [TH]],
+  ],
   sportsctr: [
     ['en', 'drop in times change every season', [SWT, BZ]],
     ['en', 'gym rentals by the hour', [G, RN, X]],
@@ -320,6 +336,9 @@ const MORE = {
   skischool: [['en', 'junior lesson rates', [RL, P, LS]], ['en', 'season pass', [RL]], ['en', 'prices go up at christmas', [RC, P, PV]], ['en', 'can i bring my dog', [DOG]], ['en', 'cafeteria in the lodge', [REST]],
     ['en', 'race camp', [CAMP, LS]], ['en', 'night skiing tuesdays', [TH]], ['en', 'helmets required for kids', [A, GTK]], ['en', 'our opening day depends on the snow', [OD]], ['en', 'rentals are not included', [RN]],
     ['fr', 'tarifs juniors', [RL, P]]],
+  climbgym: [['en', 'prices go up in january', [RC]], ['en', 'no dogs inside', [DOG]], ['en', 'bouldering competition in march', [TOUR]], ['en', 'we are run by a non profit society', [PUB, 'indoor-local-owned']], ['en', 'gift cards at the front desk', ['indoor-gift']],
+    ['en', 'refunds for lessons we cancel', ['sport-refunds']], ['en', 'staff speak french and english', ['sport-staff-language']], ['en', 'where do people check in', ['sport-meeting-place']], ['en', 'what should people bring', ['sport-what-to-bring', GTK]], ['en', 'free parking', ['parking-free', 'parking-paid']],
+    ['fr', 'les prix augmentent en janvier', [RC]]],
   sportsctr: [['en', 'senior drop in rate', [RL, P]], ['en', '10 visit pass', [RL, P]], ['en', 'fees change in september', [RC]], ['en', 'no dogs inside', [DOG]], ['en', 'concession stand in the lobby', [REST, GTK]],
     ['en', 'basketball tournament', [TOUR]], ['en', 'drop in basketball fridays', [TH]], ['en', 'gym rentals by the hour', [G, RN, X]], ['en', 'we are a city facility', [PUB]], ['en', 'wheelchair accessible with an elevator', ['indoor-access']],
     ['fr', 'tarif aîné', [RL, P]]],

@@ -6,7 +6,7 @@
 // [language, page ('setup' | 'menu'), question, topics it may land on]. Run by tests/sport-help-matrix.test.js.
 'use strict';
 const SEASONS = { winter: '11-26:04-06', summer: '05-01:09-30' };
-const PRICE = { golf: 65, simgolf: 45, range: 12, rink: 5, skatepark: 'free', discgolf: 'free', bike: 10, swim: 5, courts: 'free', skischool: 129, sportsctr: 6, sportother: 15 };
+const PRICE = { golf: 65, simgolf: 45, range: 12, rink: 5, skatepark: 'free', discgolf: 'free', bike: 10, swim: 5, courts: 'free', skischool: 129, sportsctr: 6, climbgym: 22, sportother: 15 };
 // An owner of the kind as the setup leaves them: the kind, its price, and its usual season (winter or summer kinds).
 // Each place has its own slug (a test that failed half way never leaves one behind for the next test), and every POST
 // closes its connection (a kept-alive socket the server had just closed failed about 1 run in 3 with ECONNRESET).
@@ -592,6 +592,59 @@ const QUESTIONS = {
     ['fr', 'setup', 'tennis en fauteuil roulant', [AD, AC]],
     ['fr', 'setup', 'pickleball libre en semaine le matin', [TH, BZ]],
   ],
+  // Portal review (2026-11-30): a climbing or bouldering gym filed under Sports.
+  climbgym: [
+    ['en', 'setup', 'day pass is 22, kids 16', ['indoor-price']],
+    ['en', 'setup', 'we close a week in september for route setting', ['sport-one-off-closure', 'indoor-yearly-break', 'setup-short-closure', 'closures', 'setup-closures']],
+    ['en', 'setup', 'everyone has to sign a waiver before they climb', ['indoor-good-to-know', 'sport-what-to-bring']],
+    ['en', 'setup', 'shoe and harness rentals are extra', ['indoor-extras', 'sport-rentals', 'sport-included']],
+    ['en', 'setup', 'can people just drop in same day', ['sport-same-day', 'indoor-booking']],
+    ['en', 'setup', 'intro lessons need to be booked a day ahead', ['sport-book-ahead-hours']],
+    ['en', 'setup', 'kids under 14 need an adult with them', ['indoor-age']],
+    ['en', 'setup', 'birthday parties for up to 12 kids', ['indoor-groups']],
+    ['en', 'setup', 'bouldering competition in march', ['sport-tournaments', 'event-add']],
+    ['en', 'setup', 'ladies climb night every wednesday', ['indoor-theme-nights']],
+    ['en', 'setup', 'summer camps', ['indoor-camps', 'sport-lessons']],
+    ['en', 'setup', 'we have a small cafe in the lobby', ['sport-restaurant', 'indoor-good-to-know']],
+    ['en', 'setup', 'wheelchair accessible with an elevator', ['indoor-access']],
+    ['en', 'setup', 'adaptive programs for people with disabilities', ['sport-adaptive']],
+    ['en', 'setup', 'staff speak french and english', ['sport-staff-language']],
+    ['en', 'setup', 'refunds for lessons we cancel', ['sport-refunds']],
+    ['en', 'setup', 'gift cards at the front desk', ['indoor-gift']],
+    ['en', 'setup', 'what should people bring', ['sport-what-to-bring', 'indoor-good-to-know']],
+    ['en', 'setup', 'where do people check in', ['sport-meeting-place']],
+    ['en', 'setup', 'christmas eve we close at 3', ['sport-holiday-short']],
+    ['en', 'setup', 'weeknights after work are busiest', ['indoor-busy-times', 'sport-peak-dates']],
+    ['en', 'setup', 'two gyms in one building, one listing?', ['sport-one-listing', 'indoor-kinds-many']],
+    ['en', 'setup', 'how do people find us when they search climbing gym kelowna', ['sport-find-me']],
+    ['en', 'setup', 'no dogs inside', ['sport-dogs']],
+    ['en', 'setup', 'do i have to fill all of this in', ['indoor-fill-all']],
+    ['en', 'setup', 'lockers available', ['indoor-good-to-know']],
+    ['en', 'setup', 'free parking', ['parking-free', 'parking-paid']],
+    ['en', 'setup', 'prices go up in january', ['sport-rate-change']],
+    ['en', 'setup', 'we are run by a non profit society', ['sport-public', 'indoor-local-owned']],
+    ['en', 'menu', '10 visit punch card 180', ['sport-rate-lines', 'indoor-price']],
+    ['en', 'menu', 'monthly memberships', ['sport-rate-lines', 'indoor-price', 'sport-members']],
+    ['en', 'menu', 'is gear rental included with a day pass', ['sport-included']],
+    ['en', 'menu', 'birthday package with a party room', ['sport-package', 'indoor-groups']],
+    ['en', 'menu', 'student and senior rates', ['sport-rate-lines']],
+    ['en', 'menu', 'kids camps for ages 6 to 12', ['sport-line-ages', 'indoor-camps']],
+    ['fr', 'setup', 'fêtes d’anniversaire', ['indoor-groups']],
+    ['fr', 'setup', 'camps d’été', ['indoor-camps', 'sport-lessons']],
+    ['fr', 'setup', 'notre personnel parle français', ['sport-staff-language']],
+    ['fr', 'setup', 'accessible en fauteuil roulant avec un ascenseur', ['indoor-access']],
+    ['fr', 'setup', 'où les gens se présentent en arrivant', ['sport-meeting-place']],
+    ['fr', 'setup', 'remboursement des cours annulés', ['sport-refunds']],
+    ['fr', 'setup', 'que doivent apporter les gens', ['sport-what-to-bring', 'indoor-good-to-know']],
+    ['fr', 'setup', 'les soirs de semaine sont les plus achalandés', ['sport-peak-dates', 'indoor-busy-times']],
+    ['fr', 'setup', 'soirée d’escalade pour femmes le mercredi', ['indoor-theme-nights']],
+    ['fr', 'setup', 'les prix augmentent en janvier', ['sport-rate-change']],
+    ['fr', 'setup', 'pas de chiens à l’intérieur', ['sport-dogs']],
+    ['fr', 'setup', 'cartes-cadeaux à l’accueil', ['indoor-gift']],
+    ['fr', 'setup', 'dois-je tout remplir', ['indoor-fill-all']],
+    ['fr', 'setup', 'stationnement gratuit', ['parking-free', 'parking-paid']],
+    ['fr', 'setup', 'programmes adaptés pour les personnes handicapées', ['sport-adaptive']],
+  ],
   sportsctr: [
     ['en', 'setup', 'drop in times change every season', [SWT, BZ]],
     ['en', 'setup', 'we close 2 weeks at christmas', ['indoor-yearly-break', 'setup-short-closure', ...CL]],
@@ -712,6 +765,8 @@ const KIND_WORDS = {
   discgolf: ['disc golf', 'discs?', 'disque-golf', 'disques?'],
   skischool: ['ski lessons?', 'snowboard\\w*', 'lift tickets?', 'remontées?', 'cours de ski', 'snow school', 'night skiing', 'ski de soirée', 'billets? de remontée'],
   sportsctr: ['gym rentals?', 'drop-in basketball', 'gymnase'],
+  // A climbing gym's waiver is its own word (never another sport kind's).
+  climbgym: ['climbers?', 'grimpeurs?', 'punch cards?', 'bouldering', 'waivers?'],
   sportother: [],
 };
 // Never for any sports or golf place: the indoor kinds' example words.
@@ -727,7 +782,7 @@ function foreignIn(main, text, id) {
   const mine = new Set(KIND_WORDS[main] || []);
   // A range shares golf's clubs and pros; a simulator its golf words; disc golf its tees and courses.
   const shared = { range: ['golf', 'simgolf'], simgolf: ['golf'], discgolf: [] }[main] || [];
-  const words = Object.entries(KIND_WORDS).filter(([k]) => k !== main && !shared.includes(k)).flatMap(([, w]) => w).filter((w) => !mine.has(w)).concat(INDOOR_WORDS);
+  const words = Object.entries(KIND_WORDS).filter(([k]) => k !== main && !shared.includes(k)).flatMap(([, w]) => w).filter((w) => !mine.has(w)).concat(INDOOR_WORDS.filter((w) => !mine.has(w)));
   const m = new RegExp(`(?<![\\p{L}])(?:${words.join('|')})(?![\\p{L}])`, 'iu').exec(t);
   return m ? `"${m[0]}" …${t.slice(Math.max(0, m.index - 60), m.index + 40)}…` : null;
 }

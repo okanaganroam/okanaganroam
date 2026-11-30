@@ -3101,6 +3101,8 @@
             // Indoor test 2: Per person (the default) / Per room or group, right under the box.
             + (T.iperChips ? '<div class="su-chips" role="group" aria-label="' + h(T.iperChips.person + ' / ' + T.iperChips.group) + '" id="suPerChips">' + ['person', 'group'].map(function(u){ var on = u === 'group' ? !!ip.per : !ip.per; return '<button type="button" class="su-chip su-chip-wide" aria-pressed="' + (on ? 'true' : 'false') + '" data-iper="' + u + '">' + h(T.iperChips[u]) + '</button>'; }).join('') + '</div>'
               + '<p class="su-sent su-research" id="suPerRead"' + (ip.per && ip.perAuto ? '' : ' hidden') + '>' + h(ip.per ? fill(T.iperRead, { u: (T.iperWords || {})[ip.per] || ip.per }) : '') + '</p>' : '')
+            // Portal review (2026-11-30): a golf course says which round the price buys, one tap (her typed "9 holes" still wins).
+            + (C.sport && T.holes9 && T.holes18 ? '<p class="su-hint" id="suHolesQ" style="margin-bottom:6px">' + h(T.holesQ) + '</p><div class="su-chips" role="group" aria-labelledby="suHolesQ" id="suHolesChips">' + [9, 18].map(function(n){ var hv = ip.holes !== undefined ? ip.holes : (TI.holes || null); return '<button type="button" class="su-chip su-chip-wide" aria-pressed="' + (hv === n ? 'true' : 'false') + '" data-iholes="' + n + '">' + h(T['holes' + n]) + '</button>'; }).join('') + '</div>' : '')
             + '<p class="su-hint" id="suTpriceMore">' + h(T.tpriceMore) + '</p>')
         + '<div class="su-stack" style="margin-top:18px">' + big('✓', T.saveThis, '', false, 'priceSave') + '</div>' + skip('price');
     } else if (s === 'booking' && INDOOR) {
@@ -5269,7 +5271,7 @@
       if (ipf === 'donation' && isg !== (typeof TI.suggested === 'number' ? TI.suggested : null)) iio.suggested = isg;
       if (iper !== (TI.per || '') || ipmin !== (TI.per_min || null) || ipmax !== (TI.per_max || null)) { iio.per = iper || null; iio.per_min = ipmin; iio.per_max = ipmax; }
       // Sport test 1 (2026-11-20): a golf course's "$45 for 9 holes" keeps its holes for the first line of her price list.
-      if (C.sport && indoorMainKind() === 'golf' && !ipf) { var ihr = el('suTprice') ? el('suTprice').value : '', ihm = /\b(9|18|nine|eighteen)[- ]?(?:holes?|trous)\b/i.exec(ihr), ih = ihm ? (/^(?:18|eighteen)$/i.test(ihm[1]) ? 18 : 9) : null; if (ih !== (TI.holes || null)) iio.holes = ih; }
+      if (C.sport && indoorMainKind() === 'golf' && !ipf) { var ihr = el('suTprice') ? el('suTprice').value : '', ihm = /\b(9|18|nine|eighteen)[- ]?(?:holes?|trous)\b/i.exec(ihr), ih = ihm ? (/^(?:18|eighteen)$/i.test(ihm[1]) ? 18 : 9) : S.tour.holes !== undefined ? S.tour.holes : (TI.holes || null); if (ih !== (TI.holes || null)) iio.holes = ih; }
       if (Object.keys(iio).length) ipl.push(tinfo(iio));
       if (ival !== S.savedTourPrice || (CUR.indoor_price_waiting != null && ival !== CUR.indoor_price_waiting)) ipl.push(tprice(ival));
       // Free entry is the Free to Visit badge too (on with free, off with a price), so the Free filters agree with the card.
@@ -5784,6 +5786,7 @@
       if (u === 'person') { S.tour.per = ''; S.tour.perMin = null; S.tour.perMax = null; var tb = el('suTprice'); if (tb) { var fw2 = tourFreeRead(tb.value); S.tour.price = fw2 ? 0 : tourPriceRead(tb.value); } }
       else if (!S.tour.per) { S.tour.per = S.tour.perWords || indoorPerDefault(); readTour(); }
       S.nudge = ''; redraw(); }; });
+    Array.prototype.forEach.call(screen.querySelectorAll('[data-iholes]'), function(b){ b.onclick = function(){ readTour(); var hn = +b.getAttribute('data-iholes'), hc = S.tour.holes !== undefined ? S.tour.holes : (TI.holes || null); S.tour.holes = hc === hn ? null : hn; S.nudge = ''; redraw(); }; });
     Array.prototype.forEach.call(screen.querySelectorAll('[data-tks]'), function(b){ b.onclick = function(){ var q15 = b.getAttribute('data-tks').split(':'); S.tour.ks[q15[0]] = q15[1]; redraw(); }; });
     Array.prototype.forEach.call(screen.querySelectorAll('[data-tadult]'), function(b){ b.onclick = function(){ S.tour.adult = !S.tour.adult; redraw(); }; });
     Array.prototype.forEach.call(screen.querySelectorAll('[data-tnobook]'), function(b){ b.onclick = function(){ readTour(); var bu2 = el('suBookUrl'); if (bu2) S.bookUrl = bu2.value; S.tour.noBook = !S.tour.noBook; redraw(); }; });

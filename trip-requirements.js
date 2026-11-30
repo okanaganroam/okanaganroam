@@ -245,7 +245,7 @@ const TOUR_KIND_PLANNER = { fishing: ['fishing_tour'], boat: ['boat_tour'], jetb
 const INDOOR_KIND_PLANNER = { gallery: ['gallery'], museum: ['museum'], theatre: ['theatre'], cinema: ['cinema'], spa: ['spa'], climbing: ['climbing'], games: ['arcade'], escape: ['escape'],
   bowling: ['bowling'], classes: ['pottery'], kids: ['playground'], pool: ['pool'], curling: ['curling'], yoga: ['yoga'], casino: ['casino'], library: ['library'] };
 // Sport setup (2026-11-20): a sports listing's owner kinds -> the planner kinds they are (golf courses plan as type golf).
-const SPORT_KIND_PLANNER = { skatepark: ['skatepark'], discgolf: ['disc_golf'], bike: ['bmx'], courts: ['tennis', 'pickleball'], rink: ['skating'], skischool: ['ski_lessons'] };
+const SPORT_KIND_PLANNER = { skatepark: ['skatepark'], discgolf: ['disc_golf'], bike: ['bmx'], courts: ['tennis', 'pickleball'], rink: ['skating'], skischool: ['ski_lessons'], climbgym: ['climbing'] };
 // Indoor test 9: each indoor planner kind's request words (indoor-kinds.js search words, English and French, plus the
 // words of its own request phrases), read as the kind and not as words a listing must hold.
 const INDOOR_KIND_REQUEST_WORDS = (() => {

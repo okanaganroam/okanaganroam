@@ -329,7 +329,7 @@ test('10. Help on the price-list page: ~18 realistic questions for every sport k
   const M = 'menu-add', X = 'indoor-extras', RL = 'sport-rate-lines', RC = 'sport-rate-change', RN = 'sport-rentals', LS = 'sport-lessons', CP = 'sport-card-price', PP = 'sport-per-person', G = 'indoor-gift', NSP = 'indoor-no-set-price';
   const W = { golf: ['power carts', 'juniors', 'season pass'], simgolf: ['club rental', 'kids', 'punch pass'], range: ['club rental', 'kids', 'range card'], skischool: ['ski rentals', 'kids', 'lesson pack'],
     rink: ['skate rental', 'kids', '10 skate pass'], swim: ['locker', 'kids', '10 swim pass'], skatepark: ['helmet rental', 'kids', 'camp pass'], bike: ['bike rental', 'kids', 'season membership'],
-    courts: ['racquet rental', 'juniors', 'membership'], discgolf: ['disc rental', 'kids', 'league fee'], sportsctr: ['towel rental', 'youth', '10 visit pass'], sportother: ['equipment rental', 'kids', 'season pass'] };
+    courts: ['racquet rental', 'juniors', 'membership'], discgolf: ['disc rental', 'kids', 'league fee'], sportsctr: ['towel rental', 'youth', '10 visit pass'], climbgym: ['shoe rental', 'kids', '10 visit punch card'], sportother: ['equipment rental', 'kids', 'season pass'] };
   const wrong = [];
   for (const k of IK.SPORT_KIND_TEXT_KINDS) {
     const [rent, kids, pass] = W[k];

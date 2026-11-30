@@ -2740,6 +2740,7 @@ const SPORT_TIMES_HINTS = {
     courts: ['First come, first served', 'Book a court for evenings', 'Bring your own racquet or paddle', 'Lit in the evening', 'Free parking on site'],
     discgolf: ['Free to play', 'Bring your own discs', 'Course map at the first tee', 'Washrooms nearby', 'Free parking on site'],
     sportsctr: ['Lockers available', 'Bring indoor shoes', 'Drop-in times change: check the schedule', 'Free parking on site', 'Concession stand'],
+    climbgym: ['Waiver to sign before you climb', 'Shoes and harnesses to rent', 'Intro lesson for first-timers', 'Lockers available', 'Free parking on site'],
     sportgen: ['Book ahead on weekends', 'Rentals available', 'Arrive 15 minutes early', 'Free parking on site', 'Washrooms on site'],
     golfsmall: ['Walk-ons only: no tee times', 'Pull carts only', 'Cash only', 'Honour box when the clubhouse is closed', 'Cart and club rentals', 'Restaurant and patio on site', 'Free parking on site'],
   });
@@ -2755,17 +2756,18 @@ const SPORT_TIMES_HINTS = {
     courts: ['Premier arrivé, premier servi', 'Réservez un terrain le soir', 'Apportez votre raquette', 'Éclairé le soir', 'Stationnement gratuit sur place'],
     discgolf: ['Gratuit', 'Apportez vos disques', 'Carte du parcours au premier départ', 'Toilettes à proximité', 'Stationnement gratuit sur place'],
     sportsctr: ['Casiers offerts', 'Apportez des souliers d’intérieur', 'Les heures libres changent : voyez l’horaire', 'Stationnement gratuit sur place', 'Comptoir de friandises'],
+    climbgym: ['Décharge à signer avant de grimper', 'Chaussons et baudriers à louer', 'Cours d’initiation pour débutants', 'Casiers offerts', 'Stationnement gratuit sur place'],
     sportgen: ['Réservez pour les fins de semaine', 'Location sur place', 'Arrivez 15 minutes d’avance', 'Stationnement gratuit sur place', 'Toilettes sur place'],
     golfsmall: ['Sans réservation seulement : pas d’heures de départ', 'Chariots à tirer seulement', 'Comptant seulement', 'Boîte de paiement quand le club-house est fermé', 'Location de voiturettes et de bâtons', 'Restaurant et terrasse sur place', 'Stationnement gratuit sur place'],
   });
   Object.assign(en.indoor.bringExKinds, { golf: 'Tee times recommended on weekends. Cart and club rentals in the pro shop.', simgolf: 'Book a bay ahead for evenings. Bring your own clubs or rent ours.', range: 'Balls and clubs to rent. Covered stalls when it rains.',
     snow: 'Book lessons ahead at Christmas and spring break. Meet at the ski school sign 15 minutes early.', rink: 'Skate rentals at the front desk. Public skate times change with hockey games: check the schedule.', swim: 'Bring a swimsuit and a towel. Lifeguards on duty during public swims.',
     skate: 'Helmets recommended. Lit until 10 PM.', bike: 'Helmets required. The track is closed to the public during race nights.', courts: 'First come, first served. Bring your own racquet or paddle.', discgolf: 'Free to play. Course map at the first tee.',
-    sportsctr: 'Bring indoor shoes. Drop-in times change: check the schedule.', sportgen: 'Arrive 15 minutes early. Free parking on site.' });
+    sportsctr: 'Bring indoor shoes. Drop-in times change: check the schedule.', climbgym: 'Sign the waiver online before you come. Shoes and harnesses to rent at the front desk.', sportgen: 'Arrive 15 minutes early. Free parking on site.' });
   Object.assign(fr.indoor.bringExKinds, { golf: 'Heures de départ conseillées la fin de semaine. Location de voiturettes et de bâtons à la boutique du pro.', simgolf: 'Réservez une baie à l’avance le soir. Apportez vos bâtons ou louez les nôtres.', range: 'Balles et bâtons à louer. Postes couverts quand il pleut.',
     snow: 'Réservez les cours à l’avance à Noël et à la relâche. Rendez-vous au panneau de l’école de ski 15 minutes d’avance.', rink: 'Location de patins à l’accueil. Les heures de patinage libre changent selon les matchs : voyez l’horaire.', swim: 'Apportez votre maillot et une serviette. Sauveteurs en service pendant les bains libres.',
     skate: 'Casque conseillé. Éclairé jusqu’à 22 h.', bike: 'Casque obligatoire. La piste est fermée au public pendant les soirées de course.', courts: 'Premier arrivé, premier servi. Apportez votre raquette.', discgolf: 'Gratuit. Carte du parcours au premier départ.',
-    sportsctr: 'Apportez des souliers d’intérieur. Les heures libres changent : voyez l’horaire.', sportgen: 'Arrivez 15 minutes d’avance. Stationnement gratuit sur place.' });
+    sportsctr: 'Apportez des souliers d’intérieur. Les heures libres changent : voyez l’horaire.', climbgym: 'Signez la décharge en ligne avant de venir. Chaussons et baudriers à louer à l’accueil.', sportgen: 'Arrivez 15 minutes d’avance. Stationnement gratuit sur place.' });
   Object.assign(en.indoor.storyExKinds, { golf: 'A family-run 18-hole course since 1990, with lake views from the back nine and a patio for after your round.', simgolf: 'Four TrackMan bays, 300 courses to play, lessons with a PGA pro and food and drinks while you play.',
     range: 'A grass driving range with covered stalls, a putting green and an 18-hole mini golf course for the kids.', skischool: 'Ski and snowboard lessons for every age, from first-timers to experts, with kids’ day camps all winter.',
     rink: 'Our community arena: public skating, drop-in hockey and skate rentals from October to March.', swim: 'An outdoor pool with a waterslide and a spray park, open daily in summer with lifeguards on duty.',
@@ -2789,7 +2791,7 @@ const SPORT_TIMES_HINTS = {
 // (their keys never repeat an indoor or sport one), so the setup screens and Help read them the same way.
 (function outdoorWords() {
   Object.assign(en.indoor.quick.good_to_know_kinds, {
-    camp: ['Book sites ahead for summer weekends', 'Check-in after 2 PM', 'Quiet hours 10 PM to 7 AM', 'Dogs on a leash', 'Firewood for sale', 'Showers and laundry', 'Lake access'],
+    camp: ['Book sites ahead for summer weekends', 'Power and water hookups', 'Check-in after 2 PM', 'Quiet hours 10 PM to 7 AM', 'Dogs on a leash', 'Firewood for sale', 'Showers and laundry', 'Lake access'],
     waterrent: ['Life jackets included', 'Boat licence needed for motorboats', 'Deposit and ID needed', 'Book ahead on weekends', 'Free parking on site'],
     skihill: ['Buy lift tickets online to save', 'Rentals and lessons on site', 'Night skiing on some evenings', 'Check the snow report', 'Free parking on site'],
     nature: ['Gift shop', 'Wheelchair-friendly paths', 'Bring water and a hat', 'Guided walks at set times', 'Free parking on site'],
@@ -2802,7 +2804,7 @@ const SPORT_TIMES_HINTS = {
     outdoorgen: ['Book ahead on weekends', 'Free parking on site', 'Bring sunscreen and water', 'Washrooms on site', 'Dress for the weather'],
   });
   Object.assign(fr.indoor.quick.good_to_know_kinds, {
-    camp: ['Réservez votre emplacement pour les fins de semaine d’été', 'Arrivée après 14 h', 'Heures de silence de 22 h à 7 h', 'Chiens en laisse', 'Bois de chauffage en vente', 'Douches et buanderie', 'Accès au lac'],
+    camp: ['Réservez votre emplacement pour les fins de semaine d’été', 'Branchements d’eau et d’électricité', 'Arrivée après 14 h', 'Heures de silence de 22 h à 7 h', 'Chiens en laisse', 'Bois de chauffage en vente', 'Douches et buanderie', 'Accès au lac'],
     waterrent: ['Gilets de sauvetage inclus', 'Permis de bateau requis pour les bateaux à moteur', 'Dépôt et pièce d’identité requis', 'Réservez pour les fins de semaine', 'Stationnement gratuit sur place'],
     skihill: ['Achetez vos billets en ligne pour économiser', 'Location et cours sur place', 'Ski de soirée certains soirs', 'Consultez le bulletin de neige', 'Stationnement gratuit sur place'],
     nature: ['Boutique', 'Sentiers accessibles en fauteuil roulant', 'Apportez de l’eau et un chapeau', 'Visites guidées à heures fixes', 'Stationnement gratuit sur place'],

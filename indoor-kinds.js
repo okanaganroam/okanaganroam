@@ -575,7 +575,7 @@ function indoorKindLabels(kind, usual) { const L = LABEL_PARTS[kind]; return [us
 // Indoor test 17 (2026-11-19; Megan's bouldering gym was offered "Waiver to sign before you play"): the waiver chip's verb
 // follows the kind ([en, fr]): climb for a climbing gym (jump when its own words say trampolines and not climbing), play
 // for a play centre or an arcade.
-const WAIVER_VERB = { climbing: ['climb', 'grimper'], kids: ['play', 'jouer'], games: ['play', 'jouer'] };
+const WAIVER_VERB = { climbing: ['climb', 'grimper'], climbgym: ['climb', 'grimper'], kids: ['play', 'jouer'], games: ['play', 'jouer'] };
 function indoorWaiverVerb(kinds, own = '') {
   const k = indoorKindKey(kinds);
   if (k === 'climbing' && /\btrampolin\w*|\bjump/i.test(own) && !/\b(?:climb\w*|boulder\w*|escalade)\b/i.test(own)) return ['jump', 'sauter'];

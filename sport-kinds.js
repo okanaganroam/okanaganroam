@@ -24,12 +24,12 @@ const PRICES_PAGE = ['Prices & rates', 'Tarifs'];
 const kind = (o) => o;
 
 K.golf = kind({ bookBtn: ['Book a tee time', 'Réserver un départ'], day: true, gtk: 'golf', ex: 'golf', season: 'summer', planner: 'golf',
-  en: { price: { page: 'Green fees from {x}.', basis: 'Green fees', label: 'Your usual adult green fee (9 or 18 holes), in dollars', ph: '', lead: 'Type your usual adult green fee, 9 or 18 holes, in season: not twilight, junior or replay rates. Before tax is fine. It shows on your card. Twilight and other rates go in Your prices.' },
+  en: { price: { page: 'Green fees from {x}.', basis: 'Green fees', label: 'Your usual adult green fee, in dollars', ph: '', lead: 'Your usual adult green fee, in season: not twilight, junior or replay rates. Then tap 9 or 18 holes. It shows on your card.' },
     prices: { noun: 'rates page', page: 'Green fees & rates', lead: 'Green fees for 9 and 18 holes, twilight rates, carts, club rentals and passes, with their prices. A photo of your rate sheet or a link to your rates page is perfect. It’s optional.' },
     help: { walkin: 'Tee times recommended; walk-ons when there’s room', ages: 'All ages; juniors under 12 with an adult', gift: 'Gift cards and passes in the pro shop', prices: '18 holes $89, twilight $55, cart $25' },
     groups: { chips: ['Tournaments and corporate golf', 'Group lessons and clinics', 'Weddings and private events'], lead: 'Tap a size, then add tournaments, group lessons or private events in your own words.', ex: 'Tournaments for 16 to 144 golfers. Corporate golf days' },
     search: ['golf', 'golf course', 'golf courses', 'golfing', 'play golf', 'round of golf', 'tee time', 'tee times', 'green fees', 'green fee', '18 holes', '9 holes', 'nine holes'] },
-  fr: { price: { page: 'Droits de jeu à partir de {x}.', basis: 'Droits de jeu', label: 'Votre droit de jeu adulte habituel (9 ou 18 trous), en dollars', ph: '', lead: 'Inscrivez votre droit de jeu adulte habituel, 9 ou 18 trous, en saison : pas les tarifs du crépuscule, juniors ou de reprise. Avant taxes si vous voulez. Il paraît sur votre fiche. Les tarifs du crépuscule et les autres vont dans Vos tarifs.' },
+  fr: { price: { page: 'Droits de jeu à partir de {x}.', basis: 'Droits de jeu', label: 'Votre droit de jeu adulte habituel, en dollars', ph: '', lead: 'Votre droit de jeu adulte habituel, en saison : pas les tarifs du crépuscule, juniors ou de reprise. Touchez ensuite 9 ou 18 trous. Il paraît sur votre fiche.' },
     prices: { noun: 'page des tarifs', page: 'Droits de jeu et tarifs', lead: 'Les droits de jeu pour 9 et 18 trous, les tarifs du crépuscule, les voiturettes, la location de bâtons et les abonnements, avec leurs prix. Une photo de votre grille tarifaire ou un lien vers votre page des tarifs, c’est parfait. C’est facultatif.' },
     help: { walkin: 'Heures de départ conseillées; sans réservation s’il y a de la place', ages: 'Tous les âges; juniors de moins de 12 ans avec un adulte', gift: 'Cartes-cadeaux et abonnements à la boutique du pro', prices: '18 trous 89 $, crépuscule 55 $, voiturette 25 $' },
     groups: { chips: ['Tournois et golf d’entreprise', 'Cours et cliniques de groupe', 'Mariages et événements privés'], lead: 'Touchez une taille, puis ajoutez les tournois, les cours de groupe ou les événements privés dans vos mots.', ex: 'Tournois de 16 à 144 golfeurs. Journées de golf d’entreprise' },
@@ -158,6 +158,20 @@ K.sportsctr = kind({ bookBtn: ['Book a space', 'Réserver un espace'], gtk: 'spo
     groups: { chips: ['Fêtes d’anniversaire', 'Groupes scolaires et de camp', 'Location du gymnase ou de salles'], lead: 'Touchez une taille, puis ajoutez les fêtes d’anniversaire, les groupes scolaires ou les locations dans vos mots.', ex: 'Fêtes d’anniversaire avec une salle. Location du gymnase à l’heure' },
     search: ['centre sportif', 'complexe sportif', 'complexe récréatif', 'sports libres', 'gymnase'] } });
 
+// Portal review (2026-11-30; Dayton approved): a climbing or bouldering gym filed under Sports had no kind of its own
+// ("Something else" was a dead end, and its page said "Sports centre"). The indoor list's climbing kind in sport words.
+K.climbgym = kind({ bookBtn: ['Book a session', 'Réserver une séance'], day: true, gtk: 'climbgym', ex: 'climbing', season: '', planner: 'indoor',
+  en: { price: { page: 'Day passes from {x}.', basis: 'Day pass', label: 'Your lowest adult day pass, in dollars', ph: '', lead: 'Your lowest adult day pass. It shows on your card.' },
+    prices: { noun: 'rates page', page: PRICES_PAGE[0], lead: 'Day passes, punch cards, memberships, lessons and gear rental, with their prices. A photo of your rates or a link to your rates page is perfect. It’s optional.' },
+    help: { walkin: 'Walk-ins welcome; intro lessons by booking', ages: 'All ages; under 14 with an adult', gift: 'Gift cards and punch cards at the front desk', prices: 'Gear rental $8, 10-visit punch card $180' },
+    groups: { chips: ['Birthday parties', 'School and camp groups', 'Team building and private bookings'], lead: 'Tap a size, then add birthday parties, school groups or team building in your own words.', ex: 'Birthday parties for up to 12 climbers. School and camp groups welcome' },
+    search: ['climbing gym', 'climbing gyms', 'bouldering gym', 'indoor climbing', 'indoor bouldering', 'climbing wall', 'climbing walls'] },
+  fr: { price: { page: 'Laissez-passer d’un jour à partir de {x}.', basis: 'Laissez-passer d’un jour', label: 'Votre laissez-passer adulte d’un jour le moins cher, en dollars', ph: '', lead: 'Votre laissez-passer adulte d’un jour le moins cher. Il paraît sur votre fiche.' },
+    prices: { noun: 'page des tarifs', page: PRICES_PAGE[1], lead: 'Les laissez-passer d’un jour, les cartes prépayées, les abonnements, les cours et la location d’équipement, avec leurs prix. Une photo de vos tarifs ou un lien vers votre page des tarifs, c’est parfait. C’est facultatif.' },
+    help: { walkin: 'Sans réservation; cours d’initiation sur réservation', ages: 'Tous les âges; moins de 14 ans avec un adulte', gift: 'Cartes-cadeaux et cartes prépayées à l’accueil', prices: 'Location d’équipement 8 $, carte de 10 entrées 180 $' },
+    groups: { chips: ['Fêtes d’anniversaire', 'Groupes scolaires et de camp', 'Consolidation d’équipe et réservations privées'], lead: 'Touchez une taille, puis ajoutez les fêtes d’anniversaire, les groupes scolaires ou la consolidation d’équipe dans vos mots.', ex: 'Fêtes d’anniversaire jusqu’à 12 grimpeurs. Groupes scolaires et de camp bienvenus' },
+    search: ['salle d’escalade', 'centre d’escalade', 'escalade intérieure', 'salle de bloc', 'mur d’escalade'] } });
+
 K.sportother = kind({ bookBtn: ['Book online', 'Réserver en ligne'], day: true, gtk: 'sportgen', ex: 'sportgen', season: '', planner: null,
   en: { price: { page: 'From {x}.', basis: 'Per person', label: 'Your lowest price for one person, in dollars', ph: '', lead: 'Your lowest price for one person. Free? Tap Free entry. It shows on your card.' },
     prices: { noun: 'price list', page: PRICES_PAGE[0], lead: 'Every pass, lesson, rental or program and what it costs. A photo of your price list or a link to your prices page is perfect. It’s optional.' },
@@ -177,7 +191,7 @@ const PRICE_PH = {
   skischool: ['Like 89', 'Par exemple 89'], rink: ['Like 5', 'Par exemple 5'], swim: ['Like 5', 'Par exemple 5'],
   skatepark: ['Like 10, or tap Free entry', 'Par exemple 10, ou touchez Entrée gratuite'], bike: ['Like 10, or tap Free entry', 'Par exemple 10, ou touchez Entrée gratuite'],
   courts: ['Like 5, or tap Free entry', 'Par exemple 5, ou touchez Entrée gratuite'], discgolf: ['Like 5, or tap Free entry', 'Par exemple 5, ou touchez Entrée gratuite'],
-  sportsctr: ['Like 6', 'Par exemple 6'], sportother: ['Like 15', 'Par exemple 15'],
+  sportsctr: ['Like 6', 'Par exemple 6'], climbgym: ['Like 22', 'Par exemple 22'], sportother: ['Like 15', 'Par exemple 15'],
 };
 // The price typer's example line and section: [en item, en section, fr item, fr section].
 const TYPER = {
@@ -192,6 +206,7 @@ const TYPER = {
   courts: ['Drop-in', 'Court time', 'Jeu libre', 'Terrains'],
   discgolf: ['Disc rental', 'Discs', 'Location de disques', 'Disques'],
   sportsctr: ['Drop-in', 'Drop-in', 'À la séance', 'À la séance'],
+  climbgym: ['Day pass', 'Passes', 'Laissez-passer d’un jour', 'Laissez-passer'],
   sportother: ['Adult admission', 'Prices', 'Entrée adulte', 'Tarifs'],
 };
 // The first typed line's true name for the main price ([en, fr]); own: a specific word only when the place's own words
@@ -208,6 +223,7 @@ const TYPER_TRUE = {
   courts: { name: ['Court time', 'Temps de terrain'] },
   discgolf: { name: ['One round', 'Une partie'] },
   sportsctr: { name: ['Drop-in', 'À la séance'] },
+  climbgym: { name: ['Day pass', 'Laissez-passer d’un jour'] },
   sportother: { name: ['One person', 'Une personne'] },
 };
 // The "Type them in myself" line: [en, fr], each followed by ", one line at a time".
@@ -215,7 +231,7 @@ const TYPE_SUB = {
   golf: ['Each green fee or rate', 'Chaque droit de jeu ou tarif'], simgolf: ['Each bay rate or package', 'Chaque tarif de baie ou forfait'], range: ['Each bucket or round', 'Chaque seau ou partie'],
   skischool: ['Each lesson or program', 'Chaque cours ou programme'], rink: ['Each skate, pass or rental', 'Chaque séance, carte ou location'], swim: ['Each swim, pass or lesson', 'Chaque baignade, carte ou cours'],
   skatepark: ['Each lesson or camp', 'Chaque cours ou camp'], bike: ['Each night, membership or rental', 'Chaque soirée, abonnement ou location'], courts: ['Each drop-in or booking', 'Chaque séance ou réservation'],
-  discgolf: ['Each round or rental', 'Chaque partie ou location'], sportsctr: ['Each drop-in, pass or program', 'Chaque séance, carte ou programme'], sportother: ['Each pass or program', 'Chaque laissez-passer ou programme'],
+  discgolf: ['Each round or rental', 'Chaque partie ou location'], sportsctr: ['Each drop-in, pass or program', 'Chaque séance, carte ou programme'], climbgym: ['Each pass, lesson or rental', 'Chaque laissez-passer, cours ou location'], sportother: ['Each pass or program', 'Chaque laissez-passer ou programme'],
 };
 // Help's busy-times, theme-night and repeat examples: [en busy, en theme, en repeat, fr busy, fr theme, fr repeat].
 const BUSY_THEME = {
@@ -231,10 +247,11 @@ const BUSY_THEME = {
   courts: ['Busiest weekday mornings and evenings', 'Drop-in pickleball Mon, Wed, Fri 9–11 AM', 'every Monday, Wednesday and Friday', 'Plus achalandé en semaine le matin et le soir', 'Pickleball libre lun., mer., ven. de 9 h à 11 h', 'chaque lundi, mercredi et vendredi'],
   discgolf: ['Busiest on summer evenings', 'League night Wednesdays at 6 PM', 'every Wednesday', 'Plus achalandé les soirs d’été', 'Soirée de ligue le mercredi à 18 h', 'chaque mercredi'],
   sportsctr: ['Programs use the gym weeknights; drop-in on weekends', 'Drop-in basketball Fridays 7–9 PM', 'every Friday', 'Les programmes occupent le gymnase en semaine; jeu libre la fin de semaine', 'Basketball libre le vendredi de 19 h à 21 h', 'chaque vendredi'],
+  climbgym: ['Busiest weeknights 5–8 PM; quiet mornings', 'Ladies’ climb night Wednesdays 6–9 PM', 'every Wednesday', 'Plus achalandé en semaine de 17 h à 20 h; calme le matin', 'Soirée d’escalade pour femmes le mercredi de 18 h à 21 h', 'chaque mercredi'],
   sportother: ['Busiest on weekends and school holidays', 'Family day Sundays 10–2', 'every Sunday', 'Plus achalandé la fin de semaine et pendant les congés scolaires', 'Journée familiale le dimanche de 10 h à 14 h', 'chaque dimanche'],
 };
 // Help's example price for each kind before the owner has typed one.
-const EX_PRICE = { golf: 55, simgolf: 45, range: 12, skischool: 89, rink: 5, swim: 5, skatepark: 10, bike: 10, courts: 5, discgolf: 5, sportsctr: 6, sportother: 15 };
+const EX_PRICE = { golf: 55, simgolf: 45, range: 12, skischool: 89, rink: 5, swim: 5, skatepark: 10, bike: 10, courts: 5, discgolf: 5, sportsctr: 6, climbgym: 22, sportother: 15 };
 // THE PRICE RULE's EXACT kinds: the label that truly names what the main price buys ([en, fr]).
 const EXACT = { rink: ['Adult public skate', 'Patinage libre adulte'], swim: ['Adult swim', 'Baignade adulte'] };
 // The words a research price line must name for its amount to pre-fill the kind's Price box (see indoor-kinds.js PREFILL).
@@ -250,10 +267,11 @@ const PREFILL = {
   courts: /\b(?:drop[- ]?ins?|court time|court|per hour|per person)\b|\bterrains?\b/i,
   discgolf: /\b(?:rounds?|per person|entry|admission)\b/i,
   sportsctr: /\b(?:drop[- ]?ins?|admission|adults?|public times?)\b|\b[àa] la s[ée]ance\b/i,
+  climbgym: /\b(?:day pass|drop[- ]?ins?|admission|adults?|climb(?:ing)?)\b|\blaissez-passer\b/i,
   sportother: /\b(?:admission|per person|entry|tickets?|drop[- ]?ins?|day pass|adults?)\b/i,
 };
 // How long Build My Trip plans a visit when the owner hasn't said (minutes).
-const SLOT = { golf: 270, simgolf: 120, range: 60, skischool: 180, rink: 90, swim: 120, skatepark: 60, bike: 90, courts: 75, discgolf: 90, sportsctr: 90, sportother: null };
+const SLOT = { golf: 270, simgolf: 120, range: 60, skischool: 180, rink: 90, swim: 120, skatepark: 60, bike: 90, courts: 75, discgolf: 90, sportsctr: 90, climbgym: 120, sportother: null };
 // The Add an event line's own events: [en, fr].
 const EVENTS = {
   golf: ['Tournaments, clinics, open houses', 'Tournois, cliniques, portes ouvertes'],
@@ -267,21 +285,23 @@ const EVENTS = {
   courts: ['Tournaments, clinics, drop-in nights', 'Tournois, cliniques, soirées de jeu libre'],
   discgolf: ['Tournaments, league nights, clinics', 'Tournois, soirées de ligue, cliniques'],
   sportsctr: ['Tournaments, camps, special programs', 'Tournois, camps, programmes spéciaux'],
+  climbgym: ['Competitions, clinics, theme nights', 'Compétitions, ateliers d’initiation, soirées à thème'],
   sportother: ['Special events, clinics, open houses', 'Événements spéciaux, cliniques, portes ouvertes'],
 };
 // When everyone books ahead, Groups asks when a big group should book more than one of these ([en, fr]).
-const BOOK_AHEAD_UNIT = { golf: ['tee time', 'heure de départ'], simgolf: ['bay', 'baie'], courts: ['court', 'terrain'], skischool: ['lesson', 'cours'] };
+const BOOK_AHEAD_UNIT = { golf: ['tee time', 'heure de départ'], simgolf: ['bay', 'baie'], courts: ['court', 'terrain'], skischool: ['lesson', 'cours'], climbgym: ['session', 'séance'] };
 
 // The kinds in the order the setup shows them (most common first; 2026-11-20 count of the 53 live golf listings: 40
 // courses, 11 simulators, 2 ranges or mini golf; of the 36 sports listings: 9 arenas, 9 skate parks, 5 disc golf, 4 BMX
 // tracks and bike trails, 3 outdoor pools, 3 courts, 2 ski lessons and night skiing, 1 sports centre).
-const SPORT_KIND_ORDER = ['golf', 'simgolf', 'range', 'rink', 'skatepark', 'discgolf', 'bike', 'swim', 'courts', 'skischool', 'sportsctr', 'sportother'];
+const SPORT_KIND_ORDER = ['golf', 'simgolf', 'range', 'rink', 'skatepark', 'discgolf', 'bike', 'swim', 'courts', 'skischool', 'climbgym', 'sportsctr', 'sportother'];
 // The owner's chips (English, French).
 const SPORT_KIND_LABELS_OWNER = {
   golf: ['Golf course', 'Terrain de golf'], simgolf: ['Indoor golf or simulators', 'Golf intérieur ou simulateurs'], range: ['Driving range or mini golf', 'Champ de pratique ou mini-golf'],
   rink: ['Arena or skating rink', 'Aréna ou patinoire'], skatepark: ['Skate park', 'Planchodrome (skatepark)'], discgolf: ['Disc golf', 'Disque-golf'],
   bike: ['BMX track, bike park or pump track', 'Piste de BMX, parc de vélo ou pump track'], swim: ['Outdoor pool or spray park', 'Piscine extérieure ou jeux d’eau'],
   courts: ['Tennis or pickleball courts', 'Terrains de tennis ou de pickleball'], skischool: ['Ski or snowboard lessons', 'Cours de ski ou de planche à neige'],
+  climbgym: ['Climbing or bouldering gym', 'Salle d’escalade ou de bloc'],
   sportsctr: ['Sports centre or rec complex', 'Centre sportif ou complexe récréatif'], sportother: ['Something else', 'Autre chose'],
 };
 // The page words of each kind (venues.cuisine, the card's category line).
@@ -291,7 +311,7 @@ const SPORT_KIND_WORDS = {
   simgolf: ['Golf simulator', 'Simulateur de golf'], range: ['Driving range & mini golf', 'Champ de pratique et mini-golf'],
   rink: ['Arena & skating', 'Aréna et patinage'], skatepark: ['Skate park', 'Planchodrome'], discgolf: ['Disc golf', 'Disque-golf'],
   bike: ['BMX track & bike park', 'Piste de BMX et parc de vélo'], swim: ['Outdoor pool', 'Piscine extérieure'], courts: ['Tennis & pickleball', 'Tennis et pickleball'],
-  skischool: ['Ski & snowboard lessons', 'Cours de ski et de planche'], sportsctr: ['Sports centre', 'Centre sportif'],
+  skischool: ['Ski & snowboard lessons', 'Cours de ski et de planche'], sportsctr: ['Sports centre', 'Centre sportif'], climbgym: ['Climbing gym', 'Salle d’escalade'],
 };
 // A label naming several things shows only the parts the place's own words say (indoor-kinds.js indoorKindLabel).
 const LABEL_PARTS = {
@@ -305,13 +325,13 @@ const LABEL_PARTS = {
     both: ['Ski lessons & night skiing', 'Cours de ski et ski de soirée'], none: ['Ski & snowboard lessons', 'Cours de ski et de planche'] },
 };
 // Starting answers a kind suggests (pre-picked "We picked the usual for your kind of place", saved only with the screen).
-const SPORT_KIND_LENGTH = { golf: 'half', simgolf: '1-2h', range: '1h', rink: '1-2h', skatepark: '1-2h', discgolf: '1-2h', bike: '1-2h', swim: '1-2h', courts: '1-2h', skischool: 'half', sportsctr: '1-2h' };
+const SPORT_KIND_LENGTH = { golf: 'half', simgolf: '1-2h', range: '1h', rink: '1-2h', skatepark: '1-2h', discgolf: '1-2h', bike: '1-2h', swim: '1-2h', courts: '1-2h', skischool: 'half', sportsctr: '1-2h', climbgym: '1-2h' };
 // Sport test 1 (2026-11-20): a golf course starts on "walk-ons when there's room; book tee times for busy times" (its own
 // Good to know words: "Tee times recommended; walk-ons when there's room").
-const SPORT_KIND_BOOK = { golf: 'busy', simgolf: 'ahead', range: 'no', rink: 'no', skatepark: 'no', discgolf: 'no', bike: 'no', swim: 'no', courts: 'no', skischool: 'ahead', sportsctr: 'no' };
+const SPORT_KIND_BOOK = { golf: 'busy', simgolf: 'ahead', range: 'no', rink: 'no', skatepark: 'no', discgolf: 'no', bike: 'no', swim: 'no', courts: 'no', skischool: 'ahead', sportsctr: 'no', climbgym: 'no' };
 // Public, open-to-all kinds start on All ages (a suggestion, saved only with the screen).
 // Sport test 5 (2026-11-20; Jen: nothing pre-picked, and her youngest is 3): a ski school too (kids' programs from age 3).
-const SPORT_ALL_AGES_KINDS = ['golf', 'range', 'rink', 'skatepark', 'discgolf', 'bike', 'swim', 'courts', 'sportsctr', 'skischool'];
+const SPORT_ALL_AGES_KINDS = ['golf', 'range', 'rink', 'skatepark', 'discgolf', 'bike', 'swim', 'courts', 'sportsctr', 'skischool', 'climbgym'];
 // Sport test 12 (2026-11-21): the kinds where All ages is the obvious answer, so an untouched suggested All ages on a saved
 // "Who can come" still counts toward 100% (never toward Kid-Friendly). Not bike, swim, courts, sports centres or ski schools
 // (rentals, lessons and leagues often have a minimum age).
@@ -320,7 +340,7 @@ const SPORT_UNTAPPED_AGE_OK_KINDS = ['golf', 'range', 'rink', 'skatepark', 'disc
 const SPORT_KIND_HINTS = [['simgolf', /simulator|indoor golf|sim golf|golf lounge|sim lounge|virtual golf|golfbox|trackman|sportszone/], ['range', /driving range|mini ?golf|mini ?putt|\brange\b/],
   ['discgolf', /disc golf|frisbee golf/], ['golf', /(?<!disc |frisbee |mini[- ]|mini)\bgolf\b|country club|\blinks\b/], ['rink', /arena|rink|skating|curling|hockey|sun bowl|ice cent/], ['skatepark', /skate ?park|skateboard|youth park/],
   ['bike', /bmx|bike park|pump track|mountain bike|dirt jump|bike trails/], ['swim', /\bpool\b|spray park|splash|aquatic/], ['courts', /tennis|pickleball|\bcourts?\b/],
-  ['skischool', /ski (?:&|and) board school|ski school|snow school|lessons|night skiing/], ['sportsctr', /sports cent|sports complex|recreation complex|rec cent/]];
+  ['skischool', /ski (?:&|and) board school|ski school|snow school|lessons|night skiing/], ['sportsctr', /sports cent|sports complex|recreation complex|rec cent/], ['climbgym', /climbing (?:gym|cent|wall)|bouldering gym|indoor (?:climbing|bouldering)|salle d.escalade/]];
 
 // Sport test 1 (2026-11-20; Debbie's golf course: she picked "book ahead for busy times" and her page said "Walk-ins
 // welcome", « Sans réservation »): each kind's booking words where the indoor ones don't fit, for the setup's three choices
@@ -357,6 +377,8 @@ const PHOTOS = (en, fr) => [`${en} Three photos is perfect.`, `${fr} Trois photo
 const LINK = (unitEn, unitFr) => ({ bookLinkLabel: unitEn ? ['Booking link', 'Lien de réservation'] : ['Booking link', 'Lien de réservation'], bookLinkEx: [`your ${unitEn || ''}booking page`.replace('  ', ' '), `votre page de réservation${unitFr ? ` ${unitFr}` : ''}`], tbookQ: ['Your booking link (optional)', 'Votre lien de réservation (facultatif)'] });
 const KIND_SETUP_WORDS = {
   golf: { tpriceMore: MORE('twilight, juniors, carts, rentals, passes', 'crépuscule, juniors, voiturettes, location, abonnements'), photosLead: PHOTOS('Your course, the clubhouse, and people playing.', 'Votre parcours, le club-house et des gens qui jouent.'),
+    // Portal review (2026-11-30; Dayton approved): which round the price buys, one tap under the price box.
+    holesQ: ['Is that for 9 or 18 holes?', 'Est-ce pour 9 ou 18 trous?'], holes9: ['9 holes', '9 trous'], holes18: ['18 holes', '18 trous'],
     allYearShutHint: SHUT('maintenance or aeration', 'l’entretien ou l’aération'), bookLinkLabel: ['Tee times link', 'Lien de réservation des départs'], bookLinkEx: ['your tee-time booking page', 'votre page de réservation des départs'], tbookQ: ['Your tee times link (optional)', 'Votre lien de réservation des départs (facultatif)'] },
   simgolf: { tpriceMore: MORE('peak and off-peak, rentals, punch passes, leagues', 'pointe et hors pointe, location, cartes prépayées, ligues'), photosLead: PHOTOS('Your bays and lounge, and people playing.', 'Vos baies et votre salon, et des gens qui jouent.'),
     allYearShutHint: SHUT('upgrades or maintenance', 'des travaux ou l’entretien'), ...LINK('bay ', 'des baies') },
@@ -378,6 +400,7 @@ const KIND_SETUP_WORDS = {
   courts: { tpriceMore: MORE('court bookings, lessons, memberships', 'réservations de terrain, cours, abonnements'), photosLead: PHOTOS('Your courts, and people playing.', 'Vos terrains, et des gens qui jouent.'), allYearShutHint: SHUT('resurfacing', 'refaire la surface'), ...LINK('court ', 'des terrains') },
   discgolf: { tpriceMore: MORE('disc rentals, leagues', 'location de disques, ligues'), photosLead: PHOTOS('Your course, and people playing.', 'Votre parcours, et des gens qui jouent.'), allYearShutHint: SHUT('trail work', 'des travaux sur le parcours'), ...LINK('', '') },
   sportsctr: { tpriceMore: MORE('kids, passes, programs, rentals', 'enfants, cartes, programmes, locations'), photosLead: PHOTOS('Your gym or arena, and people playing.', 'Votre gymnase ou votre aréna, et des gens qui jouent.'), allYearShutHint: SHUT('maintenance', 'l’entretien'), ...LINK('', '') },
+  climbgym: { tpriceMore: MORE('kids, punch cards, memberships, gear rental', 'enfants, cartes prépayées, abonnements, location d’équipement'), photosLead: PHOTOS('Your walls, and people climbing.', 'Vos murs, et des gens qui grimpent.'), allYearShutHint: SHUT('route setting or maintenance', 'l’ouverture de voies ou l’entretien'), ...LINK('', '') },
   sportother: { tpriceMore: MORE('kids, passes, lessons, rentals', 'enfants, cartes, cours, locations'), photosLead: PHOTOS('Your place, and people playing.', 'Votre endroit, et des gens qui jouent.'), allYearShutHint: SHUT('maintenance', 'l’entretien'), ...LINK('', '') },
 };
 // The words that belong to a golf course only: never on another kind's setup screens, chips, examples or Help (the

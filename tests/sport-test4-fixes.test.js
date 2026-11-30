@@ -117,6 +117,7 @@ const KIND_EX_WORDS = {
   discgolf: ['disc golf', 'discs?', 'disque-golf', 'disques?'],
   skischool: ['ski lessons?', 'snowboard\\w*', 'lift tickets?', 'cours de ski'],
   sportsctr: ['gym rentals?', 'drop-in basketball', 'gymnase'],
+  climbgym: ['climbers?', 'grimpeurs?', 'punch cards?', 'bouldering'],
   sportother: [],
   indoor: ['book a visit', 'museums?', 'exhibits?', 'escape rooms?', 'bowling', 'lap pool', 'hot tub', 'sauna'],
 };

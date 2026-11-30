@@ -393,7 +393,7 @@ if (INDOOR_ITEMS.reduce((a, i) => a + i.w, 0) !== 100) throw new Error('portal-c
 // courses, simulators, ranges, arenas, skate parks, pools, courts, disc golf, BMX tracks, ski lessons). The indoor items,
 // keys and 100 points, in sport words; the kinds are sport-kinds.js's.
 // The stored kinds (sport-kinds.js SPORT_KINDS holds the same list, in the same order; tests/sport-kind-table checks it).
-const SPORT_KINDS = ['golf', 'simgolf', 'range', 'rink', 'skatepark', 'discgolf', 'bike', 'swim', 'courts', 'skischool', 'sportsctr', 'sportother'];
+const SPORT_KINDS = ['golf', 'simgolf', 'range', 'rink', 'skatepark', 'discgolf', 'bike', 'swim', 'courts', 'skischool', 'climbgym', 'sportsctr', 'sportother'];
 const SPORT_WORDS = {
   indoor_kind: { whyEn: 'Golf course, arena, skate park, pool, courts and so on. Pick up to 3.', whyFr: 'Terrain de golf, aréna, planchodrome, piscine, terrains, etc. Choisissez-en jusqu’à 3.', icon: '⛳' },
   season: { whyEn: 'Open all year, or only in summer or winter? Say so, so nobody comes when you’re closed.', whyFr: 'Ouvert toute l’année, ou seulement l’été ou l’hiver? Dites-le, pour que personne ne vienne quand c’est fermé.' },
