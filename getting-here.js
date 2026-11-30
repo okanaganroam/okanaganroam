@@ -72,7 +72,7 @@ function loadData(file = path.join(dataDir(), 'getting-here.json')) {
   let value = { viator: {}, regions: {} };
   try {
     const o = JSON.parse(fs.readFileSync(file, 'utf8'));
-    value = { viator: (o && o.viator) || {}, regions: (o && o.regions) || {} };
+    value = { viator: (o && o.viator) || {}, regions: (o && o.regions) || {}, rv: (o && o.rv) || null };
   } catch (e) { /* none */ }
   cache = { file, value };
   return value;
@@ -95,6 +95,18 @@ const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const rentText = (key, lang) => `${TEXT.rent[lang]} ${AIRPORTS[key][lang]}`;
 
 // The rows for a town / ski page (English; the French list translates /fr). '' when off or nothing to show.
+// RV and campervan rentals (2026-11-29, Dayton): no company rents RVs in the Okanagan, so one line names the
+// real Vancouver-area depots (data/getting-here.json "rv", researched in drafts/rv-rentals-2026-11) and links each
+// company's own rental page. Plain links for now (no affiliate yet); data-link="rv" counts the clicks.
+const isHttps = (u) => { try { return new URL(u).protocol === 'https:'; } catch (e) { return false; } };
+function rvRow(opts = {}) {
+  const rv = (opts.data || loadData()).rv;
+  if (!rv || !rv.label || !rv.label.en || !Array.isArray(rv.companies)) return '';
+  const links = rv.companies.filter((c) => c && c.name && isHttps(c.url) && /^[a-z0-9-]{1,40}$/.test(c.key || ''))
+    .map((c) => `<a href="${escapeHtml(c.url)}" rel="noopener" target="_blank" data-link="rv" data-rv="${escapeHtml(c.key)}">${escapeHtml(c.name)} <span aria-hidden="true">↗</span></a>`);
+  return links.length ? `<li data-gh-rv><span>${escapeHtml(rv.label.en)}</span> <span class="gh-rv-links">${links.join(' · ')}</span></li>` : '';
+}
+
 function regionBoxHtml(region, opts = {}) {
   const cfg = opts.cfg || config();
   if (!cfg.enabled) return '';
@@ -105,10 +117,11 @@ function regionBoxHtml(region, opts = {}) {
   for (const s of regionShuttles(region, opts)) {
     rows.push(`<li><span>${escapeHtml(s.label.en)}</span> <a href="${escapeHtml(s.url)}" rel="sponsored noopener" target="_blank" data-track="booking" data-link="viator" data-viator-code="${escapeHtml(s.productCode)}">${escapeHtml(viator.TEXT.book.en)} <span aria-hidden="true">↗</span></a></li>`);
   }
+  if (rows.length) { const rv = rvRow(opts); if (rv) rows.push(rv); }
   if (!rows.length) return '';
   return `<div class="gh-box" data-getting-here><ul class="gh-rows">${rows.join('')}</ul><p class="gh-note" data-gh-disclosure>${escapeHtml(DISCLOSURE.en)}</p></div>`;
 }
-const BOX_STYLE = '<style id="getting-here">.gh-box{margin:10px 0 0;padding:10px 0 0;border-top:1px solid rgba(42,32,25,0.12)}.gh-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}.gh-rows li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;font-size:0.88rem;line-height:1.4}.gh-rows a{font-weight:800;white-space:nowrap}.gh-note{margin:10px 0 0;font-size:0.76rem;line-height:1.4;opacity:0.75}</style>';
+const BOX_STYLE = '<style id="getting-here">.gh-box{margin:10px 0 0;padding:10px 0 0;border-top:1px solid rgba(42,32,25,0.12)}.gh-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}.gh-rows li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;font-size:0.88rem;line-height:1.4}.gh-rows a{font-weight:800;white-space:nowrap}.gh-rv-links{white-space:nowrap}.gh-note{margin:10px 0 0;font-size:0.76rem;line-height:1.4;opacity:0.75}</style>';
 
 // Region pages: outbound_click for the box's links (the page's analytics and our own counts).
 const CLICK_SCRIPT = `<script>
@@ -219,6 +232,7 @@ const FR_TEXT = {
 for (const it of Object.values(loadData(path.join(__dirname, 'data', 'getting-here.json')).viator)) {
   if (it && it.label && it.label.en && it.label.fr) FR_TEXT[it.label.en] = it.label.fr;
 }
+{ const rv = loadData(path.join(__dirname, 'data', 'getting-here.json')).rv; if (rv && rv.label && rv.label.en && rv.label.fr) FR_TEXT[rv.label.en] = rv.label.fr; }
 clearCache();
 
-module.exports = { AIRPORTS, REGION_AIRPORT, TEXT, FR_TEXT, config, enabled, cleanAid, airportFor, carUrl, loadData, clearCache, regionShuttles, regionBoxHtml, withRegionBox, wantsCar, tripStep, withTripStep, tripCard, v4ClientSwaps };
+module.exports = { AIRPORTS, REGION_AIRPORT, TEXT, FR_TEXT, config, enabled, cleanAid, airportFor, carUrl, loadData, clearCache, regionShuttles, regionBoxHtml, rvRow, withRegionBox, wantsCar, tripStep, withTripStep, tripCard, v4ClientSwaps };
