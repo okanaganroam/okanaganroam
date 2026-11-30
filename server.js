@@ -83918,7 +83918,7 @@ const server = http.createServer(async (req, res) => {
         // link's target), so the page has a main landmark like every other page. English and French (the /fr twin).
         html = wrapHomeMain(html);
         // Owner-approved simpler photo-led homepage, preserving the existing live content providers.
-        html = homeSimple.apply(html, { mood: moodCards, editors: editorsPicks, events: thisWeekend,
+        html = homeSimple.apply(html, { mood: moodCards, editors: editorsPicks, partners: featuredPartners, events: thisWeekend,
           gems: hiddenGemsSection, destinations: exploreRegions, stats: statsHtml, trip: buildTripSection, guides: homeGuideIndex,
           weekendSignup: weekendEmail.signupBoxHtml('home') });
         // Homepage weight (2026-10-18): smaller card photos, and the sideways rows' off-screen cards wait (see withHomeCardPhotos).
