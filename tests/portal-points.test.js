@@ -39,7 +39,7 @@ test('rules: the next reward, and the months a reward can be asked for (slots, o
   assert.deepEqual(P.openMonths('story', '2026-12-10', {}, []), ['2026-12', '2027-01', '2027-02']);
   assert.deepEqual(P.openMonths('story', '2026-12-26', {}, []), ['2027-01', '2027-02']);
   assert.deepEqual(P.openMonths('newsletter', '2026-12-10', { 'newsletter:2026-12': 3 }, ['2027-01']), ['2027-02']);
-  assert.deepEqual(P.REWARDS.map((r) => r.key), ['carousel', 'story', 'spotlight', 'newsletter'], 'launch rewards: social and the newsletter');
+  assert.deepEqual(P.REWARDS.map((r) => r.key), ['carousel', 'story', 'spotlight', 'newsletter', 'homepage'], 'social, the newsletter and (2026-11-30) the home page');
 });
 
 const DB_FILE = path.join(__dirname, '..', 'okanagan.db');

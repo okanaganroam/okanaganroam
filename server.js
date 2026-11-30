@@ -21846,6 +21846,55 @@ function renderHomeEditorsPicksHTML({ now = homepageNow(), data = loadEditorsPic
   </div>
 </section>${picks.length > 4 ? HOME_CAROUSEL_SCRIPT : ''}`;
 }
+// Featured partners (2026-11-30, Dayton: "Add a home-page reward"): businesses that spent their points on a month on the home
+// page (owner_point_redemptions, reward 'homepage', scheduled or done for this month). Under Editor's Picks, labelled as what it
+// is and never mixed with the picks. Same skips as the picks: gone, closed for the season or today, not operating, or without
+// its own photo. Shows with one card or more; up to four (the reward's slots).
+function renderHomeFeaturedPartnersHTML({ now = homepageNow() } = {}) {
+  let rows = [];
+  const month = new Date(now).toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' }).slice(0, 7);
+  try { rows = db.prepare("SELECT venue_id FROM owner_point_redemptions WHERE reward = 'homepage' AND status IN ('scheduled', 'done') AND month = ? ORDER BY id").all(month); } catch (e) { rows = []; }
+  if (!rows.length) return '';
+  let seasons = new Map(), notOperating = new Set();
+  try { seasons = getSeasonStates(now); } catch (e) { /* no season data */ }
+  try { notOperating = advisoryNotOperatingIds(); } catch (e) { /* no advisories */ }
+  const list = [];
+  for (const r of rows) {
+    if (list.length >= 4) break;
+    let v = null;
+    try { v = getVenue(Number(r.venue_id)); } catch (e) { v = null; }
+    if (!v || v.redirect_to || !v.slug || !CATEGORY_SLUGS[v.type] || !REGION_LABELS[v.region]) continue;
+    if (!EDITORS_PICK_OWN_PHOTO_RE.test(String(v.image_url || ''))) continue;
+    const st = seasons.get(v.id);
+    if ((st && (st.kind === 'closed' || (st.kind === 'temp_closed' && st.current))) || notOperating.has(v.id)) continue;
+    if (list.some((x) => x.id === v.id)) continue;
+    list.push(v);
+  }
+  if (!list.length) return '';
+  const typeFr = (v) => v.type === 'outdoor' ? 'Lieu de plein air' : ((CATEGORY_LABELS_FR[v.type] || CATEGORY_LABELS[v.type]).singular);
+  const cards = list.map((v) => {
+    const img = photoSized(v.image_url, 480), big = photoSized(v.image_url, 960);
+    const srcset = big !== img ? ` srcset="${escapeHtml(img)} 480w, ${escapeHtml(big)} 960w" sizes="(max-width: 640px) 72vw, (max-width: 1099px) 23vw, 320px"` : '';
+    return `<a class="home-pick-card home-partner-card" href="/${v.region}/${CATEGORY_SLUGS[v.type]}/${escapeHtml(v.slug)}" data-partner-id="${Number(v.id)}">
+      <span class="home-event-media"><img src="${escapeHtml(img)}"${srcset} alt="" width="800" height="533" loading="lazy" decoding="async"></span>
+      <span class="home-event-body">
+        <span class="home-event-date"><span class="home-en">${escapeHtml(CATEGORY_LABELS[v.type].singular)}</span><span class="home-fr" lang="fr">${escapeHtml(typeFr(v))}</span> · ${escapeHtml(REGION_LABELS[v.region])}</span>
+        <span class="home-event-name">${escapeHtml(v.name)}</span>
+        <span class="home-event-place home-partner-tag"><span class="home-en">Featured partner</span><span class="home-fr" lang="fr">Partenaire en vedette</span></span>
+      </span>
+    </a>`;
+  }).join('');
+  return `
+<section class="discover-section home-row" id="featuredPartners">
+  <div class="wrap-wide">
+    <div class="discover-heading discover-heading-split">
+      <h2><span class="home-en">Featured partners</span><span class="home-fr" lang="fr">Partenaires en vedette</span> <span class="discover-subtitle"><span class="home-en">Local businesses that keep their Okanagan Roam pages up to date. They earned this spot with points.</span><span class="home-fr" lang="fr">Des entreprises locales qui tiennent leur fiche Okanagan Roam à jour. Elles ont gagné cette place avec leurs points.</span></span></h2>
+    </div>
+    <div class="home-scroll-row">${cards}</div>
+  </div>
+</section>
+<style>#featuredPartners .home-partner-tag{font-weight:800;color:#7A5200}#featuredPartners .discover-subtitle{display:block;margin:4px 0 0}</style>`;
+}
 // Editor's Picks on a computer (2026-10-28, Dayton: two rows of eight was the heaviest thing on the page): one row of
 // four, the other four a click (or a sideways swipe) away. Phones keep the swipe row every home row uses.
 const HOME_CAROUSEL_SCRIPT = `<script>(function(){var s=document.getElementById('editorsPicks');if(!s)return;var row=s.querySelector('.home-scroll-row'),b=s.querySelectorAll('.home-carousel-btn');if(!row||!b.length)return;function upd(){var m=row.scrollWidth-row.clientWidth-2;b[0].disabled=row.scrollLeft<=2;b[1].disabled=row.scrollLeft>=m;}for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){row.scrollBy({left:Number(this.getAttribute('data-dir'))*row.clientWidth,behavior:'smooth'});});row.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();})();</script>`;
@@ -80705,7 +80754,7 @@ var f=document.getElementById('opFlash'),k='opFlash:'+location.pathname.replace(
   try { earned = portalCompleteness.badgeState(portalCompleteness.scoreCompleteness(gatherCompletenessInput(venue, live, happyHourTimes), { today: todayLocal() }), venueIsClaimed(venue.id)) === 'earned'; } catch (e) { earned = false; }
   const done = pct >= 100;
   const head = done ? L('Your page is complete', 'Votre fiche est complète') : L(`Your page is ${pct}% complete`, `Votre fiche est complète à ${pct} %`);
-  const ptsLine = pts != null ? `<span class="op-progress-pts">&#11088; ${n(pts)} ${L('points', 'points')}</span><small class="op-progress-why">${L('Earn points by keeping your page up to date. Redeem your points for free promotion on our social media and weekend e-mail.', 'Gagnez des points en gardant votre fiche à jour. Échangez vos points contre de la promotion gratuite sur nos réseaux sociaux et notre courriel de la fin de semaine.')}</small>` : '';
+  const ptsLine = pts != null ? `<span class="op-progress-pts">&#11088; ${n(pts)} ${L('points', 'points')}</span><small class="op-progress-why">${L('Earn points by keeping your page up to date. Redeem your points for free promotion on our social media, weekend e-mail and home page.', 'Gagnez des points en gardant votre fiche à jour. Échangez vos points contre de la promotion gratuite sur nos réseaux sociaux, notre courriel de la fin de semaine et notre page d’accueil.')}</small>` : '';
   const ring = `<span class="op-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="op-ring-bg" cx="18" cy="18" r="15.9155"/><circle class="op-ring-fg" cx="18" cy="18" r="15.9155" stroke-dasharray="${pct} 100"/></svg><span class="op-ring-num">${done ? '&#10003;' : `${pct}%`}</span></span>`;
   // The badge (cards, the map and the venue page show it at 100%; display only, it never changes ranking).
   const badge = `<span class="op-progress-badge${earned ? '' : ' is-off'}">${portalCompleteness.badgeChipHtml(fr)}<small>${earned ? L('This badge shows on your card and page, and you show higher in people’s searches', 'Ce badge paraît sur votre carte et votre fiche, et vous paraissez plus haut dans les recherches') : L('Reach 100%: this badge shows on your card and page, and shows you higher in people’s searches', 'Atteignez 100 % : ce badge paraît sur votre carte et votre fiche, et vous fait paraître plus haut dans les recherches')}</small></span>`;
@@ -80763,7 +80812,7 @@ function ownerPointsHtml(found, token, lang, live) {
           <li>${L('Finish your setup: 100. Each checklist item: 10. A login: 20.', 'Terminer votre configuration : 100. Chaque élément de la liste : 10. Un compte : 20.')}</li>
           ${hoursBtn ? `<li>${L('Once a month, tap “Everything’s still right” at the top of this page: 25 (and 50 more for 3 months in a row).', 'Une fois par mois, touchez « Tout est encore exact » en haut de cette page : 25 (et 50 de plus pour 3 mois de suite).')}</li>` : `<li>${L('Once a month, tap “Everything’s still right” at the top of this page: 25 (and 50 more for 3 months in a row).', 'Une fois par mois, touchez « Tout est encore exact » en haut de cette page : 25 (et 50 de plus pour 3 mois de suite).')}</li>`}
           <li>${L('A change to your page: 20 (2 a month). A closure added a week ahead: 10 more. A photo: 10. Your price list: 30, then 15 when you update it. An event: 15.', 'Un changement à votre page : 20 (2 par mois). Une fermeture ajoutée une semaine à l’avance : 10 de plus. Une photo : 10. Votre liste de prix : 30, puis 15 à chaque mise à jour. Un événement : 15.')}</li>
-          <li>${L('Rewards: a spot in a themed carousel 150, your own story 250, your own spotlight post 400, the weekend email 500. One reward a month; they’re marked “Featured partner”.', 'Récompenses : une place dans un carrousel thématique 150, votre propre story 250, votre propre publication vedette 400, le courriel de la fin de semaine 500. Une récompense par mois; elles portent la mention « Partenaire en vedette ».')}</li>
+          <li>${L('Rewards: a spot in a themed carousel 150, your own story 250, your own spotlight post 400, the weekend email 500, a month on our home page 600. One reward a month; they’re marked “Featured partner”.', 'Récompenses : une place dans un carrousel thématique 150, votre propre story 250, votre propre publication vedette 400, le courriel de la fin de semaine 500, un mois sur notre page d’accueil 600. Une récompense par mois; elles portent la mention « Partenaire en vedette ».')}</li>
           <li>${L('Points for keeping your page current last 12 months. Points for setting up stay.', 'Les points pour garder votre page à jour durent 12 mois. Ceux de la configuration restent.')}</li>
         </ul>
         ${recent ? `<p class="op-pts-recent-h">${L('Your latest points', 'Vos derniers points')}</p><ul class="op-pts-recent">${recent}</ul>` : ''}
@@ -83789,6 +83838,8 @@ const server = http.createServer(async (req, res) => {
         const topPicks = /^(1|on|true|yes)$/i.test(process.env.HOME_TOP_PICKS || '') ? renderHomeTopPicksHTML({ now: homepageNow() }) : '';
         // Editor's Picks (2026-10-27): hand-picked, never paid, right under This Weekend (data/editors-picks.json).
         const editorsPicks = renderHomeEditorsPicksHTML({ now: homepageNow() });
+        // Featured partners (2026-11-30): businesses that spent their points on a month here; under Editor's Picks.
+        const featuredPartners = renderHomeFeaturedPartnersHTML({ now: homepageNow() });
         // The counts sit in a slim strip right under the hero.
         const statsHtml = renderHomeStatsHTML({ now: homepageNow() });
         // Happy hour now (2026-10-26): the first item of the counts strip, linking to Roam Now with its Happy hour now filter on.
@@ -83798,7 +83849,7 @@ const server = http.createServer(async (req, res) => {
         if (html.includes(heroToWizardAnchor)) {
           html = html.replace(
             heroToWizardAnchor,
-            `</section>\n${discoveryStyles}\n${statsHtml ? `<div class="home-stats-wrap wrap-wide">${happyHourHtml ? `${HOME_HAPPY_HOUR_STYLE}${statsHtml.replace(/(<ul class="home-stats"[^>]*>)/, (m) => m + happyHourHtml)}${HOME_HAPPY_HOUR_SCRIPT}` : statsHtml}</div>` : ''}\n${moodCards}\n${thisWeekend}\n${editorsPicks}\n${topPicks}\n${hiddenGemsSection}\n${exploreRegions}\n${buildTripSection}\n\n<section class="filter-bar" id="directory">`
+            `</section>\n${discoveryStyles}\n${statsHtml ? `<div class="home-stats-wrap wrap-wide">${happyHourHtml ? `${HOME_HAPPY_HOUR_STYLE}${statsHtml.replace(/(<ul class="home-stats"[^>]*>)/, (m) => m + happyHourHtml)}${HOME_HAPPY_HOUR_SCRIPT}` : statsHtml}</div>` : ''}\n${moodCards}\n${thisWeekend}\n${editorsPicks}\n${featuredPartners}\n${topPicks}\n${hiddenGemsSection}\n${exploreRegions}\n${buildTripSection}\n\n<section class="filter-bar" id="directory">`
           );
         }
 
@@ -89678,6 +89729,7 @@ module.exports = {
   renderHomeThisWeekendHTML,
   renderHomeTopPicksHTML,
   renderHomeEditorsPicksHTML,
+  renderHomeFeaturedPartnersHTML,
   editorsPicksDayIndex,
   homeEventDateText,
   renderHomeStatsHTML,
