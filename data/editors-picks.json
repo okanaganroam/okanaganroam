@@ -1,37 +1,36 @@
 {
   "_about": "Homepage Editor's Picks (2026-10-27). Chosen by Okanagan Roam, never paid: a paid spot would be a separate row labelled Sponsored. The first 4 usable picks show (four a week since 2026-11-09); the rest are backups that step in, in order, when a pick is skipped (closed for the season or by a dated closure, not operating, or without its own photo). The row always shows 4 cards and hides with fewer than 4. 'why' is one short line (EN + FR). A pick can set 'photo' to another of the place's own photos (one that suits the season); it must be a wide (landscape) photo with the subject in the middle, since the card shows a wide strip.",
-  "updated": "2026-11-23",
+  "updated": "2026-11-30",
   "picks": [
     {
-      "id": 97,
-      "why": "A family-friendly Lake Country brewery with a full kitchen",
-      "why_fr": "Une microbrasserie familiale de Lake Country avec cuisine complète",
-      "photo": "/images/owner/4a7d22909cb92fed0ded5710.jpg"
+      "id": 895,
+      "why": "Showstopping cakes and farm-direct chocolate downtown",
+      "why_fr": "Gâteaux spectaculaires et chocolat direct de la ferme au centre-ville"
     },
     {
-      "id": 123,
-      "why": "Mexican dinners in a warm room full of Frida Kahlo art",
-      "why_fr": "Souper mexicain dans une salle chaleureuse ornée d’œuvres de Frida Kahlo"
+      "id": 805,
+      "why": "A Summerland favourite known for its seafood feast",
+      "why_fr": "Un favori de Summerland réputé pour son festin de fruits de mer"
     },
     {
-      "id": 1519,
-      "why": "The Celtic Tenors’ Christmas show here Sunday, Nov 29",
-      "why_fr": "Le spectacle de Noël des Celtic Tenors, dimanche 29 novembre"
+      "id": 709,
+      "why": "Vernon’s favourite vegan café, cinnamon rolls included",
+      "why_fr": "Le café végane préféré de Vernon, brioches à la cannelle comprises"
     },
     {
-      "id": 1540,
-      "why": "Immersive sound installations by Cardiff and Bures Miller",
-      "why_fr": "Installations sonores immersives de Cardiff et Bures Miller"
+      "id": 824,
+      "why": "Chardonnay and merlot tastings by appointment",
+      "why_fr": "Dégustations de chardonnay et de merlot sur rendez-vous"
     },
     {
-      "id": 743,
-      "why": "Small-batch coffee roasted right here in Kelowna",
-      "why_fr": "Café torréfié en petits lots ici même à Kelowna"
+      "id": 222,
+      "why": "Vegan fine dining with local Okanagan produce",
+      "why_fr": "Cuisine végane raffinée avec des produits locaux de l’Okanagan"
     },
     {
-      "id": 784,
-      "why": "A family-run winery in Okanagan Falls",
-      "why_fr": "Un vignoble familial à Okanagan Falls"
+      "id": 913,
+      "why": "A whimsical candy and ice cream shop downtown",
+      "why_fr": "Une confiserie fantaisiste avec crème glacée au centre-ville"
     }
   ]
 }
