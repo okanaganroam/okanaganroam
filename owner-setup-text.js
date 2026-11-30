@@ -2368,7 +2368,7 @@ en.indoor = {
   bookShows: 'Your page’s button: {x}', ibookQ: 'Can people just walk in?', ibooks: { no: 'Yes, walk-ins welcome', busy: 'Yes, but book ahead for weekends and busy times', ahead: 'No, please book ahead' },
   ibookNeed: 'Please tap one: walk-ins welcome, or book ahead.',
   tbookQ: 'Your booking or tickets link (optional)', tbookLead: 'It puts a Book button on your page.',
-  bookLinkLabel: 'Booking or tickets link', bookLinkEx: 'your website’s booking page, or your FareHarbor, Eventbrite or tickets page', noBookLink: 'We don’t take bookings online',
+  bookLinkLabel: 'Booking or tickets link', bookLinkEx: 'your website’s booking or tickets page, or the booking app you use', noBookLink: 'We don’t take bookings online',
   bookLinkBad: 'Please check the link, for example yourplace.com/book.',
   tbookSavedLink: 'Your answer is on your page now. We check a new booking link first, usually within a day.',
   // Who can come
@@ -2459,7 +2459,7 @@ fr.indoor = {
   bookShows: 'Le bouton de votre page : {x}', ibookQ: 'Peut-on venir sans réservation?', ibooks: { no: 'Oui, sans réservation', busy: 'Oui, mais réservez pour les fins de semaine et les périodes achalandées', ahead: 'Non, réservez à l’avance' },
   ibookNeed: 'Touchez une réponse : sans réservation, ou réserver à l’avance.',
   tbookQ: 'Votre lien de réservation ou de billets (facultatif)', tbookLead: 'Il ajoute un bouton Réserver à votre page.',
-  bookLinkLabel: 'Lien de réservation ou de billets', bookLinkEx: 'la page de réservation de votre site, ou votre page FareHarbor, Eventbrite ou de billets', noBookLink: 'Nous ne prenons pas de réservations en ligne',
+  bookLinkLabel: 'Lien de réservation ou de billets', bookLinkEx: 'la page de réservation ou de billets de votre site, ou l’application de réservation que vous utilisez', noBookLink: 'Nous ne prenons pas de réservations en ligne',
   bookLinkBad: 'Vérifiez le lien, par exemple votreendroit.com/reserver.',
   tbookSavedLink: 'Votre réponse est sur votre page maintenant. Nous vérifions d’abord un nouveau lien de réservation, en général d’ici un jour.',
   offerQ: 'Qui peut venir?', offerLead: 'Les familles le vérifient avant de venir.',
