@@ -37,7 +37,7 @@ const TOWNS = ['vernon', 'penticton', 'osoyoos', 'oliver', 'summerland', 'peachl
 const LAT = { vernon: 50.27, penticton: 49.49, osoyoos: 49.03, oliver: 49.18, summerland: 49.6, peachland: 49.77, 'west-kelowna': 49.86, 'lake-country': 50.05, naramata: 49.59, enderby: 50.55, armstrong: 50.45, coldstream: 50.22 };
 const KIND_DESC = { golf: 'An 18-hole public course.', simgolf: 'Four golf simulator bays and a lounge.', range: 'A driving range with covered stalls.', rink: 'An ice rink with public skating.',
   skatepark: 'A concrete skate park with a bowl.', discgolf: 'An 18-hole disc golf course.', bike: 'A BMX track for all ages.', swim: 'An outdoor pool with a slide.', courts: 'Six pickleball courts.',
-  skischool: 'Ski and snowboard lessons for kids and adults.', sportsctr: 'A sports centre with a gym.', sportother: 'A family sports place.' };
+  skischool: 'Ski and snowboard lessons for kids and adults.', sportsctr: 'A sports centre with a gym.', climbgym: 'Walls for every level and a kids’ corner.', sportother: 'A family sports place.' };
 // Kinds a visitor plans for in July (courts and Something else aren't visitor stops; a sports centre is a rainy-day stop;
 // ski lessons are out of season).
 const PLANNED = ['golf', 'simgolf', 'range', 'rink', 'skatepark', 'discgolf', 'bike', 'swim'];

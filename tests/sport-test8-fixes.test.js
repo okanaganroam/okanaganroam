@@ -181,8 +181,10 @@ test('4. Setup words: dog chips in the kind’s words, 9 holes is 2 to 3 hours, 
   assert.notEqual(bigCfg.golfSmall, true); assert.notEqual((bigCfg.kindLength || {}).golf, '2-3h');
   // The price screen's line.
   const sk = require('../sport-kinds.js');
-  assert.match(sk.K.golf.en.price.lead, /Type your usual adult green fee/); assert.match(sk.K.golf.en.price.lead, /Twilight and other rates go in Your prices\./);
-  assert.match(sk.K.golf.fr.price.lead, /Les tarifs du crépuscule et les autres vont dans Vos tarifs\./);
+  assert.match(sk.K.golf.en.price.lead, /Your usual adult green fee, in season: not twilight, junior or replay rates/);
+  // Portal review, part D (2026-11-30): where twilight goes is said once, on the line under the box (the lead was 40 words).
+  assert.match(sk.KIND_SETUP_WORDS.golf.tpriceMore[0], /Your other prices \(twilight, juniors, carts, rentals, passes\) go in “Your prices”/);
+  assert.match(sk.KIND_SETUP_WORDS.golf.tpriceMore[1], /crépuscule/);
   // "My prices are on my website": a tee-time booking link never fills the rates box.
   db.prepare('INSERT OR REPLACE INTO venue_links (venue_id, booking_url) VALUES (?, ?)').run(big.v.id, 'https://www.chronogolf.ca/club/fixture-golf');
   const web = await openSetup(base, big.t, { hash: 'menu' });

@@ -56,7 +56,7 @@ test('the table: every sport kind has its price, Your prices, Help, Groups, sear
   assert.deepEqual(SK.SPORT_KINDS, PC.SPORT_KINDS, 'portal-completeness keeps the same list');
   assert.deepEqual(IK.SPORT_KIND_TEXT_KINDS, SK.SPORT_KINDS);
   for (const k of SK.SPORT_KINDS) assert.ok(!IK.INDOOR_KIND_TEXT_KINDS.includes(k), `${k} is not an indoor key`);
-  assert.equal(app.SPORT_KINDS_SHOWN.length, 12, 'all 12 kinds show (no More kinds)');
+  assert.equal(app.SPORT_KINDS_SHOWN.length, 13, 'all 13 kinds show (no More kinds)');
   // Sport words never make a request "indoor places only".
   for (const w of ['golf', 'tee time', 'skate park', 'pickleball', 'disc golf', 'bmx', 'arena', 'skating']) assert.ok(!IK.INDOOR_TYPE_WORDS.includes(w), w);
   assert.deepEqual(IK.indoorKindsNamedIn('golf course and a skate park'), []);

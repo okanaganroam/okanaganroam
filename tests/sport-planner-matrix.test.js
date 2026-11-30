@@ -66,6 +66,11 @@ const CASES = [
     ['ski lessons at Big White on January 15', JULY, true, ['Lessons from']],
     ['ski lessons at Big White on July 15', JULY, false],
     ['cours de ski à Big White le 15 janvier', JULY, true]]],
+  // Portal review (2026-11-30): a climbing gym filed under Sports, set up with its own kind.
+  ['climbgym', 'sport', 'kelowna', { name: 'Granite Room Climbing' }, { kinds: ['climbgym'], age: 'all', book: 'no', length: '1-2h', year: 'all' }, 22, null, [
+    ['climbing gym in Kelowna', JULY, true, ['Day passes from']],
+    ['climbing gym in Kelowna', JAN, true],
+    ['salle d’escalade à Kelowna', JULY, true]]],
   ['courts', 'sport', 'penticton', { name: 'Robinson Racquet Courts' }, { kinds: ['courts'], age: 'all', book: 'no', length: '1-2h', year: 'all' }, 'free', null, [
     ['pickleball in Penticton', JULY, false]]],
 ];

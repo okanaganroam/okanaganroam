@@ -276,7 +276,7 @@ test('7. Help: Gord\'s log, French twins and more range and mini golf questions 
 // page, the hub card, the search card, the Build My Trip stop and Help.
 const KIND_DESC = { golf: 'An 18-hole public course.', simgolf: 'Four golf simulator bays and a lounge.', range: 'A driving range with covered stalls.', rink: 'An ice rink with public skating.',
   skatepark: 'A concrete skate park with a bowl.', discgolf: 'An 18-hole disc golf course.', bike: 'A BMX track for all ages.', swim: 'An outdoor pool with a slide.', courts: 'Six pickleball courts.',
-  skischool: 'Ski and snowboard lessons for kids and adults.', sportsctr: 'A sports centre with a gym.', sportother: 'A family sports place.' };
+  skischool: 'Ski and snowboard lessons for kids and adults.', sportsctr: 'A sports centre with a gym.', climbgym: 'An indoor climbing gym with bouldering.', sportother: 'A family sports place.' };
 const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // What only one kind says: its price line, its card's price words (when no other kind shares them) and its button.
 const OWN_WORDS = (() => {
@@ -303,7 +303,7 @@ test('8. the sweep: every sport kind, every surface, EN + FR, says its own kind\
     let j = 0;
     for (const k of SK.SPORT_KINDS) {
       const type = ['golf', 'simgolf', 'range'].includes(k) ? 'golf' : 'sport';
-      const reg = ['vernon', 'penticton', 'osoyoos', 'oliver', 'summerland', 'peachland', 'west-kelowna', 'lake-country', 'naramata', 'enderby', 'armstrong', 'coldstream'][j++];
+      const reg = ['vernon', 'penticton', 'osoyoos', 'oliver', 'summerland', 'peachland', 'west-kelowna', 'lake-country', 'naramata', 'enderby', 'armstrong', 'coldstream', 'lumby'][j++];
       const v = mk(type, { name: `Sweep ${k} Fixture`, region: reg, latitude: 49.5 + j / 40, longitude: -119.5, description: KIND_DESC[k], description_fr: `Un endroit pour l’essai ${k}.` });
       const t = tokenFor(v.id);
       ok(await change(t, { indoor_info: { kinds: [k], length: '1-2h', book: 'ahead', age: 'all', year: 'all' }, indoor_price: 12 }));

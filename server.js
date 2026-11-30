@@ -5789,7 +5789,7 @@ const INDOOR_FR_SEARCH_REWRITES = [
   const fold = (w) => String(w).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'-]/g, ' ').replace(/\s+/g, ' ').trim();
   const have = new Set(INDOOR_FR_SEARCH_REWRITES.map(([k]) => k));
   const SKIP = new Set(['golf', 'sports', 'loisirs', 'sports et loisirs', 'hockey', 'tennis', 'pickleball', 'bmx', 'pump track', 'skatepark', 'minigolf', 'mini golf', 'patin', 'baignade']);
-  const target = { golf: 'golf course', simgolf: 'golf simulator', range: 'driving range', skischool: 'ski lesson', rink: 'skating', swim: 'outdoor pool', skatepark: 'skate park', bike: 'bmx track', courts: 'tennis courts', discgolf: 'disc golf', sportsctr: 'sports centre' };
+  const target = { golf: 'golf course', simgolf: 'golf simulator', range: 'driving range', skischool: 'ski lesson', rink: 'skating', swim: 'outdoor pool', skatepark: 'skate park', bike: 'bmx track', courts: 'tennis courts', discgolf: 'disc golf', sportsctr: 'sports centre', climbgym: 'climbing gym' };
   const own = { 'heure de depart': 'tee time', 'droits de jeu': 'green fees', '18 trous': '18 holes', '9 trous': '9 holes', 'seau de balles': 'bucket of balls', 'patinage libre': 'public skating', 'hockey libre': 'drop in hockey', 'bain libre': 'public swim', 'ski de soiree': 'night skiing', 'ski en soiree': 'night skiing', 'apprendre a skier': 'learn to ski', 'jeux d eau': 'splash park', 'parc aquatique': 'water park', 'sports libres': 'drop in sports', 'gymnase': 'gymnasium', 'aréna': 'arena', 'arena': 'arena', 'arenas': 'arenas' };
   for (const [k, e] of Object.entries(require('./sport-kinds').K)) {
     if (!target[k]) continue;
@@ -32201,6 +32201,9 @@ function indoorPriceView(venueId, info, lang = 'en') {
     if (!(main > 0) || tourFreeOf(t) || INDOOR_PER_UNITS.includes(t.per)) return null;
     const view = indoorKindsModule.indoorPriceShow(t.kinds, lang, main, { low: sportTypedPriceHolds(venueId) ? null : indoorLowestTyped(venueId), money: tourMoney });
     const row = view ? db.prepare('SELECT type FROM venues WHERE id = ?').get(venueId) : null;
+    // Portal review (2026-11-30; Dayton approved): a golf course's line says which round her price buys ("Green fees
+    // from $55 (18 holes)."), only from her own answer and only when her typed price is the one shown.
+    if (view && !view.lowered && view.kind === 'golf' && (t.holes === 9 || t.holes === 18)) { const hl = `${view.line} (${t.holes} ${lang === 'fr' ? 'trous' : 'holes'})`; return { ...view, line: hl, page: `${hl.replace('{x}', tourMoney(view.amount, lang === 'fr'))}.` }; }
     const tiers = view && view.lowered && row && row.type === 'outdoor' ? ownerAgeTiers(venueId, main, view.amount) : null;
     if (tiers) { const line = tiers.line[lang === 'fr' ? 1 : 0]; return { ...view, line, page: `${line.replace('{x}', tourMoney(view.amount, lang === 'fr'))}.`, card: { from: true, basis: tiers.basis }, byAge: true }; }
     // Codex outdoor round 8: her lowest price is a child's line of one of several things to book.
@@ -50784,6 +50787,9 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
     // Shop portal (2026-11-29): a shop's line is what it sells ("Category"), in French from the owner's answers.
     venue.type === 'shop' && venue.cuisine && shopKindLine(shopFactsAnswers(venue.id)) ? [L('Category', 'Cat\u00e9gorie'), escapeHtml(fr ? shopKindLine(shopFactsAnswers(venue.id), true) : venue.cuisine)] :
     venue.cuisine && (!fr || venueCuisineList(venue).some((c) => frCuisineShown(c)) || placeTypeBesideCuisines(venue, fr)) ? [venue.type === 'tour' || venue.type === 'shop' || venue.type === 'winery' || brewSetupType(venue.type) || kindSetupType(venue) ? L('Category', 'Cat\u00e9gorie') : 'Cuisine', venueCuisineList(venue).map((c) => (fr ? frCuisineShown(c) : c)).filter(Boolean).map((c) => escapeHtml(c)).concat(placeTypeBesideCuisines(venue, fr) ? [escapeHtml(placeTypeBesideCuisines(venue, fr))] : []).join(' \u00b7 ')] : null,
+    // Portal review (2026-11-30; Dayton approved): the owner's own price per person (never a research estimate), once
+    // AVG_SPEND_PUBLIC=1. A café says its own on its At a glance line (cafeGlanceLines).
+    (() => { if (!avgSpendPublic() || !portalFields(venue.type).avgSpend || venue.type === 'cafe') return null; const sp = venueAvgSpend(venue.id); return sp && sp.source === 'owner' && Number.isInteger(sp.amount) ? [L('Price', 'Prix'), escapeHtml(avgSpendPublicText(sp.amount, fr))] : null; })(),
     // The French page shows the address's French when listed (directions like "Trailhead at the end of ..."); the map
     // link and the schema keep the stored English.
     // Tour test 4 (Whistler, 2026-11-17): a tour whose operator confirmed the setup's "Is this where people meet you?"
@@ -71608,8 +71614,8 @@ const SPORT_OWN_HELP_TOPICS = [SPORT_SEASON_TOPIC,
     q: 'Our course details on the page (holes, par, green fees)', qFr: 'Les détails de notre parcours sur la page (trous, normale, droits de jeu)',
     keys: ['holes', '18 holes', '9 holes', 'par', 'yardage', 'yards', 'slope', 'rating', 'course rating', 'course details', 'course facts', 'scorecard', 'course map', 'designer', 'executive course', 'championship course', 'twilight', 'twilight rate', 'green fee', 'green fees', 'wrong green fee', 'old green fee', 'glance'],
     keysFr: ['trous', '18 trous', '9 trous', 'normale', 'verges', 'carte de pointage', 'details du parcours', 'crepuscule', 'droit de jeu', 'droits de jeu'],
-    a: '<p>Your main green fee goes on <strong>Price</strong>: your usual adult green fee, 9 or 18 holes, in season (not twilight or junior rates). Your card and your page show it as “Green fees from $55”. Twilight, 9-hole, cart and pass prices go in <strong>Your prices</strong>, one line each. The course facts at the top of your page (holes, par, the course map link) come from our checked golf data: something wrong there? Tap <strong>Message us</strong> and Dayton will fix it. The green fee table from our research? Yes, it changes: once your own prices are in (we check them first, usually within a day), your list shows instead and research’s table comes off.</p>',
-    aFr: '<p>Votre droit de jeu principal va dans <strong>Prix</strong> : votre droit de jeu adulte habituel, 9 ou 18 trous, en saison (pas les tarifs du crépuscule ni juniors). Votre fiche et votre page l’affichent « Droits de jeu à partir de 55 $ ». Les tarifs du crépuscule, de 9 trous, de voiturette et d’abonnement vont dans <strong>Vos tarifs</strong>, une ligne chacun. Les faits du parcours en haut de votre page (trous, normale, lien vers la carte) viennent de nos données de golf vérifiées : une erreur? Touchez <strong>Nous écrire</strong> et Dayton la corrigera. Le tableau des droits de jeu tiré de nos recherches? Oui, il change : dès que vos propres tarifs sont entrés (nous les vérifions d’abord, en général d’ici un jour), votre liste paraît et le tableau des recherches disparaît.</p>' },
+    a: '<p>Your main green fee goes on <strong>Price</strong>: your usual adult green fee, in season (not twilight or junior rates), then tap <strong>9 holes</strong> or <strong>18 holes</strong>. Your card and your page show it as “Green fees from $55”. Twilight, 9-hole, cart and pass prices go in <strong>Your prices</strong>, one line each. The course facts at the top of your page (holes, par, the course map link) come from our checked golf data: something wrong there? Tap <strong>Message us</strong> and Dayton will fix it. The green fee table from our research? Yes, it changes: once your own prices are in (we check them first, usually within a day), your list shows instead and research’s table comes off.</p>',
+    aFr: '<p>Votre droit de jeu principal va dans <strong>Prix</strong> : votre droit de jeu adulte habituel, en saison (pas les tarifs du crépuscule ni juniors), puis touchez <strong>9 trous</strong> ou <strong>18 trous</strong>. Votre fiche et votre page l’affichent « Droits de jeu à partir de 55 $ ». Les tarifs du crépuscule, de 9 trous, de voiturette et d’abonnement vont dans <strong>Vos tarifs</strong>, une ligne chacun. Les faits du parcours en haut de votre page (trous, normale, lien vers la carte) viennent de nos données de golf vérifiées : une erreur? Touchez <strong>Nous écrire</strong> et Dayton la corrigera. Le tableau des droits de jeu tiré de nos recherches? Oui, il change : dès que vos propres tarifs sont entrés (nous les vérifions d’abord, en général d’ici un jour), votre liste paraît et le tableau des recherches disparaît.</p>' },
   { id: 'sport-members', pages: ['setup', 'edit'], over: ['indoor-busy-times', 'indoor-booking', 'indoor-age'],
     q: 'Members-only times, or a private or semi-private club', qFr: 'Heures réservées aux membres, ou club privé ou semi-privé',
     keys: ['members only', 'member only', 'members times', 'member times', 'semi private', 'semi-private', 'private club', 'members and guests', 'guests of members', 'public welcome', 'non members', 'nonmembers', 'public tee times', 'members get priority', 'league nights', 'leagues', 'league'],
@@ -71832,7 +71838,7 @@ const SPORT_HELP_TOKENS = {
     fr: { RATE_EX: 'Crépuscule 18 trous 59 $ – après 14 h', MEMBER_EX: 'Abonnements de saison : appelez la boutique du pro', EXTRAS_FR: 'Les voiturettes, la location, les cours, les abonnements et les tarifs juniors ou aînés', CHANGE_EX: '18 trous 72 $ (dès le 1er mai : 78 $)', DOGS_EX: 'Chiens bienvenus sur la terrasse, pas sur le parcours', PUBLIC_EX: 'Restaurant et terrasse ouverts à tous, golfeurs ou non', TOURN_EX: 'Tournois de bienfaisance jusqu’à 144 golfeurs' } },
 };
 const SPORT_PLAY_AREA = { golf: ['the course', 'le parcours'], simgolf: ['the bays', 'les baies'], range: ['the range', 'le champ de pratique'], rink: ['the ice', 'la glace'], swim: ['the pool deck', 'le bord de la piscine'], skatepark: ['the park', 'le parc'], discgolf: ['the course', 'le parcours'],
-  bike: ['the track', 'la piste'], courts: ['the courts', 'les terrains'], sportsctr: ['the gym', 'le gymnase'], skischool: ['the hill', 'les pentes'], sportother: ['the main area', 'l’aire principale'] };
+  bike: ['the track', 'la piste'], courts: ['the courts', 'les terrains'], sportsctr: ['the gym', 'le gymnase'], skischool: ['the hill', 'les pentes'], climbgym: ['the walls', 'les murs'], sportother: ['the main area', 'l’aire principale'] };
 function sportHelpTokens(kind, happy) {
   const w = indoorKindsModule.indoorKindText([kind], 'en'), wf = indoorKindsModule.indoorKindText([kind], 'fr');
   const area = SPORT_PLAY_AREA[kind] || SPORT_PLAY_AREA.sportother;
@@ -86325,7 +86331,7 @@ const server = http.createServer(async (req, res) => {
         if (!venue) return sendJSON(res, 404, { error: 'Venue not found' });
         // Average spend (2026-11-08): only exposed once AVG_SPEND_PUBLIC=1; absent (not null) while the flag is off.
         if (avgSpendPublic()) {
-          const spend = venueAvgSpend(id);
+          const spendAny = venueAvgSpend(id), spend = spendAny && (spendAny.source === 'owner' || process.env.AVG_SPEND_RESEARCH_PUBLIC === '1') ? spendAny : null;
           return sendJSON(res, 200, { ...venue, avg_spend: spend ? { amount: spend.amount, currency: 'CAD', source: spend.source, checked_at: spend.checked_at, label: avgSpendPublicText(spend.amount, false) } : null });
         }
         return sendJSON(res, 200, venue);

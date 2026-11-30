@@ -66,7 +66,7 @@ test('2. a golf course, Part 1 with real taps: Golf course picked, the season hi
   await sim.click('yearAll');
   assert.match(sim.text(), /What kind of place are you\?/);
   assert.ok(sim.has('[data-tkind="golf"][aria-pressed="true"]'), 'Golf course picked');
-  assert.equal(sim.doc.getElementById('suIndoorKinds').querySelectorAll('[data-tkind]').length, 12);
+  assert.equal(sim.doc.getElementById('suIndoorKinds').querySelectorAll('[data-tkind]').length, 13);
   assert.ok(sim.has('[data-tpick="length:half"][aria-pressed="true"]'));
   await sim.click('indoorSave');
   assert.deepEqual(app.venueIndoorInfo(v.id).kinds, ['golf']);

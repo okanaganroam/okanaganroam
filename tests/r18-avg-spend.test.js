@@ -132,13 +132,17 @@ test('HTTP: bearer token, strict keys, GET read shape, 409s; public read stays h
     assert.equal('avg_spend' in hidden.body, false, 'not exposed by default');
     process.env.AVG_SPEND_PUBLIC = '1';
     try {
+      // Portal review, part D (2026-11-30): the switch shows an owner's own number; a research estimate needs its own switch too.
+      assert.equal((await get(`/api/venues/${v.id}`, null)).body.avg_spend, null, 'a research estimate stays private');
+      process.env.AVG_SPEND_RESEARCH_PUBLIC = '1';
       const shown = await get(`/api/venues/${v.id}`, null);
-      assert.deepEqual(shown.body.avg_spend, { amount: 25, currency: 'CAD', source: 'research', checked_at: today });
+      // The public read also carries the page's own line ("before tax and tip").
+      assert.deepEqual(shown.body.avg_spend, { amount: 25, currency: 'CAD', source: 'research', checked_at: today, label: 'About $25 a person, before tax and tip' });
       assert.equal('source_url' in shown.body.avg_spend, false);
       assert.equal('basis' in shown.body.avg_spend, false, 'research detail stays private');
       const bare = mk({ name: 'No Spend Cafe Grill' });
       assert.equal((await get(`/api/venues/${bare.id}`, null)).body.avg_spend, null);
-    } finally { delete process.env.AVG_SPEND_PUBLIC; }
+    } finally { delete process.env.AVG_SPEND_PUBLIC; delete process.env.AVG_SPEND_RESEARCH_PUBLIC; }
 
     const cleared = await post({ ...body, expected_current: ok.body.expected_current, avg_spend: null });
     assert.equal(cleared.status, 200);
@@ -154,7 +158,10 @@ test('only three code paths read average spend: the admin read, the flagged API 
   // 2026-11-08: the third is the owner's own edit page (ownerVenueSnapshot, restaurants and pubs only). No public page reads it.
   // 2026-11-10: the fourth is a café's own page line ("About $9 for a coffee and a pastry"), owner amounts only and behind
   // the same AVG_SPEND_PUBLIC flag (cafeInfoLinesHtml).
-  assert.equal(uses, 4, 'only the admin read, the flagged API read, the owner portal snapshot and the flagged café line call venueAvgSpend');
+  // 2026-11-30 (portal review, part D): the fifth is a restaurant's or pub's own page line ("About $45 a person, before tax and
+  // tip"), owner amounts only and behind the same flag (renderVenuePage detailRows).
+  assert.equal(uses, 5, 'only the admin read, the flagged API read, the owner portal snapshot and the two flagged page lines call venueAvgSpend');
+  assert.ok(src.split('\n').some((l) => /if \(!avgSpendPublic\(\) \|\| !portalFields\(venue\.type\)\.avgSpend \|\| venue\.type === 'cafe'\) return null; const sp = venueAvgSpend\(venue\.id\); return sp && sp\.source === 'owner'/.test(l)), 'the restaurant and pub line is behind the flag, owner amounts only');
   assert.ok(src.split('\n').some((l) => /const spend = avgSpendPublic\(\) \? venueAvgSpend\(venue\.id\) : null;/.test(l)), 'the café line is behind the flag');
   assert.ok(src.split('\n').some((l) => /portalFields\(venue\.type\)\.avgSpend \? \{ avg_spend: venueAvgSpend\(/.test(l)), 'the owner portal snapshot (restaurants and pubs only) is one of them');
 });
