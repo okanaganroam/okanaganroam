@@ -105,7 +105,7 @@ test('Complete & Verified lift: a small step up in our Recommended order, never 
     // The dashboard tells an owner what 100% gets them.
     const html = await page(`/owner/${tokenFor(a.id)}`);
     assert.match(html, /Reach 100%: this badge shows on your card and page, and shows you higher in people’s searches/);
-    assert.match(html, /Earn points by keeping your page up to date\. Trade them for free promotion on our Instagram, Facebook and weekend email\./);
+    assert.match(html, /Earn points by keeping your page up to date\. Redeem your points for free promotion on our social media and weekend e-mail\./);
     assert.match(html, /class="chip complete-verified-badge"/);
   } finally { app.resetCompleteVerifiedCache(); }
 });
