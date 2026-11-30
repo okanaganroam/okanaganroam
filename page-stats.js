@@ -88,6 +88,19 @@ function createPageStats(db) {
   const since = (days, now) => dayList(days, now)[0];
   const okDays = (days) => ([7, 30, 90].includes(Number(days)) ? Number(days) : 30);
 
+  // Editor's Picks taps (site-events.js editors_pick:<venue id>): per business, taps in the window; counting_since is the first day any was counted.
+  function editorsPicks(start) {
+    if (!tableExists(db, 'site_event_counts')) return { counting_since: null, total: 0, picks: [] };
+    const rows = db.prepare("SELECT name, SUM(n) AS n FROM site_event_counts WHERE name LIKE 'editors_pick:%' AND day >= ? GROUP BY name").all(start);
+    const first = db.prepare("SELECT MIN(day) AS d FROM site_event_counts WHERE name LIKE 'editors_pick:%'").get().d;
+    const picks = rows.map((r) => {
+      const id = Number(r.name.split(':')[1]);
+      let v = null; try { v = db.prepare('SELECT name, region, type, slug FROM venues WHERE id = ?').get(id); } catch (e) { v = null; }
+      return { id, name: v ? v.name : `#${id}`, page: v && v.slug ? `/${v.region}/${v.type}/${v.slug}` : null, taps: r.n };
+    }).sort((a, b) => b.taps - a.taps || a.name.localeCompare(b.name));
+    return { counting_since: first || null, total: picks.reduce((s, p) => s + p.taps, 0), picks };
+  }
+
   // Each page: views, where its outside visits came from, and how many people it sent on.
   function pages(days = 30, limit = 200, now = new Date()) {
     days = okDays(days);
@@ -120,6 +133,7 @@ function createPageStats(db) {
     const first = db.prepare("SELECT MIN(day) AS d FROM page_counts WHERE name = 'seen'").get().d;
     return {
       days, since: start, counting_since: first || null,
+      editors_picks: editorsPicks(start),
       totals: { pages: all.length, views: all.reduce((s, e) => s + e.views, 0), sent: all.reduce((s, e) => s + e.sent, 0) },
       types: Object.values(types).sort((a, b) => b.views - a.views),
       top: [...all].sort((a, b) => b.views - a.views || byName(a, b)).slice(0, limit),

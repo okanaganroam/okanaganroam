@@ -86,6 +86,15 @@
     var k = pages[(location.pathname.replace(/^\/fr(?=\/|$)/, '') || '/').replace(/(.)\/$/, '$1')];
     if (k) roamBeacon('/api/site-event', { name: 'page_view:' + k });
   })();
+  // Editor's Picks taps (2026-11-30, site-events.js): one count per real tap on a pick card; the server keeps only current picks' ids. Counts only.
+  document.addEventListener('click', function(e){
+    try {
+      if (!e.isTrusted || !e.target || !e.target.closest) return;
+      var a = e.target.closest('a[data-pick-id]'); if (!a) return;
+      var id = String(a.getAttribute('data-pick-id') || '');
+      if (/^[0-9]{1,9}$/.test(id)) roamBeacon('/api/site-event', { name: 'editors_pick:' + id });
+    } catch (err) { /* counting must never break the site */ }
+  }, true);
   window.trackEvent = function(name, params){
     try {
       if (typeof gtag === 'function') gtag('event', name, params || {});

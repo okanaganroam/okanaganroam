@@ -21824,7 +21824,7 @@ function renderHomeEditorsPicksHTML({ now = homepageNow(), data = loadEditorsPic
   const cards = picks.map(({ v, photo, why, whyFr }) => {
     const img = photoSized(photo, 480), big = photoSized(photo, 960);
     const srcset = big !== img ? ` srcset="${escapeHtml(img)} 480w, ${escapeHtml(big)} 960w" sizes="(max-width: 640px) 72vw, (max-width: 1099px) 23vw, 320px"` : '';
-    return `<a class="home-pick-card home-editors-card" href="/${v.region}/${CATEGORY_SLUGS[v.type]}/${escapeHtml(v.slug)}">
+    return `<a class="home-pick-card home-editors-card" href="/${v.region}/${CATEGORY_SLUGS[v.type]}/${escapeHtml(v.slug)}" data-pick-id="${Number(v.id)}">
       <span class="home-event-media"><img src="${escapeHtml(img)}"${srcset} alt="" width="800" height="533" loading="lazy" decoding="async"></span>
       <span class="home-event-body">
         <span class="home-event-date"><span class="home-en">${escapeHtml(CATEGORY_LABELS[v.type].singular)}</span><span class="home-fr" lang="fr">${escapeHtml(typeFr(v))}</span> · ${escapeHtml(REGION_LABELS[v.region])}</span>
@@ -24212,6 +24212,7 @@ ${renderGa4ConfigIifeJs(`{ page_type: '${pageType}' }`)}
     } catch (e) { /* counting must never break the site */ }
   }
 ${commissions.clientJs(pageType)}
+${siteEvents.editorsPickClientJs()}
   function roamVenue(p, name){
     try {
       if (!p || !(p.venue_id || p.event_id) || !navigator.sendBeacon || /(?:^|;\\s*)roam_internal=1(?:;|$)/.test(document.cookie)) return;
