@@ -104,8 +104,22 @@ test('Complete & Verified lift: a small step up in our Recommended order, never 
     assert.ok(lifted < app.foodDrinkRecommendedScore(row(top)), 'never past a much better rated place');
     // The dashboard tells an owner what 100% gets them.
     const html = await page(`/owner/${tokenFor(a.id)}`);
-    assert.match(html, /Reach 100%: this badge shows on your card and page, and shows you higher in people’s searches/);
+    assert.match(html, /<span class="op-progress-badge is-off"><small>Get this badge on your card and page when your page is 100% complete\. Complete pages show higher in searches\.<\/small><span class="chip complete-verified-badge">/, 'the words first, then the badge');
     assert.match(html, /Earn points by keeping your page up to date\. Redeem your points for free promotion on our social media, weekend e-mail and home page\./);
     assert.match(html, /class="chip complete-verified-badge"/);
   } finally { app.resetCompleteVerifiedCache(); }
+});
+
+test('My listings: the whole business card opens its dashboard; + Add another business opens in view', async () => {
+  const v = mk('restaurant', { name: 'Listings Card Grill', cuisine: 'Bistro' });
+  const r = await fetch(`${base}/owner/${tokenFor(v.id)}/account`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: base }, body: JSON.stringify({ email: 'listings-card@example.test', password: 'listings-card-pass-1' }) });
+  assert.ok(r.ok, `login made (${r.status})`);
+  const cookie = (r.headers.get('set-cookie') || '').split(';')[0];
+  assert.ok(cookie, 'signed in');
+  const html = await fetch(`${base}/owner/account`, { headers: { Cookie: cookie } }).then((x) => x.text());
+  assert.match(html, /<li class="op-venue"><a class="op-venue-open" href="\/owner\/account\/venue\/\d+"><span class="op-venue-text"><strong>Listings Card Grill<\/strong>/);
+  assert.match(html, /<p class="op-venue-more"><a href="[^"]+">View your page<\/a> &middot; /);
+  assert.doesNotMatch(html, /Edit listing, events &amp; photos/);
+  assert.match(html, /<details class="op-login" id="opAddAnother">/);
+  assert.match(html, /d\.addEventListener\('toggle', function\(\)\{ if \(!d\.open\) return;/);
 });

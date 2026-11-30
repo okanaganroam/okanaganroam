@@ -76486,6 +76486,17 @@ ${extraHead}
   body.owner-page .lyv-error { font-size: 0.85rem; font-weight: 700; color: #C0392B; margin-top: 6px; }
   body.owner-page .op-venues { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 12px; }
   body.owner-page .op-venues li { background: var(--paper); border-radius: 14px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  body.owner-page .op-venues li.op-venue { display: block; padding: 0; background: none; }
+  body.owner-page .op-venue-open { display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 16px 18px; border: 2px solid rgba(42,32,25,0.14); border-radius: 16px; background: #fff; color: inherit; text-decoration: none; }
+  body.owner-page .op-venue-open:hover, body.owner-page .op-venue-open:focus-visible { border-color: #1E6B3A; }
+  body.owner-page .op-venue-text { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  body.owner-page .op-venue-text strong { font-size: 1.15rem; }
+  body.owner-page .op-venue-go { font-size: 1.6rem; font-weight: 800; color: #1E6B3A; }
+  body.owner-page .op-venue-more { margin: 6px 4px 0; font-size: .9rem; }
+  body.owner-page #opAddAnother > summary { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 14px 16px; border: 2px dashed rgba(42,32,25,0.25); border-radius: 16px; background: #fff; cursor: pointer; list-style: none; }
+  body.owner-page #opAddAnother > summary::-webkit-details-marker { display: none; }
+  body.owner-page #opAddAnother { background: none; border: 0; padding: 0; margin-top: 4px; }
+  body.owner-page #opAddAnother[open] > summary { margin-bottom: 12px; }
   body.owner-page .op-venues a.op-edit { font-weight: 800; }
   body.owner-page .op-bar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.9rem; }
   body.owner-page .op-linkbtn { background: none; border: 0; padding: 0; color: var(--ref-navy); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
@@ -76924,8 +76935,9 @@ function renderOwnerAccountPage(account, lang = 'en') {
   const P = (p) => ownerPath(p, lang);
   const venues = ownerAccountVenues(account.id);
   const pageUrl = (v) => (fr && venueHasFrench(v) ? `https://okanaganroam.com${venuePagePath(v, 'fr')}` : venueListingUrl(v));
-  const items = venues.map((v) => `<li><span><strong>${escapeHtml(v.name)}</strong><br><span class="op-summary">${ownerVenueSummary(v.id, lang)}</span><br><a href="${escapeHtml(pageUrl(v))}" class="op-hint">${L('View your page', 'Voir votre page')}</a> &middot; ${(() => { const n = ownerVenueLogins(v.id).length; return `<a href="${P(`/owner/account/venue/${v.id}`)}#access" class="op-hint">${n === 1 ? L('Only you have access', 'Vous seul y avez accès') : L(`${n} people have access`, `${n} personnes y ont accès`)}</a>`; })()}${ownerVisitorItemsHtml(v.id, lang)}</span>
-      <a class="op-edit" href="${P(`/owner/account/venue/${v.id}`)}">${L('Edit listing, events &amp; photos', 'Modifier la fiche, les événements et les photos')} &rarr;</a></li>`).join('');
+  // One dashboard (2026-11-30; Dayton: "click right into Mock Restaurant as a whole button"): the whole card opens it.
+  const items = venues.map((v) => `<li class="op-venue"><a class="op-venue-open" href="${P(`/owner/account/venue/${v.id}`)}"><span class="op-venue-text"><strong>${escapeHtml(v.name)}</strong><span class="op-summary">${ownerVenueSummary(v.id, lang)}</span></span><span class="op-venue-go" aria-hidden="true">&rarr;</span></a>
+      <p class="op-venue-more"><a href="${escapeHtml(pageUrl(v))}">${L('View your page', 'Voir votre page')}</a> &middot; ${(() => { const n = ownerVenueLogins(v.id).length; return `<a href="${P(`/owner/account/venue/${v.id}`)}#access" class="op-hint">${n === 1 ? L('Only you have access', 'Vous seul y avez accès') : L(`${n} people have access`, `${n} personnes y ont accès`)}</a>`; })()}</p></li>`).join('');
   return ownerSimplePage(L('My listings', 'Mes fiches'), `
     <div class="op-bar"><span>${L('Signed in as', 'Connecté en tant que')} <strong>${escapeHtml(account.email)}</strong></span>
       <span><a href="${P('/owner/account/settings')}">${L('Account settings', 'Paramètres du compte')}</a> &nbsp;&middot;&nbsp; <button type="button" class="op-linkbtn" id="opLogout">${L('Log out', 'Se déconnecter')}</button></span></div>
@@ -76943,6 +76955,9 @@ function renderOwnerAccountPage(account, lang = 'en') {
     </details>
 <script>
 // Add another business (2026-10-27): a pasted edit link opens on this site, keeping the page's language.
+// 2026-11-30 (Dayton: "it doesn't click to anything": it opened below the bottom of the screen): opening it brings the box
+// into view with the cursor in it.
+(function(){ var d = document.getElementById('opAddAnother'); if (!d) return; d.addEventListener('toggle', function(){ if (!d.open) return; var i = document.getElementById('oaLink'); try { d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { d.scrollIntoView(); } if (i) setTimeout(function(){ try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }, 250); }); })();
 (function(){
   var f = document.getElementById('oaForm'); if (!f) return;
   f.addEventListener('submit', function(e){
@@ -80757,7 +80772,7 @@ var f=document.getElementById('opFlash'),k='opFlash:'+location.pathname.replace(
   const ptsLine = pts != null ? `<span class="op-progress-pts">&#11088; ${n(pts)} ${L('points', 'points')}</span><small class="op-progress-why">${L('Earn points by keeping your page up to date. Redeem your points for free promotion on our social media, weekend e-mail and home page.', 'Gagnez des points en gardant votre fiche à jour. Échangez vos points contre de la promotion gratuite sur nos réseaux sociaux, notre courriel de la fin de semaine et notre page d’accueil.')}</small>` : '';
   const ring = `<span class="op-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="op-ring-bg" cx="18" cy="18" r="15.9155"/><circle class="op-ring-fg" cx="18" cy="18" r="15.9155" stroke-dasharray="${pct} 100"/></svg><span class="op-ring-num">${done ? '&#10003;' : `${pct}%`}</span></span>`;
   // The badge (cards, the map and the venue page show it at 100%; display only, it never changes ranking).
-  const badge = `<span class="op-progress-badge${earned ? '' : ' is-off'}">${portalCompleteness.badgeChipHtml(fr)}<small>${earned ? L('This badge shows on your card and page, and you show higher in people’s searches', 'Ce badge paraît sur votre carte et votre fiche, et vous paraissez plus haut dans les recherches') : L('Reach 100%: this badge shows on your card and page, and shows you higher in people’s searches', 'Atteignez 100 % : ce badge paraît sur votre carte et votre fiche, et vous fait paraître plus haut dans les recherches')}</small></span>`;
+  const badge = `<span class="op-progress-badge${earned ? '' : ' is-off'}"><small>${earned ? L('You have this badge on your card and page. Complete pages show higher in searches.', 'Vous avez ce badge sur votre carte et votre fiche. Les fiches complètes paraissent plus haut dans les recherches.') : L('Get this badge on your card and page when your page is 100% complete. Complete pages show higher in searches.', 'Obtenez ce badge sur votre carte et votre fiche quand votre fiche est complète à 100 %. Les fiches complètes paraissent plus haut dans les recherches.')}</small>${portalCompleteness.badgeChipHtml(fr)}</span>`;
   return `${style}<button type="button" class="op-progress" id="opProgress" data-task="home" data-pct="${pct}"${pts != null ? ` data-points="${pts}"` : ''} aria-label="${escapeHtml(`${head}${pts != null ? `. ${n(pts)} ${L('points', 'points')}` : ''}. ${L('See your checklist and points', 'Voir votre liste et vos points')}`)}">${ring}<span class="op-progress-text"><strong>${head}</strong>${ptsLine}${badge}</span></button>${flash}${script}`;
 }
 function ownerPointsHtml(found, token, lang, live) {
