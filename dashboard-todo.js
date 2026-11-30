@@ -22,11 +22,42 @@ function niceDate(ymd) {
   return new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
+const YMD = /^\d{4}-\d{2}-\d{2}$/;
+// A row is one dated job ({due}) or a repeating one ({repeat: 'weekly' | 'monthly', start, until?}; 2026-11-30, Dayton:
+// "a reminder ... when we should do the next research"). A monthly start day is 1 to 28 so every month has it.
+const isRepeat = (r) => ['weekly', 'monthly'].includes(r.repeat) && YMD.test(r.start || '') && (r.repeat !== 'monthly' || Number(r.start.slice(8)) <= 28) && (!r.until || YMD.test(r.until));
 function loadItems(file = FILE) {
   try {
     const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
-    return (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.due || '') && r.title);
+    return (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(r.id) && r.title && (YMD.test(r.due || '') || isRepeat(r)));
   } catch (e) { return []; }
+}
+function addMonths(ymd, n) {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return d.toISOString().slice(0, 10);
+}
+// The dates a repeating row falls on, up to (and including) the date `upTo`.
+function occurrences(r, upTo) {
+  const out = [];
+  const end = r.until && r.until < upTo ? r.until : upTo;
+  for (let i = 0, d = r.start; d <= end && i < 600; i++, d = r.repeat === 'weekly' ? addDays(r.start, 7 * i) : addMonths(r.start, i)) if (i > 0 || d === r.start) out.push(d);
+  return [...new Set(out)];
+}
+// Each row as the jobs to show: a dated row as itself; a repeating row as ONE job: its latest date so far if not done
+// (late ones don't pile up), else its next date. Ids are "<row id>@<date>" so each time is ticked off on its own.
+function expand(rows, today, done) {
+  const out = [];
+  for (const r of rows) {
+    if (!isRepeat(r)) { out.push(r); continue; }
+    const dates = occurrences(r, addDays(today, 400));
+    const past = dates.filter((d) => d <= today), next = dates.find((d) => d > today);
+    const last = past[past.length - 1];
+    const pick = last && !done.has(`${r.id}@${last}`) ? last : next;
+    for (const d of dates) if (done.has(`${r.id}@${d}`)) out.push({ ...r, id: `${r.id}@${d}`, due: d });
+    if (pick) out.push({ ...r, id: `${r.id}@${pick}`, due: pick });
+  }
+  return out;
 }
 
 function doneMap(db) {
@@ -34,7 +65,9 @@ function doneMap(db) {
 }
 
 function setDone(db, id, done, now = new Date()) {
-  if (!loadItems().some((r) => r.id === id)) return false;
+  const [base, date] = String(id).split('@');
+  const row = loadItems().find((r) => r.id === base);
+  if (!row || (isRepeat(row) ? !(date && occurrences(row, date).includes(date)) : date !== undefined)) return false;
   if (done) db.prepare('INSERT INTO dashboard_todo_done (id, done_at) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET done_at = excluded.done_at').run(id, now.toISOString());
   else db.prepare('DELETE FROM dashboard_todo_done WHERE id = ?').run(id);
   return true;
@@ -45,6 +78,7 @@ function groups(db, { now = new Date(), items = loadItems() } = {}) {
   const today = pacificDate(now);
   const week = addDays(today, 7);
   const done = doneMap(db);
+  items = expand(items, today, done);
   const recent = new Date(now.getTime() - 14 * 86400000).toISOString();
   const open = items.filter((r) => !done.has(r.id)).sort((a, b) => a.due.localeCompare(b.due));
   return {
@@ -58,14 +92,15 @@ function groups(db, { now = new Date(), items = loadItems() } = {}) {
 
 const WHO = { you: 'You', claude: 'Ask Claude' };
 function itemHtml(r, today, { button = 'done' } = {}) {
+  const every = isRepeat(r) ? ` <span class="todo-date">(${r.repeat === 'weekly' ? 'every week' : 'every month'})</span>` : '';
   const late = r.due < today ? ` <span class="todo-late">was due ${esc(niceDate(r.due))}</span>` : '';
   const who = `<span class="todo-who todo-${r.who === 'claude' ? 'claude' : 'you'}">${WHO[r.who] || WHO.you}</span>`;
   const how = r.how ? `<p class="todo-how">${esc(r.how)}</p>` : '';
   const say = r.say ? `<p class="todo-how">Say: <q>${esc(r.say)}</q></p>` : '';
   const cmd = r.command ? `<pre class="todo-cmd">${esc(r.command)}</pre>` : '';
   const action = button === 'done' ? 'done' : 'undo';
-  const form = `<form method="post" action="/admin/dashboard/todo/${encodeURIComponent(r.id)}/${action}"><button type="submit" class="${action === 'done' ? 'todo-btn' : 'todo-undo'}">${action === 'done' ? 'Done' : 'Undo'}</button></form>`;
-  return `<li class="todo-item"><div class="todo-main"><p class="todo-title">${who} <b>${esc(r.title)}</b> ${late || `<span class="todo-date">${esc(niceDate(r.due))}</span>`}</p>${how}${say}${cmd}</div>${form}</li>`;
+  const form = `<form method="post" action="/admin/dashboard/todo/${r.id.split('@').map(encodeURIComponent).join('@')}/${action}"><button type="submit" class="${action === 'done' ? 'todo-btn' : 'todo-undo'}">${action === 'done' ? 'Done' : 'Undo'}</button></form>`;
+  return `<li class="todo-item"><div class="todo-main"><p class="todo-title">${who} <b>${esc(r.title)}</b>${every} ${late || `<span class="todo-date">${esc(niceDate(r.due))}</span>`}</p>${how}${say}${cmd}</div>${form}</li>`;
 }
 
 const CSS = `<style>
@@ -115,4 +150,4 @@ function emailHtml(db, opts = {}) {
   return `<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:640px;margin:16px auto 0;color:#1c1c1c;font-size:14px"><h2 style="margin:0 0 6px">Your to-do this week</h2><table style="border-collapse:collapse;width:100%">${rows.map((r) => `<tr><td style="padding:3px 8px 3px 0;border-bottom:1px solid #eee;white-space:nowrap">${esc(r.when)}</td><td style="padding:3px 8px 3px 0;border-bottom:1px solid #eee;white-space:nowrap">${esc(r.who)}</td><td style="padding:3px 0;border-bottom:1px solid #eee">${esc(r.title)}</td></tr>`).join('')}</table><p><a href="${ABS}/admin/dashboard">Tick them off on the dashboard</a></p></div>`;
 }
 
-module.exports = { cardHtml, emailText, emailHtml, groups, setDone, loadItems, pacificDate };
+module.exports = { cardHtml, emailText, emailHtml, groups, setDone, loadItems, pacificDate, isRepeat, occurrences, expand };

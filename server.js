@@ -87604,7 +87604,7 @@ const server = http.createServer(async (req, res) => {
     }
     // To-do list Done / Undo (2026-11-29). Signed-in admin, same site; back to the dashboard.
     {
-      const m = /^\/admin\/dashboard\/todo\/([A-Za-z0-9_-]{1,80})\/(done|undo)$/.exec(pathname);
+      const m = /^\/admin\/dashboard\/todo\/([A-Za-z0-9_-]{1,60}(?:@\d{4}-\d{2}-\d{2})?)\/(done|undo)$/.exec(pathname);
       if (m && method === 'POST') {
         if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
         if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });

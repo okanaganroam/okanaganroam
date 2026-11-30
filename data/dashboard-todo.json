@@ -1,15 +1,174 @@
 [
-  { "id": "calls-wellness-2026-12", "due": "2026-12-01", "who": "you", "title": "Three phone calls for the wellness listings", "how": "Kelowna Boxing Club: is there a paid drop-in for visitors after the free first class? SPINCO: what does a single ride cost, and are shoes included? Vernon Active Living Centre: what is the opening date and the drop-in hours? Tell Claude the answers." },
-  { "id": "commissions-2026-11", "due": "2026-12-01", "who": "you", "title": "Enter November commission earnings", "how": "Copy last month's affiliate earnings into the Commissions page (Dashboard > Commissions)." },
-  { "id": "big-white-open-2026-12-03", "due": "2026-12-03", "who": "claude", "title": "Big White opening day: check it really opened", "say": "Big White should be open today. Check the listings and the social post." },
-  { "id": "naked-cafe-2026-12", "due": "2026-12-04", "who": "claude", "title": "Naked Cafe: confirm it closed, then remove it", "say": "Check Naked Cafe closed and get its removal ready for my OK." },
-  { "id": "alchemist-2026-12-06", "due": "2026-12-06", "who": "claude", "title": "Retire Alchemist Distiller (after Dec 5)", "say": "Get Alchemist Distiller's removal ready for my OK." },
-  { "id": "wellness-week2", "due": "2026-12-06", "who": "you", "title": "Add 5 wellness places (week 2)", "how": "Studio One, Oliver Community Fitness Centre, Boostoyoos, The Wellness Spa, Rain Wellness. Run this in the Terminal, then tell Claude \"ran week 2, do the photos\".", "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_week2" },
-  { "id": "dashboard-check-2026-12-06", "due": "2026-12-06", "who": "claude", "title": "Business portal numbers check", "say": "Do the December 6 portal dashboard check." },
-  { "id": "hours-recheck-2026-12", "due": "2026-12-07", "who": "claude", "title": "Hours re-check on both sites (before the business email)", "say": "Start the hours re-check on both sites." },
-  { "id": "wellness-dec13", "due": "2026-12-13", "who": "you", "title": "Add 5 wellness places (Dec 13)", "how": "Our Yoga Space, Pranify Yoga, Beyond Wrapture, iKhaya Day Spa, Kelowna Yoga Hub. Run this, then tell Claude \"ran dec13, do the photos\".", "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_dec13" },
-  { "id": "wellness-dec20", "due": "2026-12-20", "who": "you", "title": "Add 5 wellness places (Dec 20)", "how": "Global Fitness, The BE Hive, Noble Yoga, Namaste Day Spa, Island Oasis. Run this, then tell Claude \"ran dec20, do the photos\".", "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_dec20" },
-  { "id": "wellness-dec27", "due": "2026-12-27", "who": "you", "title": "Add 5 wellness places (Dec 27)", "how": "Oxygen Lake Country, CrossFit Okanagan, REC Fitness, Sunny Space Studio, Crave Massage. Run this, then tell Claude \"ran dec27, do the photos\".", "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_dec27" },
-  { "id": "wellness-jan3", "due": "2027-01-03", "who": "you", "title": "Add 4 wellness places (Jan 3)", "how": "Healing Garden, Sendero, Perfect Balance Yoga, Peachland fitness room. Run this, then tell Claude \"ran jan3, do the photos\".", "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_jan3" },
-  { "id": "roma-nord-2027-01-04", "due": "2027-01-04", "who": "claude", "title": "Roma Nord Bistro closed end of December: remove it", "say": "Check Roma Nord closed and get its removal ready for my OK." }
+ {
+  "id": "calls-wellness-2026-12",
+  "due": "2026-12-01",
+  "who": "you",
+  "title": "Three phone calls for the wellness listings",
+  "how": "Kelowna Boxing Club: is there a paid drop-in for visitors after the free first class? SPINCO: what does a single ride cost, and are shoes included? Vernon Active Living Centre: what is the opening date and the drop-in hours? Tell Claude the answers."
+ },
+ {
+  "id": "commissions-2026-11",
+  "due": "2026-12-01",
+  "who": "you",
+  "title": "Enter November commission earnings",
+  "how": "Copy last month's affiliate earnings into the Commissions page (Dashboard > Commissions)."
+ },
+ {
+  "id": "big-white-open-2026-12-03",
+  "due": "2026-12-03",
+  "who": "claude",
+  "title": "Big White opening day: check it really opened",
+  "say": "Big White should be open today. Check the listings and the social post."
+ },
+ {
+  "id": "naked-cafe-2026-12",
+  "due": "2026-12-04",
+  "who": "claude",
+  "title": "Naked Cafe: confirm it closed, then remove it",
+  "say": "Check Naked Cafe closed and get its removal ready for my OK."
+ },
+ {
+  "id": "alchemist-2026-12-06",
+  "due": "2026-12-06",
+  "who": "claude",
+  "title": "Retire Alchemist Distiller (after Dec 5)",
+  "say": "Get Alchemist Distiller's removal ready for my OK."
+ },
+ {
+  "id": "wellness-week2",
+  "due": "2026-12-06",
+  "who": "you",
+  "title": "Add 5 wellness places (week 2)",
+  "how": "Studio One, Oliver Community Fitness Centre, Boostoyoos, The Wellness Spa, Rain Wellness. Run this in the Terminal, then tell Claude \"ran week 2, do the photos\".",
+  "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_week2"
+ },
+ {
+  "id": "dashboard-check-2026-12-06",
+  "due": "2026-12-06",
+  "who": "claude",
+  "title": "Business portal numbers check",
+  "say": "Do the December 6 portal dashboard check."
+ },
+ {
+  "id": "hours-recheck-2026-12",
+  "due": "2026-12-07",
+  "who": "claude",
+  "title": "Hours re-check on both sites (before the business email)",
+  "say": "Start the hours re-check on both sites."
+ },
+ {
+  "id": "wellness-dec13",
+  "due": "2026-12-13",
+  "who": "you",
+  "title": "Add 5 wellness places (Dec 13)",
+  "how": "Our Yoga Space, Pranify Yoga, Beyond Wrapture, iKhaya Day Spa, Kelowna Yoga Hub. Run this, then tell Claude \"ran dec13, do the photos\".",
+  "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_dec13"
+ },
+ {
+  "id": "wellness-dec20",
+  "due": "2026-12-20",
+  "who": "you",
+  "title": "Add 5 wellness places (Dec 20)",
+  "how": "Global Fitness, The BE Hive, Noble Yoga, Namaste Day Spa, Island Oasis. Run this, then tell Claude \"ran dec20, do the photos\".",
+  "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_dec20"
+ },
+ {
+  "id": "wellness-dec27",
+  "due": "2026-12-27",
+  "who": "you",
+  "title": "Add 5 wellness places (Dec 27)",
+  "how": "Oxygen Lake Country, CrossFit Okanagan, REC Fitness, Sunny Space Studio, Crave Massage. Run this, then tell Claude \"ran dec27, do the photos\".",
+  "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_dec27"
+ },
+ {
+  "id": "wellness-jan3",
+  "due": "2027-01-03",
+  "who": "you",
+  "title": "Add 4 wellness places (Jan 3)",
+  "how": "Healing Garden, Sendero, Perfect Balance Yoga, Peachland fitness room. Run this, then tell Claude \"ran jan3, do the photos\".",
+  "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_jan3"
+ },
+ {
+  "id": "roma-nord-2027-01-04",
+  "due": "2027-01-04",
+  "who": "claude",
+  "title": "Roma Nord Bistro closed end of December: remove it",
+  "say": "Check Roma Nord closed and get its removal ready for my OK."
+ },
+ {
+  "id": "research-closures-weekly",
+  "repeat": "weekly",
+  "start": "2026-12-07",
+  "until": "2027-03-29",
+  "who": "claude",
+  "title": "Weekly research: closures and alerts on winter places and parks (both sites)",
+  "how": "Checks every place for new closures, washouts and openings, and removes alerts that have ended.",
+  "say": "Do the weekly closures check for winter places and parks."
+ },
+ {
+  "id": "research-gaps-monthly",
+  "repeat": "monthly",
+  "start": "2026-12-14",
+  "who": "claude",
+  "title": "Monthly research: fill missing facts and re-check old ones (both sites)",
+  "how": "Looks again for every fact still missing on the research checklists, refreshes anything checked more than a season ago, and reports how close each category is to 100%.",
+  "say": "Do the monthly missing-facts pass and tell me how close we are to 100%."
+ },
+ {
+  "id": "research-coho-pin",
+  "due": "2026-12-02",
+  "who": "claude",
+  "title": "Coho Park (Squamish): check its map pin and address",
+  "say": "Check the Coho Park pin and address on Whistler Roam."
+ },
+ {
+  "id": "research-resorts-after-opening",
+  "due": "2026-12-08",
+  "who": "claude",
+  "title": "After the ski hills open: re-check SilverStar and Apex winter facts",
+  "how": "Prices, parking, dog rules and opening dates that were not posted before opening.",
+  "say": "Re-check the SilverStar and Apex winter facts now that they are open."
+ },
+ {
+  "id": "research-rutherford",
+  "due": "2026-12-14",
+  "who": "claude",
+  "title": "Rutherford snowmobile trail: is the road washout fixed? (passes go on sale Dec 15)",
+  "say": "Check the Rutherford FSR washout and update the alert."
+ },
+ {
+  "id": "research-beaches",
+  "due": "2027-02-01",
+  "who": "claude",
+  "title": "Research batch: beaches on both sites (before spring)",
+  "say": "Start the beaches research batch."
+ },
+ {
+  "id": "research-trails",
+  "due": "2027-02-15",
+  "who": "claude",
+  "title": "Research batch: hiking and bike trails on both sites (before spring)",
+  "say": "Start the trails research batch."
+ },
+ {
+  "id": "research-spring-2027",
+  "due": "2027-04-01",
+  "who": "claude",
+  "title": "Spring re-check: every outdoor place on both sites (seasons, fees, washrooms, day-use passes)",
+  "say": "Do the spring re-check of all outdoor places."
+ },
+ {
+  "id": "research-wildfire-2027",
+  "due": "2027-07-01",
+  "who": "claude",
+  "title": "Wildfire season starts: daily trail and park closure checks until September",
+  "say": "Start the daily wildfire closure checks."
+ },
+ {
+  "id": "research-fall-2027",
+  "due": "2027-10-01",
+  "who": "claude",
+  "title": "Fall re-check: every outdoor place on both sites (winter hours, gates, closures)",
+  "say": "Do the fall re-check of all outdoor places."
+ }
 ]
