@@ -107,6 +107,10 @@ test('Complete & Verified lift: a small step up in our Recommended order, never 
     assert.match(html, /<span class="op-progress-badge is-off"><small>Get this badge on your card and page when your page is 100% complete\. Complete pages show higher in searches\.<\/small><span class="chip complete-verified-badge">/, 'the words first, then the badge');
     assert.match(html, /Earn points by keeping your page up to date\. Redeem your points for free promotion on our social media, weekend e-mail and home page\./);
     assert.match(html, /class="chip complete-verified-badge"/);
+    // Until it's earned the badge glows and shines (2026-11-30), and keeps still for reduced motion.
+    assert.match(html, /\.op-progress-badge\.is-off \.chip\{position:relative;overflow:hidden;opacity:\.92;animation:opBadgeGlow/);
+    assert.match(html, /@keyframes opBadgeShine/);
+    assert.match(html, /@media \(prefers-reduced-motion:reduce\)\{body\.owner-page \.op-progress-badge\.is-off \.chip\{animation:none\}/);
   } finally { app.resetCompleteVerifiedCache(); }
 });
 
