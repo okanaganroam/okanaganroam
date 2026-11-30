@@ -1,0 +1,66 @@
+{
+  "reason": "Wellness listing photos (spas, saunas, yoga, Pilates, fitness), from each place's own website or its Google Maps photos; approved by Dayton on 2026-11-29 (\"go with your picks\", \"the more photos the better\").",
+  "batch_id": "venue-photos-wellness-2026-11-29",
+  "venues": [
+    {
+      "id": 2172,
+      "name": "complete-core-pilates",
+      "region": "kelowna",
+      "slug": "complete-core-pilates",
+      "expect": {
+        "image_url": null
+      },
+      "set": {
+        "image_url": "/images/venues/complete-core-pilates-2611.jpg?v=20261129"
+      }
+    },
+    {
+      "id": 2173,
+      "name": "the-recovery-spa",
+      "region": "kelowna",
+      "slug": "the-recovery-spa",
+      "expect": {
+        "image_url": null
+      },
+      "set": {
+        "image_url": "/images/venues/the-recovery-spa-2611.jpg?v=20261129"
+      }
+    },
+    {
+      "id": 2174,
+      "name": "skaha-nordic-spa",
+      "region": "penticton",
+      "slug": "skaha-nordic-spa",
+      "expect": {
+        "image_url": null
+      },
+      "set": {
+        "image_url": "/images/venues/skaha-nordic-spa-2611.jpg?v=20261129"
+      }
+    },
+    {
+      "id": 2175,
+      "name": "steady-effort-yoga",
+      "region": "penticton",
+      "slug": "steady-effort-yoga",
+      "expect": {
+        "image_url": null
+      },
+      "set": {
+        "image_url": "/images/venues/steady-effort-yoga-2611.jpg?v=20261129"
+      }
+    },
+    {
+      "id": 2176,
+      "name": "cedar-and-soak",
+      "region": "vernon",
+      "slug": "cedar-and-soak",
+      "expect": {
+        "image_url": null
+      },
+      "set": {
+        "image_url": "/images/venues/cedar-and-soak-2611.jpg?v=20261129"
+      }
+    }
+  ]
+}
