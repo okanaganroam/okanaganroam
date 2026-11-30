@@ -378,6 +378,7 @@ const LINK = (unitEn, unitFr) => ({ bookLinkLabel: unitEn ? ['Booking link', 'Li
 const KIND_SETUP_WORDS = {
   golf: { tpriceMore: MORE('twilight, juniors, carts, rentals, passes', 'crépuscule, juniors, voiturettes, location, abonnements'), photosLead: PHOTOS('Your course, the clubhouse, and people playing.', 'Votre parcours, le club-house et des gens qui jouent.'),
     // Portal review (2026-11-30; Dayton approved): which round the price buys, one tap under the price box.
+    ibookQ: ['Can golfers walk on?', 'Peut-on jouer sans heure de départ?'],
     holesQ: ['Is that for 9 or 18 holes?', 'Est-ce pour 9 ou 18 trous?'], holes9: ['9 holes', '9 trous'], holes18: ['18 holes', '18 trous'],
     allYearShutHint: SHUT('maintenance or aeration', 'l’entretien ou l’aération'), bookLinkLabel: ['Tee times link', 'Lien de réservation des départs'], bookLinkEx: ['your tee-time booking page', 'votre page de réservation des départs'], tbookQ: ['Your tee times link (optional)', 'Votre lien de réservation des départs (facultatif)'] },
   simgolf: { tpriceMore: MORE('peak and off-peak, rentals, punch passes, leagues', 'pointe et hors pointe, location, cartes prépayées, ligues'), photosLead: PHOTOS('Your bays and lounge, and people playing.', 'Vos baies et votre salon, et des gens qui jouent.'),
@@ -401,7 +402,7 @@ const KIND_SETUP_WORDS = {
   discgolf: { tpriceMore: MORE('disc rentals, leagues', 'location de disques, ligues'), photosLead: PHOTOS('Your course, and people playing.', 'Votre parcours, et des gens qui jouent.'), allYearShutHint: SHUT('trail work', 'des travaux sur le parcours'), ...LINK('', '') },
   sportsctr: { tpriceMore: MORE('kids, passes, programs, rentals', 'enfants, cartes, programmes, locations'), photosLead: PHOTOS('Your gym or arena, and people playing.', 'Votre gymnase ou votre aréna, et des gens qui jouent.'), allYearShutHint: SHUT('maintenance', 'l’entretien'), ...LINK('', '') },
   climbgym: { tpriceMore: MORE('kids, punch cards, memberships, gear rental', 'enfants, cartes prépayées, abonnements, location d’équipement'), photosLead: PHOTOS('Your walls, and people climbing.', 'Vos murs, et des gens qui grimpent.'), allYearShutHint: SHUT('route setting or maintenance', 'l’ouverture de voies ou l’entretien'), ...LINK('', '') },
-  sportother: { tpriceMore: MORE('kids, passes, lessons, rentals', 'enfants, cartes, cours, locations'), photosLead: PHOTOS('Your place, and people playing.', 'Votre endroit, et des gens qui jouent.'), allYearShutHint: SHUT('maintenance', 'l’entretien'), ...LINK('', '') },
+  sportother: { tpriceMore: MORE('kids, passes, lessons, rentals', 'enfants, cartes, cours, locations'), photosLead: PHOTOS('Your place, and people enjoying it.', 'Votre endroit, et des gens qui en profitent.'), allYearShutHint: SHUT('maintenance', 'l’entretien'), ...LINK('', '') },
 };
 // The words that belong to a golf course only: never on another kind's setup screens, chips, examples or Help (the
 // sweep test in tests/sport-test2-fixes.test.js). Disc golf has its own course and tees.

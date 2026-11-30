@@ -31588,6 +31588,8 @@ function indoorVisitLines(venue, info) {
     // Indoor test 16: "Ages 12 and up (8+ with an adult)." from the owner's own words.
     const r = indoorAdultAges(venue, t);
     out.Ages = r.alone != null && r.withAdult === 0 ? { en: `All ages (under ${r.alone} with an adult).`, fr: `Tous les âges (moins de ${r.alone} ans avec un adulte).` }
+      // Portal review (2026-11-30): "Ages 18 and up (5+ with an adult)" read as adults only: the youngest age leads.
+      : r.alone != null && r.alone >= 18 ? { en: `Ages ${r.withAdult}+ (under ${r.alone} with an adult).`, fr: `Dès ${r.withAdult} ans (moins de ${r.alone} ans avec un adulte).` }
       : r.alone != null ? { en: `Ages ${r.alone} and up (${r.withAdult}+ with an adult).`, fr: `À partir de ${r.alone} ans (dès ${r.withAdult} ans avec un adulte).` }
       : { en: `Ages ${r.withAdult} and up, with an adult.`, fr: `À partir de ${r.withAdult} ans, avec un adulte.` };
   } else if (INDOOR_AGES.includes(String(t.age || ''))) {
@@ -82056,7 +82058,7 @@ ${renderGolfHeaderHtml()}
         <div class="form-field"><label for="opAddress">${L('Street address', 'Adresse')}${waitChip('address')}</label><input type="text" id="opAddress" maxlength="200" autocomplete="street-address" value="${escapeHtml(snap.address)}"><p class="lyv-error" id="opAddressError" hidden></p></div>
       </div>
       <div class="form-row">
-        <div class="form-field"><label for="opMenu">${venue.type === 'tour' ? L('Prices link (optional)', 'Lien des tarifs (facultatif)') : L('Menu link (optional)', 'Lien du menu (facultatif)')}</label><input type="text" inputmode="url" spellcheck="false" id="opMenu" maxlength="300" placeholder="${venue.type === 'tour' ? L('yourbusiness.com/rates', 'votreentreprise.com/tarifs') : L('yourbusiness.com/menu', 'votreentreprise.com/menu')}" autocapitalize="off" value="${escapeHtml(snap.menu_url)}"><p class="lyv-error" id="opMenuError" hidden></p></div>
+        <div class="form-field"><label for="opMenu">${venue.type === 'tour' || kindSetupType(venue) || venue.type === 'shop' || venue.type === 'stay' ? L('Prices link (optional)', 'Lien des tarifs (facultatif)') : L('Menu link (optional)', 'Lien du menu (facultatif)')}</label><input type="text" inputmode="url" spellcheck="false" id="opMenu" maxlength="300" placeholder="${venue.type === 'tour' || kindSetupType(venue) || venue.type === 'shop' || venue.type === 'stay' ? L('yourbusiness.com/rates', 'votreentreprise.com/tarifs') : L('yourbusiness.com/menu', 'votreentreprise.com/menu')}" autocapitalize="off" value="${escapeHtml(snap.menu_url)}"><p class="lyv-error" id="opMenuError" hidden></p></div>
         <div class="form-field"><label for="opBooking">${L('Booking or tickets link (optional)', 'Lien de réservation ou de billets (facultatif)')}</label><input type="text" inputmode="url" spellcheck="false" id="opBooking" maxlength="300" placeholder="opentable.ca/…" autocapitalize="off" value="${escapeHtml(snap.booking_url)}"><p class="lyv-error" id="opBookingError" hidden></p></div>
       </div>
       <div class="form-row">
@@ -82070,7 +82072,7 @@ ${renderGolfHeaderHtml()}
         <textarea id="opDescription" rows="6" maxlength="${OWNER_DESCRIPTION_MAX}" aria-labelledby="opDescriptionLabel" aria-describedby="opDescCount">${escapeHtml(snap.description)}</textarea>
         <p class="op-hint">${L(`A few sentences about what makes your ${venue.type === 'tour' ? 'trips worth booking' : 'place worth a visit'}. If it mentions your hours or prices, check they still match.${instantOn ? ' It goes live as you write it; we may lightly edit it later for length and style.' : ' We may lightly edit for length and style.'} Plain text only.`, `Quelques phrases sur ce qui ${venue.type === 'tour' ? 'donne envie de réserver vos sorties' : 'rend votre endroit intéressant'}. Si elle mentionne vos heures ou vos prix, vérifiez qu’ils sont toujours exacts.${instantOn ? ' Elle est mise en ligne telle que vous l’écrivez; nous pourrions la retoucher un peu plus tard pour la longueur et le style.' : ' Nous pourrions la retoucher un peu pour la longueur et le style.'} Texte seulement. Vous pouvez l’écrire en français ou en anglais.`)}</p>
         <p class="op-hint op-count" id="opDescCount" aria-live="polite"></p>${completeOn ? `
-        <p class="op-hint op-desc-goal" id="opDescGoal" data-min="${portalCompleteness.DESCRIPTION_MIN}" data-ok="${escapeHtml(L('✓ Long enough for your score', '✓ Assez long pour votre pointage'))}" data-low="${escapeHtml(L('{n}/{min}: {left} more characters for your score', '{n}/{min} : encore {left} caractères pour votre pointage'))}"></p>` : ''}
+        <p class="op-hint op-desc-goal" id="opDescGoal" data-min="${portalCompleteness.DESCRIPTION_MIN}" data-ok="${escapeHtml(L('✓ Long enough for your score', '✓ Assez long pour votre pointage'))}" data-low="${escapeHtml(L('{n}/{min}: {left} more characters to go', '{n}/{min} : encore {left} caractères'))}"></p>` : ''}
         ${!fr && ownerFrDescState(venue) === 'old' ? `<p class="op-hint" id="opFrDescOld">Your French description is the old one from our research: <a href="${escapeHtml(ownerPath(token ? `${OWNER_LINK_PATH}${token}/setup` : `/owner/account/venue/${venue.id}/setup`, 'fr'))}#story" lang="fr">update it?</a></p>` : ''}
         <p class="lyv-error" id="opDescriptionError" hidden></p>
       </div></div>
@@ -82682,8 +82684,8 @@ ${completeOn ? `    var cuEl = document.getElementById('opCuisine');
           // Pub test 9 (2026-11-10): the thanks shows once. The top toast repeated the panel's own "Thanks!" just below it,
           // so the panel itself is brought into view instead.
           var tt = document.getElementById('opToast'); if (tt) tt.hidden = true;` : ''}
-          form.style.display = 'none'; document.getElementById('opDone').classList.add('show'); window.scrollTo(0, 0);${completeOn ? `
-          try { document.getElementById('opDone').scrollIntoView({ block: 'center' }); } catch (e) {}` : ''} return; }
+          form.style.display = 'none'; document.getElementById('opDone').classList.add('show'); window.scrollTo(0, 0);
+          try { document.getElementById('opDone').scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) { try { document.getElementById('opDone').scrollIntoView(); } catch (e2) {} } return; }
         var errs = (r.body && r.body.errors) || {};
         show('opHoursError', errs.hours); show('opPhoneError', errs.phone); show('opWebsiteError', errs.website);
         show('opBizNameError', errs.name); show('opAddressError', errs.address); show('opMenuError', errs.menu_url); show('opBookingError', errs.booking_url);

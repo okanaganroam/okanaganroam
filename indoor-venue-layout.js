@@ -39,7 +39,10 @@ function renderIndoorLayout(p) {
   const isGolf = v.type === 'golf';
   // Indoor test 14 (2026-11-19; Helen: the label above her museum's name said "Indoor & rainy day"): it says the place's
   // kind ("Museum", "Cinema"), as the French page does; only a place with no kind words keeps "Indoor & rainy day".
-  const eyebrow = isGolf ? '⛳ Indoor golf' : p.kindLabel ? `🌧️ ${e(p.kindLabel)}` : '🌧️ Indoor &amp; rainy day';
+  // Portal review (2026-11-30): a spa, sauna or studio is somewhere people plan to go, not a rainy-day backup.
+  const wellness = (w) => /\b(?:spa|spas|sauna|yoga|pilates|massage|wellness|fitness|bien-être)\b/i.test(String(w || '').replace(/<[^>]+>/g, ' '));
+  const isWell = wellness(`${p.kindLabel || ''} ${v.cuisine || ''}`);
+  const eyebrow = isGolf ? '⛳ Indoor golf' : p.kindLabel ? `${isWell ? '🧖' : '🌧️'} ${e(p.kindLabel)}` : '🌧️ Indoor &amp; rainy day';
 
   // The booking button: the place's own booking link when it has one.
   // A walk-in sport place's booking link (data-book-secondary: ice rentals, parties) is a contact button, not the main one.
@@ -103,7 +106,7 @@ function renderIndoorLayout(p) {
     <nav class="gb-nav" aria-label="${T('Page sections')}">${nav}</nav>
     <div class="gb-grid">
       <section id="gbOverview" class="gb-overview">
-        <p class="gb-eyebrow">${p.eyebrowHtml ? `${isGolf ? '⛳' : '🌧️'} ${p.eyebrowHtml}` : `${eyebrow} · <a href="/${e(v.region)}">${e(p.regionLabel)}</a>`}</p>${v.image_url ? `<h1 class="gb-desktop-title">${e(v.name)}</h1>` : ''}
+        <p class="gb-eyebrow">${p.eyebrowHtml ? `${isGolf ? '⛳' : isWell || wellness(p.eyebrowHtml) ? '🧖' : '🌧️'} ${p.eyebrowHtml}` : `${eyebrow} · <a href="/${e(v.region)}">${e(p.regionLabel)}</a>`}</p>${v.image_url ? `<h1 class="gb-desktop-title">${e(v.name)}</h1>` : ''}
         ${p.summaryDescriptionHtml || (intro ? `<p class="gb-intro">${e(intro)}</p>` : '')}${p.whyHtml || ''}
         ${p.verifiedHtml || ''}${p.advisoryHtml || ''}${p.openStatusHtml || ''}${p.chipsHtml ? `<p class="chips">${p.chipsHtml}</p>` : ''}
         ${book ? `<div class="gb-mobile-book">${book}<p class="gb-help">${walkIn ? 'Opens in a new tab ↗' : T('Opens the booking page in a new tab ↗')}</p></div>` : mainButton ? `<div class="gb-direct">${mainButton}</div>` : ''}

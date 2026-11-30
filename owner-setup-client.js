@@ -1832,7 +1832,11 @@
   };
   function goBack(){ var fl = S.flash || ''; S.flash = ''; var b = S.hist.pop(); while (b && (/^saved:/.test(b) || emptyPicker(b))) b = S.hist.pop(); if (!b) return; if (S.dirty && base(b) !== S.dirty && KEPT.indexOf(S.dirty) < 0) S.dirty = ''; S.step = b; S.error = ''; S.nudge = ''; S.flashOn = fl ? S.step : ''; render(); showToast(fl); }
   function bar(){
-    var s = S.step, b = stepOf(base(s)), i = P1.indexOf(b), two = inP2(b) || s === 'more';
+    var s = S.step, b = stepOf(base(s));
+    // Portal review (2026-11-30): the month picker opened from the Hours step is still the Hours step (its header said
+    // "More about your place · Closures and holidays", and owners felt they had left the setup).
+    if (s === 'closures:months' && S.openMonthsBack && P1.indexOf('hours') >= 0) b = 'hours';
+    var i = P1.indexOf(b), two = inP2(b) || s === 'more';
     // Part 2 is optional: no "0 of 11 done" and no bar (it made the optional part feel like homework).
     el('suProg').hidden = !(i >= 0 || (two && s !== 'more') || s === 'finish' || s === 'ess');
     el('suProgText').textContent = s === 'finish' ? (leftList().length || gapList().length ? T.finishBar : T.allDone) : s === 'ess' ? (P1.some(function(k){ return !answered(k); }) ? T.essBarNearly || T.essBar : T.essBar) : two ? T.moreQ + ' · ' + T.labels[b] : i >= 0 ? fill(T.step, { n: i + 1, total: P1.length }) + ' · ' + T.labels[b] : '';
@@ -2411,7 +2415,7 @@
     var social = open.filter(function(k){ return k === 'facebook' || k === 'instagram'; }), other = open.filter(function(k){ return social.indexOf(k) < 0; });
     // A café's one Instagram and Facebook screen keeps its capitals too.
     if ((C.cafe || C.winery || C.brewery || C.cocktail || C.tour) && other.indexOf('social') >= 0) { social.push('social'); other = other.filter(function(k){ return k !== 'social'; }); }
-    var shown = other.slice(0, Math.max(1, 3 - social.length)), open2 = shown.map(function(k){ return String(T.labels[k]).toLowerCase().replace(/\bdj(s?)\b/g, 'DJ$1'); }).concat(social.map(function(k){ return T.labels[k]; }));
+    var shown = other.slice(0, Math.max(1, 3 - social.length)), open2 = shown.map(function(k){ return String(T.labels[k]).toLowerCase().replace(/\s*\?$/, '').replace(/\bdj(s?)\b/g, 'DJ$1'); }).concat(social.map(function(k){ return T.labels[k]; }));
     if (!open2.length) return '';
     return cl(T.optional) + open2.join(', ') + (open.length > shown.length + social.length ? ' ' + T.andMore : '');
   }
@@ -3668,9 +3672,13 @@
     // Tour test 9 (keyboard pass): a single-choice chip pressed with Enter or Space redrew the screen and the focus fell
     // to the page (the kinds, age, length, booking, group size, social and holiday chips). The same chip (or box) keeps it.
     var keepSel = focusKey(), keepNudge = S.keepNudgeFocus; S.keepNudgeFocus = false;
+    // Portal review (2026-11-30): the same screen drawn again (a chip tapped) stays where it was scrolled; a new screen
+    // still starts at the top (go()).
+    var keepY = S.renderedStep === S.step ? window.scrollY : null;
     screen.innerHTML = x;
     wire();
     navSync(); S.renderedStep = S.step;
+    if (keepY != null && window.scrollY !== keepY) window.scrollTo(0, keepY);
     if (drAfter()) return;
     var e2 = screen.querySelector('.su-error');
     if (e2 && !(keepNudge && keepSel)) { e2.setAttribute('tabindex', '-1'); try { e2.focus({ preventScroll: true }); } catch (e) {} e2.scrollIntoView({ block: 'center' }); }
