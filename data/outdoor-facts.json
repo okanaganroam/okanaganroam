@@ -395,10 +395,10 @@
   "source_url": "https://baldyresort.com/mountain/"
  },
  "1236": {
-  "alerts": "Trail network closed; please stay off until official opening",
-  "checked_at": "Nov 2, 2026",
-  "cost": "Pre-season $15 + tax a day or $50 unlimited, until official opening",
-  "dogs": "Leash only; dogs allowed on Wylie's Loop and Montezuma trails only",
+  "alerts": "Opening moved to Nov 30 because of low snow; early-season conditions, check the trail report",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Day ski ticket adult $28, senior $24.50, youth $15.75, child $12.25; snowshoe pass $12.70 adult; 5 and under free",
+  "dogs": "Leash only; dogs on Wylie's Loop and the Montezuma trails only; not on snowshoe trails",
   "extras": [
    {
     "label": "Pre-season skiing",
@@ -407,15 +407,38 @@
    {
     "label": "Dog parking",
     "text": "Dog owners must use the lower parking lot"
+   },
+   {
+    "label": "Rentals",
+    "text": "Main Lodge 9 am to 4 pm: classic package $24/day, skate $29, snowshoes $15 (2025/26 rates)"
+   },
+   {
+    "label": "Dog sign-in",
+    "text": "Dog owners sign the Dog Use Code at the lodge once a season"
+   },
+   {
+    "label": "Night skiing",
+    "text": "Night ski Tue and Thu 4 to 8 pm, $12.70 adult; start date TBD"
+   },
+   {
+    "label": "Tobogganing",
+    "text": "Toboggan hill open daily 9 to 4, $3.50"
+   },
+   {
+    "label": "Lessons",
+    "text": "Ski lessons and programs for all ages"
    }
   ],
-  "season": "Closed, preparing for the 2026/27 season (checked Nov 2, 2026)",
-  "source_url": "https://sovereignlake.com/"
+  "parking": "Dog owners must use the lower parking lot",
+  "season": "Official opening Monday, Nov 30, 2026 (moved back twice for low snow)",
+  "source_url": "https://sovereignlake.com/rates/day-tickets/ski-day-tickets/",
+  "washrooms": "Main day lodge"
  },
  "1237": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Day pass adult $23.50, youth $13.50, snowshoe $13.50; under 6 free",
-  "dogs": "K-9 loop always open to dogs ($13 pass); other trails Thu and Sun after 1 PM",
+  "alerts": "Not open yet; please stay off the trails so grooming can start",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Day pass adult $23.50, youth (6-18) $13.50, snowshoe $13.50 adult / $7 child; K-9 trail $13; under 6 free",
+  "dogs": "K-9 loop always open to dogs; Evening Star, Nighthawk and Speculator Thu and Sun after 1 PM only; leashed until on dog trails",
   "extras": [
    {
     "label": "Trails",
@@ -423,16 +446,34 @@
    },
    {
     "label": "Road access",
-    "text": "Located on Hedley/Nickel Plate Road, an all-weather road"
+    "text": "6.5 km past Apex on Hedley/Nickel Plate Road, an all-weather road"
+   },
+   {
+    "label": "Grooming",
+    "text": "45 km groomed classic and skate trails; 25 km marked snowshoe trails"
+   },
+   {
+    "label": "Rentals",
+    "text": "Ski packages and snowshoes; adult snowshoes $15"
+   },
+   {
+    "label": "Hours",
+    "text": "Ticket office 9:30 am to 3 pm in season"
+   },
+   {
+    "label": "Lessons",
+    "text": "CANSI-certified lessons for all levels"
    }
   ],
-  "source_url": "https://nickelplatenordic.org/day-pass/"
+  "season": "Tentative opening Saturday, Dec 5, 2026, weather permitting",
+  "source_url": "https://nickelplatenordic.org/",
+  "washrooms": "Day lodge with heated washrooms and showers"
  },
  "1238": {
   "accessibility": "Handicapped parking spots at the lodge",
   "alerts": "A 275 m section of Lit Rabbit trail has no night lights this season",
-  "checked_at": "Nov 2, 2026",
-  "cost": "2026-27 day pass (proposed): adult $22, youth $11, age 5 and under free",
+  "checked_at": "Nov 30, 2026",
+  "cost": "2026-27 day pass (proposed): adult $22, youth $11, 5 and under free; snowshoe $11; K-9 trail $6; GST included",
   "dogs": "Dogs only on the designated dog trail; leashed until across the road",
   "extras": [
    {
@@ -441,12 +482,25 @@
    },
    {
     "label": "Night skiing",
-    "text": "3.5 km of lit trails, lights on dusk to 9pm in season"
+    "text": "3.5 km of lit trails, lights on dusk to 9 pm in season"
+   },
+   {
+    "label": "Hours",
+    "text": "In season: Mon, Sat, Sun 8:30 am to 5:30 pm; Tue to Fri 8:30 am to 9 pm"
+   },
+   {
+    "label": "Dog trails",
+    "text": "3 km dog ski trail and 7 km dog snowshoe trails"
+   },
+   {
+    "label": "Rentals",
+    "text": "Ski and snowshoe rentals and lessons at the day lodge"
    }
   ],
   "parking": "Lot is 3 km before Crystal Mountain; club says it is stretched past capacity",
-  "season": "Ski season opens mid Nov to late Dec by snow; trails free for walking till then",
-  "source_url": "https://telemarknordic.com/hours-of-operation/"
+  "season": "Usually opens early to mid December, anywhere from mid November to late December by snow; trails free for walking till then",
+  "source_url": "https://telemarknordic.com/hours-of-operation/",
+  "washrooms": "Washrooms in the day lodge; downstairs rental room stays open 24/7 to warm up"
  },
  "1239": {
   "accessibility": "Interpretive building and boardwalk are wheelchair accessible",
@@ -471,8 +525,8 @@
   "washrooms": "Washrooms on site"
  },
  "1240": {
-  "alerts": "Resort closed now, preparing for winter (checked Nov 2, 2026)",
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Alpine opening delayed to Dec 4, weather permitting, due to low snow",
+  "checked_at": "Nov 30, 2026",
   "extras": [
    {
     "label": "Lift hours",
@@ -483,25 +537,34 @@
     "text": "North Okanagan Ski Bus runs weekends and some holidays"
    }
   ],
-  "season": "Tentative: Nordic Nov 20, alpine Nov 27, 2026 to Apr 4, 2027",
-  "source_url": "https://www.skisilverstar.com/the-mountain/hours-of-operation/mountain-hours/"
+  "season": "Nordic opened Nov 25, 2026; alpine opening delayed to Dec 4, 2026; season tentatively to Apr 4, 2027",
+  "source_url": "https://www.skisilverstar.com/events-activities/all-events/alpine-opening-day/"
  },
  "1241": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Ski day pass $22 adult, $10 youth; snowshoe $10 adult, $5 youth",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Ski day pass $20 adult, $10 youth (6-18); snowshoe $10 adult, $5 youth; 5 and under free",
   "dogs": "Dogs on all snowshoe trails and 23 km of ski trails",
   "extras": [
    {
     "label": "Pay at trailhead",
-    "text": "Cash boxes at all trailheads; online payment also works"
+    "text": "Cash boxes at all trailheads (exact cash); online passes valid one visit within 7 days"
    },
    {
     "label": "Trail length",
     "text": "75 km ski trails, 80 km snowshoe trails"
+   },
+   {
+    "label": "Rentals",
+    "text": "No rentals on site; rent snowshoes in Kelowna"
+   },
+   {
+    "label": "Lessons",
+    "text": "Adult classic and skate lessons and clinics; register on the club site"
    }
   ],
   "parking": "Three lots: Kallis, Summit and Main (McCulloch Rd)",
-  "source_url": "https://www.kelownanordic.ca/facilities",
+  "season": "Opens once there is enough snow; no 2026-27 opening date posted (club was 'waiting for snow' Nov 18)",
+  "source_url": "https://www.kelownanordic.ca/day-passes",
   "washrooms": "Outhouses at all three lots; main cabin"
  },
  "1242": {
@@ -731,7 +794,7 @@
   "source_url": "https://storymaps.arcgis.com/stories/5a67213a36d04211809b9e57734c79ac"
  },
  "1260": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "dogs": "On leash only",
   "extras": [
    {
@@ -1423,13 +1486,15 @@
   "time_needed": "Half day is 4 hours; full day is 8 hours"
  },
  "1321": {
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Opening delayed: the city is repairing a leak in the rink's cooling system; ice needs 7 to 10 cold days after repairs",
+  "checked_at": "Nov 30, 2026",
   "cost": "Free public skating",
-  "season": "Daily 6 am to 11 pm once open; season starts early December",
+  "season": "Expected to open later in December 2026; daily 6 am to 11 pm once open",
   "source_url": "https://www.kelowna.ca/parks-recreation/recreation-facilities-fields/recreation-facilities/public-skating-schedules"
  },
  "1329": {
-  "checked_at": "Nov 2, 2026",
+  "alerts": "City is removing the rink boards this fall; details on winter skating still to come",
+  "checked_at": "Nov 30, 2026",
   "cost": "Free",
   "extras": [
    {
@@ -1441,12 +1506,12 @@
     "text": "No hockey, sticks or pucks allowed"
    }
   ],
-  "season": "Closed for the season now; daily 9 am to 9 pm when open",
+  "season": "Not open yet; daily 9 am to 9 pm when open",
   "source_url": "https://www.penticton.ca/parks-recreation/facility-hours-rates-bookings/ice-skating",
   "washrooms": "Washrooms at the rink year-round, 8 am to 5 pm Oct-Apr, 8 pm May-Sept"
  },
  "1331": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "extras": [
    {
     "label": "Ice safety",
@@ -1455,6 +1520,10 @@
    {
     "label": "Flooding",
     "text": "Volunteers flood the rink nightly at 9 pm in good conditions"
+   },
+   {
+    "label": "Set-up",
+    "text": "3-on-3 hockey rink with lights; cannot be rented"
    }
   ],
   "season": "Seasonal; open daily 7 am to 9 pm as ice conditions permit",
@@ -1462,7 +1531,8 @@
  },
  "1332": {
   "accessibility": "No footwear or strollers allowed on the ice",
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Rink page still shows 'Closed for the season' (Nov 30, 2026)",
+  "checked_at": "Nov 30, 2026",
   "extras": [
    {
     "label": "Public skate",
@@ -1475,25 +1545,38 @@
    {
     "label": "Weather",
     "text": "Weather-dependent; can close without notice in a thaw"
+   },
+   {
+    "label": "Hours",
+    "text": "Closed daily 8 to 9 am for setup; lights off at 10:45 pm; closed to the public during Lavington Elementary class use"
    }
   ],
   "season": "Weather dependent; may close without notice; no phone line to check",
   "source_url": "https://www.lavingtoncommunity.ca/jeffers-park-skating-rink.html"
  },
  "1333": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Day pass $30, valid only for the date bought, non-refundable",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Day pass $30 (includes admin fee and 5% tax), valid only for the date bought, non-refundable",
   "extras": [
    {
     "label": "BCSF discount",
     "text": "$5 off the day pass with proof of BCSF membership"
+   },
+   {
+    "label": "Avalanche terrain",
+    "text": "Mountain terrain; no published rating. Check avalanche.ca before you go"
+   },
+   {
+    "label": "Early season",
+    "text": "Roads not maintained and can freeze; creeks and lakes not frozen"
    }
   ],
   "source_url": "https://kelownasnowmobileclub.com/day-pass"
  },
  "1334": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Trail pass $20 per machine",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Trail pass $20 per machine, valid on the day bought; pay online or at the parking-lot kiosk",
+  "dogs": "Silver Star Provincial Park rule: dogs on leash at all times, not in park buildings",
   "extras": [
    {
     "label": "Warm-up shelters",
@@ -1502,6 +1585,14 @@
    {
     "label": "Shared trails",
     "text": "Shared with skiers and snowshoers: obey stop signs, stay on motorized trails"
+   },
+   {
+    "label": "Grooming",
+    "text": "160 km of trails, usually groomed Thursday or Friday evening for the weekend"
+   },
+   {
+    "label": "Avalanche terrain",
+    "text": "No published rating; check avalanche.ca before you go"
    }
   ],
   "parking": "Provincial park lot shared with snowshoers, ski tourers and dog walkers",
@@ -2138,7 +2229,7 @@
   "washrooms": "Lower washroom block year-round; 4th row block seasonal; coin showers"
  },
  "1384": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "extras": [
    {
     "label": "Minimum age",
@@ -2147,13 +2238,25 @@
    {
     "label": "Under 42 inches",
     "text": "Kids 3+ under 42 in need a paying adult with them"
+   },
+   {
+    "label": "Tube lift",
+    "text": "Tube lift, so no walking back up; tubes supplied"
+   },
+   {
+    "label": "Tickets",
+    "text": "2-hour afternoon or full-day tickets; full day includes free skating"
+   },
+   {
+    "label": "Food",
+    "text": "Tube Town Cafe & Bar on site"
    }
   ],
   "source_url": "https://www.skisilverstar.com/events-activities/winter-activities/winter-tubing"
  },
  "1385": {
-  "alerts": "Page says pond is closed for the season (checked Nov 2, 2026)",
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Not open yet; the resort's pond status still reads 'closed for the season' (Nov 30, 2026)",
+  "checked_at": "Nov 30, 2026",
   "cost": "Skating ticket $9.20 online; skate rental $13.90",
   "extras": [
    {
@@ -2163,13 +2266,22 @@
    {
     "label": "No shoes on ice",
     "text": "All guests, tots included, must wear skates"
+   },
+   {
+    "label": "Hours",
+    "text": "Ticket window and rentals open 15 min before and close 15 min before the pond"
+   },
+   {
+    "label": "Staff hockey",
+    "text": "Staff hockey Wednesdays 5:20 to 7:40 pm from early January to late February"
    }
   ],
-  "season": "Opening depends on ice and weather; staff hockey from early January",
+  "season": "Opening date not posted; depends on ice and weather. Alpine opening is Dec 4, 2026",
   "source_url": "https://www.skisilverstar.com/events-activities/winter-activities/ice-skating"
  },
  "1386": {
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Early season: about 11 km of upper trails open, skate-ski surface only, access by gondola only (9 am to 4 pm); best for intermediate to advanced",
+  "checked_at": "Nov 30, 2026",
   "cost": "Valid XC pass or ticket must be visible on the trails",
   "dogs": "Some trails are dog-friendly; site does not give details on this page",
   "extras": [
@@ -2180,26 +2292,42 @@
    {
     "label": "Warming huts",
     "text": "Warming huts along SilverStar and Sovereign Lake trails"
+   },
+   {
+    "label": "Grooming",
+    "text": "55 km at SilverStar; 105 km combined with Sovereign Lake"
+   },
+   {
+    "label": "Rentals",
+    "text": "XC ski rentals at the resort; book online"
    }
   ],
-  "season": "Nordic opening day Nov 20, 2026 (tentative)",
-  "source_url": "https://www.skisilverstar.com/events-activities/winter-activities/cross-country-skiing"
+  "season": "Nordic opened Nov 25, 2026 (upper trails); alpine opens Dec 4; season tentatively to Apr 4, 2027",
+  "source_url": "https://www.skisilverstar.com/events-activities/all-events/nordic-opening/"
  },
  "1387": {
   "accessibility": "Trails vary in difficulty; marked with signs and reflective markers",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Trail ticket or My1 Pass required",
   "dogs": "Dogs allowed on all snowshoe trails; must stay on leash",
   "extras": [
    {
     "label": "Trailheads",
     "text": "Two: SilverStar Village and the Adventure Park"
+   },
+   {
+    "label": "Trails",
+    "text": "16 km of singletrack; checked weekly by Nordic Operations"
+   },
+   {
+    "label": "Rentals",
+    "text": "Snowshoe rentals at the resort; book online"
    }
   ],
   "source_url": "https://www.skisilverstar.com/events-activities/winter-activities/snowshoeing"
  },
  "1388": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Trail ticket or My1 Pass required; buy at the in-resort Ticket Office",
   "extras": [
    {
@@ -2209,13 +2337,21 @@
    {
     "label": "Temperature limit",
     "text": "No fat biking above 0 C to protect the trails"
+   },
+   {
+    "label": "Tires",
+    "text": "Tires 3.75 in or wider, under 8 PSI"
+   },
+   {
+    "label": "Rentals",
+    "text": "Fat bike rentals at the resort; book online"
    }
   ],
   "source_url": "https://www.skisilverstar.com/events-activities/winter-activities/fat-biking"
  },
  "1389": {
   "accessibility": "2 km snowshoe each way; walking 2 km is enough fitness",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "$140 plus tax and gratuity, same price for all ages",
   "extras": [
    {
@@ -2224,14 +2360,19 @@
    },
    {
     "label": "Included",
-    "text": "Snowshoes, headlamps, multi-course raclette dinner"
+    "text": "Snowshoes, headlamps, multi-course raclette dinner, Glühwein and a digestif"
+   },
+   {
+    "label": "Route",
+    "text": "Out on Crack of Dawn (about 40 min), back on Bridle Path (about 30 min)"
    }
   ],
   "source_url": "https://www.skisilverstar.com/events-activities/winter-activities/ravenwood/",
   "time_needed": "About 4.5 hours start to finish"
  },
  "1390": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "2-hour timed ticket $25 at the window, $22.50 online; tots 5 and under free; plus 5% GST and $10 card fee",
   "dogs": "Welcome in the Adventure Park on leash; not on magic carpets or tubes",
   "extras": [
    {
@@ -2241,14 +2382,21 @@
    {
     "label": "Book ahead",
     "text": "Book online in advance; online price is 10% less than window"
+   },
+   {
+    "label": "Hours",
+    "text": "Once open: Mon to Fri 4 to 8 pm, Sat and Sun 2 to 8 pm"
    }
   ],
-  "season": "Page shows closed for the season; last season ended April 5, 2026",
+  "parking": "Free parking in the Happy Valley lot, a short walk to the Adventure Park",
+  "season": "2026/27 opening date to be confirmed; resort targeting Dec 3, 2026, snow permitting",
   "source_url": "https://www.bigwhite.com/events-activities/winter-activities/tubing",
-  "time_needed": "Tickets are for a 2-hour time slot"
+  "time_needed": "Tickets are for a 2-hour time slot",
+  "washrooms": "Washroom cabin in the Tube Park; heated washrooms in the Happy Valley Day Lodge"
  },
  "1391": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free skating; skate rental $14, helmet $7, stick $7, plus tax",
   "extras": [
    {
     "label": "Skates required",
@@ -2257,14 +2405,21 @@
    {
     "label": "Rental return",
     "text": "Rental skates, sticks and helmets due back by 8:30 pm"
+   },
+   {
+    "label": "Warm up",
+    "text": "Bonfire daily after 3 pm; rink is lit for night skating"
    }
   ],
-  "season": "Closed now; opening winter 2026/2027",
-  "source_url": "https://www.bigwhite.com/events-activities/adventure-activities/ice-skating"
+  "parking": "Free parking in the Happy Valley lot, steps from the rink",
+  "season": "Opening winter 2026/27, date not set; resort targeting Dec 3, 2026",
+  "source_url": "https://www.bigwhite.com/events-activities/adventure-activities/ice-skating",
+  "washrooms": "Heated washrooms in the Happy Valley Day Lodge"
  },
  "1392": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Included with lift ticket or season pass; otherwise buy a trail pass",
+  "alerts": "Opening Day postponed; Big White is targeting Dec 3, conditions permitting. Stay off the mountain until it opens",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Day trail pass $15, season trail pass $119, plus 5% GST and $10 card fee; included with any lift ticket or season pass",
   "dogs": "Allowed on the Wilderness Trails; in control and on leash",
   "extras": [
    {
@@ -2274,9 +2429,14 @@
    {
     "label": "Snowshoes",
     "text": "Snowshoe on the Wilderness Trails only"
+   },
+   {
+    "label": "Rentals",
+    "text": "Nordic ski and snowshoe rentals at the Village Centre Mall"
    }
   ],
-  "parking": "Park in the Happy Valley lot, cross the bridge to the Adventure Centre",
+  "parking": "Free parking in the Happy Valley lot, cross the bridge to the Adventure Centre",
+  "season": "Resort now targeting Thursday, Dec 3, 2026 (postponed from Nov 26), snow permitting; season runs to April 4, 2027",
   "source_url": "https://www.bigwhite.com/events-activities/winter-activities/nordic-trails",
   "washrooms": "Heated washrooms in the Happy Valley Day Lodge"
  },
@@ -2346,7 +2506,7 @@
  },
  "1397": {
   "accessibility": "Strollers not permitted on the rink",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Skate pass $15 (13+), $7.50 (12 and under); skate rental $15",
   "extras": [
    {
@@ -2358,36 +2518,52 @@
     "text": "Helmets recommended; no hockey sticks on the loop"
    }
   ],
+  "season": "Opening date for 2026-27 not announced yet; weather dependent",
   "source_url": "https://apexresort.com/adventure-skating-loop/"
  },
  "1398": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "2-hour tube ticket: adult $27, child 7 and under $15; extra hours $5",
+  "checked_at": "Nov 30, 2026",
+  "cost": "2-hour tube ticket: adult and teen $27, junior (8-12) $18, child (7 and under) $15; extra hour $5 (kids 7 and under free)",
   "extras": [
    {
     "label": "Height rule",
     "text": "Kids under 42 inches ride a shared tube or are held by an adult"
+   },
+   {
+    "label": "Night tubing",
+    "text": "Friday and Saturday evenings 4 to 9 pm (check before going)"
    }
   ],
-  "season": "Hours change over the holidays; check Apex hours page",
+  "season": "Opening date for 2026-27 not announced yet; hours change over the holidays",
   "source_url": "https://apexresort.com/tim-hortons-tube-park/"
  },
  "1399": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "extras": [
    {
     "label": "Trail length",
-    "text": "13 km of snowshoe trails for varying abilities"
+    "text": "10 to 13 km of snowshoe trails (resort pages differ)"
    },
    {
     "label": "Snowshoe rental",
     "text": "Rentals $20 a day at the rental shop"
+   },
+   {
+    "label": "Rentals",
+    "text": "Snowshoe rentals $20 a day at the rental shop"
+   },
+   {
+    "label": "Guided tours",
+    "text": "Guides can lead snowshoe tours; ask at the rental shop"
    }
   ],
-  "source_url": "https://baldyresort.com/mountain/"
+  "parking": "Resort lot at the day lodge; overnight parking in the overflow lot (you may be asked to move for snow clearing)",
+  "season": "Resort opens Dec 4, 2026: Sugarlump Chair and Magic Carpet open 9:30 am Dec 4 to 6",
+  "source_url": "https://baldyresort.com/mountain/winter-activities/",
+  "washrooms": "Day lodge with the Corduroy Café and Baldy Bar"
  },
  "1400": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "No membership fee; donations requested at the trailhead",
   "extras": [
    {
@@ -2397,6 +2573,10 @@
    {
     "label": "No ski grooming",
     "text": "Ski trails are not currently groomed"
+   },
+   {
+    "label": "Turn-off",
+    "text": "Signed turn-off at mileage 26 on McKinney Road; if you reach Baldy you've gone too far"
    }
   ],
   "source_url": "https://www.mckinneynordicskiclub.com/trailfees"
@@ -2771,7 +2951,7 @@
   "washrooms": "Washroom in the park"
  },
  "1663": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "dogs": "On leash at all times; not allowed in beach areas or park buildings",
   "extras": [
    {
@@ -2781,9 +2961,14 @@
    {
     "label": "E-bikes",
     "text": "E-bikes not allowed on park trails; roads only"
+   },
+   {
+    "label": "Backcountry dogs",
+    "text": "Backcountry areas not suitable for dogs due to wildlife"
    }
   ],
   "parking": "Access road to the camping area is four-wheel-drive vehicles only",
+  "season": "No season dates published; winter use is snowshoeing (no marked trails), snowmobiling and ice fishing",
   "source_url": "https://bcparks.ca/nickel-plate-park/"
  },
  "1670": {
@@ -3490,7 +3675,9 @@
   "source_url": "https://shuswaptrails.com/trails/system/92/Gardom-Lake-Trails/"
  },
  "1870": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Winter day trail fee: ski $22 adult, $12 youth/student; snowshoe $12 adult, $6 youth; 5 and under free (honour system)",
+  "dogs": "Winter: dogs on the 10.1 km dog-friendly ski trails and snowshoe trails, leashed in the parking lot and stadium; no dogs Saturday mornings or race days",
   "extras": [
    {
     "label": "Watch for",
@@ -3502,9 +3689,10 @@
    }
   ],
   "parking": "Main parking is the Larch Hills ski area lot at the chalet",
-  "season": "Hiking and biking spring through fall; ski and snowshoe in winter",
-  "source_url": "https://shuswaptrails.com/trails/system/14/Larch-Hills-Nordic/",
-  "time_needed": "30 minutes to 3+ hours, depending on route"
+  "season": "Hiking and biking spring through fall; ski and snowshoe in winter (usually early December to end of March)",
+  "source_url": "https://skilarchhills.ca/trails-fees/passes-hours/",
+  "time_needed": "30 minutes to 3+ hours, depending on route",
+  "washrooms": "Chalet at the main lot, open daily 8 am to 10 pm Dec 1 to Mar 30"
  },
  "1871": {
   "accessibility": "Very rugged, along a stream; take care",
@@ -3782,6 +3970,14 @@
   "season": "Parking gate closed mid-Nov to mid-March, and dusk to dawn daily",
   "source_url": "https://bcparks.ca/skaha-bluffs-park/"
  },
+ "1890": {
+  "checked_at": "Nov 30, 2026",
+  "dogs": "In winter, Nickel Plate Nordic's dog rules apply: dogs on the K-9 loop, and on Evening Star, Nighthawk and Speculator only Thu and Sun after 1 PM",
+  "parking": "Small pullout at Winters Creek on the left side of Hedley-Nickel Plate Road, past Apex Mountain Resort",
+  "season": "Snow-free summer and fall hike; in winter the route runs through Nickel Plate Nordic's groomed ski trails, which need a trail pass (Nov to Apr)",
+  "source_url": "https://www.sitesandtrailsbc.ca/resource/REC203104",
+  "washrooms": "None at the trailhead"
+ },
  "1891": {
   "checked_at": "Nov 2, 2026",
   "dogs": "Dogs on leash at all times; backcountry not suitable for dogs",
@@ -3899,13 +4095,14 @@
   "source_url": "https://bcparks.ca/kalamalka-lake-park/"
  },
  "1900": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "extras": [
    {
     "label": "Shared trailhead",
     "text": "Multi-use trailhead shared with ORV riders; loops south are non-motorized"
    }
   ],
+  "parking": "Multi-use trailhead staging area about 200 m up the FSR off McTavish Road, with ORV loading and a novice ORV play area",
   "source_url": "https://shuswaptrails.com/trails/system/111/Glenemma-Trails/"
  },
  "1901": {
