@@ -23,6 +23,9 @@ function pagesCol(g, days) {
   const short = (list) => table(['Page', 'Opened', 'Sent on', 'Share'], list.map((r) => [link(r.page), num(r.views), num(r.sent), pct(r.rate)]));
   return `<section class="col"><h2>${esc(g.name)} <small>last ${days} days</small></h2><div class="card">
     <div class="stats">${stat(d.totals.pages, 'pages opened')}${stat(d.totals.views, 'times opened')}${stat(d.totals.sent, 'sent to a business or event')}</div>
+    ${d.editors_picks ? `<h4>Editor’s Picks taps <small>taps on the four homepage cards, by business</small></h4>
+    ${d.editors_picks.picks.length ? table(['Business', 'Taps'], d.editors_picks.picks.map((p) => [esc(p.name), `<b>${num(p.taps)}</b>`])) : '<p class="empty">No taps counted yet.</p>'}
+    <p class="empty">Counting started ${d.editors_picks.counting_since ? esc(d.editors_picks.counting_since) : 'with this update'}; only picks that were tapped show here.</p>` : ''}
     <h4>By kind of page</h4>
     ${table(['Kind', 'Pages', 'Opened', 'Sent on'], d.types.map((t) => [esc(TYPES[t.type] || t.type), num(t.pages), `<b>${num(t.views)}</b>`, num(t.sent)]))}
     <h4>Best at sending people to businesses <small>opened at least 10 times</small></h4>${short(d.best)}
