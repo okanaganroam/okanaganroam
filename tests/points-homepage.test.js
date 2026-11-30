@@ -48,3 +48,20 @@ test('the owner sees it: the points line and How points work name the home page'
   assert.match(src, /the weekend email 500, a month on our home page 600\./);
   assert.match(src, /\$\{editorsPicks\}\\n\$\{featuredPartners\}/, 'right under Editor’s Picks');
 });
+
+test('the row shows on the real home page (the simple home page is built from parts), under Editor\u2019s Picks', async () => {
+  const http = require('node:http');
+  const v = mk({ name: 'Partner On Home' });
+  const m = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' }).slice(0, 7);
+  book(v, 'scheduled', m);
+  const srv = http.createServer(app.server.listeners('request')[0]); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  try {
+    const html = await fetch(`http://127.0.0.1:${srv.address().port}/`, { headers: { 'User-Agent': 'okanaganroam-check/1.0' } }).then((r) => r.text());
+    const at = html.indexOf('id="featuredPartners"');
+    assert.ok(at > 0, 'the row is on the home page');
+    assert.match(html.slice(at, at + 4000), /Partner On Home/);
+    assert.match(html.slice(at, at + 4000), /<span class="home-en">Featured partner<\/span>/);
+    const picks = html.indexOf('id="editorsPicks"');
+    if (picks > 0) assert.ok(picks < at, 'under Editor\u2019s Picks');
+  } finally { srv.close(); }
+});
