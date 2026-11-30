@@ -66,7 +66,7 @@ test('owner page: the points block, "Use my points", and Dayton schedules or dec
     for (let k = 1; k <= 5; k++) db.prepare("INSERT INTO owner_photos (venue_id, file, preview_key, credit, rights_confirmed_at, status, reviewed_at) VALUES (?, ?, ?, 'Owner', '2026-11-01', 'approved', ?)").run(v.id, `p${k}.jpg`, `k${k}`, `2026-11-0${k}`);
     const page = await (await fetch(`${base}/owner/${token}`)).text();
     assert.match(page, /id="opPoints"/);
-    assert.match(page, /You have <strong>\d+ points<\/strong>/);
+    assert.match(page, /<strong class="op-pts-num">\d+<\/strong><span class="op-pts-unit">points<\/span>/);
     assert.match(page, /How points work/);
     assert.match(page, /tap “Everything’s still right” at the top of this page: 25/, 'the points fold names the one button at the top');
     const noHours = app.createVenue({ name: 'Points Test Tours', slug: 'points-test-tours', region: 'kelowna', type: 'tour', address: '2 Main St', website: 'https://tours.example.com/', description: 'Tours.' });

@@ -468,14 +468,14 @@ test('Events wording for a lounge: page, edit page (Event 1, DJ first, lounge ex
   assert.match(edit, /<select class="op-wn-kind" aria-label="Event 2: kind of event"><option value="dj" selected>DJ night<\/option><option value="live_music">Live music/);
   assert.match(edit, /placeholder="DJ Fridays"/); assert.match(edit, /<summary>In French \(optional, you can skip this\)<\/summary>/);
   assert.match(edit, /<summary id="tours-events"><span class="lyv-section-label" id="opNightsLabel">Events/);
-  assert.match(edit, /Events: days and how often/);
+  assert.match(edit, /Events<\/strong><span>Days and how often/);
   assert.doesNotMatch(edit.replace(/<script[\s\S]*?<\/script>/g, ''), /House pints|Wing Wednesday|Local wine &amp; craft beer/);
   assert.match(edit, /Martini Monday/);
   const help = app.COCKTAIL_SETUP_HELP_TOPICS.find((x) => x.id === 'cocktail-djs');
   assert.match(help.a, /Tap <strong>DJ<\/strong> \(or Live music, Comedy…\)/); assert.match(help.a, /<strong>How often\?<\/strong>/); assert.doesNotMatch(help.a, /Weekly nights|Trivia/);
   assert.deepEqual(help.noRelated, ['weekly-nights']);
   const pub = (await get(`/owner/${tokenFor(mk('pub').id)}`)).text;
-  assert.match(pub, /<legend>Night 1<\/legend>/); assert.match(pub, /Weekly nights: days and how often/); assert.match(pub, /House pints/);
+  assert.match(pub, /<legend>Night 1<\/legend>/); assert.match(pub, /Weekly nights<\/strong><span>Days and how often/); assert.match(pub, /House pints/);
 });
 
 test('small fixes: happy hour from the opening time, small plates tile and card label, 6+, icons, no “We don’t serve cocktails”, door words, DJs, midnight, owner event name, closed reason in lists', async () => {

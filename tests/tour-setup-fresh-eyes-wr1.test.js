@@ -244,7 +244,7 @@ test('B6: the edit page and the meeting spot read like a tour; a restaurant keep
   assert.match(e, /Dogs, parking, access…/);
   assert.match(e, /your trips, your guides and your guests/);
   assert.match(e, /of one of your trips\?/);
-  assert.match(e, /A photo of your price list, or just a few words/);
+  assert.match(e, /Rather we do it\?<\/strong> Email us a photo or a few words:/); // one short line (2026-11-30)
   assert.doesNotMatch(e, /Stand on the sidewalk or street/);
   assert.doesNotMatch(e, /your space, food, drinks/);
   const ef = (await get(`/fr/owner/${t}`)).text;
@@ -254,7 +254,7 @@ test('B6: the edit page and the meeting spot read like a tour; a restaurant keep
   const re = (await get(`/owner/${tokenFor(r.id)}`)).text;
   assert.match(re, /Help people find your door/);
   assert.match(re, /Music, tastings, markets and more/);
-  assert.match(re, /A photo of your menu, or just a few words/);
+  assert.match(re, /Rather we do it\?<\/strong> Email us a photo or a few words:/);
   // The visits line on the setup and edit page: "booking and tours & prices", never "menu".
   const stats = require('../owner-stats.js');
   assert.match(stats.ownerStatsHtml({ views: 3, clicks_total: 2, clicks: {}, prev: null }, 'en', { short: true, listKind: 'tours' }), /booking and tours &amp; prices/);

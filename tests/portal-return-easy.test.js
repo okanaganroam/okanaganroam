@@ -31,7 +31,7 @@ test('before the setup: the setup card leads, no confirm button; the tiles alrea
   const html = await page(`/owner/${token}`);
   assert.doesNotMatch(html, /id="opAllGoodBtn"/);
   assert.ok(html.indexOf('id="opSetupCard"') > 0 && html.indexOf('id="opSetupCard"') < html.indexOf('id="opTasks"'), 'the setup card is above the tiles');
-  for (const step of ['hours', 'closures', 'photos', 'basics', 'happy', 'offer', 'list']) assert.match(html, new RegExp(`class="op-task" href="/owner/${token}/setup${step === 'list' ? '' : '#' + step}" data-step="${step}"`), step);
+  for (const step of ['hours', 'closures', 'photos', 'basics', 'happy', 'offer', 'list']) assert.match(html, new RegExp(`class="op-task" href="/owner/${token}/setup\\?home=1${step === 'list' ? '' : '#' + step}" data-step="${step}"`), step);
   assert.match(html, /<strong>Closed days and holidays<\/strong>/); assert.match(html, /<strong>Change another answer<\/strong>/);
   assert.match(html, /Tap one\. It saves as you go\./);
   // Adding an event keeps its own form.
@@ -52,7 +52,7 @@ test('after the setup: one tap confirms; the extras fold under More; the hours c
   const extra = html.slice(iExtra);
   for (const id of ['opSetupCard', 'opComplete', 'opPoints', 'opStaff']) assert.ok(extra.includes(`id="${id}"`), `${id} is in the fold`);
   assert.match(html, /body\.owner-page:not\(\.op-more-open\):not\(\[data-op-task="all"\]\) \.op-extra\{display:none !important\}/);
-  assert.match(html, /<a class="op-see-page" href="[^"]+">See your page/);
+  assert.match(html, /<a class="op-task op-see-page" href="[^"]+">[\s\S]*?<strong>See your page<\/strong>/);
   assert.doesNotMatch(html, /id="opPtsCheck"/, 'one button, not two');
   // The tap, as the page sends it.
   const post = (p, body) => fetch(`${base}/owner/${token}${p}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: base }, body: JSON.stringify(body) });
@@ -67,7 +67,7 @@ test('after the setup: one tap confirms; the extras fold under More; the hours c
   assert.equal(again.ok, true);
   // French.
   const fr = await page(`/fr/owner/${token}`);
-  assert.match(fr, /Vérifié aujourd’hui\. Merci[\s\u00a0\u202f]?!/); assert.match(fr, /<strong>Jours fermés et fêtes<\/strong>/); assert.match(fr, /Plus[\s\u00a0\u202f]: liste, points, statistiques/);
+  assert.match(fr, /Vérifié aujourd’hui\. Merci[\s\u00a0\u202f]?!/); assert.match(fr, /<strong>Jours fermés et fêtes<\/strong>/); assert.match(fr, /<strong>Plus<\/strong><span>Liste, points et statistiques/);
 });
 
 test('badges marked hidden for a kind of business stay hidden; a shop has no food picker', async () => {

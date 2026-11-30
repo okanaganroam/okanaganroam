@@ -113,7 +113,7 @@ function makeDom() {
 // Sport test 14: `session` (a storage from an earlier openSetup, sim.session) is this tab's sessionStorage again: the same
 // tab coming back after an interruption.
 // Sport test 15: `local` (sim.local from an earlier openSetup) is this device's localStorage again: a new tab on the same phone.
-async function openSetup(base, token, { lang = 'en', hash = '', fine = false, session = null, local = null } = {}) {
+async function openSetup(base, token, { lang = 'en', hash = '', fine = false, session = null, local = null, search = '' } = {}) {
   const url = `${lang === 'fr' ? '/fr' : ''}/owner/${token}/setup`;
   const html = await fetch(base + url, { headers: { 'User-Agent': 'whistlerroam-check/1.0' } }).then((r) => r.text());
   const cfgM = /<script>window\.SETUP_CFG = ([\s\S]*?);<\/script>\s*<script>([\s\S]*?)<\/script>/.exec(html);
@@ -131,7 +131,7 @@ async function openSetup(base, token, { lang = 'en', hash = '', fine = false, se
   const store = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
   const win = {
     document: doc, navigator: { userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A156W) Mobile', maxTouchPoints: 5, onLine: true },
-    location: { pathname: url, search: '', hash: hash ? '#' + hash : '', href: base + url, origin: base },
+    location: { pathname: url, search, hash: hash ? '#' + hash : '', href: base + url + search, origin: base },
     history: { state: null, length: 1, pushState(s) { this.state = s; }, replaceState(s) { this.state = s; }, back() {} },
     sessionStorage: session || store(), localStorage: local || store(), innerWidth: 360, innerHeight: 780, scrollY: 0, pageYOffset: 0,
     matchMedia: (q) => ({ matches: !!fine && /pointer:\s*fine|hover:\s*hover/.test(String(q)), addEventListener() {}, addListener() {} }),

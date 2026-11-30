@@ -1759,6 +1759,9 @@
   // Review fix (2026-11-12): only while that save-and-go is still on (S.exitAfter), or from the "Save these first?" box
   // itself (how.box); a save that failed or stopped clears S.langGo, so a later "I'm done for now" returns to the portal.
   // "Don't save" (how.drop) doesn't keep the dropped answers as a draft on the way.
+  // One dashboard (2026-11-30): ?home=1 (a tile on the edit page) and the step it opened (HOME_STEP, set at the start).
+  var HOME = /[?&]home=1(?:&|$)/.test(location.search), HOME_STEP = '';
+  function goHome(){ try { if (S.flash) sessionStorage.setItem('opFlash:' + String(C.back).split('#')[0].split('?')[0].replace(/^\/fr(?=\/owner\/)/, ''), S.flash); } catch (e) {} S.flash = ''; S.leaving = true; location.href = C.back; }
   function leave(how){
     how = how || {};
     var lang = S.langGo && (S.exitAfter || how.box); S.langGo = false;
@@ -1816,7 +1819,10 @@
   function after(step){ if (step === 'story' && S.storyReturn) { var sr = S.storyReturn; S.storyReturn = ''; return after(sr); }
     if (step === 'menu' && S.menuReturn) { var mr = S.menuReturn; S.menuReturn = ''; S.nudge = ''; return go(mr); }
     // A café's hours always go on to its holidays and closures (the same step); where to after that is decided there.
-    if (CLO_SUB && step === 'hours') return go('closures'); if (S.toEss) { S.toEss = false; return go('ess'); } if (S.toList) { S.toList = false; S.hist = []; S.listBack = true; return go('start'); } if (S.toFinish) { S.toFinish = false; return go('finish'); } go(nextOf(step)); }
+    if (CLO_SUB && step === 'hours') return go('closures');
+    // One dashboard (2026-11-30; Dayton): opened from a tile on the edit page, the screen goes back there once it's saved,
+    // with its ✓ line at the top.
+    if (HOME) return goHome(); if (S.toEss) { S.toEss = false; return go('ess'); } if (S.toList) { S.toList = false; S.hist = []; S.listBack = true; return go('start'); } if (S.toFinish) { S.toFinish = false; return go('finish'); } go(nextOf(step)); }
   // A picker whose picks were already sent: Back goes to the question before it (never "Send these 0 photos").
   function emptyPicker(st){ return (st === 'photos:review' && !S.photos.length) || (st === 'menu:upload' && !S.menuFiles.length && S.done.menu) || (st === 'menu:cam' && !S.menuPages.length && S.done.menu) || (/^(happy|specials):sheet$/.test(st) && !S.sheetFiles.length && S.done[base(st)]); }
   // Back goes to the previous question, never to a "Saved" screen (that question then shows what was sent).
@@ -1830,7 +1836,7 @@
     }
     S.backWarned = false; goBack();
   };
-  function goBack(){ var fl = S.flash || ''; S.flash = ''; var b = S.hist.pop(); while (b && (/^saved:/.test(b) || emptyPicker(b))) b = S.hist.pop(); if (!b) return; if (S.dirty && base(b) !== S.dirty && KEPT.indexOf(S.dirty) < 0) S.dirty = ''; S.step = b; S.error = ''; S.nudge = ''; S.flashOn = fl ? S.step : ''; render(); showToast(fl); }
+  function goBack(){ if (HOME && HOME_STEP && S.hist.length <= 1 && base(S.step) === base(HOME_STEP)) { S.flash = ''; S.leaving = true; location.href = C.back; return; } var fl = S.flash || ''; S.flash = ''; var b = S.hist.pop(); while (b && (/^saved:/.test(b) || emptyPicker(b))) b = S.hist.pop(); if (!b) return; if (S.dirty && base(b) !== S.dirty && KEPT.indexOf(S.dirty) < 0) S.dirty = ''; S.step = b; S.error = ''; S.nudge = ''; S.flashOn = fl ? S.step : ''; render(); showToast(fl); }
   function bar(){
     var s = S.step, b = stepOf(base(s));
     // Portal review (2026-11-30): the month picker opened from the Hours step is still the Hours step (its header said
@@ -1841,6 +1847,7 @@
     el('suProg').hidden = !(i >= 0 || (two && s !== 'more') || s === 'finish' || s === 'ess');
     el('suProgText').textContent = s === 'finish' ? (leftList().length || gapList().length ? T.finishBar : T.allDone) : s === 'ess' ? (P1.some(function(k){ return !answered(k); }) ? T.essBarNearly || T.essBar : T.essBar) : two ? T.moreQ + ' · ' + T.labels[b] : i >= 0 ? fill(T.step, { n: i + 1, total: P1.length }) + ' · ' + T.labels[b] : '';
     el('suProgBar').parentNode.hidden = two;
+    if (HOME && HOME_STEP && i >= 0 && T.labels[b]) { el('suProgText').textContent = T.labels[b]; el('suProgBar').parentNode.hidden = true; }
     el('suProgBar').style.width = (s === 'finish' || s === 'ess' ? 100 : Math.round(((i + 1) / (P1.length + 1)) * 100)) + '%';
     el('suBack').hidden = !S.hist.length || s === 'finish' || s === 'ess' || s === 'start' || S.busy;
   }
@@ -6023,6 +6030,7 @@
   // counts here, never a guess from the name.
   if (C.cafe && CUR.place_type) { var placeNow = S.place; S.place = CUR.place_type; syncCoffee(); S.place = placeNow; }
   var startAt = String(location.hash || '').slice(1);
+  if (HOME) HOME_STEP = startAt;
   // Bug-check (2026-11-12): where she was, for a reload (history.state) or a language switch (kept a minute in this tab),
   // so "Save" there carries on as it would have (a first pass goes on to the next question, not back to the list).
   var navWas = null;

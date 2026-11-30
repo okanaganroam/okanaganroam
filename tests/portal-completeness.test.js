@@ -228,7 +228,10 @@ test('edit page: the bar tracks the data (hours, avg spend, photos, links) and s
 test('edit page: French restaurant page has the bar and the French help topic', async () => {
   const v = mk('restaurant');
   const fr = await get(`/fr/owner/${tokenFor(v.id)}`);
-  assert.match(fr, /La liste de votre fiche/); assert.doesNotMatch(fr, /Votre fiche est compl.+te à \d+ %/); // café test 4: a checklist, no percent
+  assert.match(fr, /La liste de votre fiche/);
+  // Café test 4: the checklist itself has no percent. One dashboard (2026-11-30; Dayton): the ring at the top shows it.
+  const ck = fr.slice(fr.indexOf('id="opComplete"')); assert.doesNotMatch(ck.slice(0, ck.indexOf('</section>')), /Votre fiche est compl.+te à \d+[\s\u00a0\u202f]?%/);
+  assert.match(fr, /id="opProgress"[\s\S]*?Votre fiche est compl.+te à \d+[\s\u00a0\u202f]?%/);
   assert.match(fr, /Rapides|Quand vous aurez quelques minutes/);
   assert.doesNotMatch(fr, /Vous seul voyez ce pointage/);
   assert.match(fr, /Ajouter des photos/);
