@@ -196,3 +196,19 @@ test('server, Build My Trip V4: "Rent a car" for a 2-day plan only when set; nev
   assert.doesNotMatch(page, /discovercars/);
   off();
 });
+
+test('RV rentals (2026-11-29): one row after the car, the Vancouver depots, plain links (not sponsored), French text; nothing when off', () => {
+  const html = '<html><head></head><body><details><summary>Getting here & parking</summary><p>Road text.</p></details></body></html>';
+  const out = gh.withRegionBox(html, 'big-white', { cfg: ON, viatorCfg: VON });
+  assert.equal((out.match(/data-gh-rv/g) || []).length, 1);
+  assert.match(out, /data-link="discovercars"[\s\S]*<li data-gh-rv><span>RV or campervan rental in Vancouver \(Delta, near YVR\)/);
+  assert.match(out, /<a href="https:\/\/www\.canadream\.com\/locations\/vancouver\/" rel="noopener" target="_blank" data-link="rv" data-rv="canadream">CanaDream/);
+  assert.match(out, /data-rv="fraserway">Fraserway/);
+  assert.doesNotMatch(out, /rel="sponsored noopener"[^>]*data-link="rv"/);
+  assert.equal(gh.withRegionBox(html, 'big-white', { cfg: OFF, viatorCfg: VON }), html);
+  const rv = gh.loadData().rv;
+  assert.equal(gh.FR_TEXT[rv.label.en], rv.label.fr);
+  assert.match(rv.label.fr, /^Location de VR ou de campeur à Vancouver/);
+  for (const c of rv.companies) assert.match(c.url, /^https:\/\//);
+  assert.equal(gh.rvRow({ data: { rv: { label: { en: 'x' }, companies: [{ key: 'bad', name: 'B', url: 'javascript:alert(1)' }] } } }), '');
+});

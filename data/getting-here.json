@@ -35,5 +35,24 @@
   "big-white": ["ylw-big-white", "kelowna-big-white"],
   "silverstar": ["kelowna-silverstar"],
   "apex": ["ylw-apex"]
+ },
+ "rv": {
+  "how": "Nov 29 2026: no RV rental company has a depot in the Okanagan (Fraserway Kelowna only sells). CanaDream (8223 92 St, Delta; open all year) and Fraserway (747 Cliveden Pl, Delta; closed Dec 21-Jan 3) are the two biggest Vancouver depots. Research: okanaganroam drafts/rv-rentals-2026-11. Swap to affiliate links once approved (CanaDream on CJ).",
+  "label": {
+   "en": "RV or campervan rental in Vancouver (Delta, near YVR), about 4 to 5 hours away",
+   "fr": "Location de VR ou de campeur à Vancouver (Delta, près de YVR), à environ 4 à 5 heures de route"
+  },
+  "companies": [
+   {
+    "key": "canadream",
+    "name": "CanaDream",
+    "url": "https://www.canadream.com/locations/vancouver/"
+   },
+   {
+    "key": "fraserway",
+    "name": "Fraserway",
+    "url": "https://rent.fraserway.com/en/rental-locations-vancouver-bc.html"
+   }
+  ]
  }
 }
