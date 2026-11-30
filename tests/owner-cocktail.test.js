@@ -849,7 +849,7 @@ test('lounge words (test 3): specials tips, the Events help answer, 🍸 on the 
   assert.match(en, /&ldquo;Martini Monday&rdquo; &middot; &ldquo;\$10 classic martinis&rdquo;/); assert.match(en, /live music and trivia go under Events\./);
   assert.doesNotMatch(en, /Wing Wednesday|60¢ wings|trivia and karaoke go under Weekly nights/);
   assert.match(fr, /« Lundi martini » · « Martinis classiques à 10/); assert.match(fr, /la musique en direct et les quiz vont sous Événements/);
-  const hhTile = (h) => (/data-pick="happy"><span class="op-task-icon" aria-hidden="true">([^<]+)<\/span><span class="op-task-text"><strong>([^<]+)</.exec(h) || []).slice(1).join(' ');
+  const hhTile = (h) => (/data-step="happy"><span class="op-task-icon" aria-hidden="true">([^<]+)<\/span><span class="op-task-text"><strong>([^<]+)</.exec(h) || []).slice(1).join(' ');
   assert.equal(hhTile(en), '&#127864; Happy hour'); assert.equal(hhTile(fr), '&#127864; 5 à 7');
   const help = JSON.parse(/<script type="application\/json" id="ohbCfg">(.*?)<\/script>/s.exec(en)[1]);
   const wn = help.topics.filter((x) => x.id === 'weekly-nights');
@@ -914,7 +914,7 @@ test('small fixes (test 3): Midnight chip, main photo label, no empty Event 2, o
   for (const type of ['cocktail', 'pub', 'restaurant', 'brewery', 'distillery', 'winery', 'cafe']) for (const lang of ['', '/fr']) {
     const x = mk(type); const tk = tokenFor(x.id);
     const home = (await get(`${lang}/owner/${tk}`)).text, start = cfgOf((await get(`${lang}/owner/${tk}/setup`)).text).t.hiLead;
-    const fig = (h) => (/(?:About|Environ) (\d+ (?:to|à) \d+) minutes/.exec(h) || [])[1];
+    const fig = (h) => (/(?:About|Environ) (\d+(?: (?:to|à) \d+)?) minutes/.exec(h) || [])[1]; // portal review (2026-11-30): restaurants and pubs say "About 10 minutes"
     assert.ok(fig(start), `${type}${lang}: a figure at the start`); assert.equal(fig(home.slice(home.indexOf('op-setup-card'))), fig(start), `${type}${lang}`);
   }
   // Menu lead.

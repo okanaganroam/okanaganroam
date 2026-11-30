@@ -219,7 +219,7 @@ test('two ways of saying "when", the honest time, the greeting, event kinds open
   const pub = mk('pub'); const html = await text(`/owner/${tokenFor(pub.id)}/setup`);
   const cfg = cfgOf(html), s = scriptOf(html);
   assert.equal(cfg.t.hi, 'Hi, welcome to your page for {name} 👋');
-  assert.match(cfg.t.hiLead, /About 15 to 30 minutes\. You can stop any time and carry on later\./ /* pub test 6 */);
+  assert.match(cfg.t.hiLead, /About 10 minutes\. You can stop any time and carry on later\./ /* pub test 6 */);
   assert.match(cfg.t.helpYes, /<strong>Saved ✓<\/strong> or <strong>Sent ✓<\/strong>/);
   // Event kinds: the 6 most common show open (pubs lead with sports), the rest under "More kinds".
   assert.deepEqual(cfg.nightKinds.slice(0, 6), ['trivia', 'live_music', 'karaoke', 'sports', 'dj', 'open_mic']);
@@ -229,7 +229,7 @@ test('two ways of saying "when", the honest time, the greeting, event kinds open
   assert.equal(cfg.nightKindsTop, 6);
   const restCfg = cfgOf(await text(`/owner/${tokenFor(mk('restaurant').id)}/setup`));
   assert.equal(restCfg.nightKinds.length, 13); // restaurant test 2: + Tasting
-  assert.match(restCfg.t.hiLead, /About 15 to 30 minutes\. You can stop any time and carry on later\./); // pub test 6
+  assert.match(restCfg.t.hiLead, /About 10 minutes\. You can stop any time and carry on later\./); // pub test 6
 });
 
 test('the quick-ones line waits until the setup is finished or "I\'m done for now"', async () => {

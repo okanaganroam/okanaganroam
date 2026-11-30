@@ -122,7 +122,7 @@ test('2: "Free. No cost, ever." on the setup welcome and the edit page; softer w
   const edit = (await get(`/owner/${t}`)).text;
   assert.match(edit, /id="opFree"[^>]*>.*Free\. No cost, ever\./);
   assert.doesNotMatch(edit, /Features, prices and deals/);
-  assert.match(edit, /Features and deals/);
+  assert.match(edit, /<strong>Features<\/strong>/); // portal review (2026-11-30): the tile opens the setup's features screen
   assert.match((await get(`/fr/owner/${t}`)).text, /Gratuit\. Sans frais, pour toujours\./);
   assert.equal(TEXT.en.labels.spend, 'Price per person');
   assert.equal(TEXT.fr.labels.spend, 'Prix par personne');

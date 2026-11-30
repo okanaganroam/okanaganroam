@@ -50,7 +50,7 @@ test('the page: the steps in two parts, the approved words, "before tax and tip"
   assert.deepEqual(cfg.steps, cfg.part1.concat(cfg.part2));
   assert.equal(cfg.t.spendLead, 'One main and a soft drink, before tax and tip.');
   assert.equal(cfg.t.spendQ, 'About how much does one person spend?');
-  assert.match(cfg.t.hiLead, /About 15 to 30 minutes/);
+  assert.match(cfg.t.hiLead, /About 10 minutes/);
   assert.equal(cfg.t.savedEmail, 'Great. Once you’ve emailed it, we’ll add it within a day.');
   assert.equal(cfg.offerGroups.length, 3);
   // Happy hour and Takeout aren't tiles any more (asked twice): their own questions in Part 2 set them.

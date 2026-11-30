@@ -68,7 +68,7 @@ test('owner page: the points block, "Use my points", and Dayton schedules or dec
     assert.match(page, /id="opPoints"/);
     assert.match(page, /You have <strong>\d+ points<\/strong>/);
     assert.match(page, /How points work/);
-    assert.match(page, /tap “These hours are right” under Opening hours: 25/, 'a page with weekly hours names the button');
+    assert.match(page, /tap “Everything’s still right” at the top of this page: 25/, 'the points fold names the one button at the top');
     const noHours = app.createVenue({ name: 'Points Test Tours', slug: 'points-test-tours', region: 'kelowna', type: 'tour', address: '2 Main St', website: 'https://tours.example.com/', description: 'Tours.' });
     const t2 = app.createOwnerLink(noHours.id, {}).url.split('/owner/')[1];
     const page2 = await (await fetch(`${base}/owner/${t2}`)).text();
@@ -132,27 +132,29 @@ test('check-in tap: shown on a page without weekly hours, counts once a month, r
     const t = app.createVenue({ name: 'Check In Tours', slug: 'check-in-tours', region: 'kelowna', type: 'tour', address: '4 Main St', website: 'https://checkin.example.com/', description: 'Tours.' });
     const token = app.createOwnerLink(t.id, {}).url.split('/owner/')[1];
     const first = await (await fetch(`${base}/owner/${token}`)).text();
-    assert.doesNotMatch(first, /id="opPtsCheck"/, 'not before the setup: nothing to confirm yet');
+    assert.doesNotMatch(first, /id="opAllGoodBtn"/, 'not before the setup: nothing to confirm yet');
     const steps = ['basics', 'hours', 'photos', 'menu', 'story', 'social', 'door', 'closures', 'tours', 'book', 'visit'];
     db.prepare('INSERT OR REPLACE INTO owner_setup_progress (venue_id, state) VALUES (?, ?)').run(t.id, JSON.stringify({ done: Object.fromEntries(app.TOUR_SETUP_PART1 ? [...app.TOUR_SETUP_PART1, ...(app.TOUR_SETUP_PART2 || [])].map((k) => [k, 'live']) : steps.map((k) => [k, 'live'])) }));
     const page = await (await fetch(`${base}/owner/${token}`)).text();
     if (!/id="opPoints"/.test(page)) return; // tours without the points block on this site: nothing to check
-    assert.match(page, /id="opPtsCheck"/);
-    assert.match(page, /tap “Everything’s still right” here: 25/);
+    // Portal review (2026-11-30): the button is at the top of the page, for every kind of business, every visit.
+    assert.match(page, /id="opAllGoodBtn"/); assert.doesNotMatch(page, /id="opPtsCheck"/);
+    assert.ok(page.indexOf('id="opAllGood"') < page.indexOf('id="opTasks"'), 'above the tiles');
+    assert.match(page, /tap “Everything’s still right” at the top of this page: 25/);
     const before = (await (await fetch(`${base}/owner/${token}/points`)).json()).balance;
     const post = () => fetch(`${base}/owner/${token}/points`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base }, body: '{"checkin":true}' }).then((r) => r.json());
     assert.deepEqual(await post(), { ok: true });
     assert.ok((await (await fetch(`${base}/owner/${token}/points`)).json()).balance >= before + 25, 'the check-in points');
     assert.equal((await post()).already, true, 'once a month');
     const page2 = await (await fetch(`${base}/owner/${token}`)).text();
-    assert.doesNotMatch(page2, /id="opPtsCheck"/, 'gone once checked this month');
+    assert.doesNotMatch(page2, /id="opAllGoodBtn"/, 'no button once checked today'); assert.match(page2, /Checked today\. Thanks!/);
     assert.match(page2, /Page confirmed as still right|page confirmed/i, 'in Your updates');
-    // A cafe with weekly hours uses "These hours are right" instead.
+    // A cafe with weekly hours: the page tries the hours save first; the check-in itself is accepted for every page now.
     const WK = JSON.stringify(Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => [d, [['07:00', '15:00']]])));
     const c = app.createVenue({ name: 'Check In Cafe', slug: 'check-in-cafe', region: 'kelowna', type: 'cafe', cuisine: 'Coffee', hours: WK, address: '5 Main St', website: 'https://checkincafe.example.com/', description: 'A cafe.' });
     const ct = app.createOwnerLink(c.id, {}).url.split('/owner/')[1];
-    assert.doesNotMatch(await (await fetch(`${base}/owner/${ct}`)).text(), /id="opPtsCheck"/);
+    assert.doesNotMatch(await (await fetch(`${base}/owner/${ct}`)).text(), /id="opPtsCheck"|id="opAllGoodBtn"/, 'its setup is not done yet');
     const r = await fetch(`${base}/owner/${ct}/points`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base }, body: '{"checkin":true}' });
-    assert.equal(r.status, 400);
+    assert.equal(r.status, 200);
   } finally { srv.close(); }
 });

@@ -156,7 +156,7 @@ test('4: while AVG_SPEND_PUBLIC is off, the price question promises nothing; wit
     assert.match(s, /S\.done\.spend && S\.done\.spend !== 'skip' && C\.spendPublic \?/, 'the preview shows no price while prices are off');
   }
   assert.match(TEXT.en.cafe.spendLead, /Your page will say/, 'kept for when prices are on');
-  assert.equal(TEXT.en.savedSpendOff, 'It will show on your page when we add prices.'); // café test 5 wording (2026-11-12)
+  assert.equal(TEXT.en.savedSpendOff, 'Your price will show on your page when we add prices.'); // portal review (2026-11-30): the line shows on the next screen, so it names the price
   process.env.AVG_SPEND_PUBLIC = '1';
   try { const v = mk('cafe'); assert.equal(cfgOf(await setupOf(v)).spendPublic, true); } finally { delete process.env.AVG_SPEND_PUBLIC; }
 });

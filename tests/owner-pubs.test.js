@@ -267,7 +267,7 @@ test('setup: the pub parts and screens; restaurants keep theirs', async () => {
   assert.equal(cfg.t.kitchenQ, 'Does your kitchen close before the bar?');
   assert.equal(cfg.t.minorsQ, 'Who’s welcome?');
   assert.equal(cfg.t.cuisineLead, 'We picked Pub Fare. Add up to 2 more, or change it.');
-  assert.match(cfg.t.hiLead, /15 to 30 minutes/);
+  assert.match(cfg.t.hiLead, /10 minutes/);
   assert.equal(cfg.t.spendLead, 'One main and a soft drink, before tax and tip.', 'the restaurant wording (Dayton)');
   assert.equal(cfg.sports.length, 8); assert.equal(cfg.tvs.length, 4);
   const fr = cfgOf((await get(`/fr/owner/${tokenFor(v.id)}/setup`)).text);

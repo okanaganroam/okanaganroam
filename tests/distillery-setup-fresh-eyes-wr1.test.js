@@ -336,7 +336,7 @@ test('help for a distillery: beer, a snack board, bottles, how long, a cocktail 
   assert.equal(x.id, 'distillery-bottles'); assert.match(x.a, /Tastings and bottles\. Under What can people take home\? tap Bottles/);
   x = ans('how long until it shows');
   assert.equal(x.id, 'setup-live-when'); assert.match(x.a, /^Most answers show right away/); assert.match(x.a, /Within a day for anything we check first: photos, a new story, and a new link/);
-  assert.ok(!/15 to 30 minutes|average spend|takeout/.test(x.a), 'not the setup overview');
+  assert.ok(!/10 minutes|average spend|takeout/.test(x.a), 'not the setup overview');
   x = ans('we dont do apres just a cocktail special thursday and friday');
   assert.equal(x.id, 'distillery-cocktail-special'); assert.match(x.a, /^Yes, that’s the happy hour question\./); assert.match(x.a, /No drink special at set times\? Tap No\./);
   x = ans('private tastings for groups');

@@ -1,5 +1,5 @@
 // Easy setup time line (2026-11-10): the green "Set up your page" card, the start screen and the help topic all say
-// the same thing (pub test 6, 2026-11-10): "About 15 to 30 minutes. You can stop any time and carry on later.", in English and French, for
+// the same thing (pub test 6, 2026-11-10): "About 10 minutes. You can stop any time and carry on later.", in English and French, for
 // restaurants and pubs. Runs on a throwaway database (like server.test.js); run `git checkout -q okanagan.db` afterwards.
 'use strict';
 const test = require('node:test');
@@ -24,8 +24,8 @@ test.before(async () => { srv = http.createServer(app.server.listeners('request'
 test.after(() => srv && srv.close());
 const card = async (p) => (/id="opSetupCard"[^>]*>([\s\S]*?)<\/a>/.exec(await fetch(base + p).then((r) => r.text())) || [])[1] || '';
 // Pub test 6 (2026-11-10): the honest line, the same everywhere.
-const EN = /About 15 to 30 minutes\. You can stop any time and carry on later\./;
-const FR = /Environ 15 à 30 minutes\. Vous pouvez arrêter à tout moment et continuer plus tard\./;
+const EN = /About 10 minutes\. You can stop any time and carry on later\./;
+const FR = /Environ 10 minutes\. Vous pouvez arrêter à tout moment et continuer plus tard\./;
 
 test('the card says the same time as the start screen, for restaurants and pubs, in English and French', async () => {
   for (const type of ['restaurant', 'pub']) {

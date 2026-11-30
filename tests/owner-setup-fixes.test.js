@@ -185,13 +185,13 @@ test('the portal bar: the "sent" sentence is on its own line; the honest time on
   assert.doesNotMatch(sub, /Tap to/, 'no second call to action while the setup card is the way in (fresh-eyes 3)');
   const fresh = mk('restaurant');
   const card = (/id="opSetupCard"[^>]*>([\s\S]*?)<\/a>/.exec(await text(`/owner/${tokenFor(fresh.id)}`)) || [])[1];
-  assert.match(card, /About 15 to 30 minutes\. You can stop any time and carry on later\./, 'card matches the start screen');
-  assert.match((/id="opSetupCard"[^>]*>([\s\S]*?)<\/a>/.exec(await text(`/fr/owner/${tokenFor(fresh.id)}`)) || [])[1], /Environ 15 à 30 minutes\. Vous pouvez arrêter à tout moment/);
-  assert.match(strings.en.hiLead, /About 15 to 30 minutes\. You can stop any time and carry on later\./);
-  assert.match(strings.fr.hiLead, /Environ 15 à 30 minutes\. Vous pouvez arrêter à tout moment/);
+  assert.match(card, /About 10 minutes\. You can stop any time and carry on later\./, 'card matches the start screen');
+  assert.match((/id="opSetupCard"[^>]*>([\s\S]*?)<\/a>/.exec(await text(`/fr/owner/${tokenFor(fresh.id)}`)) || [])[1], /Environ 10 minutes\. Vous pouvez arrêter à tout moment/);
+  assert.match(strings.en.hiLead, /About 10 minutes\. You can stop any time and carry on later\./);
+  assert.match(strings.fr.hiLead, /Environ 10 minutes\. Vous pouvez arrêter à tout moment/);
   const topic = app.OWNER_HELP_TOPICS.find((x) => x.id === 'easy-setup');
-  assert.match(topic.a, /About 15 to 30 minutes\. You can stop any time and carry on later\./);
-  assert.match(topic.aFr, /Environ 15 à 30 minutes\. Vous pouvez arrêter à tout moment et continuer plus tard\./);
+  assert.match(topic.a, /About 10 minutes\. You can stop any time and carry on later\./);
+  assert.match(topic.aFr, /Environ 10 minutes\. Vous pouvez arrêter à tout moment et continuer plus tard\./);
 });
 
 test('the page script: answered steps offer Next (never Skip), Exit asks to save, lists are tappable, Yes comes first', async () => {
@@ -241,7 +241,7 @@ test('the page script: answered steps offer Next (never Skip), Exit asks to save
   assert.equal(cfg.spendPublic, false);
   // Café test 1 (2026-11-11): one set of success words and honest price wording while prices aren't public.
   assert.match(s, /if \(!C\.spendPublic\) S\.savedLine\.spend = T\.savedSpendOff;/);
-  assert.equal(cfg.t.savedSpendOff, 'It will show on your page when we add prices.'); // café test 5 wording (2026-11-12)
+  assert.equal(cfg.t.savedSpendOff, 'Your price will show on your page when we add prices.'); // café test 5 wording (2026-11-12)
   // French has every new line.
   const fr = cfgOf(await text(`/fr/owner/${t}/setup`)).t;
   for (const k of ['exitQ', 'exitSave', 'exitDrop', 'exitStay', 'changeQ', 'changeLead', 'pctWill', 'pctWillSub', 'pctRightNow', 'added', 'holidaysH', 'noneDiet', 'noneDietSub', 'savedSoon', 'pickKind', 'kindIs', 'fewMore', 'tapBigger', 'nextPlain', 'backToList', 'finishAlmost', 'menuSentEmail']) {

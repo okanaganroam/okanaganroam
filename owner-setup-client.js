@@ -3028,6 +3028,8 @@
       x = doneLine('spend') + q(fill(T.spendQ, { words: sw }), fill(C.spendPublic ? T.spendLead : T.spendLeadOff || T.spendLead, { n: money(S.spend), words: sw }) + guess) + (C.spendPublic ? '' : '<p class="su-hint" id="suSpendWhy">' + h(T.spendWhyOff) + '</p>')
         // Restaurant test 2 (Whistler, 2026-11-14): a starting amount read from research says where it came from.
         + (!CUR.avg_spend && C.suggestSpend && C.suggestSpendFrom && T.spendGuessed ? '<p class="su-hint" id="suSpendGuessed">' + h(fill(T.spendGuessed, { x: C.suggestSpendFrom })) + '</p>' : '') + msgs() + '<div class="su-num"><button type="button" data-act="spend:-' + SPEND_STEP + '" aria-label="' + h(T.less) + '">−</button><output id="suSpend" aria-live="polite">' + (C.lang === 'fr' ? money(S.spend) + '\u00a0$' : '$' + money(S.spend)) + '</output><button type="button" data-act="spend:' + SPEND_STEP + '" aria-label="' + h(T.more) + '">+</button></div>'
+        // Portal review (2026-11-30): quick amounts, one tap each.
+        + (C.cafe ? '' : '<div class="su-samerow su-spend-quick" style="margin-bottom:14px" role="group" aria-label="' + h(T.spendQuick || 'Quick prices') + '">' + [15, 25, 35, 50, 75].map(function(n){ return '<button type="button" class="su-toggle" aria-pressed="' + (S.spend === n ? 'true' : 'false') + '" data-act="spendSet:' + n + '">' + (C.lang === 'fr' ? n + '\u00a0$' : '$' + n) + '</button>'; }).join('') + '</div>')
         // Café test 2 (2026-11-11): cents for cafés ($5.50 a scoop), in 25-cent steps.
         + (C.cafe ? '<div class="su-samerow su-cents" role="group" aria-label="' + h(T.centsLabel) + '"><button type="button" class="su-toggle" data-act="spend:-0.25" aria-label="' + h(T.centsLess) + '">' + h(T.centsDown || '−25¢') + '</button><button type="button" class="su-toggle" data-act="spend:0.25" aria-label="' + h(T.centsMore) + '">' + h(T.centsUp || '+25¢') + '</button></div>' : '')
         + '<div class="su-stack">' + big('✓', fill(T.spendYes, { n: money(S.spend) }), '', false, 'spendSave') + '</div>' + skip('spend');
@@ -4170,7 +4172,7 @@
       for (var k = 0; k < ds.length; k++) {
         if (week[ds[k]].length >= 2) { S.nudge = fill(T.twoPerDay, { day: dayName(ds[k]) }); return render(); }
         // Until close: stored with that day's closing time as its end (what older pages show) and marked in "_close".
-        if (e.close) { var ce = closeFor(ds[k], e.from); if (!ce || ce === e.from) { S.nudge = fill(T.closeUnknown, { day: longDay(ds[k]) }); return render(); } week[ds[k]].push([e.from, ce]); (close[ds[k]] = close[ds[k]] || []).push(e.from); }
+        if (e.close) { var wkDay = S.week && S.week[ds[k]]; if (wkDay && !wkDay.length) continue; var ce = closeFor(ds[k], e.from); if (!ce || ce === e.from) { S.nudge = fill(T.closeUnknown, { day: longDay(ds[k]) }); return render(); } week[ds[k]].push([e.from, ce]); (close[ds[k]] = close[ds[k]] || []).push(e.from); }
         else week[ds[k]].push([e.from, e.to]);
       }
       var pre = many ? dayPrefix(e) : '', what = e.what.trim();
@@ -4880,6 +4882,7 @@
       if (DR.at && DR.at.step === 'closures:add') DR.at = {};
       S.step = S.hist.pop() || 'closures'; S.nudge = ''; return render();
     }
+    if (k === 'spendSet') { S.spend = Math.max(5, Math.min(300, Math.round(+v) || S.spend)); return render(); }
     if (k === 'spend') { S.spend = Math.round(Math.max(C.cafe ? 2 : 5, Math.min(300, S.spend + (+v))) * 4) / 4; if (!C.cafe) S.spend = Math.round(S.spend); return render(); }
     if (k === 'spendConfirm') { S.spend = spendGuess() || S.spend; S.toFinish = true; if (!C.spendPublic) S.savedLine.spend = T.savedSpendOff; return saveAll('spend', [{ avg_spend: S.spend }], null, null, function(){ CUR.avg_spend = { amount: S.spend, source: 'owner' }; }); }
     if (k === 'spendSkip') { S.spendNotSure = true; if (answered('spend') || S.done.spend === 'skip') return render(); return record('spend', 'skip', function(){ render(); }); }

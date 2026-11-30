@@ -728,14 +728,16 @@ test('fe2 small fixes: no-break spaces, Camions-restaurants, food label, tours i
   await change(t, { not_offered: ['happy_hour'] });
   await change(t, { brewery_info: { food: 'trucks', trucks: 'weekends' } });
   const home = (await get(`/fr/owner/${t}`)).text;
-  assert.match(home, /&#127865;/); assert.doesNotMatch(home, /&#127867;/);
+  // Portal review (2026-11-30): no Happy hour tile once the owner said they have none; a distillery that hasn't said so keeps 🍹.
+  assert.doesNotMatch(home, /data-step="happy"|data-pick="happy"/); assert.doesNotMatch(home, /&#127867;/);
+  { const d2 = mk('distillery'); assert.match((await get(`/fr/owner/${tokenFor(d2.id)}`)).text, /&#127865;/); }
   assert.match(home, /n’avez pas : de 5 à 7/);
   assert.match(home, /Mise à jour de la fiche :/);
   const bare = home.replace(/<head[\s\S]*?<\/head>|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<textarea[\s\S]*?<\/textarea>/g, '').replace(/<[^>]*>/g, '\n');
   assert.deepEqual(bare.split('\n').filter((x) => / :(?=\s|$)/.test(x)), [], 'no ordinary space before a colon in the text');
   assert.equal(app.venueVisitInfo(d.id).owner_fr.Food.fr, 'Camions-restaurants la fin de semaine.');
   // Distillery test 3 (2026-11-13): English shows a cocktail glass 🍸 for a distillery (pubs and breweries keep 🍻).
-  assert.match((await get(`/owner/${t}`)).text, /&#127864;/, 'English 🍸 for a distillery');
+  assert.match((await get(`/owner/${tokenFor(mk('distillery').id)}`)).text, /&#127864;/, 'English 🍸 for a distillery'); // one that hasn't said "no happy hour" (portal review: the tile goes once it has)
   assert.equal(app.frTypographyPage('<style>a { color: red }</style><p>Note : 91 %</p><textarea>x : y</textarea>'), '<style>a { color: red }</style><p>Note : 91 %</p><textarea>x : y</textarea>');
   // Build My Trip's closed reason has no « est fermé » after a feminine name.
   const v3 = fs.readFileSync(path.join(__dirname, '..', 'trip-planner-v3-page.js'), 'utf8');
@@ -889,7 +891,7 @@ test('fe3 #7 small fixes: happy hour example, 🍸, time defaults from closing, 
   assert.equal(text.en.brewery.kindDistillery.whatsOnEx, '$8 cocktails and half-price small plates');
   assert.equal(text.fr.brewery.kindDistillery.whatsOnEx, 'Cocktails à 8\u00a0$ et petites assiettes à moitié prix'); // no-break space (cocktail test 2)
   assert.equal(text.en.brewery.kindCidery.whatsOnEx, '$6 ciders and half-price snacks');
-  assert.match(SRV(), /tile\('happy', venue\.type === 'cocktail' \? '&#127864;' : fr \? '&#127865;' : venue\.type === 'distillery' \? '&#127864;' : '&#127867;'/); // cocktail test 3: 🍸 for lounges
+  assert.match(SRV(), /stepTile\('happy', 'happy', venue\.type === 'cocktail' \? '&#127864;' : fr \? '&#127865;' : venue\.type === 'distillery' \? '&#127864;' : '&#127867;'/); // cocktail test 3: 🍸 for lounges
   // Kitchen-close and kids-until start an hour before the earliest closing time (never after closing), or blank.
   const src = CLIENT();
   assert.doesNotMatch(src, /\|\| '21:00'/);
