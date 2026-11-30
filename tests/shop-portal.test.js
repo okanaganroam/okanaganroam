@@ -81,3 +81,24 @@ test('shop owner flow: setup page, answers live at once, the card line, checklis
     assert.deepEqual(wrong, []);
   } finally { srv.close(); }
 });
+
+// Help's "How does Set up your page work?" says a stay's and a shop's own time (5 to 10 minutes), never the restaurant's.
+test('Help: the setup answer for a stay and a shop says 5 to 10 minutes', async () => {
+  const srv = http.createServer(app.server.listeners('request')[0]); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    for (const [type, slug, extra] of [['shop', 'time-test-shop', {}], ['stay', 'time-test-stay', { cuisine: 'motel', latitude: 50.2, longitude: -119.2 }]]) {
+      const v = app.createVenue({ name: `Time Test ${type}`, slug, region: 'vernon', type, address: '9 Main St, Vernon', description: 'A test.', ...extra });
+      const token = app.createOwnerLink(v.id, {}).url.split('/owner/')[1];
+      for (const p of [`/owner/${token}`, `/owner/${token}/setup`]) {
+        const html = await (await fetch(base + p)).text();
+        const m = /<script type="application\/json" id="ohbCfg">([\s\S]*?)<\/script>/.exec(html);
+        const topics = JSON.parse(m[1]).topics;
+        const easy = topics.filter((t) => t.id === 'easy-setup');
+        assert.equal(easy.length, 1, `${type} ${p}: one setup answer`);
+        assert.match(easy[0].a, /About 5 to 10 minutes/, `${type} ${p}`);
+        assert.doesNotMatch(JSON.stringify(topics), /15 to 30 minutes/, `${type} ${p}: no 15 to 30 anywhere in Help`);
+      }
+    }
+  } finally { srv.close(); }
+});
