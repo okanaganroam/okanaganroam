@@ -31,6 +31,8 @@ const REWARDS = [
   { key: 'story', points: 250, slots: 8, en: 'Your own Instagram and Facebook story', fr: 'Votre propre story Instagram et Facebook' },
   { key: 'spotlight', points: 400, slots: 4, en: 'Your own spotlight post on Instagram and Facebook', fr: 'Votre propre publication vedette sur Instagram et Facebook' },
   { key: 'newsletter', points: 500, slots: 3, en: 'Featured in our Thursday weekend email', fr: 'En vedette dans notre courriel du jeudi pour la fin de semaine' },
+  // Home page (2026-11-30, Dayton): a month in the Featured partners row on the home page (server.js renderHomeFeaturedPartnersHTML).
+  { key: 'homepage', points: 600, slots: 4, en: 'A month in the Featured partners row on our home page', fr: 'Un mois dans la rangée Partenaires en vedette de notre page d’accueil' },
 ];
 const REWARD_BY_KEY = Object.fromEntries(REWARDS.map((r) => [r.key, r]));
 

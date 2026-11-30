@@ -41,7 +41,7 @@ test('the top shows the % complete as a ring and the points; a tap opens the che
   const pct = Number(m[1]);
   assert.ok(pct >= 0 && pct <= 100);
   assert.match(html, new RegExp(`<circle class="op-ring-fg" cx="18" cy="18" r="15.9155" stroke-dasharray="${pct} 100"/>`));
-  assert.match(html, new RegExp(`<strong>Your page is ${pct}% complete</strong><span class="op-progress-pts">&#11088; ${m[2]} points</span>`));
+  assert.match(html, new RegExp(`<strong>Your page is ${pct}% complete</strong><span class="op-progress-pts">&#11088; ${m[2]} points</span><small class="op-progress-why">`));
   assert.ok(html.indexOf('id="opProgress"') < html.indexOf('id="opFree"') && html.indexOf('id="opProgress"') < html.indexOf('id="opTasks"'), 'at the top, under the name');
   // The ring and the More tile open the fold (one delegated script, so they work before the setup is done too).
   assert.match(html, /closest\('#opMoreBtn,#opProgress'\)/);
@@ -104,7 +104,8 @@ test('Complete & Verified lift: a small step up in our Recommended order, never 
     assert.ok(lifted < app.foodDrinkRecommendedScore(row(top)), 'never past a much better rated place');
     // The dashboard tells an owner what 100% gets them.
     const html = await page(`/owner/${tokenFor(a.id)}`);
-    assert.match(html, /Reach 100%: this badge on your card and page, and you show higher in our search/);
+    assert.match(html, /Reach 100%: this badge shows on your card and page, and shows you higher in people’s searches/);
+    assert.match(html, /Earn points by keeping your page up to date\. Redeem your points for free promotion on our social media, weekend e-mail and home page\./);
     assert.match(html, /class="chip complete-verified-badge"/);
   } finally { app.resetCompleteVerifiedCache(); }
 });
