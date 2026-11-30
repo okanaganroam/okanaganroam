@@ -176,3 +176,39 @@ test('stay round 1: See your page, the story in the setup list, the French check
     assert.equal(T.wordsMinNights('Open all year. Two queens in every room.', [7]), 0);
   } finally { srv.close(); }
 });
+
+// Final Codex round (2026-11-29).
+test('final round: Build My Trip gets a stay’s own words (Christmas minimum), and a description typed after the old one is the rewrite alone', async () => {
+  const app = require('../server.js'); const db = require('../db.js');
+  const T = require('../trip-stays.js');
+  // 2. The reader: holidays are dates, and the clauses after a minimum are minimums too.
+  const L = 'An 18-room lodge. Three-night minimum over Christmas and New Year, two nights the rest of winter, and one night in summer. Underground parking is $25 per night.';
+  const fails = (arrive, nights) => { const months = []; for (let n = 0; n < nights; n++) { const m = Number(new Date(Date.parse(`${arrive}T12:00:00Z`) + n * 864e5).toISOString().slice(5, 7)); if (!months.includes(m)) months.push(m); } return T.stayFails({ min_nights: 1 }, { months, nights, guests: 4, arrive }, L); };
+  assert.equal(fails('2026-12-25', 1), 'min_nights', 'one night over Christmas');
+  assert.equal(fails('2026-12-25', 2), 'min_nights'); assert.equal(fails('2026-12-24', 3), null);
+  assert.equal(fails('2027-01-15', 1), 'min_nights', 'two nights the rest of winter'); assert.equal(fails('2027-01-15', 2), null);
+  assert.equal(fails('2027-07-17', 1), null, 'one night in summer'); assert.equal(fails('2026-12-05', 2), null, 'early December is not Christmas');
+  // The candidates Build My Trip picks from carry the stay's own words.
+  const v = app.createVenue({ name: 'Final Round Lodge', slug: 'final-round-lodge', region: 'penticton', type: 'stay', cuisine: 'lodge', latitude: 49.5, longitude: -119.6, address: '5 Lake Dr, Penticton', description: L });
+  const cand = app.tripStayCandidates().find((c) => c.id === v.id);
+  assert.ok(cand && cand.description === L, 'the candidate carries the description');
+  assert.equal(T.stayFails(cand.info, { months: [12], nights: 1, guests: 2, arrive: '2026-12-25' }, cand.description), 'min_nights');
+  // 1. The rewrite alone.
+  const old = 'An independent outdoor store in downtown Squamish. Climbing and hiking gear, and rentals of crash pads and snowshoes.';
+  const neu = 'An independent outdoor store in downtown Squamish. Climbing and hiking gear, snowshoe rentals and ski tuning. We no longer rent crash pads.';
+  assert.equal(app.ownerDescriptionRewrite(old + neu, old), neu);
+  assert.equal(app.ownerDescriptionRewrite(`${old} ${neu}`, old), neu);
+  assert.equal(app.ownerDescriptionRewrite(`${old} We also sharpen skates now, all winter long, at the back counter of the shop.`, old), `${old} We also sharpen skates now, all winter long, at the back counter of the shop.`, 'a sentence added on is kept whole');
+  assert.equal(app.ownerDescriptionRewrite(neu, old), neu);
+  // Through the owner's save: what waits for review is the rewrite alone.
+  const srv = http.createServer(app.server.listeners('request')[0]); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const s = app.createVenue({ name: 'Final Round Shop', slug: 'final-round-shop', region: 'penticton', type: 'shop', cuisine: 'Outdoor store', latitude: 49.5, longitude: -119.6, address: '6 Lake Dr, Penticton', description: old });
+    const token = app.createOwnerLink(s.id, {}).url.split('/owner/')[1];
+    const r = await fetch(`${base}/owner/${token}/changes`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base, 'X-Real-IP': '10.7.0.1' }, body: JSON.stringify({ changes: { description: old + neu }, note: '', contact_name: '', contact_email: '', company_website: '', started_at: Date.now() - 5000 }) });
+    assert.equal(r.status, 201);
+    const sent = JSON.parse(db.prepare("SELECT changes FROM owner_change_requests WHERE venue_id = ? ORDER BY id DESC").get(s.id).changes);
+    assert.equal(sent.description, neu);
+  } finally { srv.close(); }
+});

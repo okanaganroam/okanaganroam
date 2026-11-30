@@ -433,21 +433,33 @@ function isCampingStay(stay) {
 // it applies all year.
 const MIN_WORD_N = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7 };
 const MIN_MONTH_RE = [/\bjan(?:uary|vier)?\b/i, /\bf[eé]v(?:rier)?\b|\bfeb(?:ruary)?\b/i, /\bmar(?:ch|s)\b/i, /\bapr(?:il)?\b|\bavr(?:il)?\b/i, /\bmay\b|\bmai\b/i, /\bjune?\b|\bjuin\b/i, /\bjuly?\b|\bjuil(?:let)?\b/i, /\baug(?:ust)?\b|\bao[uû]t\b/i, /\bsep(?:t|tember|tembre)?\b/i, /\boct(?:ober|obre)?\b/i, /\bnov(?:ember|embre)?\b/i, /\bd[eé]c(?:ember|embre)?\b/i];
-function wordsMinNights(words, months, loose) {
+function wordsMinNights(words, months, loose, nights) {
   let most = 0;
-  // loose: the text is itself a minimum-stay note ("2 nights on summer weekends"), so any "N nights" in it counts.
-  const LOOSE = /\b(\d{1,2}|one|two|three|four|five|six|seven|une?|deux|trois|quatre|cinq|sept)[- ](?:nights?|nuits?)\b/i;
-  for (const part of String(words || '').split(/[.;!?\n]+/)) {
-    const m = /\b(\d{1,2}|one|two|three|four|five|six|seven)[- ]nights?[- ]minimum\b|\bminimum (?:stay )?(?:of )?(\d{1,2}|one|two|three|four|five|six|seven)[- ]nights?\b|\bminimum (?:de )?(\d{1,2}|une?|deux|trois|quatre|cinq|sept) nuits?\b|\b(\d{1,2}|une?|deux|trois|quatre|cinq|sept) nuits? minimum\b/i.exec(part);
-    const lm = !m && loose ? LOOSE.exec(part) : null;
-    if (!m && !lm) continue;
-    const raw = String(m ? (m[1] || m[2] || m[3] || m[4]) : lm[1]).toLowerCase();
-    const n = /^\d+$/.test(raw) ? Number(raw) : MIN_WORD_N[raw] || 0;
-    if (!(n > 1 && n <= 30)) continue;
-    const named = MIN_MONTH_RE.map((re, i) => (re.test(part) ? i + 1 : 0)).filter(Boolean);
-    if (/\bsummer\b|\b[ée]t[ée]\b/i.test(part)) named.push(6, 7, 8);
-    if (/\bwinter\b|\bhiver\b/i.test(part)) named.push(12, 1, 2);
-    if (!named.length || (months || []).some((x) => named.includes(x))) most = Math.max(most, n);
+  const NUM = '(\\d{1,2}|one|two|three|four|five|six|seven|une?|deux|trois|quatre|cinq|sept)';
+  const STRICT = new RegExp('\\b' + NUM + '[- ]nights?[- ]minimum\\b|\\bminimum (?:stay )?(?:of )?' + NUM + '[- ]nights?\\b|\\bminimum (?:de )?' + NUM + ' nuits?\\b|\\b' + NUM + ' nuits? minimum\\b', 'i');
+  // Inside a minimum-stay sentence (or a minimum-stay note: loose), any "N nights" clause is a minimum too
+  // ("Three-night minimum over Christmas and New Year, two nights the rest of winter, and one night in summer").
+  const LOOSE = new RegExp('\\b' + NUM + '[- ](?:nights?|nuits?)\\b', 'i');
+  // The nights of the trip as 'MM-DD' (when the dates are known): Christmas and New Year are dates, not months.
+  const mds = Array.isArray(nights) ? nights : null;
+  const inHolidays = (md) => md >= '12-20' || md <= '01-02';
+  for (const sentence of String(words || '').split(/[.;!?\n]+/)) {
+    let inMin = !!loose;
+    for (const part of sentence.split(/,|\s[–—-]\s/)) {
+      const m = STRICT.exec(part);
+      const lm = !m && inMin ? LOOSE.exec(part) : null;
+      if (m) inMin = true;
+      if (!m && !lm) continue;
+      const raw = String(m ? (m[1] || m[2] || m[3] || m[4]) : lm[1]).toLowerCase();
+      const n = /^\d+$/.test(raw) ? Number(raw) : MIN_WORD_N[raw] || 0;
+      if (!(n > 1 && n <= 30)) continue;
+      const named = MIN_MONTH_RE.map((re, i) => (re.test(part) ? i + 1 : 0)).filter(Boolean);
+      if (/\bsummer\b|\b[ée]t[ée]\b/i.test(part)) named.push(6, 7, 8);
+      if (/\bwinter\b|\bhiver\b/i.test(part)) named.push(12, 1, 2);
+      const holiday = /\bchristmas\b|\bnew year'?s?\b|\bholidays?\b|\bno[eë]l\b|\bjour de l['’ ]an\b|\bf[eê]tes\b/i.test(part);
+      const holidayHit = holiday && (mds ? mds.some(inHolidays) : (months || []).some((x) => x === 12 || x === 1));
+      if ((!named.length && !holiday) || (months || []).some((x) => named.includes(x)) || holidayHit) most = Math.max(most, n);
+    }
   }
   return most;
 }
@@ -460,7 +472,8 @@ function stayFails(info, ctx, words) {
   if (ctx.dog && f.pets === 'no') return 'pets';
   if (intIn(f.min_nights, 1, 1000) && f.min_nights > ctx.nights) return 'min_nights';
   // The place's own words about a minimum stay for these months: never offered as fitting a shorter trip.
-  if (Math.max(wordsMinNights(typeof f.min_nights_note === 'string' ? f.min_nights_note : '', ctx.months, true), wordsMinNights(words, ctx.months)) > ctx.nights) return 'min_nights';
+  const mds = typeof ctx.arrive === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ctx.arrive) && ctx.nights >= 1 ? Array.from({ length: Math.min(ctx.nights, 31) }, (x, n) => addDays(ctx.arrive, n).slice(5)) : null;
+  if (Math.max(wordsMinNights(typeof f.min_nights_note === 'string' ? f.min_nights_note : '', ctx.months, true, mds), wordsMinNights(words, ctx.months, false, mds)) > ctx.nights) return 'min_nights';
   return null;
 }
 

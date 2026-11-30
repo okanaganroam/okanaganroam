@@ -11210,6 +11210,8 @@ function tripStayCandidates() {
       info: infoById.get(v.id) || null,
       // For the booking buttons only (not on the card): address and website for the "Check rates" fallback.
       address: v.address || null, website: v.website || null, ownerBookingUrl: ownerBooking.get(v.id) || null,
+      // Final round (2026-11-29): the stay's own words, read only for a minimum stay said in words (trip-stays.js stayFails).
+      description: v.description || '',
     };
   });
 }
@@ -37471,6 +37473,15 @@ function writeShopFacts(venueId, facts) {
   if ((row.cuisine || null) !== want) { db.prepare('UPDATE venues SET cuisine = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(want, venueId); return { cuisine: want }; }
   return {};
 }
+// The rewrite alone, when `text` is the whole current description with a rewrite typed straight after it (same opening
+// words, at least the minimum length). Anything else is returned as sent.
+function ownerDescriptionRewrite(text, current) {
+  const cur = String(current || '').trim(), t = String(text || '');
+  if (cur.length < 40 || t.length <= cur.length || !t.startsWith(cur)) return t;
+  const rest = t.slice(cur.length).trim();
+  const open = (x) => x.toLowerCase().replace(/[^a-z0-9àâçéèêëîïôûùüÿœ]+/gi, ' ').trim().slice(0, 24);
+  return rest.length >= OWNER_DESCRIPTION_MIN && open(rest) === open(cur) ? rest : t;
+}
 // Stay portal (2026-11-29): the owner's own answers ({} when none), and writing them (inside the owner-save savepoint,
 // so no transaction of its own). -> { kind } (the new venues.cuisine when the kind changed).
 function stayOwnerFacts(venueId) {
@@ -63325,7 +63336,11 @@ function validateOwnerChanges(venue, happyHourTimes, body) {
     if (!(dk in input)) continue;
     // Tour test 10: each sentence starts with a capital (sentenceCaps).
     // Tour test 11: dictated punctuation and the names this site knows too (ownerTextClean).
-    const text = typeof input[dk] === 'string' ? ownerTextClean(input[dk].replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), { multiline: true, fr: dk === 'description_fr' }).replace(/\n{3,}/g, '\n\n') : '';
+    let text = typeof input[dk] === 'string' ? ownerTextClean(input[dk].replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), { multiline: true, fr: dk === 'description_fr' }).replace(/\n{3,}/g, '\n\n') : '';
+    // Final round (2026-11-29; a shop's page said it rents crash pads and, right after, that it no longer does): the box
+    // still held the old description and the rewrite was typed after it. When what was sent is the whole current
+    // description followed by text that starts the same way, the rewrite alone is the new description.
+    text = ownerDescriptionRewrite(text, current[dk] || '');
     if (text.length < OWNER_DESCRIPTION_MIN || text.length > OWNER_DESCRIPTION_MAX) {
       errors[dk] = `Please keep the description between ${OWNER_DESCRIPTION_MIN} and ${OWNER_DESCRIPTION_MAX} characters.`;
     } else if (/[<>]/.test(text)) {
@@ -88905,7 +88920,7 @@ module.exports = {
   validateOwnerChanges,
   approveOwnerChange,
   // Instant owner edits, seasonal hours and closures (2026-10-18).
-  undoOwnerInstantChange, venueListingUrl, shopFactsAnswers, shopKindLine, SHOP_SETUP_PART1, SHOP_SETUP_PART2, stayOwnerFacts, stayKnownFacts, STAY_SETUP_PART1, STAY_SETUP_PART2,
+  undoOwnerInstantChange, ownerDescriptionRewrite, tripStayCandidates, venueListingUrl, shopFactsAnswers, shopKindLine, SHOP_SETUP_PART1, SHOP_SETUP_PART2, stayOwnerFacts, stayKnownFacts, STAY_SETUP_PART1, STAY_SETUP_PART2,
   recentInstantOwnerChanges,
   pendingOwnerChange,
   OWNER_INSTANT_FIELDS, ownerSocialLink, ownerCompletenessLiveFields,
