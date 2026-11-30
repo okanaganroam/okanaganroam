@@ -1,6 +1,7 @@
 {
  "1212": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; no day-use pass needed",
   "dogs": "Dogs must be on a leash in the Myra Canyon area",
   "extras": [
    {
@@ -10,17 +11,28 @@
    {
     "label": "Trestles",
     "text": "Walk bikes across the trestles"
+   },
+   {
+    "label": "Day-use pass",
+    "text": "Not required"
+   },
+   {
+    "label": "What's here",
+    "text": "8.8 km KVR section with 16 wooden trestles, two steel bridges and two tunnels"
    }
   ],
   "parking": "Gravel lots, about 75 spots in total, at the end of an 8 km forest road",
-  "season": "Open year-round; services mid-April to November 15",
+  "season": "Open year-round; services mid-April to Nov 15",
   "source_url": "https://bcparks.ca/myra-bellevue-park/",
-  "washrooms": "Pit toilets at the main lot; one is wheelchair-accessible"
+  "washrooms": "Pit toilets at the Myra lot (one wheelchair-accessible), past Trestles 1 and 8, and at Ruth; not serviced after Nov 15",
+  "accessibility": "BC Parks has accessibility info for Myra and Ruth stations"
  },
  "1213": {
   "accessibility": "Trails only; no public roads in the park",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs must be on a leash; not suited to backcountry",
+  "alerts": "BC Parks advisory: the road from Chute Lake Rd to the south lot is rough, washed out and overgrown; most vehicles should not use it",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No day-use fee or pass listed by BC Parks",
+  "dogs": "Dogs on leash at all times; backcountry not suited to pets",
   "extras": [
    {
     "label": "Water",
@@ -29,6 +41,18 @@
    {
     "label": "No lifeguards",
     "text": "Swimming along the shoreline; no lifeguards in BC Parks"
+   },
+   {
+    "label": "What's here",
+    "text": "Hiking and biking trails from the north and south lots; six marine campgrounds on the lakeshore plus rustic backcountry sites"
+   },
+   {
+    "label": "Burned areas",
+    "text": "2003 wildfire areas have unstable trees, holes and loose rock; stay on trails"
+   },
+   {
+    "label": "E-bikes",
+    "text": "E-bikes allowed on signed trails only"
    }
   ],
   "parking": "North lot is 15 km up Lakeshore Rd; south lot via Chute Lake Rd, rough",
@@ -37,7 +61,8 @@
  },
  "1214": {
   "accessibility": "Access trails steep and rocky with cliff drop-offs; not easy walking",
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Access road gate closed for winter since Nov 15; reopens around Mar 1, depending on snow. Grassy Glades outhouse closed until further notice",
+  "checked_at": "Nov 30, 2026",
   "dogs": "Dogs must be leashed at all times in the park",
   "extras": [
    {
@@ -47,16 +72,30 @@
    {
     "label": "Break-ins",
     "text": "Recent vehicle break-ins at the lots; lock up and hide valuables"
+   },
+   {
+    "label": "Gate hours",
+    "text": "Opens 7 am, closes at dusk; closed mid-Nov to mid-March"
+   },
+   {
+    "label": "What's here",
+    "text": "Rock climbing (northern section only) and hiking; bikes, e-bikes and horses on designated trails"
+   },
+   {
+    "label": "Fires",
+    "text": "No campfires and no camping"
    }
   ],
-  "parking": "Overflow parking at bottom of Smythe Rd; no parking on the single-lane road",
-  "season": "Access road gate closed mid-Nov to mid-March and daily dusk to dawn",
-  "source_url": "https://bcparks.ca/skaha-bluffs-park/"
+  "parking": "Lots up the gated access road; overflow at the bottom of Smythe Rd; no parking on the single-lane road (towed) and no overnight parking",
+  "season": "Open year-round; access road gate closed Nov 15 to about Mar 1 (snow permitting)",
+  "source_url": "https://bcparks.ca/skaha-bluffs-park/",
+  "washrooms": "Grassy Glades outhouse closed until further notice; other toilets not listed"
  },
  "1215": {
   "accessibility": "Moderate to strenuous climb; hiking only",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "On leash at all times; not allowed in beach areas or park buildings",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; no fee listed by BC Parks",
+  "dogs": "On leash at all times; not allowed in beach areas or park buildings; backcountry not suitable for dogs",
   "extras": [
    {
     "label": "Rockfall",
@@ -65,16 +104,26 @@
    {
     "label": "Hiking only",
     "text": "No horses, motorized vehicles or mountain bikes"
+   },
+   {
+    "label": "What's here",
+    "text": "Tplaqín Trail to the cliff tops, a picnic area, and trout fishing at Reeves Lake"
+   },
+   {
+    "label": "Hunting",
+    "text": "Hunting with firearms is allowed in open season"
    }
   ],
   "parking": "Parking lot at the trailhead, after 1.6 km of unpaved road",
+  "season": "Open year-round (BC Parks gate dates Jan 1 to Dec 31); winter trail conditions not posted",
   "source_url": "https://bcparks.ca/tplaqin-enderby-cliffs-park/",
   "time_needed": "1.5 to 2.5 hours each way"
  },
  "1216": {
-  "accessibility": "Flat and wide from the lake; stairs and gains through Scenic Canyon",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash",
+  "accessibility": "Flat and wide from the lake; stairs and climbs through Scenic Canyon",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No entry or parking fee listed",
+  "dogs": "Dogs on leash",
   "extras": [
    {
     "label": "Bike speed limit",
@@ -83,63 +132,118 @@
    {
     "label": "Day-use only",
     "text": "Camping, fires and overnight parking are not permitted"
+   },
+   {
+    "label": "Hours",
+    "text": "6 a.m. to 6 p.m. Oct 15 to Feb 28; 6 a.m. to 9 p.m. Mar to May; 6 a.m. to 11 p.m. in summer"
+   },
+   {
+    "label": "Alcohol",
+    "text": "No liquor in RDCO regional parks without a permit"
+   },
+   {
+    "label": "What's here",
+    "text": "16.5 km trail with viewpoints and picnic tables"
    }
   ],
-  "parking": "Lots at many access points, e.g. Truswell, Casorso, Ziprick, Hollywood Rd",
-  "season": "Open year-round; some access points get less upkeep Nov to Mar",
+  "parking": "Lots at many access points, e.g. Truswell, Casorso, Ziprick, Hollywood Rd, Scenic Canyon",
+  "season": "Open year-round, 6 a.m. to 6 p.m. until Feb 28; some access points get less upkeep Nov to Mar",
   "source_url": "https://storymaps.arcgis.com/stories/7d3308509202423fb9dd0e3377877361",
-  "washrooms": "Washrooms listed for the park"
+  "washrooms": "Washrooms listed for the park; some get less upkeep Nov to Mar"
  },
  "1217": {
   "accessibility": "Easy trails, washrooms, picnic shelter and playground are accessible",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No entry or parking fee listed",
+  "dogs": "Dogs on leash",
   "extras": [
    {
     "label": "Nature centre",
-    "text": "EECO open Tue to Sun, 10 a.m. to 3 p.m.; closed Mondays"
+    "text": "EECO open Tue to Sun, 10 a.m. to 3 p.m.; closed Mondays and some holidays"
    },
    {
     "label": "Picnic shelter",
     "text": "Picnic shelter can be booked"
+   },
+   {
+    "label": "What's here",
+    "text": "Kokanee spawning channel, kids' fishing pond, playground and Greenway access"
+   },
+   {
+    "label": "Hours",
+    "text": "6 a.m. to 6 p.m. Oct 15 to Feb 28; 6 a.m. to 9 p.m. Mar to May; 6 a.m. to 11 p.m. in summer"
+   },
+   {
+    "label": "Alcohol",
+    "text": "No liquor in RDCO regional parks without a permit"
+   },
+   {
+    "label": "Fires",
+    "text": "Propane barbecues only; no charcoal or fire pits; no smoking or vaping"
    }
   ],
-  "parking": "Main lot at 2363 Springfield Rd (Durnin/Leckie); second lot at Ziprick Rd",
-  "season": "Open 6 a.m. to 6 p.m. from Oct 15 to Dec 31; hours change seasonally",
+  "parking": "Main lot at 2363 Springfield Rd (Durnin/Leckie); second lot at Ziprick Rd; street parking on Hall Rd",
+  "season": "Open year-round; 6 a.m. to 6 p.m. from Oct 15 to Feb 28",
   "source_url": "https://storymaps.arcgis.com/stories/2c6bc9536e2044cea9baae199fe47f02",
-  "washrooms": "Washrooms listed for the park"
+  "washrooms": "Accessible washrooms in the park"
  },
  "1218": {
   "accessibility": "Easy to moderate Greenway sections with stairs and bridges",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash",
+  "checked_at": "Nov 30, 2026",
+  "dogs": "Dogs on leash and on trails only; keep them out of the creek",
   "extras": [
    {
     "label": "Day-use only",
     "text": "Camping, fires and overnight parking are not permitted"
+   },
+   {
+    "label": "Hours",
+    "text": "6 am to 6 pm Oct 15 to end of Feb; 6 am to 9 pm in spring and fall; 6 am to 11 pm June to Aug"
+   },
+   {
+    "label": "Smoking",
+    "text": "No smoking or vaping; propane barbecues only"
+   },
+   {
+    "label": "Alcohol",
+    "text": "Not allowed without a park use permit"
    }
   ],
-  "parking": "Lots at the end of Field Rd, off Hollywood Rd South and off McCulloch Rd",
-  "season": "Field Rd and McCulloch Rd car entrances closed Nov to Mar",
+  "parking": "Lot off Hollywood Rd South; Field Rd and McCulloch Rd lots closed about Nov to Mar",
+  "season": "Open year-round; Field Rd and McCulloch Rd car entrances closed about Nov to Mar",
   "source_url": "https://storymaps.arcgis.com/stories/b54dfffc016a4a11afebb9f46f7c4728",
-  "washrooms": "Washrooms listed for the park"
+  "washrooms": "Washrooms listed for the park; winter status not published"
  },
  "1219": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; RDCO lists no entry or parking fee",
+  "dogs": "Dogs on leash; keep to trails and walkways",
   "extras": [
    {
     "label": "Day-use only",
     "text": "Camping, fires and overnight parking are not permitted"
+   },
+   {
+    "label": "Hours",
+    "text": "6 am to 6 pm Oct 15 to Feb 28; 6 am to 9 pm Mar to May and Sep 1 to Oct 14; 6 am to 11 pm Jun to Aug"
+   },
+   {
+    "label": "What's here",
+    "text": "Hiking trails through grassland to viewpoints over Kelowna"
+   },
+   {
+    "label": "Alcohol",
+    "text": "No liquor in RDCO regional parks without a permit"
    }
   ],
   "parking": "Lots off Swainson Rd and Joe Rich Rd; street parking on Tower Ranch Dr",
-  "season": "Open year-round; less upkeep of parking and facilities Nov to Mar",
+  "season": "Open year-round, 6 am to 6 pm in winter; less upkeep of parking and facilities Nov to Mar",
   "source_url": "https://storymaps.arcgis.com/stories/5d743c8e245f45ed9f031470dac8076c"
  },
  "1220": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash",
   "extras": [
    {
     "label": "Winter upkeep",
@@ -148,15 +252,20 @@
    {
     "label": "Closed areas",
     "text": "Some sections closed for wildlife conservation"
+   },
+   {
+    "label": "Night sky",
+    "text": "Canada's third Nocturnal Preserve"
    }
   ],
-  "parking": "Lot off Chute Lake Road, under 1 km along the gravel road",
-  "season": "Open daily; hours shift by season (6am to 6pm Oct 15-Feb)",
+  "parking": "Lot off Chute Lake Road, under 1 km along the gravel road; less upkeep Nov 1 to Apr 1",
+  "season": "Open daily; 6 am to 6 pm Oct 15 to end of Feb, longer hours spring and summer",
   "source_url": "https://storymaps.arcgis.com/stories/dfaa60e43e9c4dfda3dd8b2fa85b25aa",
   "washrooms": "Washroom at the park"
  },
  "1221": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; RDCO lists no entry or parking fee",
   "dogs": "No dogs allowed",
   "extras": [
    {
@@ -166,17 +275,30 @@
    {
     "label": "Day-use only",
     "text": "Camping, fires and overnight parking are not permitted"
+   },
+   {
+    "label": "Hours",
+    "text": "6 am to 6 pm Oct 15 to Feb 28; 6 am to 9 pm Mar to May and Sep 1 to Oct 14; 6 am to 11 pm Jun to Aug"
+   },
+   {
+    "label": "What's here",
+    "text": "About 1.4 km of trails through four forest types, and a historic irrigation flume"
+   },
+   {
+    "label": "Alcohol",
+    "text": "No liquor in RDCO regional parks without a permit"
    }
   ],
   "parking": "Lot off Raymer Road",
-  "season": "Less upkeep of parking and facilities Nov 1 to Apr 1; weather closures",
+  "season": "Open year-round, 6 am to 6 pm in winter; less upkeep of parking and facilities Nov 1 to Apr 1",
   "source_url": "https://storymaps.arcgis.com/stories/de6aaef7cb5c4d958a47b50cc4e73595",
-  "washrooms": "Washrooms listed for the park"
+  "washrooms": "Washrooms listed for the park; less upkeep Nov 1 to Apr 1"
  },
  "1222": {
   "accessibility": "Flat, easy trail",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No entry or parking fee listed",
+  "dogs": "Dogs on leash",
   "extras": [
    {
     "label": "Winter upkeep",
@@ -185,18 +307,31 @@
    {
     "label": "Waterfall",
     "text": "Shaded creek trail leads to waterfalls"
+   },
+   {
+    "label": "Hours",
+    "text": "6 a.m. to 6 p.m. Oct 15 to Feb 28; 6 a.m. to 9 p.m. Mar to May; 6 a.m. to 11 p.m. in summer"
+   },
+   {
+    "label": "Alcohol",
+    "text": "No liquor in RDCO regional parks without a permit"
+   },
+   {
+    "label": "Fires",
+    "text": "Propane barbecues only; no charcoal or fire pits; no smoking or vaping"
    }
   ],
-  "parking": "Street parking east of Spencer Rd; lot on the west side",
-  "season": "Open daily by season hours (6am to 6pm Oct 15-Feb)",
+  "parking": "Lot on the west side of Spencer Rd; street parking on the east side",
+  "season": "Open year-round; 6 a.m. to 6 p.m. from Oct 15 to Feb 28",
   "source_url": "https://storymaps.arcgis.com/stories/f9feb20bbf8843e4b21a0e9c4bc819eb",
-  "washrooms": "Washrooms on site"
+  "washrooms": "Washrooms on site; reduced upkeep Nov to Mar"
  },
  "1223": {
   "accessibility": "Easy creekside walks to challenging stairs and rough terrain",
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Brown Rd vehicle entrance closed for winter until Apr 1",
+  "checked_at": "Nov 30, 2026",
   "cost": "Free parking",
-  "dogs": "Dogs allowed on leash",
+  "dogs": "Dogs on leash, on trails and walkways only",
   "extras": [
    {
     "label": "Waterfall",
@@ -205,6 +340,22 @@
    {
     "label": "Park map",
     "text": "GPS-enabled PDF park map for phone use"
+   },
+   {
+    "label": "Hours",
+    "text": "6 am to 6 pm Oct 15 to Feb 28; 6 am to 9 pm Mar to May and Sep to Oct 14; 6 am to 11 pm Jun to Aug"
+   },
+   {
+    "label": "Fires",
+    "text": "Propane BBQs only; no charcoal or fire pits"
+   },
+   {
+    "label": "Alcohol",
+    "text": "No alcohol in regional parks without a permit"
+   },
+   {
+    "label": "Smoking",
+    "text": "No smoking or vaping in RDCO regional parks"
    }
   ],
   "parking": "Lots off Gellatly Rd S, Brown Rd and Smith Creek Rd; limited street parking on Aberdeen Rd",
@@ -213,21 +364,33 @@
  },
  "1224": {
   "accessibility": "Rocky trail, then a challenging climb up through open woodland",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash",
   "extras": [
    {
     "label": "Salmon habitat",
     "text": "Waterfront areas protect shore-spawning salmon"
+   },
+   {
+    "label": "Hours",
+    "text": "6 am to 6 pm from Oct 15 to end of February"
+   },
+   {
+    "label": "What's here",
+    "text": "Hiking trail to a lookout over Okanagan Lake and the valley"
    }
   ],
   "parking": "Lot off Seclusion Bay Rd near the Hwy 97/97C exits; limited street parking on Whitworth Rd",
   "season": "Open year-round; reduced parking and facility upkeep Nov 1 to Apr 1",
-  "source_url": "https://storymaps.arcgis.com/stories/c0af4aee5a11462cbd0c37c4df5ef200"
+  "source_url": "https://storymaps.arcgis.com/stories/c0af4aee5a11462cbd0c37c4df5ef200",
+  "washrooms": "Washroom in the park"
  },
  "1225": {
   "accessibility": "Easy, flat trail and washrooms are accessible",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash, on the trail only",
   "extras": [
    {
     "label": "Winter upkeep",
@@ -236,41 +399,68 @@
    {
     "label": "Trail",
     "text": "Owl Trail is easy and 0.45 km"
+   },
+   {
+    "label": "Hours",
+    "text": "6 am to 6 pm Oct 15 to Feb 28; 6 am to 9 pm Mar to May and Sep to Oct 14; 6 am to 11 pm Jun to Aug"
+   },
+   {
+    "label": "Fires",
+    "text": "Propane BBQs only; no charcoal or fire pits"
+   },
+   {
+    "label": "Alcohol",
+    "text": "No alcohol in regional parks without a permit"
+   },
+   {
+    "label": "Smoking",
+    "text": "No smoking or vaping in RDCO regional parks"
    }
   ],
   "parking": "Parking lot off Hardy Street",
-  "season": "Open 6 am to 6 pm from Oct 15 to Dec 31; later hours in summer",
+  "season": "Open year-round, 6 am to 6 pm Oct 15 to Feb 28; later hours spring to fall",
   "source_url": "https://storymaps.arcgis.com/stories/8e8ebab8d35841e8a2725323386ba5ba",
-  "washrooms": "Washrooms on site"
+  "washrooms": "Washrooms on site; reduced upkeep Nov to March"
  },
  "1226": {
   "alerts": "Knox Mountain Drive winter closure from Oct 26 until spring 2027",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "On leash, except the designated off-leash area",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "On leash on trails; off leash only in the fenced dog park south of Knox Mountain Drive",
   "extras": [
    {
     "label": "Vehicles",
     "text": "Cars to first lookout 12-8 pm in frost-free season"
+   },
+   {
+    "label": "What's here",
+    "text": "Lookouts, hiking and biking trails including Apex Trail, fenced off-leash dog park, picnic areas, pavilion"
    }
   ],
-  "parking": "Extra parking at the west base off Poplar Point Drive",
-  "season": "Park open 6 am to 10 pm daily",
-  "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/knox-mountain-park"
+  "parking": "Free lot at the base of Knox Mountain Drive; extra parking at the west base off Poplar Point Drive",
+  "season": "Park open 6 am to 10 pm daily; Knox Mountain Drive closed to cars in winter",
+  "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/knox-mountain-park",
+  "washrooms": "Washrooms in the park; most Kelowna park washrooms close mid-Oct to early April"
  },
  "1227": {
   "accessibility": "Road paved to the upper lot, then 500 m unpaved to the summit",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash year-round (named in district dog list)",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash (District of Summerland park rule)",
   "extras": [
    {
     "label": "Two paths up",
     "text": "Steep Confederation Trail or gradual Centennial Trail"
+   },
+   {
+    "label": "Gate hours",
+    "text": "Apr 15 to Oct 30: road open to cars Mon-Sat noon-9 pm, closed Sundays"
    }
   ],
-  "parking": "Park at the iron gates or drive up to the lot 1 km below the summit",
-  "season": "Apr 15 to Oct 30: park road open to cars noon-9 pm, closed Sundays",
+  "parking": "Park at the iron gates at Giant's Head Rd and Milne Rd in winter; in season you can drive to the lot 1 km below the summit",
+  "season": "Trails open year-round on foot; the park road is usually closed to cars in winter (about Oct 31 to Apr 15)",
   "source_url": "https://www.summerland.ca/parks-recreation/parks-trails",
-  "washrooms": "Washrooms at the picnic area up the park road"
+  "washrooms": "Year-round washroom building at the lower parking lot"
  },
  "1228": {
   "accessibility": "Short trail, both paved and gravel; suits all ages",
@@ -580,15 +770,24 @@
  },
  "1243": {
   "accessibility": "Guided tour: riders 50 to 270 lbs",
-  "alerts": "Closed for the season as of Nov 2, 2026",
-  "checked_at": "Nov 2, 2026",
-  "cost": "Guided zip tour from CA$79.18",
-  "season": "Closed for the season; reopens next season",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Guided zip tour from CA$79.18; aerial park from $47.08; kids' play park from $26.75",
+  "extras": [
+   {
+    "label": "Kids",
+    "text": "Monkey Kids Play Park for ages 3 to 10, about 2 hours"
+   },
+   {
+    "label": "Aerial park",
+    "text": "Obstacle course about 2 hours; height and weight limits apply"
+   }
+  ],
+  "season": "Closed for the season; reopens next season (dates not posted)",
   "source_url": "https://oyamazipline.com/",
   "time_needed": "Guided zip tour about 3 hours"
  },
  "1244": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "extras": [
    {
     "label": "Walk-ins",
@@ -597,10 +796,18 @@
    {
     "label": "Footwear",
     "text": "Closed-toe, proper-fitting shoes required"
+   },
+   {
+    "label": "Age rules",
+    "text": "Waiver signed by a parent or guardian for anyone under 19"
+   },
+   {
+    "label": "Health",
+    "text": "Not for guests who are pregnant or have heart, back, neck or blood pressure problems"
    }
   ],
   "parking": "On-site parking",
-  "season": "Open from spring until the end of October",
+  "season": "Open from spring until the end of October; closed for winter",
   "source_url": "https://okanaganadventurepark.com/faq"
  },
  "1245": {
@@ -620,36 +827,58 @@
   "source_url": "https://bcparks.ca/south-okanagan-grasslands-protected-area/"
  },
  "1246": {
-  "alerts": "Since May 2026 only partly reopened after wildfire; obey barricades and signage",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash",
+  "alerts": "Still recovering from the 2023 wildfire: only some trails open; stay on marked trails and obey closure signs",
+  "checked_at": "Nov 30, 2026",
+  "dogs": "Dogs on leash and on trails only; keep them out of the pond and wetlands",
   "extras": [
    {
-    "label": "Wildfire recovery",
-    "text": "RDCO lists Rose Valley: some trails open"
+    "label": "Hours",
+    "text": "6 am to 6 pm Oct 15 to end of Feb; 6 am to 9 pm in spring and fall; 6 am to 11 pm June to Aug"
+   },
+   {
+    "label": "Fires",
+    "text": "Propane barbecues only; no fires, charcoal, smoking or vaping"
+   },
+   {
+    "label": "Alcohol",
+    "text": "Not allowed without a park use permit"
    }
   ],
   "parking": "Lots off Westlake Rd near the pond and school, and at Starlight Cres",
-  "season": "Open with some areas closed; reduced upkeep of parking and facilities Nov to Mar",
-  "source_url": "https://storymaps.arcgis.com/stories/417f72ae7c32418cbe8b4006a9c539dd"
+  "season": "Open year-round; reduced upkeep of parking and facilities Nov to Mar",
+  "source_url": "https://www.rdco.com/news/posts/rose-valley-regional-park-recovery-renewal-and-responsible-recreation/",
+  "washrooms": "Washrooms listed for the park; winter status not published"
  },
  "1247": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs on leash",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; RDCO lists no entry or parking fee",
+  "dogs": "Dogs on leash; keep to trails and walkways",
   "extras": [
-   {
-    "label": "Winter",
-    "text": "Reduced maintenance of parking and facilities November to March"
-   },
    {
     "label": "Spring runoff",
     "text": "Stay back from creek banks; they can be slippery"
+   },
+   {
+    "label": "Hours",
+    "text": "6 am to 6 pm Oct 15 to Feb 28; 6 am to 9 pm Mar to May and Sep 1 to Oct 14; 6 am to 11 pm Jun to Aug"
+   },
+   {
+    "label": "What's here",
+    "text": "Forested trail corridor about 5 km from Hwy 97C to Peachland Elementary, with a waterfall and old dam remains"
+   },
+   {
+    "label": "Alcohol",
+    "text": "No liquor in RDCO regional parks without a permit"
+   },
+   {
+    "label": "Fires",
+    "text": "Propane BBQs only; no charcoal or fire pits; no smoking or vaping"
    }
   ],
   "parking": "Lot off the Trepanier off-ramp from Hwy 97C; street parking on Clements Cres",
-  "season": "Oct 15 to Dec 31: open 6 am to 6 pm; hours shift by season",
+  "season": "Open year-round, 6 am to 6 pm in winter; less upkeep of parking and facilities Nov to Mar",
   "source_url": "https://storymaps.arcgis.com/stories/7dd4d3a543934c9c95fea02e1bf6852c",
-  "washrooms": "Washroom at the parking area"
+  "washrooms": "Washrooms listed for the park; less upkeep Nov to Mar"
  },
  "1248": {
   "accessibility": "Coyote Loop is easy; Otter Lookout trail is short but steep",
@@ -713,9 +942,16 @@
   "source_url": "https://bcparks.ca/denison-bonneau-park/"
  },
  "1254": {
-  "accessibility": "Over 3 km of gravel trails designed for accessibility",
-  "checked_at": "Nov 2, 2026",
+  "accessibility": "Gravel trails designed for accessibility, on gentle slopes",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "Dogs welcome on leash",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Over 3 km of gravel multi-use trails through grassland and wetland; no motorized use"
+   }
+  ],
   "parking": "Lot at the end of a 1 km access road off Stepping Stones Rd",
   "source_url": "https://www.rdno.ca/parks-rec-culture/parks/goose-lake-range-park"
  },
@@ -766,27 +1002,42 @@
   "source_url": "https://www.tourismvernon.com/trail-data/geojson"
  },
  "1258": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No entry or parking fee listed",
   "dogs": "On leash",
   "extras": [
    {
     "label": "Wildlife",
     "text": "Be aware of bears and coyotes"
+   },
+   {
+    "label": "What's here",
+    "text": "About 1 km uphill trail to a lake view; 17-hectare hillside park"
    }
   ],
+  "season": "Open year-round; City parks are open 6 a.m. to 11 p.m.",
   "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/mckinley-mountain-park"
  },
  "1259": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "Dogs allowed on leash",
   "extras": [
    {
     "label": "Trail",
     "text": "Creek-side trail, 1.8 km"
+   },
+   {
+    "label": "Hours",
+    "text": "6 am to 6 pm Oct 15-Feb 28; 6 am to 9 pm Mar-May and Sep 1-Oct 14; 6 am to 11 pm Jun-Aug"
+   },
+   {
+    "label": "Climbing",
+    "text": "Rock formations along the creek are popular with climbers"
    }
   ],
-  "parking": "Lot off McCulloch Road at the KLO Creek switchback",
-  "season": "Open daily; hours shift by season (6am to 6pm Oct 15-Feb)",
+  "parking": "Lot off McCulloch Rd at the KLO Creek switchback",
+  "season": "Open daily year-round; winter hours 6 am to 6 pm (Oct 15 to Feb 28), longer from March",
   "source_url": "https://storymaps.arcgis.com/stories/5a67213a36d04211809b9e57734c79ac"
  },
  "1260": {
@@ -803,8 +1054,8 @@
  },
  "1261": {
   "accessibility": "Flat, paved trail; wheelchair and scooter accessible",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash",
+  "checked_at": "Nov 30, 2026",
+  "dogs": "Dogs on leash",
   "extras": [
    {
     "label": "Playground",
@@ -831,26 +1082,30 @@
  },
  "1263": {
   "accessibility": "Trail has an accessible viewpoint over Okanagan Lake",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "Dogs allowed on leash",
   "extras": [
    {
-    "label": "Trail length",
-    "text": "3.14 km round trip trail network"
-   },
-   {
     "label": "Mountain biking",
     "text": "Downhill bike trails rated more difficult in the southeast"
+   },
+   {
+    "label": "What's here",
+    "text": "Softball diamonds, padel court, playground, picnic area and a 3.14 km trail network"
    }
   ],
   "parking": "Designated parking area",
-  "season": "Open daily 6 am to 11 pm",
+  "season": "Open daily 6 am to 11 pm, year-round",
   "source_url": "https://www.lakecountry.bc.ca/parks-recreation-culture/parks-facilities-directory/jack-seaton-park",
   "washrooms": "Washroom in the park"
  },
  "1264": {
   "accessibility": "First half easy grade on an old road; second half has steep sections",
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Southern access road is blocked by boulders and impassable to vehicles (BC Parks advisory, Sep 24, 2026)",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash (BC Parks rule)",
   "extras": [
    {
     "label": "Trail upkeep",
@@ -859,11 +1114,17 @@
    {
     "label": "Hunting",
     "text": "Hunting is permitted in the park in season"
+   },
+   {
+    "label": "Drones",
+    "text": "No drones in BC Parks without a permit"
    }
   ],
   "parking": "Unmarked trailhead at road end; rough road, 4WD highly recommended",
+  "season": "Open year-round; no winter maintenance on the access road or trail",
   "source_url": "https://bcparks.ca/trepanier-park/",
-  "time_needed": "5 to 7 hours round trip"
+  "time_needed": "5 to 7 hours round trip",
+  "washrooms": "None"
  },
  "1265": {
   "checked_at": "Nov 2, 2026",
@@ -894,6 +1155,21 @@
   "parking": "Past Smethurst lot the road is rough; high clearance needed (Adra south entrance)",
   "source_url": "https://rdosregionalconnections.ca/adra-tunnel",
   "washrooms": "Pit toilet at the Adra Tunnel north lot"
+ },
+ "1267": {
+  "checked_at": "Nov 30, 2026",
+  "cost": "No entry or parking fee listed",
+  "dogs": "Dogs on leash (RDOS rule for all its parks unless signed otherwise)",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "About 2.4 km round trip to the falls, with benches and picnic tables along the way"
+   }
+  ],
+  "parking": "Gravel lot at the end of the park access road, beside the trailhead",
+  "season": "Open year-round; creek crossings most likely in spring",
+  "source_url": "https://discover-naramata.squarespace.com/parks-trails-beaches/creek-park-waterfall",
+  "washrooms": "Outhouse at the trailhead"
  },
  "1269": {
   "checked_at": "Nov 2, 2026",
@@ -944,7 +1220,8 @@
  },
  "1273": {
   "accessibility": "Hardpacked 3 ft tread with boardwalks and bridges; easy; no mountain bikes",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No day-use fee listed",
   "dogs": "Dogs are not permitted in the park (caribou habitat)",
   "extras": [
    {
@@ -973,7 +1250,8 @@
  },
  "1275": {
   "accessibility": "Includes an adaptive mountain bike trail",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "Leashed dogs OK, but not on bike trails or in jump, skills, drop or pump zones",
   "extras": [
    {
@@ -981,29 +1259,35 @@
     "text": "Helmets mandatory; park is unsupervised"
    },
    {
-    "label": "Winter closures",
-    "text": "Obey park closures in winter and extreme weather"
+    "label": "What's here",
+    "text": "Pump tracks, green flow trail, blue gravity trails, drop zone, dirt jumps and an adaptive MTB trail"
+   },
+   {
+    "label": "Non-motorized",
+    "text": "Non-motorized use only"
    }
   ],
-  "season": "Open daily dusk to dawn, March to November (weather dependent)",
+  "season": "Open daily March to November (weather dependent); closed in winter",
   "source_url": "https://www.lakecountry.bc.ca/parks-recreation-culture/lake-country-bike-park"
  },
  "1276": {
   "accessibility": "Steep sections and uneven dirt, gravel and rock trails",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Listed as a dog park; dogs on leash",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash (City lists a dog park area)",
   "extras": [
    {
-    "label": "What is here",
-    "text": "Three pump tracks, a climbing trail and a flow trail"
+    "label": "What's here",
+    "text": "Three pump tracks plus a paved pump track, a climbing trail, a flow trail for beginner to intermediate riders, a dirt jump zone and a drop zone"
    }
   ],
-  "parking": "Vernon Curling Club lot, 3500 39th Ave",
-  "source_url": "https://www.tourismvernon.com/trail-data/geojson"
+  "parking": "Free parking at the Vernon Curling Club lot, 3500 39th Ave",
+  "source_url": "https://www.vernon.ca/parks-recreation/parks-fields-beaches/becker-bike-park"
  },
  "1277": {
   "accessibility": "Reached by bike or foot via the Mission Creek Greenway",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No entry or parking fee listed",
   "dogs": "On leash",
   "extras": [
    {
@@ -1011,11 +1295,14 @@
     "text": "Pump track and four dirt jump lanes, beginner to expert"
    }
   ],
+  "season": "Open in winter as long as weather permits",
   "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/mission-creek-mountain-bike-skills-park"
  },
  "1278": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs under control; on leash in Myra Canyon area",
+  "alerts": "Little White Trail is closed; wildfire hazards (unstable trees, holes, loose rock) off main trails",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; no day-use pass needed",
+  "dogs": "Dogs under control and cleaned up after; on leash in Myra Canyon area; backcountry not suited to pets",
   "extras": [
    {
     "label": "Hazards",
@@ -1024,10 +1311,18 @@
    {
     "label": "Bike trails",
     "text": "Stunt features not endorsed by BC Parks"
+   },
+   {
+    "label": "Winter",
+    "text": "Backcountry skiing and snowshoeing; snowmobiles allowed on the KVR and Little White when snow is deep enough"
+   },
+   {
+    "label": "Drones",
+    "text": "BC Parks rule: no drones without a park use permit"
    }
   ],
   "parking": "Stewart Road East trailhead has a parking lot",
-  "season": "Open year-round; services mid-April to Nov 15",
+  "season": "Open year-round; services mid-April to Nov 15, so no upkeep now",
   "source_url": "https://bcparks.ca/myra-bellevue-park/",
   "washrooms": "Two pit toilets at the Stewart Road East lot"
  },
@@ -1090,16 +1385,22 @@
   "source_url": "https://bcparks.ca/south-okanagan-grasslands-protected-area/"
  },
  "1284": {
-  "alerts": "Aug 21, 2026: Conkle open; Cartwright Mtn and trail east of Rodeo Grounds closed",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "On leash; off leash allowed Oct 1 to May 1 (sports areas excepted)",
+  "alerts": "Since Aug 21, 2026 (Bald Range wildfire): Conkle open, but Trans Canada Trail east of the Rodeo Grounds and Cartwright Mtn closed; trail conditions unknown",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No entry or parking fee listed",
+  "dogs": "On leash; off leash allowed Oct 1 to May 1 (not on sports fields or near playgrounds)",
   "extras": [
    {
     "label": "Cell service",
     "text": "Phone coverage may not be available on trails"
+   },
+   {
+    "label": "What's here",
+    "text": "268-acre natural park with singletrack and a section of the Trans Canada Trail"
    }
   ],
   "parking": "Lot next to the KVSR station and Rodeo Grounds on Bathville Rd",
+  "season": "Open year-round",
   "source_url": "https://www.summerland.ca/parks-recreation/parks-trails",
   "washrooms": "Pit toilets at the Rodeo Grounds trailhead"
  },
@@ -1159,8 +1460,9 @@
   "time_needed": "About 1.25 hours to midpoint, 3.5 to the end (2026 flow)"
  },
  "1290": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Day pass $34; evening pass $24",
+  "dogs": "No posted dog rule",
   "extras": [
    {
     "label": "Ages",
@@ -1169,13 +1471,19 @@
    {
     "label": "Life jackets",
     "text": "Required for all; must swim 20 m in a life jacket"
+   },
+   {
+    "label": "Hours",
+    "text": "11 am to 7 pm in season; evening pass 5 to 7 pm"
    }
   ],
+  "season": "Summer only; closed for the season now",
   "source_url": "https://okanaganwibit.com/product/kelowna-wibit/"
  },
  "1291": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Day pass $34, evening pass $24 (ages 5 and up)",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Day pass $34, evening pass $24 (5 to 7 pm); Kidz Zone pass $20",
+  "dogs": "No posted dog rule",
   "extras": [
    {
     "label": "Ages",
@@ -1184,25 +1492,38 @@
    {
     "label": "Swim skill",
     "text": "Must swim 20 m in a life jacket; life jackets provided"
+   },
+   {
+    "label": "Kidz Zone",
+    "text": "Mini course for ages 3 to 7; supervising adults get in free"
+   },
+   {
+    "label": "Private sessions",
+    "text": "Private 1-hour takeovers 10 to 11 am or 7 to 8 pm, $499"
    }
   ],
-  "season": "Daily hours 11 am to 7 pm; season dates not stated on page",
+  "season": "Summer only; 11 am to 7 pm daily in season (operator does not post season dates)",
   "source_url": "https://okanaganwibit.com/product/penticton-wibit/"
  },
  "1292": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Day pass $30 (11 am to 7 pm); evening pass $20",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Day pass $30 (11 am to 7 pm); evening pass $20 (5 to 7 pm)",
+  "dogs": "No posted dog rule",
   "extras": [
-   {
-    "label": "Ages and safety",
-    "text": "Ages 5 and up; life jackets provided and mandatory"
-   },
    {
     "label": "Swim test",
     "text": "Must swim 20 m in a life jacket without help"
+   },
+   {
+    "label": "Ages",
+    "text": "Ages 5 and up; ages 5 to 7 need an adult chaperone (19+)"
+   },
+   {
+    "label": "Private sessions",
+    "text": "Private 1-hour takeovers 10 to 11 am or 7 to 8 pm, $399"
    }
   ],
-  "season": "Hours 11 am to 7 pm",
+  "season": "Summer only; 11 am to 7 pm daily in season (operator does not post season dates)",
   "source_url": "https://okanaganwibit.com/product/peachland-wibit/"
  },
  "1293": {
@@ -1294,6 +1615,25 @@
   ],
   "source_url": "https://okanaganskydive.com/tandem.html"
  },
+ "1301": {
+  "checked_at": "Nov 30, 2026",
+  "cost": "Tandem paragliding or motorized trike flight $230",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Tandem paragliding, hang gliding and trike flights, plus paragliding and hang gliding lessons"
+   },
+   {
+    "label": "Flight time",
+    "text": "Tandem flights last from about 8 minutes to over an hour, depending on conditions"
+   },
+   {
+    "label": "Booking",
+    "text": "Book ahead online or call 250-891-4447 (paragliding) or 250-307-7553 (hang gliding and trikes)"
+   }
+  ],
+  "source_url": "https://freedomflightschool.com/book-now/"
+ },
  "1302": {
   "checked_at": "Nov 2, 2026",
   "cost": "Tandem flight from $250",
@@ -1363,7 +1703,7 @@
  },
  "1308": {
   "accessibility": "Strollers allowed on the mini golf course",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "No entry fee; pay per attraction, or a $44 value pack",
   "extras": [
    {
@@ -1371,7 +1711,7 @@
     "text": "Go-kart: 58 in to drive, 40 in to ride along"
    }
   ],
-  "season": "Open daily May 15 to Sept 7, 2026",
+  "season": "Summer only; 2026 season ran May 15 to Sept 7; closed now, 2027 dates not posted",
   "source_url": "https://www.locolanding.com/faqs/"
  },
  "1309": {
@@ -1719,14 +2059,20 @@
   "washrooms": "Two outhouses in the upper lot; not maintained in fall"
  },
  "1342": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No entry or parking fee listed",
   "dogs": "No dogs allowed (sensitive habitat)",
   "extras": [
    {
     "label": "Birdwatching",
     "text": "Valued for bird watching and waterfowl habitat"
+   },
+   {
+    "label": "What's here",
+    "text": "1 km gravel loop with boardwalks and viewing platforms, plus a playground and basketball court"
    }
   ],
+  "season": "Open year-round; City parks are open 6 a.m. to 11 p.m.",
   "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/munson-pond-park"
  },
  "1343": {
@@ -1735,9 +2081,28 @@
   "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/maude-roxby-wetland"
  },
  "1344": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "dogs": "No dogs",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Boardwalks through a restored wetland; home to painted turtles and great blue herons"
+   }
+  ],
   "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/rotary-marsh-park"
+ },
+ "1345": {
+  "alerts": "Parking lot closed until further notice due to changing water levels",
+  "checked_at": "Nov 30, 2026",
+  "dogs": "No posted dog rule",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "2 ha conservation park; no trails or lake access, viewing only"
+   }
+  ],
+  "parking": "Lot at the end of Curtis Rd; currently closed",
+  "source_url": "https://storymaps.arcgis.com/stories/7e7cb24a563c4a51bf6af871552b4905"
  },
  "1346": {
   "accessibility": "Deleenheer Rd access suits limited mobility",
@@ -1754,31 +2119,52 @@
  },
  "1347": {
   "accessibility": "Path circles a central pond",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "On leash only",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash only",
   "extras": [
    {
     "label": "Wildlife",
     "text": "Painted turtles; breeding and migratory birds"
+   },
+   {
+    "label": "What's here",
+    "text": "Walking path around a central pond; about 4.4 acres. Access from Chichester Court or Sumac Road West"
    }
   ],
-  "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/chichester-wetland-park"
+  "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/chichester-wetland-park",
+  "washrooms": "None listed"
  },
  "1351": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "On leash",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash",
   "extras": [
    {
-    "label": "Playground",
-    "text": "Small playground for kids"
+    "label": "What's here",
+    "text": "Lookout trails, the 2.6 km Dilworth Ridge loop and a small playground"
    }
   ],
-  "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/dilworth-mountain-park"
+  "parking": "Free lot at the lookout trailhead off Chilcotin Crescent",
+  "season": "Open year-round, 6 am to 11 pm",
+  "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/dilworth-mountain-park",
+  "washrooms": "None listed by the City"
+ },
+ "1352": {
+  "checked_at": "Nov 30, 2026",
+  "dogs": "Dogs on leash (RDNO dog bylaw: leashed except in designated off-leash areas)",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Small park and hiking area on Turtle Mountain with a rocky viewpoint over Vernon"
+   }
+  ],
+  "source_url": "https://www.rdno.ca/parks-rec-culture/parks/rocky-ridge-park"
  },
  "1353": {
   "accessibility": "Level paved roads; one flush toilet is wheelchair accessible",
-  "checked_at": "Nov 2, 2026",
-  "cost": "Camping $36.50 a night in summer, $25 off season",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Camping $36.50 a night Jun 15 to Labour Day, $25 off season ($18.25 BC seniors); non-residents add $20 per stay",
   "dogs": "Dogs on leash at all times; not allowed on beach areas",
   "extras": [
    {
@@ -1788,27 +2174,53 @@
    {
     "label": "Reservations",
     "text": "Campsite reservations accepted; walk-ins as available"
+   },
+   {
+    "label": "What's here",
+    "text": "31 campsites (24 fit RVs), river dike trail along the Okanagan River, salmon interpretive sign, birdwatching"
+   },
+   {
+    "label": "Fires",
+    "text": "Campfires allowed in site fire rings when no ban is on; firewood sold in the park"
+   },
+   {
+    "label": "E-bikes",
+    "text": "E-bikes not allowed on trails; park roads only"
    }
   ],
-  "season": "Park closes the third weekend of September for the Salmon Feast",
-  "source_url": "https://bcparks.api.gov.bc.ca/api/protected-areas?filters[orcs][$eq]=73&populate=*",
-  "washrooms": "Two flush toilets and two pit toilets"
+  "season": "Campground open Apr 1 to Oct 12 (2026); gate locked in the off-season, so closed now. Also closed to campers the third weekend of September for the Salmon Feast",
+  "source_url": "https://bcparks.ca/sxwexwnitkw-park/",
+  "washrooms": "Two flush toilets and two pit toilets; closed in the off-season"
  },
  "1354": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Camping $18 a night; non-resident fee $20 per stay",
-  "dogs": "Dogs on leash at all times; not allowed on beach areas",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Camping $18 a night ($9 B.C. seniors in shoulder season); non-resident fee $20 per stay",
+  "dogs": "Dogs on leash at all times; not allowed on beach areas or in park buildings",
   "extras": [
-   {
-    "label": "First come",
-    "text": "Seven small sites, first come first served"
-   },
    {
     "label": "Poison ivy",
     "text": "Poison ivy is common in the park"
+   },
+   {
+    "label": "What's here",
+    "text": "Seven small first-come sites (not for 5th wheels or large RVs) with fire rings, short trails to the Okanagan River dike, birding, canoeing and kayaking"
+   },
+   {
+    "label": "Water",
+    "text": "Hand pump closed for repairs (BC Parks advisory); bring your own water"
+   },
+   {
+    "label": "Fires",
+    "text": "Campfires allowed in the rings at each site unless a fire ban is on"
+   },
+   {
+    "label": "Drones",
+    "text": "Not allowed in BC Parks without permission from BC Parks"
    }
   ],
-  "source_url": "https://bcparks.api.gov.bc.ca/api/protected-areas?filters[orcs][$eq]=64&populate=*",
+  "parking": "Vehicle-access campsites only; no separate day-use lot listed",
+  "season": "Campground open mid-May to late Sept (May 14 to Sep 20 in 2026; May 12 to Sep 27 in 2027); gate closed and locked in the off-season",
+  "source_url": "https://bcparks.ca/inkaneep-park/",
   "washrooms": "Two pit toilets, no flush toilets"
  },
  "1355": {
@@ -1830,7 +2242,7 @@
   "washrooms": "Clean washrooms; coin-operated showers (loonies only)"
  },
  "1356": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Camping $18 a night, May 1 to Sep 30; no day-use fee listed",
   "dogs": "Dogs must be under control at all times",
   "extras": [
@@ -1841,14 +2253,23 @@
    {
     "label": "No drinking water",
     "text": "No potable water; no garbage service, pack out your trash"
+   },
+   {
+    "label": "What's here",
+    "text": "48 lakeside RV and tent sites with tables, swimming beach, small boat launch, short walking trails"
+   },
+   {
+    "label": "Camping rules",
+    "text": "Quiet hours 11 pm to 7 am; generators off 9-11 am and 6-8 pm"
    }
   ],
+  "parking": "Drive-in sites off Westside Rd, north of Fintry Provincial Park",
   "season": "Closed for winter; reopens spring 2027",
-  "source_url": "https://dj2qs6gf0wkg3.cloudfront.net/api/v1/recreation-resource/REC1596",
-  "washrooms": "Toilet on site"
+  "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1596",
+  "washrooms": "Pit toilets on site (site closed for winter)"
  },
  "1357": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Camping $18 a night, May 1 to Sept 30 (2026 season); no reservations",
   "dogs": "Dogs must be under control at all times",
   "extras": [
@@ -1859,31 +2280,38 @@
    {
     "label": "Road",
     "text": "Active industrial forest road; two-way radio advised"
+   },
+   {
+    "label": "What's here",
+    "text": "60 first-come campsites with picnic tables and fire rings; sandy beaches; 2.4 km creek trail"
    }
   ],
+  "season": "Camping season May 1 to Sept 30; no winter season published",
   "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1750",
   "time_needed": "Creek trail is about a 45 minute walk",
   "washrooms": "Toilet and tables on site"
  },
  "1358": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Fee-for-service camping $18 a night May 1 to Sep 30, 2027 (feed)",
-  "dogs": "Dogs allowed; must be under control",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Camping $18 a night May 1 to Sep 30; no day-use fee listed",
+  "dogs": "Dogs must be under control at all times",
   "extras": [
    {
-    "label": "Beach",
-    "text": "Sandy beach for swimming and boating"
+    "label": "What's here",
+    "text": "49 campsites with tables, sandy swimming beach, boat launch (best with all-wheel or 4-wheel drive)"
    },
    {
-    "label": "Boat launch",
-    "text": "Launch best with all-wheel or 4-wheel vehicles"
+    "label": "Camping rules",
+    "text": "No reservations; sites can't be held; quiet hours 11 pm to 7 am; generators off 9-11 am and 6-8 pm"
    }
   ],
-  "source_url": "https://dj2qs6gf0wkg3.cloudfront.net/api/v1/recreation-resource/REC1970",
-  "washrooms": "Toilets on site"
+  "parking": "Drive-in sites off Mabel Lake Forest Service Rd (km 27, then 3 km west to the lake)",
+  "season": "Listed as open; camping fees apply May 1 to Sep 30. No winter road or site upkeep published, so check Mabel Lake FSR conditions",
+  "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1970",
+  "washrooms": "Pit toilets on site"
  },
  "1359": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Camping $18 a night, May 1 to Sept 30 (2027 season dates); no reservations",
   "dogs": "Dogs must be under control at all times",
   "extras": [
@@ -1894,14 +2322,19 @@
    {
     "label": "Access",
     "text": "Off Trinity Valley Road, 13 km up Hidden Lake Road"
+   },
+   {
+    "label": "What's here",
+    "text": "48 campsites, boat launch and a 1.8 km lakeshore trail"
    }
   ],
   "parking": "Parking lot at the boat launch (km 13) for boaters and day users",
+  "season": "Open year-round, but not maintained in winter; road is rough and not plowed",
   "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1742",
-  "washrooms": "Toilet and tables on site"
+  "washrooms": "Pit toilet on site; not maintained in winter"
  },
  "1360": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Camping $18 a night, fees May 1 to Oct 15",
   "dogs": "Dogs allowed; must be under control at all times",
   "extras": [
@@ -1912,14 +2345,19 @@
    {
     "label": "Boating",
     "text": "Cartop launch; boat motors limited to 7.5 kW (10 hp)"
+   },
+   {
+    "label": "What's here",
+    "text": "39 campsites, cartop boat launch, canoe route, fire rings, tables; Kettle Valley Rail Trail nearby"
    }
   ],
-  "season": "Camping fees in effect until October 15",
+  "parking": "Parking at the 39 campsites; cartop launch area",
+  "season": "Camping fees May 1 to Oct 15; off-season no fee and fewer services, roads not plowed for visitors",
   "source_url": "https://www.sitesandtrailsbc.ca/resource/REC4619",
-  "washrooms": "Toilet on site"
+  "washrooms": "Pit toilet"
  },
  "1361": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Camping $18 a night, May 1 to Oct 15",
   "dogs": "Dogs allowed; must be under control at all times",
   "extras": [
@@ -1930,15 +2368,19 @@
    {
     "label": "Boating",
     "text": "Cartop launch; boat motors limited to 7.5 kW (10 hp)"
+   },
+   {
+    "label": "What's here",
+    "text": "30 campsites, a cartop boat launch, rainbow trout fishing and the Kettle Valley Rail Trail nearby"
    }
   ],
-  "season": "Camping fees apply May 1 to Oct 15; site listed as open",
+  "season": "Camping fees May 1 to Oct 15; rec sites are not maintained in winter, and the access road may not be plowed",
   "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1672",
   "washrooms": "Toilet on site"
  },
  "1362": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Fee-for-service campsite; $18 a night May 1 to Sep 30, 2027",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Camping $18 a night May 1 to Sep 30, 2027; no fee posted outside that season",
   "dogs": "Dogs allowed; must be under control at all times",
   "extras": [
    {
@@ -1948,24 +2390,37 @@
    {
     "label": "Rules",
     "text": "Generators off 9-11am and 6-8pm; quiet hours 11pm-7am"
+   },
+   {
+    "label": "What's here",
+    "text": "34 campsites with tables, toilets, fishing for small rainbow trout; lake levels change as it is a water supply"
+   },
+   {
+    "label": "Access",
+    "text": "Beaver Lake Rd 15 km from Winfield, then 9.5 km up Dee Lake FSR; gravel forest roads"
    }
   ],
-  "source_url": "https://dj2qs6gf0wkg3.cloudfront.net/api/v1/recreation-resource/REC1685",
+  "parking": "Park at your campsite or the site; 34 first-come sites off Dee Lake Forest Service Rd",
+  "season": "Open; camping fees run May 1 to Sep 30; site not maintained in winter and access roads are not plowed",
+  "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1685",
   "washrooms": "Toilets on site"
  },
  "1363": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; no camping fee listed",
+  "dogs": "No posted dog rule",
   "extras": [
    {
-    "label": "Campsites",
-    "text": "14 campsites; fishing and hiking"
+    "label": "What's here",
+    "text": "14 campsites with picnic tables; fishing, boating and hiking"
    }
   ],
-  "source_url": "https://dj2qs6gf0wkg3.cloudfront.net/api/v1/recreation-resource/REC1664",
+  "season": "Listed as open (Nov 30, 2026); no seasonal dates posted",
+  "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1664",
   "washrooms": "Toilets on site"
  },
  "1364": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Camping $18 a night, May 1 to Sep 30, 2026",
   "dogs": "Dogs must be under control at all times",
   "extras": [
@@ -1976,13 +2431,23 @@
    {
     "label": "Quiet hours",
     "text": "Quiet hours 11pm to 7am; generators limited"
+   },
+   {
+    "label": "What's here",
+    "text": "62 campsites, boat launch and picnic tables; fishing and boating"
+   },
+   {
+    "label": "Generators",
+    "text": "Generator use restricted 9 to 11 am and 6 to 8 pm"
    }
   ],
+  "season": "Listed as open (Nov 30, 2026); camping fees charged May 1 to Sep 30; winter road access not posted",
   "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1502",
   "washrooms": "Toilet on site"
  },
  "1365": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "dogs": "Dogs must be under control at all times",
   "extras": [
    {
     "label": "Fishing rules",
@@ -1991,13 +2456,20 @@
    {
     "label": "Stay limit",
     "text": "Must leave for 14 days before returning"
+   },
+   {
+    "label": "What's here",
+    "text": "21 campsites, cartop boat launch, dock, fire rings, tables"
    }
   ],
-  "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1979"
+  "parking": "Parking at each of the 21 campsites; cartop launch area",
+  "season": "Camping season roughly May to October; not maintained in winter, and the forest roads are not plowed",
+  "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1979",
+  "washrooms": "Pit toilet"
  },
  "1366": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Camping fee $18 a night, May 1 to Oct 15, 2027",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Camping $18 a night when fees apply (May 1 to Oct 15)",
   "dogs": "Dogs must be under control at all times",
   "extras": [
    {
@@ -2007,13 +2479,19 @@
    {
     "label": "Reservations",
     "text": "No reservations; do not hold campsites"
+   },
+   {
+    "label": "What's here",
+    "text": "22 campsites, fire rings, tables; quiet hours 11 pm to 7 am"
    }
   ],
+  "parking": "Parking at the 22 campsites, about 23 km up Bear Main FSR",
+  "season": "Camping season May 1 to Oct 15; not maintained in winter, and Bear Main FSR is not plowed for visitors",
   "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1665",
-  "washrooms": "Toilet on site"
+  "washrooms": "Pit toilet"
  },
  "1367": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Camping $18 a night, May 1 to Sept 30 (2026 season); no reservations",
   "dogs": "Dogs must be under control at all times",
   "extras": [
@@ -2024,9 +2502,13 @@
    {
     "label": "Access",
     "text": "Via Cooke Creek Forest Service Road, about 25.8 km from Hwy 97"
+   },
+   {
+    "label": "What's here",
+    "text": "22 riverside campsites, swimming holes, fishing and a forest walking trail"
    }
   ],
-  "season": "Camping fee period May 1 to Sept 30; status shows Open",
+  "season": "Camping fees May 1 to Sept 30; rec sites are not maintained in winter, and the forest road may not be plowed",
   "source_url": "https://www.sitesandtrailsbc.ca/resource/REC1743",
   "washrooms": "Toilet and tables on site"
  },
@@ -2052,22 +2534,35 @@
   "washrooms": "Clean washrooms with coin-operated showers"
  },
  "1370": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "From $63 a night in the 2026/27 regular season (June 26 to Sept 7)",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Winter $40 a night or $900 for 30 nights (to Dec 31); $42 a night from Jan 1; summer from $63; plus GST",
   "dogs": "Pets must be on a leash at all times",
   "extras": [
    {
-    "label": "Pet fee",
-    "text": "Pets cost $5 each per night"
-   },
-   {
     "label": "Quiet hours",
     "text": "11 pm to 7 am"
+   },
+   {
+    "label": "Pet fee",
+    "text": "Free in the low season (Oct to mid-May); $5 per pet per night in summer"
+   },
+   {
+    "label": "Fires",
+    "text": "No open fires; barbecues and hibachis for cooking only"
+   },
+   {
+    "label": "What's here",
+    "text": "Mini golf, clubhouse, store, laundromat, play areas and free Wi-Fi; sandy public beach across the road"
+   },
+   {
+    "label": "Office hours",
+    "text": "Mon, Wed, Fri 9 am to 1 pm; Thu and Sat 3 to 7 pm; closed Tue and Sun"
    }
   ],
-  "parking": "Gates closed 11 pm to 7 am; use night parking for late arrivals",
+  "parking": "One vehicle per site; gates closed 11 pm to 7 am, use night parking for late arrivals",
+  "season": "Open year-round; winter camping Oct to mid-May on full-service sites in Section F",
   "source_url": "http://southbeachgardens.com/policies",
-  "washrooms": "Clean washrooms with coin-operated showers"
+  "washrooms": "Washrooms open 24 hours; coin showers ($1 for 6 minutes)"
  },
  "1371": {
   "checked_at": "Nov 2, 2026",
@@ -2090,15 +2585,39 @@
   "season": "Open year-round",
   "source_url": "https://campingosoyoos.com/things-to-know/"
  },
+ "1373": {
+  "checked_at": "Nov 30, 2026",
+  "dogs": "No pets",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "84 sites for tents and RVs (some full-service), a few camping cabins and a private beach on Osoyoos Lake"
+   },
+   {
+    "label": "Contact",
+    "text": "Call (250) 495-7705 to book or check dates"
+   }
+  ],
+  "season": "Open May 15 to Sept 15; closed for the winter",
+  "source_url": "https://www.destinationosoyoos.com/listing/cabana-beach-campground",
+  "washrooms": "Washrooms and coin showers for campers (seasonal)"
+ },
  "1374": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Winter sites $950 a month (water, sewer, power, basic internet)",
+  "dogs": "No posted dog rule",
   "extras": [
    {
     "label": "Boat launch",
     "text": "Boat launch on site for the Shuswap River"
+   },
+   {
+    "label": "What's here",
+    "text": "Sani-dump, kids' playground, covered kitchen with BBQ, gazebo, river access"
    }
   ],
-  "source_url": "https://enderbycamping.com/",
+  "season": "Winter camping Oct 1 to Apr 30: 16 pull-through sites, monthly stays only by approved application, no drop-ins",
+  "source_url": "https://enderbycamping.com/winter-camping/",
   "washrooms": "Full-service washroom on site"
  },
  "1375": {
@@ -2118,30 +2637,57 @@
   "source_url": "https://www.naramatacentresociety.org/accommodations"
  },
  "1376": {
-  "checked_at": "Nov 2, 2026",
-  "cost": "Public park-and-launch $20 off-peak (Apr 1-Jun 27, Sep 2-Oct 31), parking included",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Public park-and-launch $20 off-peak (Apr 1-Jun 27, Sep 2-Oct 31), parking included; launch only $15",
+  "dogs": "Dogs on leash at all times; not allowed on the beach; $3 a day per pet for guests",
   "extras": [
    {
     "label": "Peak season",
     "text": "Peak-season launch is for guests only (Jun 28-Sep 1)"
+   },
+   {
+    "label": "What's here",
+    "text": "176 full-service RV sites, 69-slip marina, sandy beach for paddling, dog park (9 am to 9 pm)"
+   },
+   {
+    "label": "RVs only",
+    "text": "Self-contained RVs only; no tenting or car camping"
+   },
+   {
+    "label": "Winter",
+    "text": "Sani-dump closed for the season; winter RV sites $1,000 a month plus GST"
+   },
+   {
+    "label": "Office hours",
+    "text": "Mon to Fri 10 am to 4 pm; closed weekends and holidays"
    }
   ],
-  "season": "Full services April to mid-October",
+  "parking": "Extra vehicle and visitor parking $7 a day",
+  "season": "RV park and full services April to mid-October; a few monthly winter RV sites",
   "source_url": "https://woodlakerv.com/",
   "washrooms": "Two washroom/shower buildings open 24 hours (guests)"
  },
  "1377": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Enclosed dog runs on site",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Standard RV site $55 a night Oct to Apr, $73 May to Sept, plus GST; weekly and 4-week rates",
+  "dogs": "Up to 2 pets per site, $3 a day each; enclosed dog runs on site",
   "extras": [
    {
     "label": "Wi-Fi",
     "text": "Free wireless Wi-Fi"
+   },
+   {
+    "label": "Check-in",
+    "text": "Check-in 4 pm, check-out noon"
+   },
+   {
+    "label": "What's here",
+    "text": "Kids' playgrounds, mini splash park, walking trails, on-site store, fire pit and table at each site"
    }
   ],
   "season": "Open year-round",
-  "source_url": "https://peachlandrv.ca/",
-  "washrooms": "Tent sites can book a private shower, toilet and sink unit"
+  "source_url": "https://peachlandrv.ca/rates/",
+  "washrooms": "Showers and laundry; tent sites can book a private shower, toilet and sink unit ($39 a night)"
  },
  "1378": {
   "checked_at": "Nov 2, 2026",
@@ -2161,7 +2707,7 @@
   "washrooms": "Washroom facilities on site"
  },
  "1379": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Full service $65, half service $50 a night, plus 5% tax",
   "dogs": "Pets welcome, max two per site, no fee; leash at all times",
   "extras": [
@@ -2172,11 +2718,16 @@
    {
     "label": "Showers and pool",
     "text": "Free hot showers, pool, coin laundry and a dog run"
+   },
+   {
+    "label": "What's here",
+    "text": "81 RV sites, most on the Swan Lake shore: 53 full service, 28 water and power"
    }
   ],
   "parking": "One vehicle per site; extra vehicles $10 a day in overflow",
-  "source_url": "https://lakefrontrvpark.com/terms-and-conditions",
-  "washrooms": "Washrooms on site"
+  "season": "Open year-round, including winter camping",
+  "source_url": "https://lakefrontrvpark.com/",
+  "washrooms": "Washrooms with free hot showers on site"
  },
  "1380": {
   "checked_at": "Nov 2, 2026",
@@ -2574,18 +3125,20 @@
   "source_url": "https://www.mckinneynordicskiclub.com/trailfees"
  },
  "1401": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "No dogs allowed",
   "extras": [
    {
-    "label": "Viewing platform",
-    "text": "Viewing platform over the pond"
-   },
-   {
     "label": "Wildlife",
     "text": "Many species of birds and turtles"
+   },
+   {
+    "label": "What's here",
+    "text": "Short multi-use path and a covered viewing platform over the pond; good birding and turtles"
    }
   ],
+  "season": "Open year-round",
   "source_url": "https://www.rdno.ca/parks-rec-culture/parks/cools-pond-park"
  },
  "1402": {
@@ -2718,9 +3271,9 @@
   "time_needed": "1 to 2 hours for the 2.5 km Belvidere to Tuey Park float"
  },
  "1439": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Free parking",
-  "dogs": "Dogs allowed on leash",
+  "dogs": "Dogs on leash and on trails only; keep them out of the lake and wetlands",
   "extras": [
    {
     "label": "Go Fish program",
@@ -2729,11 +3282,25 @@
    {
     "label": "Dock",
     "text": "Floating dock and picnic area"
+   },
+   {
+    "label": "Hours",
+    "text": "6 am to 6 pm Oct 15 to end of Feb; 6 am to 9 pm in spring and fall; 6 am to 11 pm June to Aug"
+   },
+   {
+    "label": "Fires",
+    "text": "Propane barbecues only; no fires, charcoal, smoking or vaping"
+   },
+   {
+    "label": "Alcohol",
+    "text": "Not allowed without a park use permit"
    }
   ],
   "parking": "Lot on Swite Road",
   "season": "Open year-round; reduced upkeep of parking and facilities Nov to Mar",
-  "source_url": "https://storymaps.arcgis.com/stories/846f1f976f574d388105292f3acf1e36"
+  "source_url": "https://storymaps.arcgis.com/stories/846f1f976f574d388105292f3acf1e36",
+  "washrooms": "Washrooms listed for the park; winter status not published",
+  "accessibility": "Paved easy trails, washrooms and dock are accessible"
  },
  "1442": {
   "checked_at": "Nov 2, 2026",
@@ -2905,20 +3472,35 @@
   "source_url": "https://www.pentictonfarmersmarket.org/"
  },
  "1630": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "On leash",
-  "season": "Waterpark open May long weekend to early September",
-  "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/ben-lee-park"
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash (City of Kelowna parks rule); not allowed on beaches",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Waterpark, inclusive playground, skate park, basketball and multi-sport courts, walking paths"
+   }
+  ],
+  "parking": "Free lot at the park off Houghton Rd",
+  "season": "Park open year-round, 6 am to 11 pm; waterpark open May long weekend to early September (water features off in winter)",
+  "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/ben-lee-park",
+  "washrooms": "Washrooms and change rooms by the waterpark; closed in winter (Kelowna keeps only Stuart, City and Gerstmar park washrooms open)"
  },
  "1631": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "No dogs",
   "extras": [
    {
     "label": "Gardens",
     "text": "Lush flower beds and Edwardian gardens"
+   },
+   {
+    "label": "Hours",
+    "text": "City heritage tour brochure lists the site open year-round, daily 6 am to 11 pm"
    }
   ],
+  "season": "Open year-round",
   "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/guisachan-heritage-park"
  },
  "1632": {
@@ -2929,18 +3511,18 @@
   "source_url": "https://www.fatherpandosy.com/"
  },
  "1662": {
-  "alerts": "Splash park closed for the season; reopens spring 2027, as of Nov 2, 2026",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "dogs": "On leash Oct 1 to Mar 31; no dogs Apr 1 to Sep 30",
   "extras": [
    {
-    "label": "Address",
-    "text": "10090 Bottom Wood Lake Road"
+    "label": "What's here",
+    "text": "Playground, Trethewey Splash Park (seasonal), skatepark, soccer and softball fields, gazebo, pavilion and picnic area"
    }
   ],
-  "season": "Park open daily 6 am to 11 pm",
+  "season": "Park open daily 6 am to 11 pm year-round; splash park closed until spring 2027",
   "source_url": "https://www.lakecountry.bc.ca/parks-recreation-culture/parks-facilities-directory/swalwell-park-trethewey-splash-park",
-  "washrooms": "Washroom in the park"
+  "washrooms": "Washroom in the park",
+  "accessibility": "Listed by Lake Country as accessible recreation"
  },
  "1663": {
   "checked_at": "Nov 30, 2026",
@@ -2982,8 +3564,9 @@
   "washrooms": "Two toilets"
  },
  "1671": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "On leash; not allowed on beach areas",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "On leash; not allowed on beach areas or in park buildings",
   "extras": [
    {
     "label": "Swimming",
@@ -2992,40 +3575,60 @@
    {
     "label": "Camping",
     "text": "No provincial camping; private camping at Echo Lake Resort"
+   },
+   {
+    "label": "Fires",
+    "text": "No campfire ban in effect (last ban lifted Sept 3, 2026)"
+   },
+   {
+    "label": "Drones",
+    "text": "Drones need a BC Parks permit"
+   },
+   {
+    "label": "Fishing",
+    "text": "Rainbow, lake trout and kokanee, summer and winter; BC fishing licence needed"
    }
   ],
   "parking": "Gravel road for 20 km off Highway 6 southeast of Lumby",
+  "season": "Open year-round; no set operating season, and the lake is fished in winter too",
   "source_url": "https://bcparks.ca/echo-lake-park/"
  },
  "1676": {
   "accessibility": "850 m paved pathway, wheelchair accessible; accessible playground",
-  "checked_at": "Nov 2, 2026",
-  "cost": "Disc golf course is free to play",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; disc golf is free to play",
   "dogs": "Off-leash hours dawn to 9 am, year-round",
   "extras": [
    {
-    "label": "Disc golf",
-    "text": "Nine holes, open year-round"
+    "label": "What's here",
+    "text": "Five sports fields, 3 tennis and 4 pickleball courts, basketball court lit until 9 pm, accessible playground, stage, 9-hole disc golf"
+   },
+   {
+    "label": "Disc rentals",
+    "text": "Rec Admin Office, Mon to Fri 8:30 to 4:30; single set $9.90 plus GST"
    }
   ],
-  "season": "Tennis and pickleball nets are down November to April",
+  "season": "Open year-round; tennis and pickleball nets are down November to April",
   "source_url": "https://www.oliver.ca/town-services/recreation/parks-and-amenities",
-  "washrooms": "Year-round washrooms at concession building; playground ones closed Oct to Apr"
+  "washrooms": "Concession building washrooms open year-round (6 am to 6 pm as of Oct 13, 2026); playground washrooms closed Oct to Apr"
  },
  "1677": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "No posted dog rule",
   "extras": [
    {
     "label": "Playground",
     "text": "Playground for ages 2 to 12; supervision recommended"
    }
   ],
-  "season": "Spray water shut off for winter on Sept 22, 2026",
+  "season": "Spray water shut off for winter on Sept 22, 2026; playground still usable",
   "source_url": "https://www.oliver.ca/town-services/recreation/parks-and-amenities",
-  "washrooms": "Seasonal; use Community Park washrooms by the basketball court when closed"
+  "washrooms": "Seasonal; when closed, use Community Park washrooms by the basketball court (6 am to 6 pm in winter)"
  },
  "1678": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "Fenced off-leash dog area, open year-round",
   "extras": [
    {
@@ -3035,8 +3638,21 @@
    {
     "label": "Pump track",
     "text": "Pump track open 8 am to 10 pm; helmets required"
+   },
+   {
+    "label": "What's here",
+    "text": "Playground (ages 5-12), small-wheels skate park, pump track, outdoor fitness loop, covered pavilion, picnic tables"
+   },
+   {
+    "label": "Pump track rules",
+    "text": "No e-bikes, motorized bikes or e-scooters; don't ride when wet; no alcohol, smoking or glass"
+   },
+   {
+    "label": "Summer washrooms",
+    "text": "Apr to Oct: washrooms 7 am to 8 pm; showers 7 am to 7 pm"
    }
   ],
+  "season": "Open year-round",
   "source_url": "https://www.oliver.ca/town-services/recreation/parks-and-amenities",
   "washrooms": "Winter (Oct to Apr) washrooms 8 am to 3 pm; showers 8 am to 2 pm"
  },
@@ -3070,26 +3686,36 @@
   "source_url": "https://bcparks.ca/mahoney-lake-ecological-reserve/"
  },
  "1681": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Town says leashed dogs are welcome in most parks",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Leashed dogs welcome (town rule for most parks)",
   "extras": [
    {
     "label": "Smoke-free",
     "text": "All town parks, playgrounds and trails are smoke-free"
    }
   ],
+  "season": "Open year-round",
   "source_url": "https://www.osoyoos.ca/parks-recreation/parks-and-trails",
-  "washrooms": "Winter: accessible porta potty open 7 am to 7 pm"
+  "washrooms": "Summer washroom May 1 to Oct 15, 7 am to 10 pm; from Oct 16 an accessible porta potty, 7 am to 7 pm daily"
  },
  "1682": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "No pets except service animals",
   "extras": [
    {
     "label": "Smoke-free",
     "text": "All town parks, playgrounds and trails are smoke-free"
+   },
+   {
+    "label": "Rules",
+    "text": "Not supervised; kids under 12 with an adult; swim diapers for infants; water shoes recommended; no bikes, scooters or glass"
    }
   ],
-  "source_url": "https://www.osoyoos.ca/parks-recreation/parks-and-trails"
+  "season": "Open May to September, 10 am to 8 pm daily; closed for the winter",
+  "source_url": "https://www.osoyoos.ca/node/1646",
+  "washrooms": "None listed at the splash park; Legion Park washrooms nearby stay open 7 am to 7 pm off-season"
  },
  "1689": {
   "checked_at": "Nov 2, 2026",
@@ -3127,22 +3753,47 @@
  },
  "1693": {
   "accessibility": "Wheelchair ramp from walkway to the beach path just west of the park",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs not allowed near children's playgrounds",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash; not allowed near the playground or on the beach",
   "extras": [
    {
-    "label": "Playground",
-    "text": "Fenced playground for ages 5 to 12"
+    "label": "What's here",
+    "text": "Spray features, fenced adventure playground (ages 5 to 12), swings, picnic tables, tennis courts, concession, beach access across Lakeshore Dr"
    }
   ],
-  "parking": "Pay parking, $1 an hour",
-  "season": "Spray features 10 am to 8 pm daily, May long weekend to late Sept",
+  "parking": "Pay parking Mon to Sat 9 am to 6 pm (not stat holidays); check the meter for the rate",
+  "season": "Park open year-round; spray features run 10 am to 8 pm daily, May long weekend to late Sept",
   "source_url": "https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/lakawanna-park",
-  "washrooms": "Washrooms on site"
+  "washrooms": "Washrooms on site; east-side universal washroom open year-round (8 am to 5 pm in fall and winter), west side closed for the season"
+ },
+ "1696": {
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "No posted dog rule",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Concrete shell of the 1911 Kaleden Hotel, a heritage site, on the KVR Trail near Skaha Lake access"
+   }
+  ],
+  "source_url": "https://www.rdos.bc.ca/community-services/parks-trails/kaleden-hotel-park/"
  },
  "1701": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash year-round",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No entry or parking fee listed",
+  "dogs": "Dogs on leash year-round; not near the playground",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Grass, shade trees, picnic tables, playground, benches and a band shell"
+   },
+   {
+    "label": "Alcohol",
+    "text": "Not allowed; Summerland allows drinking only at Peach Orchard, Rotary and Powell beaches, noon to 9 pm"
+   }
+  ],
+  "season": "Open year-round",
   "source_url": "https://www.summerland.ca/parks-recreation/parks-trails",
   "washrooms": "Washrooms in the park"
  },
@@ -3162,16 +3813,25 @@
   "source_url": "https://www.summerland.ca/parks-recreation/parks-trails"
  },
  "1704": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs on leash or under control on Summerland trails (general trail rule)",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash or under control on trails; no dogs on beaches unless signed",
   "extras": [
    {
     "label": "Cell service",
     "text": "Phone coverage may not be available on trails"
+   },
+   {
+    "label": "What's here",
+    "text": "4.1 km trail on part of the original fur brigade route, ending at a viewpoint over Okanagan Lake"
+   },
+   {
+    "label": "Fires",
+    "text": "No fires or smoking on Summerland trails"
    }
   ],
   "parking": "Priest Camp lot 1 km past the dam; Garnet Valley Rd turns to gravel",
-  "season": "Trail open May through October",
+  "season": "Trail open May through October; closed for the winter now",
   "source_url": "https://www.summerland.ca/parks-recreation/parks-trails",
   "washrooms": "Restrooms at Garnett Valley Dam (Priest Camp), where the trail starts"
  },
@@ -3207,19 +3867,20 @@
  },
  "1709": {
   "accessibility": "Wheelchair-accessible playground; flat park trails",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "dogs": "No posted dog rule",
   "extras": [
    {
-    "label": "Features",
-    "text": "Tennis, walking track, picnic shelter, playground, skate park"
+    "label": "What's here",
+    "text": "Floral Clock, Japanese Garden, picnic shelter, playground, skate park, tennis, running track, lawn bowling, walking trails"
    }
   ],
   "parking": "Parking spots throughout the park",
-  "source_url": "https://www.tourismvernon.com/trail-data/geojson",
+  "source_url": "https://www.vernon.ca/parks-recreation/parks-fields-beaches/polson-park",
   "washrooms": "Washrooms in the park"
  },
  "1715": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Free parking",
   "dogs": "Dogs not permitted",
   "extras": [
@@ -3228,48 +3889,69 @@
     "text": "Free concerts most Friday nights in summer"
    },
    {
-    "label": "Skatepark",
-    "text": "West Kelowna Skatepark and a playground on site"
+    "label": "What's here",
+    "text": "Amphitheatre, West Kelowna Skatepark, playground, benches and picnic tables"
    }
   ],
+  "parking": "Free parking on site",
+  "season": "Open year-round",
   "source_url": "https://www.westkelownacity.ca/parks-and-facilities/parks-facilities-details-page/?facilityId=TNT-COW-00000407-F6FB2817-2C1D-4F2A-BD84-DD6AABC153B6",
-  "washrooms": "Washrooms on site"
+  "washrooms": "Washrooms on site; West Kelowna closes most park washrooms in winter (usually Nov to early April)"
  },
  "1716": {
   "accessibility": "Ground-level play equipment, fenced, paved path to the entrance gate",
-  "alerts": "Kids Care Spray/Water Park is closed for the season",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Free parking",
-  "dogs": "Off-leash dog park in the northwest corner of the park",
+  "dogs": "Dogs on leash; off-leash dog park on the northwest side of the park",
   "extras": [
-   {
-    "label": "Hours",
-    "text": "Spray park open dawn to dusk when in season"
-   },
    {
     "label": "Community garden",
     "text": "Plots rented via Central Okanagan Community Garden Assoc."
+   },
+   {
+    "label": "Hours",
+    "text": "Julia's Junction and spray park open dawn to dusk"
+   },
+   {
+    "label": "What's here",
+    "text": "Julia's Junction inclusive playground, spray park (seasonal), walking track, community pavilion, dog park with a picnic table, community garden"
    }
   ],
   "parking": "On-site parking with two accessible stalls at the Julia's Junction entrance",
-  "season": "Spray park open from about May long weekend to early September",
+  "season": "Park and Julia's Junction open dawn to dusk; spray park runs about May long weekend to early September",
   "source_url": "https://www.westkelownacity.ca/parks-and-facilities/parks-facilities-details-page/?facilityId=TNT-COW-00000407-99664498-6711-4289-913D-051A688C8BCF",
-  "washrooms": "Flush toilets while spray park runs; portable washrooms when closed for season"
+  "washrooms": "Accessible portable washroom in winter; flush toilets only while the spray park runs"
  },
  "1717": {
   "accessibility": "Paved path loops around the cemetery and heritage buildings",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Free parking",
-  "dogs": "Dogs allowed on leash",
+  "dogs": "Dogs on leash, on trails and paths only",
   "extras": [
    {
     "label": "Self-guided tour",
     "text": "Self-guided tour on the Gellatly family history"
+   },
+   {
+    "label": "Hours",
+    "text": "Jan 1 to Feb 28 and Oct 15 to Dec 31: 6 am to 6 pm; Mar 1 to May 31 and Sept 1 to Oct 14: 6 am to 9 pm; June 1 to Aug 31: 6 am to 11 pm"
+   },
+   {
+    "label": "Fires",
+    "text": "Propane BBQs only; no charcoal or fire pits"
+   },
+   {
+    "label": "Alcohol",
+    "text": "No alcohol in RDCO regional parks without a permit"
+   },
+   {
+    "label": "Smoking",
+    "text": "No smoking or vaping in regional parks"
    }
   ],
   "parking": "Lot off Gellatly Road South; accessible parking",
-  "season": "Open year-round; hours 6am to 6pm Oct 15 to Dec 31, until 11pm in summer",
-  "source_url": "https://storymaps.arcgis.com/stories/c14f97487dcd412a8d19ef7ebf03e4ea",
+  "season": "Open year-round; 6 am to 6 pm Oct 15 to Feb 28, until 11 pm in summer",
+  "source_url": "https://www.rdco.com/parks-and-trails/park-use-and-regulations/",
   "washrooms": "Washrooms on site and a picnic area"
  },
  "1718": {
@@ -3288,7 +3970,8 @@
   "source_url": "https://www.westkelownacity.ca/parks-and-facilities/parks-facilities-details-page/?facilityId=TNT-COW-00000407-350593D9-C8F9-4CF7-AA60-A3F0AE18E0B3"
  },
  "1719": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "dogs": "No dogs allowed (playground park)",
   "extras": [
    {
     "label": "Park features",
@@ -3320,17 +4003,40 @@
   "source_url": "https://www.westkelownacity.ca/parks-and-facilities/parks-facilities-details-page/?facilityId=TNT-COW-00000407-6A25D1CE-2A69-4C15-BBC7-F23AEEB57FBB"
  },
  "1775": {
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Lakeshore Rd vehicle entrance closed for winter until Apr 1; use the South Perimeter Way lot",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "Dogs allowed on leash",
   "extras": [
    {
     "label": "Trail",
     "text": "2.3 km trail, 450 m climb to the Crags"
+   },
+   {
+    "label": "Hours",
+    "text": "6 am to 6 pm Oct 15-Feb 28; 6 am to 9 pm Mar-May and Sep 1-Oct 14; 6 am to 11 pm Jun-Aug"
    }
   ],
-  "parking": "Lot off Lakeshore Drive; another at the end of South Perimeter Way",
-  "season": "Open daily by season hours; Lakeshore Rd vehicle entrance closed Nov 1 to Apr 1",
+  "parking": "Main lot off Lakeshore Rd (vehicle entrance closed Nov 1 to Apr 1); second lot at the end of South Perimeter Way",
+  "season": "Open daily year-round; winter hours 6 am to 6 pm (Oct 15 to Feb 28); Lakeshore Rd vehicle entrance closed Nov 1 to Apr 1",
   "source_url": "https://storymaps.arcgis.com/stories/9d6363a8723f4a25bc491ce740a4a5e0"
+ },
+ "1776": {
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Paved trail linking several neighbourhood parks along the creek, with ponds, viewing platforms and playgrounds along the way"
+   },
+   {
+    "label": "Winter",
+    "text": "Kelowna closes park washrooms and water fountains for winter from mid-October"
+   }
+  ],
+  "season": "Open year-round",
+  "source_url": "https://kelowna.ca/parks-recreation/parks-beaches/beaches-parks-map"
  },
  "1779": {
   "checked_at": "Nov 2, 2026",
@@ -3349,8 +4055,9 @@
   "source_url": "https://www.peachland.ca/westsidetrail"
  },
  "1804": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "cost": "Day pass $32; evening pass (5 to 7 pm) $22",
+  "dogs": "No posted dog rule",
   "extras": [
    {
     "label": "Ages",
@@ -3359,10 +4066,31 @@
    {
     "label": "Life jackets",
     "text": "Life jackets are required and provided"
+   },
+   {
+    "label": "Hours",
+    "text": "11 am to 7 pm in season; evening pass 5 to 7 pm"
+   },
+   {
+    "label": "Swim test",
+    "text": "Must be able to swim 20 m in a life jacket"
    }
   ],
-  "season": "Operating hours 11 am to 7 pm in season",
+  "season": "Summer only; closed for the season now",
   "source_url": "https://okanaganwibit.com/product/osoyoos-wibit/"
+ },
+ "1812": {
+  "alerts": "KVR between Glenfir and Adra Tunnel closed to vehicles for the Robinson Creek bridge build (due to finish late fall 2026); walkers and cyclists use a signed bypass through the park",
+  "checked_at": "Nov 30, 2026",
+  "dogs": "Dogs on leash (RDOS rule for all its parks unless signs say otherwise); no dogs on sandy beaches or playgrounds",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Stone bake ovens built by railway crews in 1911-1915 beside the Kettle Valley Rail Trail; for hikers and cyclists"
+   }
+  ],
+  "parking": "No road into the park; park at the Glenfir lot off Chute Lake Rd or the Smethurst Rd staging area and walk or bike the KVR",
+  "source_url": "https://www.rdos.bc.ca/newsandevents/rdos-news/information-releases/article/5370"
  },
  "1814": {
   "checked_at": "Nov 2, 2026",
@@ -3382,18 +4110,43 @@
   "washrooms": "Clean outhouse and paid showers at the campsite"
  },
  "1820": {
-  "alerts": "Closed to the public: wildfire hazards from the 2023 Grouse Complex fire (Nov 2, 2026)",
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Closed to the public: wildfire hazards from the 2023 Grouse Complex fire (as of Nov 30, 2026)",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; RDCO lists no entry or parking fee",
   "dogs": "Dogs on leash (park currently closed)",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Hiking trails and a viewpoint (park closed for now)"
+   },
+   {
+    "label": "Alcohol",
+    "text": "No liquor in RDCO regional parks without a permit"
+   },
+   {
+    "label": "Fires",
+    "text": "Propane BBQs only; no charcoal or fire pits; no smoking or vaping"
+   }
+  ],
   "parking": "Lot is off Glenmore Road (park is closed)",
+  "season": "Closed to the public; when open, less upkeep of parking and facilities Nov to Mar",
   "source_url": "https://storymaps.arcgis.com/stories/0f13728cd51d494fb554b29e2c73710e"
  },
  "1821": {
-  "alerts": "Trail down to the falls closed for slope stability; check the City of Kelowna's notice"
+  "alerts": "Trail down to the waterfall closed for slope stability; respect the closure signs and fencing",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "Dogs on leash (City of Kelowna parks rule)",
+  "parking": "Small free lot on the north side of South Perimeter Way, about 1.8 km from Gordon Dr",
+  "season": "Open year-round; the trail down to the falls is closed",
+  "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/canyon-falls-park",
+  "washrooms": "None"
  },
  "1825": {
   "accessibility": "Juniper Trail is paved to the twin bays, then gravel to Rattlesnake Point",
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Wildfire risk reduction work along the park's north boundary until March 2027; expect temporary trail and area closures",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "On leash; 3 pet beaches: Cosens Bay east, off Crest Trail, Jade Bay west",
   "extras": [
    {
@@ -3403,10 +4156,28 @@
    {
     "label": "Swimming",
     "text": "Swim buoys in 3 main bays only; no lifeguards"
+   },
+   {
+    "label": "What's here",
+    "text": "Grassland and forest trails, Rattlesnake Point viewing platform, beaches at Jade, Juniper and Cosens bays, picnic tables"
+   },
+   {
+    "label": "Horses",
+    "text": "Horseback riding from Twin Bays lot Sep 15 to Jun 15; not at Jade & Juniper or Rattlesnake Point"
+   },
+   {
+    "label": "Unexploded ordnance",
+    "text": "Old military range near Cosens Bay; stay on trails and call 911 if you see anything"
+   },
+   {
+    "label": "Drones",
+    "text": "No drones in BC Parks without a permit"
    }
   ],
-  "parking": "Cosens Bay Trail: the only parking is at Cosens Bay Gate",
-  "source_url": "https://bcparks.ca/kalamalka-lake-park/"
+  "parking": "Free lots: Twin Bays (Jade & Juniper) Gate is largest; Cosens Bay Gate about 20 cars; Red Gate about 10 (180 spaces at Twin Bays and Cosens Bay combined)",
+  "season": "Open year-round; park services (toilets, upkeep) run Apr 3 to Oct 25 only",
+  "source_url": "https://bcparks.ca/kalamalka-lake-park/",
+  "washrooms": "Pit toilets only (accessible one at Twin Bays lot); maintained Apr to late Oct"
  },
  "1848": {
   "checked_at": "Nov 2, 2026",
@@ -3455,7 +4226,9 @@
  },
  "1852": {
   "accessibility": "Milled-lumber staircase with handrails up a steep canyon side",
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Coming from the north: Westside Rd is open again after wildfires, but no stopping between Irish Creek Rd and Komasket Rd",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No day-use fee listed",
   "dogs": "Dogs on leash at all times; not on beaches except the designated pet beach",
   "extras": [
    {
@@ -3468,6 +4241,7 @@
    }
   ],
   "parking": "Gravel pullout for 6 or 7 vehicles just past the octagonal dairy barn",
+  "season": "Trails open year-round as snow allows",
   "source_url": "https://bcparks.ca/fintry-park/"
  },
  "1853": {
@@ -3504,7 +4278,8 @@
  },
  "1855": {
   "accessibility": "Natural surface with steep climbs; Grind Trail is walkers only",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "Dogs allowed on leash",
   "extras": [
    {
@@ -3606,8 +4381,14 @@
  },
  "1865": {
   "accessibility": "Short but steep trail up Community Hill",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
   "dogs": "Dogs welcome; waste bags at the trail entrance",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "Short, steep trail up Community Hill; views of downtown Vernon to the east and down the valley to Okanagan Lake to the west"
+   }
+  ],
   "parking": "Curling Rink lot, 3500 39th Ave",
   "source_url": "https://www.vernon.ca/node/198"
  },
@@ -3651,8 +4432,9 @@
   "time_needed": "About half an hour"
  },
  "1869": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "No pets allowed",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "No pets allowed (to protect birds and wildlife)",
   "extras": [
    {
     "label": "Trails",
@@ -3701,7 +4483,8 @@
   "washrooms": "None"
  },
  "1872": {
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; no day-use pass needed",
   "dogs": "On leash at all times; backcountry not suited to dogs",
   "extras": [
    {
@@ -3711,12 +4494,25 @@
    {
     "label": "Burn hazards",
     "text": "Past wildfires left hazards; stay on the main trail network"
+   },
+   {
+    "label": "What's here",
+    "text": "Boulder Trail is 3 km, about 2 hrs, moderate (Old C.N. Trail to Dead Horse Creek); Boulder Loop is 5 km, about 3 hrs, easy, from the North lot"
+   },
+   {
+    "label": "Break-ins",
+    "text": "Thieves target cars in the park lots; leave no valuables in your vehicle"
+   },
+   {
+    "label": "Drones",
+    "text": "Not allowed in BC Parks without permission from BC Parks"
    }
   ],
-  "parking": "North lot is 15 km along Lakeshore Road from Kelowna",
+  "parking": "Free North lot at the end of Lakeshore Rd, 15 km from Kelowna; no public parking past the lot (road continues to private land)",
+  "season": "Open year-round; no gate on the north lot. No separate winter service info published, so expect snow and ice on the trail",
   "source_url": "https://bcparks.ca/okanagan-mountain-park/",
   "time_needed": "BC Parks lists the Boulder Trail section as 3 km, 2 hrs",
-  "washrooms": "Outhouses provided; toilet paper not always supplied"
+  "washrooms": "Pit toilets only, no flush toilets; BC Parks lists toilets as not currently open"
  },
  "1873": {
   "checked_at": "Nov 2, 2026",
@@ -3828,16 +4624,20 @@
  },
  "1880": {
   "accessibility": "Pond bridge and parts of the pond trail are accessible",
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs allowed on leash",
+  "checked_at": "Nov 30, 2026",
+  "dogs": "Dogs on leash",
   "extras": [
    {
     "label": "Trail length",
     "text": "Easy 545 m loop around the pond with viewing platform"
+   },
+   {
+    "label": "What's here",
+    "text": "Pond and boardwalk, picnic area, short trails"
    }
   ],
   "parking": "No designated lot; limited on-street parking",
-  "season": "Park open daily 6 am to 11 pm",
+  "season": "Open year-round, daily 6 am to 11 pm",
   "source_url": "https://www.lakecountry.bc.ca/parks-recreation-culture/parks-facilities-directory/trethewey-park"
  },
  "1881": {
@@ -3905,8 +4705,10 @@
   "source_url": "https://www.summerland.ca/parks-recreation/parks-trails"
  },
  "1887": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "Dogs must be on a leash at all times",
+  "alerts": "BC Parks: road from Chute Lake Rd to the south lot is rough, washed out and overgrown; not suitable for most vehicles",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; no day-use pass needed",
+  "dogs": "Dogs must be on a leash at all times; backcountry not suitable for pets",
   "extras": [
    {
     "label": "Bring water",
@@ -3915,15 +4717,30 @@
    {
     "label": "Burn hazards",
     "text": "Stay on main trails: unstable trees and loose rock after wildfires"
+   },
+   {
+    "label": "Day-use pass",
+    "text": "Not required"
+   },
+   {
+    "label": "Camping",
+    "text": "Rustic backcountry sites and an old user-maintained cabin at Divide Lake"
+   },
+   {
+    "label": "Fires",
+    "text": "Campfires only in rings at some campsites"
    }
   ],
   "parking": "South lot via Chute Lake Rd: 6 km gravel then 1.5 km very rough",
+  "season": "Open year-round; no gate",
   "source_url": "https://bcparks.ca/okanagan-mountain-park/",
   "time_needed": "BC Parks: 5 km to Divide Lake, 3 hours, difficult",
-  "washrooms": "Park has pit toilets only, no flush toilets"
+  "washrooms": "Pit toilets only in the park, no flush toilets"
  },
  "1888": {
-  "checked_at": "Nov 2, 2026",
+  "alerts": "BC Parks: the road from Chute Lake Rd to the south lot is rough, washed out and overgrown, not suitable for most vehicles",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No day-use fee listed",
   "dogs": "Dogs must be on a leash at all times",
   "extras": [
    {
@@ -3933,6 +4750,10 @@
    {
     "label": "Burn hazards",
     "text": "Stay on main trails: unstable trees and loose rock after wildfires"
+   },
+   {
+    "label": "Break-ins",
+    "text": "Thieves target cars at the park lots; leave no valuables"
    }
   ],
   "parking": "South lot via Chute Lake Rd: 6 km gravel then 1.5 km very rough",
@@ -3942,7 +4763,9 @@
  },
  "1889": {
   "accessibility": "Access trails may be steep and rocky with drop-offs",
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Parking access gate closed for winter since Nov 15; reopens around Mar 1, depending on snow",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; no day-use pass needed",
   "dogs": "Dogs must be leashed at all times",
   "extras": [
    {
@@ -3954,13 +4777,22 @@
     "text": "Vehicle break-ins at the lots; hide valuables"
    },
    {
-    "label": "Access road",
-    "text": "Gate closed mid-November to mid-March and from dusk to dawn"
+    "label": "What's here",
+    "text": "Multi-use trails in the Gillies Creek corridor, the only routes in the park open to mountain bikes; e-bikes on signed trails only; no climbing in this south section"
+   },
+   {
+    "label": "Fires",
+    "text": "No campfires and no camping in the park"
+   },
+   {
+    "label": "Drones",
+    "text": "Not allowed in BC Parks without permission from BC Parks"
    }
   ],
-  "parking": "Overflow parking at the bottom of Smythe Road; no overnight parking",
-  "season": "Parking gate closed mid-Nov to mid-March, and dusk to dawn daily",
-  "source_url": "https://bcparks.ca/skaha-bluffs-park/"
+  "parking": "Lots at the end of the park access road; overflow at the bottom of Smythe Rd. No parking on the access road (towed) and no overnight parking",
+  "season": "Park open year-round; parking access gate closed Nov 15 to about Mar 1 (snow permitting) and dusk to dawn daily (opens 7 am)",
+  "source_url": "https://bcparks.ca/skaha-bluffs-park/",
+  "washrooms": "Pit toilets at the parking lots; BC Parks lists toilets as not currently open; Grassy Glades outhouse closed until further notice"
  },
  "1890": {
   "checked_at": "Nov 30, 2026",
@@ -4056,7 +4888,8 @@
  },
  "1897": {
   "accessibility": "Lookout Trail turns steep and rocky; good footwear essential",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; no BC Parks day-use pass needed",
   "dogs": "On leash; 3 pet beaches: Cosens Bay east, off Crest Trail, Jade Bay west",
   "extras": [
    {
@@ -4066,14 +4899,28 @@
    {
     "label": "Rattlesnakes",
     "text": "Rattlesnakes and bears live here; wear boots, avoid long grass"
+   },
+   {
+    "label": "Day-use pass",
+    "text": "Not needed; Kalamalka is not on the BC Parks day-use pass list"
+   },
+   {
+    "label": "Winter",
+    "text": "Trails suit snowshoeing; ungroomed cross-country skiing toward Cosens Bay when there's snow"
+   },
+   {
+    "label": "Drones",
+    "text": "No drones in BC Parks without a park use permit"
    }
   ],
-  "parking": "Starts at the Red Gate Parking Lot",
-  "source_url": "https://nrs.objectstore.gov.bc.ca/kuwyyf/kalamalka_brochure_fa2564d226.pdf"
+  "parking": "Starts at the Red Gate Parking Lot on Kidston Rd",
+  "season": "Open year-round; no park services listed in winter, trails may be snowy",
+  "source_url": "https://bcparks.ca/kalamalka-lake-park/"
  },
  "1898": {
-  "checked_at": "Nov 2, 2026",
-  "dogs": "On leash at all times except at three designated pet beaches",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free; no day-use pass needed",
+  "dogs": "Dogs on leash at all times except at three designated pet beaches (east Cosens Bay, Rattlesnake Point off Crest Trail, west Jade Bay)",
   "extras": [
    {
     "label": "Rattlesnakes",
@@ -4082,8 +4929,14 @@
    {
     "label": "Bears",
     "text": "Bears inhabit the park"
+   },
+   {
+    "label": "Drones",
+    "text": "BC Parks rule: no drones without a park use permit"
    }
   ],
+  "parking": "Red Gate lot on Kidston Rd; also Cosens Bay and Twin Bays lots",
+  "season": "Open year-round; snowshoeing and ungroomed skiing when there's snow",
   "source_url": "https://bcparks.ca/kalamalka-lake-park/"
  },
  "1900": {
@@ -4099,7 +4952,9 @@
  },
  "1901": {
   "accessibility": "Gravel-surfaced path, rated easy",
-  "checked_at": "Nov 2, 2026",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
+  "dogs": "No posted dog rule",
   "extras": [
    {
     "label": "Entrance",
@@ -4108,9 +4963,13 @@
    {
     "label": "Nearby food",
     "text": "Path under the bridge links to restaurant, pub and grocery"
+   },
+   {
+    "label": "What's here",
+    "text": "Riverside path, playground, picnic tables, baseball diamond and the community hall"
    }
   ],
-  "source_url": "https://shuswaptrails.com/trails/system/110/Grindrod-Park/",
+  "source_url": "https://rdno.ca/parks-rec-culture/parks/grindrod-park",
   "time_needed": "About 30 minutes (720 m)"
  },
  "1902": {
@@ -4226,7 +5085,9 @@
   "time_needed": "5 to 6 hours, 7 km"
  },
  "1913": {
-  "checked_at": "Nov 2, 2026",
+  "alerts": "Wildfire risk reduction work along the park's north boundary until March 2027; expect temporary trail and area closures",
+  "checked_at": "Nov 30, 2026",
+  "cost": "Free",
   "dogs": "On leash at all times except at three designated pet beaches",
   "extras": [
    {
@@ -4240,9 +5101,34 @@
    {
     "label": "Ecological reserve",
     "text": "The neighbouring reserve is closed without a permit"
+   },
+   {
+    "label": "Unexploded ordnance",
+    "text": "Old military range near Cosens Bay; stay on trails and call 911 if you see anything"
+   },
+   {
+    "label": "Drones",
+    "text": "No drones in BC Parks without a permit"
    }
   ],
-  "source_url": "https://bcparks.ca/kalamalka-lake-park/"
+  "parking": "Climbers Parking Lot about 5 km down Cosens Bay Rd from Cosens Bay Gate, at the Climbers Trail trailhead; free",
+  "season": "Open year-round; park services run Apr 3 to Oct 25 only",
+  "source_url": "https://bcparks.ca/kalamalka-lake-park/",
+  "washrooms": "Pit toilets elsewhere in the park, maintained Apr to late Oct only; no flush toilets"
+ },
+ "1917": {
+  "alerts": "City lists the Mission Ridge Rd entrance as closed for repairs; use Westpoint Dr, Westridge Dr or Bullock Rd",
+  "checked_at": "Nov 30, 2026",
+  "cost": "No entry or parking fee listed",
+  "dogs": "No posted dog rule",
+  "extras": [
+   {
+    "label": "What's here",
+    "text": "3 km loop, about 150 m of climbing, with two lake viewpoints; part street walking"
+   }
+  ],
+  "season": "Open year-round; City parks are open 6 a.m. to 11 p.m.",
+  "source_url": "https://www.kelowna.ca/parks-recreation/parks-beaches/beaches-parks-map?page=15"
  },
  "1925": {
   "checked_at": "Nov 2, 2026",
