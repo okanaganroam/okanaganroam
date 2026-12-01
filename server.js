@@ -86884,7 +86884,7 @@ const server = http.createServer(async (req, res) => {
     // /events is (otherwise "trip" would be treated as an unrecognized
     // region and 404). Static markup only — the actual itinerary is
     // generated client-side via a POST to /api/trip/generate (Stage 1).
-    const bookingPilotEnabled = process.env.TRIP_BOOKING_PILOT === '1';
+    const bookingPilotEnabled = process.env.TRIP_BOOKING_PILOT === '1' && require('./trip-pilot-reservations').enabled();
     if (bookingPilotEnabled && pathname.startsWith('/api/trip/booking-pilot/')) {
       const pilot = require('./trip-pilot-reservations');
       res.setHeader('Cache-Control', 'no-store');

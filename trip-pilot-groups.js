@@ -3,7 +3,7 @@ const {randomUUID}=require('node:crypto');
 const validKey=value=>typeof value==='string' && /^[a-f0-9-]{36}$/i.test(value);
 function fail(status,message){throw Object.assign(new Error(message),{status})}
 
-module.exports=function groupPlanner(db,{tours,roomRate,dateOk,reserve,validateEmail,groupReady}){
+module.exports=function groupPlanner(db,{tours,roomRate,dateOk,reserve,validateEmail,groupReady,availability}){
   db.exec(`CREATE TABLE IF NOT EXISTS trip_groups(
     id TEXT PRIMARY KEY, owner TEXT UNIQUE NOT NULL, draft TEXT NOT NULL, revision INTEGER DEFAULT 0,
     booking TEXT);
@@ -37,6 +37,9 @@ module.exports=function groupPlanner(db,{tours,roomRate,dateOk,reserve,validateE
       const existing=db.prepare('SELECT id,draft FROM trip_groups WHERE owner=?').get(i.owner);
       if(existing && existing.draft!==draft)fail(409,'This group was already created.');
       if(existing)return {id:existing.id};
+      if(i.proposedSeats!==undefined && proposedSeats===undefined)fail(400,'Review the tour guest count.');
+      if(availability(i.day)[i.tour].seats<(proposedSeats??1))
+        fail(409,'This departure no longer has enough seats. Review the available departures before inviting your group.');
       const id=randomUUID();
       db.prepare('INSERT INTO trip_groups(id,owner,draft) VALUES(?,?,?)').run(id,i.owner,draft);return {id};
     }

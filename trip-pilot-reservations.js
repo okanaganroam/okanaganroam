@@ -239,10 +239,23 @@ function createStore(filename,itineraryPage=process.env.TRIP_PILOT_PUBLIC_URL ||
       return {token};
     }catch(error){db.exec('ROLLBACK');throw error}
   }
-  const groups=require('./trip-pilot-groups')(db,{tours,roomRate,dateOk,reserve,validateEmail,groupReady});
+  const groups=require('./trip-pilot-groups')(db,{tours,roomRate,dateOk,reserve,validateEmail,groupReady,availability});
   return {groups,availability,reserve,itinerary,dinnerOptions,addOuting,organizerInbox,nextEmail,markEmailSent,close:()=>db.close()};
 }
 let active;
+// Hosted pilots must use their own HTTPS links, mounted volume and sender.
+function hostedConfigReady(env,sender){
+  try{
+    const url=new URL(env.TRIP_PILOT_PUBLIC_URL);
+    if(url.protocol!=='https:' || url.hostname!==env.RAILWAY_PUBLIC_DOMAIN || !sender)return false;
+    if(!env.RAILWAY_VOLUME_MOUNT_PATH || !path.isAbsolute(env.TRIP_PILOT_DB||''))return false;
+    const relative=path.relative(env.RAILWAY_VOLUME_MOUNT_PATH,env.TRIP_PILOT_DB);
+    return relative!=='' && relative!=='..' && !relative.startsWith('..'+path.sep);
+  }catch{return false}
+}
+exports.hostedConfigReady=hostedConfigReady;
+exports.enabled=()=>process.env.TRIP_BOOKING_PILOT==='1' && (!process.env.RAILWAY_ENVIRONMENT_ID ||
+  hostedConfigReady(process.env,mail.settings()));
 exports.store=()=>{
   if(!active){
     active=createStore(process.env.TRIP_PILOT_DB||path.join(__dirname,'trip-pilot.sqlite'));

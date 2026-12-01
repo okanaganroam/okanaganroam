@@ -174,3 +174,34 @@ test('the final response queues one organizer link showing the live group summar
  assert.equal(store.nextEmail(),null);assert.equal(store.groups('group-view',{id,owner}).total,45000);
  assert.equal(store.groups('group-view',{id}).email,undefined);
 });
+
+test('chat seat counts distinguish participants, nonparticipants and ambiguous messages',()=>{
+  const {tourHeadcount}=require('../trip-group-chat');
+  for(const [text,size,seats] of [
+    ['Two of us share a room and only one wants a wine tour.',2,1],
+    ['Two of us share a room and both want to join the wine tour.',2,2],
+    ['Three of us share two rooms and only one is skipping the wine tour.',3,2],
+    ['Eight of us share four rooms and all want a wine tour.',8,8],
+    ['Two of us share a room and may do a wine tour.',2,null],
+    ['Only one night in a shared room and maybe a wine tour.',2,null]
+  ])assert.equal(tourHeadcount(text,size),seats,text);
+});
+
+test('a draft cannot invite more people onto a departure than there are seats',t=>{
+  const store=createStore(':memory:');t.after(()=>store.close());
+  const draft={owner:randomUUID(),email:'test@example.test',day:'2090-07-08',size:8,proposedSeats:8,tour:0};
+  assert.throws(()=>store.groups('group-create',draft),/enough seats/);
+  const {id}=store.groups('group-create',{...draft,tour:1});
+  const view=store.groups('group-view',{owner:draft.owner,id});
+  assert.equal(view.proposedSeats,8);assert.equal(view.price,13500);
+});
+
+test('Railway pilot requires its own HTTPS base, a database on the volume and a sender',()=>{
+  const {hostedConfigReady}=require('../trip-pilot-reservations');
+  const env={RAILWAY_PUBLIC_DOMAIN:'beta.example.com',RAILWAY_VOLUME_MOUNT_PATH:'/data',
+    TRIP_PILOT_PUBLIC_URL:'https://beta.example.com/trip',TRIP_PILOT_DB:'/data/pilot.sqlite'};
+  assert.equal(hostedConfigReady(env,true),true);
+  assert.equal(hostedConfigReady(env,null),false);
+  assert.equal(hostedConfigReady({...env,TRIP_PILOT_DB:'/data-old/pilot.sqlite'},true),false);
+  assert.equal(hostedConfigReady({...env,TRIP_PILOT_PUBLIC_URL:'http://localhost/trip'},true),false);
+});
