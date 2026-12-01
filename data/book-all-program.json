@@ -1,0 +1,70 @@
+{
+ "title": "Book All program",
+ "goal": "Every business that sells something we can earn on, bookable with one Book All button, on both sites. Full plan: docs/book-all-plan.md in the site code.",
+ "phases": [
+  {
+   "id": "rules",
+   "title": "1. Ground rules before real money",
+   "items": [
+    {"id": "licence", "who": "you", "site": "both", "title": "Ask Consumer Protection BC about the travel licence", "how": "Ask: do we need a travel agent licence to take payment for tours, rentals, activities and rooms sold by other businesses? What are the trust account and travel fund rules? Get the answer in writing."},
+    {"id": "accountant", "who": "you", "site": "both", "title": "Accountant check", "how": "GST/PST on our commission, how to book money we hold for businesses, and whether the held money needs its own account."},
+    {"id": "holding-account", "who": "you", "site": "both", "title": "Separate Wise balance for guest money", "how": "Guest payments wait there until the business is paid. Only our commission moves to the main balance."},
+    {"id": "terms", "who": "claude", "site": "both", "title": "Draft guest terms, refund policy and partner agreement", "say": "Draft the Book All guest terms, cancellation policy and partner agreement for my review.", "how": "Short and plain. Partner agreement covers commission, payout after the trip, cancellations, no-shows and chargebacks."},
+    {"id": "stripe-settings", "who": "you", "site": "both", "title": "Stripe live settings", "how": "Card statement names OKANAGAN ROAM and WHISTLER ROAM, extra card check (3D Secure) for bigger bookings. Claude can open the exact pages."}
+   ]
+  },
+  {
+   "id": "partners",
+   "title": "2. Find every business we can earn on",
+   "items": [
+    {"id": "list-ok", "who": "claude", "site": "ok", "title": "List every Okanagan business that sells something bookable", "say": "Build the Okanagan Book All business list.", "how": "Tours, activities, rentals, lessons, tastings, tickets, stays. How each one sells today (FareHarbor, Rezdy, Bókun, Checkfront, own site, phone). Starts from the Nov booking research."},
+    {"id": "list-wr", "who": "claude", "site": "wr", "title": "List every Whistler business that sells something bookable", "say": "Build the Whistler Book All business list."},
+    {"id": "method", "who": "claude", "site": "both", "title": "Pick the best way to work with each business", "say": "Tag each Book All business with the best booking method.", "how": "Affiliate link, reseller connection, direct (we take payment and pay them by Wise) or request to book."},
+    {"id": "programs", "who": "you", "site": "both", "title": "Join the reseller and affiliate programs", "how": "FareHarbor (applied Nov 23), Viator, Rezdy, Bókun, Checkfront, GetYourGuide. Claude opens each sign-up page."},
+    {"id": "offer", "who": "claude", "site": "both", "title": "Write the partner offer", "say": "Write the Book All partner offer and the portal sign-up wording.", "how": "One short page plus a \"Get bookings from us\" button in the business portal."}
+   ]
+  },
+  {
+   "id": "portal",
+   "title": "3. Business portal: products, agreement, payouts",
+   "items": [
+    {"id": "products", "who": "claude", "site": "both", "title": "Businesses add what they sell", "how": "Name, price, length, how many people, days and times. One tap to accept the agreement."},
+    {"id": "bank-details", "who": "claude", "site": "both", "title": "Businesses enter their own payout bank details", "how": "A secure form they fill in themselves. We never type bank numbers."},
+    {"id": "availability", "who": "claude", "site": "both", "title": "Simple availability for direct businesses", "how": "Daily spots or time slots, or \"we confirm within 2 hours\"."}
+   ]
+  },
+  {
+   "id": "checkout",
+   "title": "4. Book All button (test mode first)",
+   "items": [
+    {"id": "cart", "who": "claude", "site": "both", "title": "Itinerary becomes a Book All cart", "how": "Every bookable stop with its price. Link-out stops listed apart."},
+    {"id": "one-payment", "who": "claude", "site": "both", "title": "One Stripe payment for everything", "how": "Terms box, extra card check, charged once only after every booking confirms. $0 if anything fails (already proven in the private preview)."},
+    {"id": "connections", "who": "claude", "site": "both", "title": "Book automatically with each business", "how": "Reseller connections as each program approves us, portal businesses directly, request-to-book with a card hold."},
+    {"id": "groups", "who": "claude", "site": "both", "title": "Groups, traveler pages, emails, Ask about today", "how": "Move the private preview features into both sites."},
+    {"id": "phone-test", "who": "you", "site": "both", "title": "Test the whole flow on your phone (test cards)", "how": "Book a trip for a group on each site and check every email and page."}
+   ]
+  },
+  {
+   "id": "banker",
+   "title": "5. Banker in the dashboard",
+   "items": [
+    {"id": "ledger", "who": "claude", "site": "both", "title": "Ledger of every booking", "how": "Guest paid, Stripe fee, our commission, owed to each business, refund or dispute status."},
+    {"id": "balances", "who": "claude", "site": "both", "title": "Money check", "how": "Held for businesses vs ours, and does it match Stripe and Wise."},
+    {"id": "payouts", "who": "claude", "site": "both", "title": "Weekly payouts after the trip date", "how": "List of who is owed, disputed ones held. You approve, Wise pays everyone, each business gets a statement email."},
+    {"id": "disputes", "who": "claude", "site": "both", "title": "Refunds and chargebacks", "how": "One-tap refund, dispute evidence pack, take it back from the business when they didn't deliver."},
+    {"id": "reports", "who": "claude", "site": "both", "title": "Monthly money report", "how": "Commission earned, tax, payouts. Ready for your accountant."}
+   ]
+  },
+  {
+   "id": "launch",
+   "title": "6. Pilot, then everyone",
+   "items": [
+    {"id": "pilot-partners", "who": "you", "site": "ok", "title": "Sign 3 to 5 Okanagan pilot businesses", "how": "Agreement accepted and products in the portal."},
+    {"id": "go-live-ok", "who": "you", "site": "ok", "title": "Switch Okanagan pilot to real payments", "how": "Only after the Phase 1 answers are in."},
+    {"id": "first-payout", "who": "you", "site": "both", "title": "Approve the first real weekly payout in Banker"},
+    {"id": "all-ok", "who": "claude", "site": "ok", "title": "Open Book All to every signed Okanagan business"},
+    {"id": "go-live-wr", "who": "claude", "site": "wr", "title": "Turn on Whistler Roam with Whistler partners"}
+   ]
+  }
+ ]
+}
