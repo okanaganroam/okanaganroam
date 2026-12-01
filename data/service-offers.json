@@ -1,0 +1,109 @@
+{
+  "_about": "Service offers (2026-11-30): hand-mapped price and duration records, keyed by listing id. See service-offers.js for the rules. Each offer names the operator, the exact product (and variant), the selling unit, the price and duration on record, any minimum party or condition, and the 'evidence' to re-check: 'operator-page' (url + an 'anchor' phrase that sits right before this service's price, so no other price on the page is read), 'checkfront-public' (the operator's public Checkfront booking page: host + item_id), 'checkfront-api' (Checkfront's authorised API; works only once the operator shares a key, set as SERVICE_OFFER_KEYS). 'verified_at' is when a person last confirmed the record. A listing not in this file keeps its data/card-prices.json price as an operator-advertised rate.",
+  "config": {
+    "window_days": 30
+  },
+  "offers": {
+    "1579": {
+      "operator": "Cheers! Okanagan Tours",
+      "product": "Public wine tour",
+      "unit": "adult",
+      "price": {
+        "amount": 149,
+        "currency": "CAD",
+        "from": true,
+        "includes": "tasting fees, gratuity and tax",
+        "includes_fr": "les frais de dégustation, le pourboire et les taxes"
+      },
+      "duration": {
+        "minutes": 210,
+        "kind": "length"
+      },
+      "departures": "10 AM and 2 PM from downtown Kelowna",
+      "min_party": 8,
+      "condition": "in fall and winter",
+      "condition_fr": "en automne et en hiver",
+      "booking_url": "https://cheersokanagantours.checkfront.com/reserve/",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://cheersokanagantours.com/okanagan-wine-tour-spontaneous-wine-tours/",
+          "anchor": "This public wine tour features",
+          "span": 900
+        },
+        {
+          "type": "checkfront-public",
+          "host": "cheersokanagantours.checkfront.com",
+          "item_id": 515
+        },
+        {
+          "type": "checkfront-api",
+          "host": "cheersokanagantours.checkfront.com",
+          "item_id": 515,
+          "param": "spontaneouswine"
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Open seats cannot be seen from the public booking page. Verified-bookable status needs a Checkfront API key from Cheers.",
+      "product_fr": "Visite de vignobles publique",
+      "departures_fr": "10 h et 14 h, du centre-ville de Kelowna"
+    },
+    "1576": {
+      "operator": "Bare Wine Tours",
+      "product": "Best Value half-day public wine tour",
+      "product_fr": "Visite de vignobles publique d’une demi-journée",
+      "unit": "adult",
+      "price": {
+        "amount": 129,
+        "currency": "CAD",
+        "from": true,
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "length"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.barewinetours.com/public-wine-tours",
+          "anchor": "Best Value Half-Day Public Kelowna Wine Tours",
+          "span": 120
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1580": {
+      "operator": "Smile Cycle Tours",
+      "product": "Public craft beer tour",
+      "product_fr": "Tournée publique des microbrasseries",
+      "unit": "adult",
+      "price": {
+        "amount": 35,
+        "currency": "CAD",
+        "from": true
+      },
+      "duration": {
+        "minutes": 135,
+        "kind": "length"
+      },
+      "min_party": 8,
+      "condition": "· season runs Mar 17 to Oct 31",
+      "condition_fr": "· saison du 17 mars au 31 octobre",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.smilecycletours.ca/tour/kelowna-brewery-tour/",
+          "anchor": "All Tours Public Tour",
+          "span": 220
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    }
+  }
+}

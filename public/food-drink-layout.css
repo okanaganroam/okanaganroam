@@ -112,3 +112,7 @@ body.fd-page.fd-refresh .fd-price-context strong { color:#1b2b3a; font-weight:80
   body.fd-page.fd-refresh .fd-toolbar .fd-controls > .fd-pop:first-child { flex-basis:100%; }
   body.fd-page.fd-refresh #fdRegionsBtn { width:100%; justify-content:center; }
 }
+/* Service offers (2026-11-30): a mapped offer's price box adds its condition and how the price was confirmed. */
+body.fd-page.fd-refresh .fd-price-context .fd-offer-cond { font-weight: 800; color: #7a4a00; }
+body.fd-page.fd-refresh .fd-price-context .fd-offer-tag { font-size: 12px; font-weight: 800; letter-spacing: .02em; color: #55676e; }
+body.fd-page.fd-refresh .fd-price-context.fd-offer-bookable .fd-offer-tag { color: #17553a; }

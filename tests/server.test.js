@@ -10667,7 +10667,7 @@ test('Phase 3: the planner flag is off by default and /trip is unchanged without
   // French twins (2026-10-14): only the EN / FR switch and hreflang are added on the way out
   // (and the shared CSS is linked, 2026-10-18).
   // Since then the server's page pipeline also adds font fallbacks, deferred cards, versioned images and preloads.
-  const piped = app.withFirstCardPhotoPreload(app.withBannerHeroFirst(app.withVersionedImages(app.withMainSkipTarget(app.withRestCardsDeferred(app.withSharedStylesheets(app.withFontFallbacks(app.withFilterBarReady(app.withLazyCardPhotos(app.withChipWidths(app.tidySeoHead(app.englishTwinHtml(legacy, '/trip'))))))))))));
+  const piped = app.withFirstCardPhotoPreload(app.withBannerHeroFirst(app.withVersionedImages(app.withMainSkipTarget(app.withRestCardsDeferred(app.withSharedStylesheets(app.withSitePolish(app.withFontFallbacks(app.withFilterBarReady(app.withLazyCardPhotos(app.withChipWidths(app.tidySeoHead(app.englishTwinHtml(legacy, '/trip')))))))))))));
   assert.equal(page, piped, 'GET /trip serves the unchanged page');
   const api = await fetch(`${base}/api/trip/plan`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Plan 3 days in Kelowna' }) });
   assert.equal(api.status, 404, 'the route does not exist when the flag is off');
