@@ -5444,7 +5444,7 @@ test('HTTP routes: region, category, venue, guide, and 404 all respond correctly
   // (the i18n script overwrites data-i18n elements' textContent from that
   // dictionary on load, so both had to change or the new copy would have
   // been clobbered at runtime).
-  assert.match(homepageBody, /<h1 class="hero-title" data-i18n="hero\.headline">Explore the Okanagan<\/h1>/, 'hero heading must be unchanged');
+  assert.match(homepageBody, /<h1 class="hero-title" data-i18n="hero\.headline">Things to Do in the Okanagan<\/h1>/, 'hero heading is the evergreen search wording');
   assert.match(homepageBody, /<span class="home-en">Great food\. Beautiful places\. Something new to discover\.<br>Your local guide to the whole valley\.<\/span>/, 'hero subtitle (home-simple.js)');
   assert.doesNotMatch(homepageBody, /Find the places worth discovering/, 'old hero subtitle copy must be gone');
 
@@ -15955,7 +15955,7 @@ test('homepage hero uses the 3:1 sunset panorama with its own crop and type, sco
   assert.match(css, /font-size: clamp\(/, 'the headline scales with the viewport');
   assert.ok(!/font-family/.test(css), 'no new font: the headline keeps its existing Fraunces rule');
   // The rest of the homepage hero is as before: copy and search form.
-  assert.ok(home.includes('data-i18n="hero.headline">Explore the Okanagan</h1>') && home.includes('id="heroSearchForm"'));
+  assert.ok(home.includes('data-i18n="hero.headline">Things to Do in the Okanagan</h1>') && home.includes('id="heroSearchForm"'));
   // /browse and /browse/classic are not touched.
   for (const p of ['/browse', '/browse/classic']) {
     const html = await page(p);
@@ -19496,14 +19496,15 @@ test('Titles (health crawl, 2026-10-13): place and event titles fit ~65 characte
 test('Fall hero text (2026-10-13): Sep-Nov the homepage hero headline and leads use the hero.*Fall keys (English and French in app.js); other months are unchanged', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'okanagan.html'), 'utf8');
   const fall = app.seasonalHeroText(html, new Date('2026-10-13T19:00:00Z'));
-  assert.match(fall, /<h1 class="hero-title" data-i18n="hero\.headlineFall">Fall in the Okanagan<\/h1>/);
+  assert.match(fall, /<h1 class="hero-title" data-i18n="hero\.headline">Things to Do in the Okanagan<\/h1>/, 'the H1 is the same all year (2026-11-30)');
   assert.match(fall, /data-i18n="hero\.leadFall">Okanagan Roam is your guide to fall in the Okanagan Valley/);
   assert.doesNotMatch(fall, /ski season/, 'the fall lead no longer mentions ski season (2026-10-13)');
   assert.match(fall, /data-i18n="hero\.leadMobileFall">Explore harvest wineries, cozy food, fall hikes and events across the Okanagan\.</);
   for (const iso of ['2026-07-15', '2026-08-31', '2026-12-01', '2027-03-01']) assert.equal(app.seasonalHeroText(html, new Date(`${iso}T19:00:00Z`)), html, `${iso} unchanged`);
+  assert.match(html, /<h1 class="hero-title" data-i18n="hero\.headline">Things to Do in the Okanagan<\/h1>/);
   assert.equal(app.isFallHeroSeason(new Date('2026-09-01T08:00:00Z')), true, 'Sep 1 in the Okanagan');
   assert.equal(app.isFallHeroSeason(new Date('2026-09-01T05:00:00Z')), false, 'still Aug 31 in the Okanagan');
-  for (const key of ['hero.headlineFall', 'hero.leadFall', 'hero.leadMobileFall']) {
+  for (const key of ['hero.leadFall', 'hero.leadMobileFall']) {
     assert.ok(app.APP_TRANSLATIONS.en[key] && app.APP_TRANSLATIONS.fr[key], `${key} in English and French`);
   }
 });

@@ -22086,7 +22086,8 @@ function seasonalHeroText(html, now = new Date()) {
   if (!isFallHeroSeason(now)) return html;
   const en = APP_TRANSLATIONS.en || {};
   const swap = (key) => (h) => h.replace(new RegExp(`(<[a-z0-9]+ [^>]*data-i18n=")${key.replace('.', '\\.')}(">)[^<]*(<)`), (m, a, b, c) => (en[`${key}Fall`] ? `${a}${key}Fall${b}${escapeHtml(en[`${key}Fall`])}${c}` : m));
-  return ['hero.headline', 'hero.lead', 'hero.leadMobile'].reduce((h, key) => swap(key)(h), html);
+  // The H1 stays the same all year (search wording, 2026-11-30); only the lead text changes with the season.
+  return ['hero.lead', 'hero.leadMobile'].reduce((h, key) => swap(key)(h), html);
 }
 
 const SHOW_SKI_SNOW_MOOD_TILE = false;
@@ -48704,6 +48705,8 @@ function englishTwinHtml(html, enPath, search = '') {
   out = withTwinLangSwitch(out, escapeHtml(frHrefPath + search), 'en');
   // French readers are sent to the twin, so an English card carries its English blurb only (lighter list pages).
   out = out.replace(/<span class="desc-en" lang="en">([\s\S]*?)<\/span><span class="desc-fr" lang="fr">[\s\S]*?<\/span>/g, '$1');
+  // Same for the header, footer and home-page text pairs (2026-11-30): the hidden French half is not sent on English pages.
+  out = out.replace(/<span class="home-en">((?:(?!<\/?span)[\s\S])*)<\/span><span class="home-fr" lang="fr">(?:(?!<\/?span)[\s\S])*<\/span>/g, '$1');
   return out;
 }
 // Round 11 (2026-10-20): French text for an event whose English description has no French yet (new, or edited after

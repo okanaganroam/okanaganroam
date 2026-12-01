@@ -24,7 +24,7 @@ var TRANSLATIONS = {
     'nav.directory': 'Directory',
     'nav.listVenue': 'List Your Venue',
     'nav.appComingSoon': 'App coming soon',
-    'hero.headline': 'Explore the Okanagan',
+    'hero.headline': 'Things to Do in the Okanagan',
     'hero.lead': 'Okanagan Roam is your guide to the Okanagan Valley from Enderby to Osoyoos — including ski resorts, wineries, food, golf, beaches, events, adventures, and hidden gems, all in one place.',
     // Mobile hero polish, pass 1 (2026-09-18): shorter supporting copy shown
     // only at the mobile breakpoint -- hero.lead above is unchanged and
@@ -529,7 +529,7 @@ var TRANSLATIONS = {
     'nav.directory': 'R\u00e9pertoire',
     'nav.listVenue': 'Inscrire votre \u00e9tablissement',
     'nav.appComingSoon': 'Application bient\u00f4t disponible',
-    'hero.headline': 'Explorez l\u2019Okanagan',
+    'hero.headline': 'Quoi faire dans l\u2019Okanagan',
     // Corrected 2026-09-17: this used to be a leftover translation of an
     // older, shorter hero subtitle ("Find the places worth discovering")
     // that no longer matches the current English hero.lead at all. Now a
