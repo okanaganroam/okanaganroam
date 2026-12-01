@@ -1,0 +1,37 @@
+{
+  "note": "Pages kept live for visitors but out of Google (noindex + left out of the sitemap). SEO plan step 1: thin pages, in batches of about 25, judged after each batch. Add batches here; remove a path to put it back in Google.",
+  "batches": [
+    {
+      "batch": 1,
+      "date": "2026-12-01",
+      "why": "Combo guides with zero Google impressions before and after the October drop",
+      "pages": [
+        "/guide/big-white/family-friendly-restaurants",
+        "/guide/big-white/gluten-free-restaurants",
+        "/guide/lake-country/dog-friendly-patios",
+        "/guide/lake-country/patios-with-a-lake-view",
+        "/guide/lake-country/patios-with-live-music",
+        "/guide/lake-country/family-friendly-patios",
+        "/guide/lake-country/family-friendly-restaurants",
+        "/guide/okanagan-falls/dog-friendly-patios",
+        "/guide/okanagan-falls/family-friendly-patios",
+        "/guide/okanagan-falls/winery-patios",
+        "/guide/okanagan-falls/dog-friendly-wineries",
+        "/guide/peachland/dog-friendly-patios",
+        "/guide/peachland/patios-with-a-lake-view",
+        "/guide/peachland/family-friendly-patios",
+        "/guide/peachland/family-friendly-restaurants",
+        "/guide/kelowna/family-friendly-breweries",
+        "/guide/kelowna/dog-friendly-breweries",
+        "/guide/kelowna/brewery-patios",
+        "/guide/kelowna/cafes-with-patios",
+        "/guide/kelowna/dog-friendly-cafes",
+        "/guide/kelowna/vegan-friendly-cafes",
+        "/guide/kelowna/gluten-free-cafes",
+        "/guide/kelowna/pubs-with-patios",
+        "/guide/kelowna/family-friendly-wineries",
+        "/guide/kelowna/restaurants-for-groups"
+      ]
+    }
+  ]
+}

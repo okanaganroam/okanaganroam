@@ -22985,6 +22985,29 @@ test('Combination guides (2026-10-16): /guide/<town>/<dog-friendly-patios> lists
   } finally { for (const v of made) db.prepare('DELETE FROM venues WHERE id = ?').run(v.id); }
 });
 
+test('SEO step 1 (2026-12-01): a combo guide listed in data/seo-noindex.json is noindex and left out of the sitemap; others are not', async () => {
+  const listed = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'data', 'seo-noindex.json'), 'utf8'));
+  const pages = listed.batches.flatMap((b) => b.pages);
+  assert.ok(pages.includes('/guide/peachland/dog-friendly-patios'));
+  assert.ok(!pages.includes('/guide/naramata/dog-friendly-patios'));
+  const made = [];
+  try {
+    for (const region of ['peachland', 'naramata']) {
+      for (let i = 0; i < 11; i += 1) made.push(app.createVenue({ name: `Noindex Test ${region} ${i}`, slug: `noindex-test-${region}-${i}`, region, type: 'winery', description: 'A test winery.', dog_friendly: 1, patio: 1 }));
+    }
+    await withWinterServer(async (base) => {
+      const off = await WINTER_GET(base, '/guide/peachland/dog-friendly-patios');
+      const on = await WINTER_GET(base, '/guide/naramata/dog-friendly-patios');
+      assert.equal(off.status, 200, 'still live for visitors');
+      assert.match(off.text, /name="robots" content="noindex/);
+      assert.doesNotMatch(on.text, /name="robots" content="noindex/);
+      const sitemap = (await WINTER_GET(base, '/sitemap.xml')).text;
+      assert.doesNotMatch(sitemap, /okanaganroam\.com\/guide\/peachland\/dog-friendly-patios</);
+      assert.match(sitemap, /okanaganroam\.com\/guide\/naramata\/dog-friendly-patios</);
+    });
+  } finally { for (const v of made) db.prepare('DELETE FROM venues WHERE id = ?').run(v.id); }
+});
+
 // ---- Shareable trips, hardening (2026-10-16): image size tags and a limit on drawing new cards ----
 test('Shareable trips: a shared trip page states its preview image size; the plain page does not', async () => {
   const venue = app.findVenueBySlug('kelowna', 'restaurant', 'test-trattoria');
