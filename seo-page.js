@@ -49,6 +49,10 @@ function renderSeoPage({ goals = null, sc = null, plan = loadPlan(), now = new D
     <h2 class="sec">What we changed <small>one at a time, so we know what worked</small></h2><div class="card">
       ${table(['Date', 'Site', 'Change', 'Status'], (p.changes || []).map((c) => { const s = changeStatus(c, now); return [esc(day(c.date)), esc(c.site), esc(c.what), `<span class="chip ${s.chip}">${esc(s.label)}</span>`]; }))}
     </div>
+    <h2 class="sec">The strategy <small>what we are doing to earn Google’s trust back</small></h2><div class="card">
+      ${table(['Step', 'What'], (p.strategy || []).map((x) => [`<b>${esc(x.step)}</b>`, esc(x.what)]))}
+      ${(p.not_doing || []).length ? `<h4>What we are not doing</h4><ul>${p.not_doing.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+    </div>
     <h2 class="sec">The plan</h2><div class="card">
       ${table(['When', 'What', 'Who'], (p.roadmap || []).map((r) => [`<b>${esc(r.when)}</b>`, esc(r.what), esc(r.who)]))}
       <h4>The rules we follow <small>so Google doesn’t hit us again</small></h4>

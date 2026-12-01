@@ -15,12 +15,28 @@
     { "date": "2026-11-18", "site": "Both", "what": "Build My Trip page: new title, heading, intro, example trips and FAQ", "state": "live", "judge": "2026-12-01", "verdict": "Judged Dec 1: too early to tell (no Google impressions on the changed pages yet)" },
     { "date": "2026-12-02", "site": "Okanagan", "what": "Homepage heading the same all year (\"Things to Do in the Okanagan\") and no hidden French text on English pages (PR #1187, waiting)", "state": "held", "judge": "2026-12-30" }
   ],
+  "strategy": [
+    { "step": "1. Fewer pages, each one better", "what": "Keep indexable only pages with something only we have (real photos, researched menus and prices, deals, hours, events). Set thin pages (empty categories, venues with no photo or detail) to noindex until filled in. Done in batches of about 25 and judged after each batch. Claude lists the thin and strong pages first and Dayton approves before anything changes." },
+    { "step": "2. Earn links from real sites", "what": "Tourism boards, chambers, local press, venues and local blogs. One linkable data story a month (for example Kelowna happy hour prices, ranked). No bought or swapped links." },
+    { "step": "3. Grow searches for our name", "what": "Most clicks today are people searching Okanagan Roam. Social, press, the email list and word of mouth all grow that, and it helps in AI answers too." },
+    { "step": "4. Win 5 to 10 searches we can actually win", "what": "For example happy hour Kelowna, things to do Kelowna this weekend, Vernon events, Okanagan winter activities. One page per search, clearly better than what ranks now, kept fresh. Our events and open-now data are the edge." },
+    { "step": "5. Show who is behind it", "what": "An About page with a real person, how we research, and when each page was last checked." },
+    { "step": "6. Keep the technical side clean and leave it alone", "what": "Sitemap, speed, mobile and structured data are fine. Little to gain there." }
+  ],
+  "not_doing": [
+    "Adding more pages, or rewriting pages Google already knows.",
+    "Buying or swapping links.",
+    "Bringing French back before the February review.",
+    "Merging PR #1187 (homepage heading) until weekly impressions are clearly rising."
+  ],
   "roadmap": [
-    { "when": "Dec 1", "what": "Done Dec 1: the three live changes can't be judged yet. PR #1187 stays held until weekly impressions are clearly rising. Re-read about Dec 15.", "who": "You and Claude" },
-    { "when": "December", "what": "First tourism-board and chamber link follow-ups; first 25 best pages tidied one at a time", "who": "Claude" },
-    { "when": "January", "what": "Next 25 pages; first data story pitched to local press (for example price or happy-hour facts only we have)", "who": "Claude" },
+    { "when": "Dec 1", "what": "Done: read Search Console. The three live changes can't be judged yet. PR #1187 stays held.", "who": "You and Claude" },
+    { "when": "Early Dec", "what": "Step 1: list thin and strong pages; you approve the first batch of 25 to noindex or improve.", "who": "Claude, then you" },
+    { "when": "Dec 15", "what": "Re-read Search Console. Judge batch 1. Decide on #1187 if impressions are clearly rising.", "who": "You and Claude" },
+    { "when": "December", "what": "Steps 2 and 3: first tourism-board and chamber follow-ups; pick the 5 to 10 searches to win and start with one page.", "who": "Claude" },
+    { "when": "January", "what": "Next batch of pages; first data story pitched to local press; About page upgraded.", "who": "Claude" },
     { "when": "Jan 31", "what": "Check the five goals above. Re-run the 30 test questions in AI answers with memory off.", "who": "You and Claude" },
-    { "when": "February", "what": "Full review. French back in Google only if we have recovered. Then, if all is well, one \"Where to Stay in Kelowna\" guide.", "who": "You and Claude" }
+    { "when": "February", "what": "Full review. French back in Google only if we have recovered.", "who": "You and Claude" }
   ],
   "indexing": { "as_of": "2026-11-17", "indexed": 2020, "waiting": 1022, "sitemap": 2320, "note": "Typed in from Search Console's Pages report. \"Waiting\" means Google found the page but hasn't read it yet. Update this when you re-check." },
   "tools": [
