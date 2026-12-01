@@ -19,6 +19,7 @@ const todayIso = (now) => now.toISOString().slice(0, 10);
 // Pure. A change is "ready to judge" once its judge date has come, "waiting" before, "held" while it is not live yet.
 function changeStatus(c, now = new Date()) {
   const left = daysBetween(todayIso(now), c.judge);
+  if (c.verdict) return { chip: '', label: c.verdict };
   if (c.state === 'held') return { chip: '', label: `Held. Judge ${day(c.judge)}` };
   if (left <= 0) return { chip: 'up', label: 'Ready to judge' };
   return { chip: '', label: `Judge ${day(c.judge)} (${left} day${left === 1 ? '' : 's'})` };
