@@ -1,0 +1,43 @@
+{
+  "updated": "2026-11-30",
+  "where_we_are": "Google dropped our site in October (a likely spam-update hit on lots of similar pages). We are not adding pages; we are earning trust back. Nothing has recovered yet, so the plan is slow, careful and one change at a time.",
+  "rules": [
+    "No more than 5 new pages a week that Google can index, and each one needs something only we have.",
+    "No big rewrites of pages Google already knows. Update the same page each season instead of making a new one.",
+    "No bought links and no link swaps. Paid spots are labelled and marked rel=sponsored.",
+    "One SEO change at a time. Write it down here, then judge it 2 to 4 weeks later.",
+    "Real events with real dates can be added (about 25 a week at most). Fixing existing events doesn't count.",
+    "French pages stay hidden from Google until the February review, and only come back if we have recovered."
+  ],
+  "changes": [
+    { "date": "2026-11-03", "site": "Both", "what": "Whistler URL fixes; guide authors and real dates; Rockets/Vees titles; Kelowna guide intros", "state": "live", "judge": "2026-12-01" },
+    { "date": "2026-11-17", "site": "Okanagan", "what": "Happy hour guide moved to /guide/kelowna/happy_hour with new \"Happy Hours in <Town> Right Now\" titles", "state": "live", "judge": "2026-12-01" },
+    { "date": "2026-11-18", "site": "Both", "what": "Build My Trip page: new title, heading, intro, example trips and FAQ", "state": "live", "judge": "2026-12-01" },
+    { "date": "2026-12-02", "site": "Okanagan", "what": "Homepage heading the same all year (\"Things to Do in the Okanagan\") and no hidden French text on English pages (PR #1187, waiting)", "state": "held", "judge": "2026-12-30" }
+  ],
+  "roadmap": [
+    { "when": "Dec 1", "what": "Read Search Console for both sites and judge the three live changes above. Then merge PR #1187 if it looks fine.", "who": "You and Claude" },
+    { "when": "December", "what": "First tourism-board and chamber link follow-ups; first 25 best pages tidied one at a time", "who": "Claude" },
+    { "when": "January", "what": "Next 25 pages; first data story pitched to local press (for example price or happy-hour facts only we have)", "who": "Claude" },
+    { "when": "Jan 31", "what": "Check the five goals above. Re-run the 30 test questions in AI answers with memory off.", "who": "You and Claude" },
+    { "when": "February", "what": "Full review. French back in Google only if we have recovered. Then, if all is well, one \"Where to Stay in Kelowna\" guide.", "who": "You and Claude" }
+  ],
+  "indexing": { "as_of": "2026-11-17", "indexed": 2020, "waiting": 1022, "sitemap": 2320, "note": "Typed in from Search Console's Pages report. \"Waiting\" means Google found the page but hasn't read it yet. Update this when you re-check." },
+  "tools": [
+    { "label": "Search Console: Okanagan Roam", "href": "https://search.google.com/search-console?resource_id=https%3A%2F%2Fokanaganroam.com%2F", "note": "Impressions, clicks, which pages are indexed. Ask Google to read a new page here (about 10 a day, shared by both sites)." },
+    { "label": "Search Console: Whistler Roam", "href": "https://search.google.com/u/0/search-console/performance/search-analytics?resource_id=sc-domain%3Awhistlerroam.com", "note": "Same tool for the Whistler site." },
+    { "label": "Bing Webmaster Tools", "href": "https://www.bing.com/webmasters", "note": "Bing feeds some AI answers, so it matters more than it sounds." },
+    { "label": "Rich Results Test", "href": "https://search.google.com/test/rich-results", "note": "Paste a page address to see if Google can read its event or place details." },
+    { "label": "Google Analytics", "href": "https://analytics.google.com/", "note": "Visits from Google, ChatGPT and other places." }
+  ],
+  "glossary": [
+    { "word": "Impression", "means": "Our page showed up in someone's Google results. Nobody has to click." },
+    { "word": "Click", "means": "Someone clicked our result and came to the site." },
+    { "word": "Position", "means": "Where we showed in the results. 1 is the top; 10 is the bottom of page one; 30 is page three." },
+    { "word": "Non-brand search", "means": "A search that doesn't use our name, like \"happy hour Kelowna\". This is the number that tells us if Google trusts us." },
+    { "word": "Indexed", "means": "Google has read the page and can show it. \"Waiting\" pages are known but not read yet." },
+    { "word": "Backlink", "means": "Another website linking to us. Real links from real sites are the strongest trust signal." },
+    { "word": "Sitemap", "means": "A list of our pages we hand to Google so it knows what exists." },
+    { "word": "H1 / title", "means": "The main heading of a page and the headline shown in Google. They should say plainly what the page is." }
+  ]
+}

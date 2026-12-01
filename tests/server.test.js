@@ -33224,3 +33224,19 @@ test('Roam Now (2026-11-20): when Open now hides every match, the empty list off
     assert.ok(fr.includes('Afficher aussi les lieux fermés actuellement'));
   });
 });
+
+test('Dashboard SEO page (2026-11-30): in the menu, shows goals, changes with judge dates, the plan and plain words; held changes say so', () => {
+  const { renderSeoPage, changeStatus, loadPlan } = require('../seo-page');
+  const { NAV } = require('../dashboard-layout');
+  assert.ok(NAV.some((g) => g.items.some((i) => i.key === 'seo' && i.href === '/admin/dashboard/seo')));
+  const plan = loadPlan();
+  assert.ok(plan && plan.changes.length && plan.roadmap.length && plan.glossary.length && plan.rules.length, 'data/seo-plan.json loads');
+  const now = new Date('2026-12-02T18:00:00Z');
+  assert.equal(changeStatus({ state: 'live', judge: '2026-12-01' }, now).label, 'Ready to judge');
+  assert.match(changeStatus({ state: 'live', judge: '2026-12-10' }, now).label, /8 days/);
+  assert.match(changeStatus({ state: 'held', judge: '2026-12-30' }, now).label, /^Held/);
+  const html = renderSeoPage({ goals: null, sc: null, plan, now });
+  for (const s of ['Where we are', 'What Google shows now', 'What we changed', 'The plan', 'SEO in plain words', 'Non-brand search']) assert.ok(html.includes(s), s);
+  assert.match(html, /Search Console is not connected/);
+  assert.doesNotMatch(renderSeoPage({ goals: null, sc: { error: '<b>x</b>' }, plan, now }), /<b>x<\/b>/, 'errors are escaped');
+});
