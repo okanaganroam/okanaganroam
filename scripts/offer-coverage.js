@@ -10,7 +10,9 @@ const file = arg('--venues');
 if (!file) { console.error('Usage: node scripts/offer-coverage.js --venues listings.json [--csv gaps.csv]'); process.exit(1); }
 const root = path.join(__dirname, '..');
 const api = require(path.join(root, 'service-offers.js')).createServiceOffers({ db: null, file: path.join(root, 'data', 'service-offers.json'), cardPrices: JSON.parse(fs.readFileSync(path.join(root, 'data', 'card-prices.json'), 'utf8')) });
-const c = api.coverage(JSON.parse(fs.readFileSync(file, 'utf8')));
+let golf = {};
+try { golf = JSON.parse(fs.readFileSync(path.join(root, 'data', 'golf-card-prices.json'), 'utf8')); } catch (e) { golf = {}; }
+const c = api.coverage(JSON.parse(fs.readFileSync(file, 'utf8')), { otherPrice: (v) => (v.type === 'golf' ? golf[`${v.region}/${v.slug}`] || null : null) });
 const byType = {};
 for (const r of c.rows) { const t = byType[r.type] = byType[r.type] || { eligible: 0, priced: 0, duration: 0 }; t.eligible++; if (r.price === 'advertised' || r.price === 'bookable') t.priced++; if (r.duration !== 'none') t.duration++; }
 const gaps = {};
