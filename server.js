@@ -44,6 +44,7 @@ const seoGoals = require('./seo-goals');
 const whatsChangedPage = require('./whats-changed-page');
 const dashboardTodo = require('./dashboard-todo');
 const { renderErrorsPage } = require('./errors-page');
+const { renderSeoPage } = require('./seo-page');
 const { renderFunnelsPage } = require('./funnels-page');
 const { renderPagesPage, renderRoamNowPage, renderEventsPage, renderEmailPage, renderHelpPage } = require('./pages-page');
 const { renderSearchTermsPage } = require('./search-terms-page');
@@ -87901,6 +87902,16 @@ const server = http.createServer(async (req, res) => {
       if (!requireAdminToken(req, res)) return;
       res.setHeader('Cache-Control', 'no-store');
       return sendJSON(res, 200, notFoundCounter.report(query.days, query.limit));
+    }
+    // The page: /admin/dashboard/seo (2026-11-30): goals, Google now, changes and the plan. This site only.
+    if ((pathname === '/admin/dashboard/seo' || pathname === '/admin/dashboard/seo/') && (method === 'GET' || method === 'HEAD')) {
+      const signedIn = adminSessionValid(req);
+      res.writeHead(ENRICHMENT_ADMIN_TOKEN ? 200 : 503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      if (method === 'HEAD') return res.end();
+      if (!ENRICHMENT_ADMIN_TOKEN) return res.end(ownerSimplePage('Search (SEO)', '<h1>Search (SEO)</h1><p>The admin key is not set up on this server.</p>'));
+      if (!signedIn) return res.end(renderAdminReviewLoginPage());
+      const [goals, sc] = await Promise.all([goalsData(), gscReport.report(28).catch(() => null)]);
+      return res.end(renderSeoPage({ goals, sc }));
     }
     // The page: /admin/dashboard/errors (both sites side by side).
     if ((pathname === '/admin/dashboard/errors' || pathname === '/admin/dashboard/errors/') && (method === 'GET' || method === 'HEAD')) {
