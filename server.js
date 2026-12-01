@@ -43,6 +43,7 @@ const trackingHealth = require('./health');
 const seoGoals = require('./seo-goals');
 const whatsChangedPage = require('./whats-changed-page');
 const dashboardTodo = require('./dashboard-todo');
+const bookAllProgram = require('./book-all-program');
 const { renderErrorsPage } = require('./errors-page');
 const { renderSeoPage } = require('./seo-page');
 const { renderFunnelsPage } = require('./funnels-page');
@@ -87734,7 +87735,7 @@ const server = http.createServer(async (req, res) => {
           const inboxes = Object.fromEntries(sites.map((x) => [x.key, x.data && x.data.inbox]));
           home = whatsChangedPage.homeHtml(await weeklyDigestSites(), { notice, goals: await goalsData(), inboxes, commissions: commissionMonth() });
           // To-do list (2026-11-29): Dayton's dated jobs, first thing on the page.
-          home.body = dashboardTodo.cardHtml(db) + home.body;
+          home.body = dashboardTodo.cardHtml(db) + bookAllProgram.cardHtml(db) + home.body;
           // Weekend email list (2026-11-16): the subscriber count, linking to its page.
           const wk = weekendEmail.counts().total;
           home.body += `<div class="card"><h3>Weekend email</h3><p><a href="/admin/weekend-email"><b>${wk.confirmed}</b> confirmed subscriber${wk.confirmed === 1 ? '' : 's'}</a> · ${wk.pending} waiting to confirm · ${wk.unsubscribed} unsubscribed</p></div>`;
@@ -87955,6 +87956,17 @@ const server = http.createServer(async (req, res) => {
         if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
         if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
         if (!dashboardTodo.setDone(db, m[1], m[2] === 'done')) return sendJSON(res, 404, { error: 'No such to-do.' });
+        res.writeHead(303, { Location: '/admin/dashboard', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+    }
+    // Book All program checklist Done / Undo (2026-12-01). Signed-in admin, same site; back to the dashboard.
+    {
+      const m = /^\/admin\/dashboard\/book-all\/([a-z0-9-]{1,40}\.[a-z0-9-]{1,40})\/(done|undo)$/.exec(pathname);
+      if (m && method === 'POST') {
+        if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
+        if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+        if (!bookAllProgram.setDone(db, m[1], m[2] === 'done')) return sendJSON(res, 404, { error: 'No such step.' });
         res.writeHead(303, { Location: '/admin/dashboard', 'Cache-Control': 'no-store' });
         return res.end();
       }
