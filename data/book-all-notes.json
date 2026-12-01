@@ -3,6 +3,11 @@
  "log": [
   {
    "date": "2026-12-01",
+   "title": "Licence email sent to Consumer Protection BC",
+   "body": "Sent from info@okanaganroam.com to operations@consumerprotectionbc.ca at 3:17 PM. It asks which of our booking types need a travel licence, whether activities on their own need one, the rules for holding guest money, and whether a home office is allowed. Replies can take a few days to a couple of weeks. Nothing real gets charged until they answer."
+  },
+  {
+   "date": "2026-12-01",
    "title": "Licence question can go by email",
    "body": "Consumer Protection BC answers business licensing questions at operations@consumerprotectionbc.ca. Phones aren't answered live. Their rule: a licence is needed for transportation, accommodation, or a service combined with them. So selling a tasting or escape room on its own may not need one, but a room plus a tour, or a tour with pickup, likely does. The email draft asks exactly that. It's in drafts/book-all/cpbc-licence-email-draft.md for you to read and send."
   },
