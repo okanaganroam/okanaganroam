@@ -82,15 +82,16 @@ test('link scanners are not counted as owners opening claim pages or edit links'
   // No Accept-Language: not a person's browser.
   answer(c, req('Mozilla/5.0 (Windows NT 10.0) Chrome/140', '', ''), 'GET', '/claim/kelowna/cafes/a', 200, '9.9.9.1');
   assert.equal(count(), 0);
-  // One browser, one claim page: counted, even if reloaded.
+  // One link, once a day: a reload, or a second browser opening the same link, is not counted again.
   answer(c, req(), 'GET', '/claim/kelowna/cafes/b', 200, '9.9.9.2');
   answer(c, req(), 'GET', '/claim/kelowna/cafes/b', 200, '9.9.9.2');
-  assert.equal(count(), 2);
+  answer(c, req(), 'GET', '/claim/kelowna/cafes/b', 200, '9.9.9.4');
+  assert.equal(count(), 1);
   // The same browser walking through a third different venue is a scanner: not counted.
   answer(c, req(), 'GET', '/claim/kelowna/cafes/c', 200, '9.9.9.2');
-  assert.equal(count(), 3, 'a second different page is still fine');
+  assert.equal(count(), 2, 'a second different page is still fine');
   answer(c, req(), 'GET', '/claim/vernon/cafes/d', 200, '9.9.9.2');
-  assert.equal(count(), 3, 'the third different page is not counted');
+  assert.equal(count(), 2, 'the third different page is not counted');
   // Other steps (login page) are never filtered this way.
   answer(c, req('Mozilla/5.0 (Windows NT 10.0) Chrome/140', '', ''), 'GET', '/owner/login', 200, '9.9.9.3');
   assert.equal((db.prepare("SELECT n FROM site_event_counts WHERE name = 'portal:login_page_view'").get() || { n: 0 }).n, 1);
