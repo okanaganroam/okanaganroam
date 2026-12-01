@@ -170,5 +170,12 @@
   "who": "claude",
   "title": "Fall re-check: every outdoor place on both sites (winter hours, gates, closures)",
   "say": "Do the fall re-check of all outdoor places."
+ },
+ {
+  "id": "seo-dec15-read",
+  "due": "2026-12-15",
+  "who": "claude",
+  "title": "SEO read: judge batch 1, then venue pages, #1187 and Whistler",
+  "say": "Do the Dec 15 SEO read: pull Search Console for both sites, judge batch 1 (25 combo guides noindexed Dec 1), decide on PR #1187, bring the first venue batch (drafts/seo-step1-2026-12-01/venue-batch2-candidates.csv) and check Whistler's combo guides. Update data/seo-plan.json."
  }
 ]
