@@ -3,6 +3,11 @@
  "log": [
   {
    "date": "2026-12-01",
+   "title": "Commission set: 15% and 10%",
+   "body": "15% when we take the guest’s payment (Direct and Request to book), because card fees (about 3%) and chargebacks come out of our cut. 10% when the booking goes into the business’s own FareHarbor, Checkfront or Xola and they take the payment, so the 10% is ours clean. Viator and Expedia charge 20–30%, so both rates save the business money. The partner offer is updated."
+  },
+  {
+   "date": "2026-12-01",
    "title": "Licence email sent to Consumer Protection BC",
    "body": "Sent from info@okanaganroam.com to operations@consumerprotectionbc.ca at 3:17 PM. It asks which of our booking types need a travel licence, whether activities on their own need one, the rules for holding guest money, and whether a home office is allowed. Replies can take a few days to a couple of weeks. Nothing real gets charged until they answer."
   },
@@ -49,7 +54,7 @@
   },
   {
    "word": "Commission",
-   "means": "Our cut of a booking, like 10% of a $100 tour = $10."
+   "means": "Our cut of a booking. We charge 15% when we take the payment (15% of a $100 tour = $15, about $11.80 after card fees) and 10% when the business takes it through its own booking system."
   },
   {
    "word": "Affiliate",
