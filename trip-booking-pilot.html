@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build My Trip · Okanagan wine country</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3eb;color:#25372f;font:16px/1.5 "DM Sans",system-ui,sans-serif}header{background:#193d35;color:white;padding:16px max(5vw,calc((100vw - 920px)/2));display:flex;justify-content:space-between;gap:12px}main{max-width:960px;margin:auto;padding:36px 20px 64px}h1,h2,h3{font-family:Georgia,serif;line-height:1.15}h1{font-size:clamp(34px,6vw,60px);margin:8px 0 20px;font-weight:500}h2{font-size:25px;margin-top:0}section{background:#fffdf8;border:1px solid #dad6c9;border-radius:16px;padding:22px;margin:16px 0}.grid{display:grid;grid-template-columns:3fr 2fr;gap:16px}.grid section{margin:0}label{display:block;font-weight:600}textarea,input,button{font:inherit}textarea,input[type=date],input[type=number]{width:100%;padding:10px;border:1px solid #a8afa5;border-radius:7px;background:white;color:inherit}textarea{margin:8px 0;resize:vertical}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{flex:1;min-width:120px}button{background:#235347;color:white;border:0;border-radius:8px;padding:11px 17px;cursor:pointer;font-weight:650}button:disabled{opacity:.55}small{display:block;color:#536358}fieldset{border:0;padding:0;margin:0}legend{font-weight:bold}label.option{font-weight:500;padding:12px 0;border-bottom:1px solid #e2e0d6}.option small{padding-left:23px}p{margin:10px 0}#status{color:#7c3627}pre{font:inherit;white-space:pre-wrap}button.secondary{background:#e5ebe2;color:#254735}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b97827} [hidden]{display:none!important}@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding-top:22px}section{padding:17px}}
+</style>
+<header><strong>Okanagan Roam</strong><span>Build My Trip</span></header>
+<main><small>Booking pilot · fictional inventory · no payment</small><h1>A day in wine country</h1>
+<section><form id="search"><label for="request">What would you like to do?</label><textarea id="request" rows="2">Find a wine tour for four in Kelowna tomorrow, back before dinner at 6 pm.</textarea>
+<button type="button" class="secondary" id="today">Find tours for today</button><p id="context" hidden></p><div class="row"><label>Tour date<input type="date" id="date" required></label><label>Adults joining the tour<input type="number" id="party" min="1" max="16" value="4" required></label><button>Find options</button></div><small>Review the date and group size before searching. Times are local to Kelowna.</small></form></section>
+<button id="retry" hidden>Retry saved checkout</button><p id="status" role="status"></p><button class="secondary" id="alternative" hidden></button><div class="grid" id="results" hidden><section><h2>Choose your plans</h2><fieldset id="choices"></fieldset></section>
+<section><h2>Your trip</h2><div id="summary" aria-live="polite"></div><label for="organizerEmail">Where should we send your itinerary?</label><input id="organizerEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" aria-describedby="emailHelp"><small id="emailHelp">Your group-ready notice, confirmation and trip updates go here. Use an approved test address in this preview.</small><label for="pickup">Pickup location (optional)</label><input id="pickup" maxlength="150" placeholder="Hotel or meeting point"><details id="dinnerDetails"><summary>Add dinner plans for the tour date</summary><label>Dinner time <input type="time" id="mealTime"></label><label>Dinner area <select id="mealArea"><option value="">Select area</option><option value="downtown">Downtown Kelowna</option><option value="mission">Lower Mission</option><option value="west">West Kelowna</option></select></label></details><p></p><button id="askGroup" class="secondary">Ask my group</button> <button id="book">Book all · demo</button></section></div>
+<section id="groupPanel" hidden>
+<h2>Ask my group</h2><p id="groupPlan"></p><p id="groupStay"></p>
+<div id="groupShare" hidden><label>Share this link with your travelers<input id="inviteLink" readonly></label><button class="secondary" id="copyInvite">Copy invitation link</button></div>
+<form id="replyForm"><label>Your name<input id="guestName" required maxlength="60" autocomplete="given-name"></label>
+<fieldset><legend>Will you join the wine tour?</legend><label><input type="radio" name="join" value="yes" required> Count me in</label><label><input type="radio" name="join" value="no"> I’ll skip this</label></fieldset><button>Save my choice</button></form>
+<p id="myShare" role="status"></p><p id="responseCount"></p>
+<div id="organizerReview" hidden><h3>Group summary</h3><ul id="guestList"></ul><p id="groupTotal"></p>
+<button class="secondary" id="refreshGroup">Refresh responses</button><label>Organizer email<input id="groupEmail" type="email" required autocomplete="email"></label><button id="bookGroup">Book group · demo</button></div>
+<p role="status" id="groupNotice"></p></section><section id="confirmation" hidden><h2>Test itinerary confirmed</h2><pre id="receipt"></pre><div id="outingPanel"><h3>Before dinner</h3><div id="mealMissing" hidden><p>This itinerary has no saved dinner. Enter your plans for the tour date to check options.</p><label>Dinner time <input type="time" id="tryTime"></label><label>Dinner area <select id="tryArea"><option value="">Select area</option><option value="downtown">Downtown Kelowna</option><option value="mission">Lower Mission</option><option value="west">West Kelowna</option></select></label></div><button id="beforeDinner" class="secondary">What fits before dinner?</button><p id="mealAnswer" role="status" style="white-space:pre-line"></p><div id="outingActions"></div></div><p id="outingNotice" role="status"></p><details id="mailInbox" hidden><summary>Organizer’s test email inbox</summary><div id="mailList" aria-live="polite"></div></details><a id="permalink">Open saved itinerary</a> <button id="copy" class="secondary">Copy link</button> <button id="download">Save itinerary</button> <button class="secondary" id="again">Plan another trip</button></section></main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const money = cents => new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(cents/100);
+const localDate = time => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(time);
+function nextDay(day){const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
+const today=localDate(new Date());
+let tours=[],roomRate=22000,searchVersion=0;
+const api='/api/trip/booking-pilot/';
+async function callApi(action,options){
+ const response=await fetch(api+action,options);
+ const data=await response.json();
+ if(!response.ok)throw Object.assign(new Error(data.error),{status:response.status});
+ return data;
+}
+const stayName='Downtown Kelowna guesthouse';
+let quote,receipt;
+el('date').min=today;el('date').value=nextDay(today);
+function readRequest(){
+ const text=el('request').value.toLowerCase();
+ const match=text.match(/(?:for|party of|group of)\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/);
+ if(match)el('party').value=Number(match[1])||'one two three four five six seven eight nine ten'.split(' ').indexOf(match[1])+1;
+ if(/\btoday\b/.test(text))el('date').value=today;
+ if(/\btomorrow\b/.test(text))el('date').value=nextDay(today);
+}
+const params = new URLSearchParams(location.search);
+const incoming = params.get('q');
+function validDate(key) {
+ const value = params.get(key);
+ if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return '';
+ const parsed = new Date(value + 'T12:00:00Z');
+ return Number.isFinite(+parsed) && parsed.toISOString().startsWith(value) ? value : '';
+}
+function count(key, max) {
+ const value = Number(params.get(key));
+ return Number.isInteger(value) && value > 0 && value <= max ? value : 0;
+}
+const arrive = validDate('arrive'), leave = validDate('leave');
+const adults = count('adults',16), kids = count('kids',12), rooms = count('rooms',8);
+const hasStayDates = arrive && leave && leave > arrive;
+if (arrive) el('date').value = arrive < today ? today : arrive;
+if (adults) el('party').value = adults;
+if (incoming && !adults) el('party').value = '';
+const details = [arrive && ('Arrive ' + arrive), leave && ('Leave ' + leave), adults && (adults+' adults'), kids && (kids+' children'), rooms && (rooms+' rooms')].filter(Boolean);
+if (details.length) {
+ el('context').hidden = false;
+ el('context').textContent = 'From your trip: ' + details.join(' · ');
+}
+
+if(incoming){el('request').value=incoming;readRequest()}
+el('request').addEventListener('input',readRequest);
+function invalidate(){searchVersion++;el('alternative').hidden=true;el('results').hidden=true;el('confirmation').hidden=true;el('status').textContent='';quote=null}
+el('search').addEventListener('input',invalidate);
+function selectedTour(){return tours[Number(document.querySelector('input[name=tour]:checked').value)]}
+function totals(){
+ const tour = selectedTour();
+ const roomCount = Math.max(rooms, Math.ceil((Math.max(adults, quote.party) + kids)/2));
+ const checkIn = hasStayDates ? arrive : quote.day;
+ const checkOut = hasStayDates ? leave : nextDay(checkIn);
+ const nights = Math.round((Date.parse(checkOut) - Date.parse(checkIn))/86400000);
+ const lodging = el('stay').checked ? roomCount * nights * roomRate : 0;
+ return {tour, roomCount, checkIn, checkOut, nights, lodging, total:tour.price*quote.party+lodging};
+}
+function priceSplit(total,lodging,tour){
+ const guests = Math.max(adults,quote.party)+kids;
+ if (!lodging || guests===quote.party) return money(total/quote.party)+' per person, equal split';
+ return money(tour.price+lodging/guests)+' per tour participant · '+money(lodging/guests)+' per stay-only guest';
+}
+function summarize(){
+ const {tour,roomCount,nights,lodging,total}=totals();
+ el('summary').innerHTML='<p>'+tour.name+' · '+money(tour.price)+' × '+quote.party+'</p>'
+   +(lodging?'<p>'+nights+' night(s) × '+roomCount+' room(s) · '+money(lodging)+'</p>':'')
+   +'<p><strong>'+money(total)+' CAD total</strong><br>'+priceSplit(total,lodging,tour)+'</p><small>Sample prices include fees and taxes.</small><br>';
+}
+async function search(previous){
+ invalidate();
+ const version=searchVersion;
+ const party=Number(el('party').value),day=el('date').value,text=el('request').value.toLowerCase();
+ if(!/wine|winery|vineyard|tasting|tour|what (?:can|could|should) (?:we|i) do (?:today|tomorrow)|what to do (?:today|tomorrow)|things to do (?:today|tomorrow)/.test(text)||/whistler|ski/.test(text)){el('status').textContent='This pilot covers Kelowna wine tours. Try “wine tour for two tomorrow.”';return}
+ const deadline=text.match(/(?:before|back by|return by|dinner at)\s+(\d{1,2})(?::(\d\d))?\s*(am|pm)\b/);
+ const end=deadline?(Number(deadline[1])%12+(deadline[3]==='pm'?12:0))*100+Number(deadline[2]||0):2400;
+ try {
+   const inventory=await callApi('availability?day='+encodeURIComponent(day));
+   if(version!==searchVersion)return;
+   tours=inventory.tours;roomRate=inventory.roomRate;
+ }catch{if(version===searchVersion)el('status').textContent='Could not check availability. Try searching again.';return}
+ const fits=tours.filter(t=>party<=t.seats && t.end<=end);
+ if(!fits.length){
+   el('status').textContent='No sample wine tour fits your group and return time on '+day+'.';
+   const following=nextDay(day);
+   if(day!==localDate(new Date()) || (leave && following>leave))return;
+   try{
+     const inventory=await callApi('availability?day='+following);
+     if(version!==searchVersion)return;
+     const match=inventory.tours.find(t=>party<=t.seats && t.end<=end);
+     if(match){
+       const button=el('alternative');
+       button.textContent='See '+following+' · '+match.time+' · '+money(match.price)+' per person';
+       button.hidden=false;
+       button.onclick=()=>{el('date').value=following;el('request').value=el('request').value.replace(/\btoday\b/gi,'tomorrow');search()};
+     }
+   }catch{ /* The current date result remains valid. */ }
+   return;
+ }
+ quote={party,day};el('choices').innerHTML='<legend>Wine tour with downtown pickup</legend>'+fits.map((t,i)=>'<label class="option"><input type="radio" name="tour" value="'+tours.indexOf(t)+'" '+(i===0?'checked':'')+'> '+t.name+'<small>'+t.time+' · '+t.seats+' test seats available · '+money(t.price)+' per traveler</small></label>').join('')+'<label class="option"><input id="stay" type="checkbox"> Add a downtown stay<small>'+stayName+' · '+money(roomRate)+' per double room per night</small></label>';
+ if(hasStayDates && (day<arrive || day>leave || arrive<today)){
+   el('stay').disabled=true;
+   el('stay').parentElement.append(' · Saved stay dates unavailable for this tour');
+ }
+ if(previous){
+   const selected=document.querySelector('input[name=tour][value="'+previous.tour+'"]');
+   if(selected)selected.checked=true;
+   if(!el('stay').disabled)el('stay').checked=Boolean(previous.stay);
+ }
+ el('choices').onchange=summarize;summarize();el('results').hidden=false;el('status').textContent=fits.length+' sample departure'+(fits.length===1?'':'s')+' for '+party+' on '+day+'.';
+};
+el('today').onclick=()=>{
+ el('date').value=localDate(new Date());
+ const text=el('request').value.trim();
+ const cutoff=text.match(/(?:before|back by|return by|dinner at)\s+\d{1,2}(?::\d\d)?\s*(?:am|pm)\b/i);
+ el('request').value='Find a Kelowna wine tour today'+(cutoff?', '+cutoff[0]:'')+'.';
+ if(el('search').reportValidity())search();
+};
+el('search').onsubmit=e=>{e.preventDefault();search()};
+function setBusy(busy){
+ document.querySelectorAll('#search input,#search textarea,#search button,#choices input,#pickup,#organizerEmail,#book').forEach(field=>{
+   if(busy){field.dataset.wasDisabled=String(field.disabled);field.disabled=true}
+   else if(field.dataset.wasDisabled!==undefined){field.disabled=field.dataset.wasDisabled==='true';delete field.dataset.wasDisabled}
+ });
+}
+function pending(value){
+ if(value===undefined)return JSON.parse(sessionStorage.getItem('roamPendingCheckout')||'null');
+ if(value===null)sessionStorage.removeItem('roamPendingCheckout');
+ else sessionStorage.setItem('roamPendingCheckout',JSON.stringify(value));
+}
+async function loadReceipt(token){
+ const {receipt:value,dinner,total,addedTour}=await callApi('itinerary?token='+encodeURIComponent(token));
+ const actions=el('outingActions');
+ actions.replaceChildren();
+ el('mealAnswer').textContent='';
+ el('outingPanel').hidden=addedTour!==null;
+ el('mealMissing').hidden=Boolean(dinner);
+ const organizer=localStorage.getItem('roamOrganizer:'+token);
+ const inbox=el('mailInbox');
+ const list=el('mailList');
+ inbox.hidden=!organizer;
+ const fetchMail=async()=>{
+   list.textContent='Loading messages…';
+   try{
+     const {messages}=await callApi('organizer-inbox',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,organizer})});
+     list.replaceChildren();
+     if(!messages.length)list.textContent='Email previews are available for new bookings and updates.';
+     for(const message of messages){
+       const heading=document.createElement('h3'),body=document.createElement('pre'),link=document.createElement('a');
+       heading.textContent=message.subject;
+       body.textContent=message.body.split('\n\nOpen or share your itinerary:')[0];
+       link.href=message.link;link.textContent='Open itinerary from this email';
+       list.append(heading,body,link);
+     }
+   }catch(error){list.textContent=error.message}
+ };
+ inbox.ontoggle=()=>{if(inbox.open && organizer)fetchMail()};
+ if(inbox.open && organizer)fetchMail();
+
+ const cancelReview=()=>actions.replaceChildren();
+ el('tryArea').onchange=el('tryTime').oninput=()=>{cancelReview();el('mealAnswer').textContent=''};
+
+ el('beforeDinner').onclick=async()=>{
+   cancelReview();
+   const answer=el('mealAnswer');
+   const q=new URLSearchParams({token});
+   if(!dinner){
+     if(!el('tryTime').value || !el('tryArea').value){answer.textContent='Choose a dinner time and area.';return}
+     q.set('time',el('tryTime').value);q.set('area',el('tryArea').value);
+   }
+   el('beforeDinner').disabled=true;
+   try{
+     const result=await callApi('before-dinner?'+q);
+     const header='Dinner at '+result.time+' in '+result.location+' · '+result.party+' tour guests';
+     const lines=result.options.map(o=>{
+       const arrival=String(Math.floor(o.arrival/60)).padStart(2,'0')+':'+String(o.arrival%60).padStart(2,'0');
+       return o.name+' · '+o.time+' · '+money(o.price)+' per person. Estimated arrival at dinner '+arrival+' after the day’s tours ('+o.travel+' min travel, plus '+o.buffer+' min allowed before dinner).';
+     });
+     answer.textContent=[header,...(lines.length?lines:['No additional sample tour fits around your booked tour with enough seats and travel time.'])].join('\n');
+     if(result.options.length && !organizer)answer.textContent+='\nThe organizer can add an outing from the browser used to book this trip.';
+     if(organizer)for(const option of result.options){
+       const amount=option.price*result.party;
+       const payload={token,organizer,tour:option.id,amount,expectedTotal:total+amount,dinner:{area:result.area,time:result.time}};
+       const add=document.createElement('button');
+       add.textContent='Add '+option.name+' to my trip';
+       actions.append(add);
+       add.onclick=()=>{
+         const review=document.createElement('p');
+         review.textContent=option.name+' · '+money(option.price)+' × '+result.party+' = '+money(amount)+' CAD added. Trip total: '+money(total)+' → '+money(total+amount)+' CAD.';
+         const confirm=document.createElement('button'),cancel=document.createElement('button');
+         confirm.textContent='Approve '+money(amount)+' CAD · demo';
+         cancel.textContent='Cancel';cancel.className='secondary';
+         cancel.onclick=()=>actions.replaceChildren(add);
+         actions.replaceChildren(review,confirm,cancel);
+         confirm.onclick=async()=>{
+           confirm.disabled=cancel.disabled=el('beforeDinner').disabled=true;
+           try{
+             await callApi('add-outing',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+             await loadReceipt(token);
+             el('outingNotice').textContent='Outing added. Your shared itinerary is updated.';
+           }catch(error){
+             el('outingNotice').textContent=error.status?error.message:'Could not confirm the result. Retry the same approval.';
+             if(error.status)cancelReview();
+           }finally{confirm.disabled=cancel.disabled=el('beforeDinner').disabled=false}
+         };
+       };
+     }
+   }catch(error){answer.textContent=error.message}
+   finally{el('beforeDinner').disabled=false}
+ };
+ receipt=value;el('retry').hidden=true;
+ el('receipt').textContent=value;
+ el('permalink').href=location.pathname+'?itinerary='+encodeURIComponent(token);
+ history.replaceState(null,'',el('permalink').href);
+ el('confirmation').hidden=false;el('results').hidden=true;el('status').textContent='';
+ el('search').parentElement.hidden=true;quote=null;
+}
+let sending=false;
+async function submit(order){
+ if(sending)return;
+ sending=true;setBusy(true);
+ try{
+   pending(order);
+   const {token}=await callApi('reserve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});
+   localStorage.setItem('roamOrganizer:'+token,order.key);
+   await loadReceipt(token);pending(null);
+ }catch(error){
+   if(error.status===409 || error.status===400){
+     pending(null);el('retry').hidden=true;el('search').parentElement.hidden=false;
+     el('date').value=order.day;el('party').value=order.party;
+     await search(order);
+     const options=el('status').textContent;
+     el('status').textContent=error.message+' '+options;
+   }else{
+     el('status').textContent='Could not confirm the result. Retry this checkout to recover the same reservation.';
+     el('retry').hidden=false;el('results').hidden=true;el('search').parentElement.hidden=true;
+   }
+ }finally{sending=false;setBusy(false)}
+}
+function checkoutKey(){
+ if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
+ const bytes=crypto.getRandomValues(new Uint8Array(16));
+ bytes[6]=(bytes[6]&15)|64;
+ bytes[8]=(bytes[8]&63)|128;
+ const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+ return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
+el('book').onclick=()=>{
+ if(!quote)return;
+ const {tour,roomCount,checkIn,checkOut,lodging,total}=totals();
+ if(!el('organizerEmail').reportValidity())return;
+ const time=el('mealTime').value,area=el('mealArea').value;
+ if(Boolean(time)!==Boolean(area)){el('status').textContent='Choose both a dinner time and area, or clear both.';el('dinnerDetails').open=true;return}
+ submit({email:el('organizerEmail').value.trim(),dinner:time?{time,area}:null,key:checkoutKey(),tour:tours.indexOf(tour),day:quote.day,party:quote.party,
+   guests:Math.max(adults,quote.party)+kids,stay:lodging?{rooms:roomCount,arrive:checkIn,leave:checkOut}:null,
+   expected:total,pickup:el('pickup').value.trim()});
+};
+el('retry').onclick=()=>{const order=pending();if(order)submit(order)};
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('permalink').href);el('copy').textContent='Link copied'}catch{el('status').textContent='Copy the address of the saved itinerary link.'}};
+el('again').onclick=()=>location.assign(location.pathname);
+el('download').onclick=()=>{const url=URL.createObjectURL(new Blob([receipt],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download='my-okanagan-test-itinerary.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+const groupPost=(action,input)=>callApi('group-'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+let groupId,groupOwner,guestKey,groupState;
+function groupUrl(id){return location.pathname+'?group='+encodeURIComponent(id)}
+el('askGroup').onclick=async()=>{
+ if(!quote || !el('organizerEmail').reportValidity())return;
+ const size=Math.max(adults,quote.party)+kids;
+ if(size<2 || size>16){el('status').textContent='Choose a group size between 2 and 16.';return}
+ const {tour,roomCount,checkIn,checkOut,lodging}=totals();
+ const time=el('mealTime').value,area=el('mealArea').value;
+ if(Boolean(time)!==Boolean(area)){el('status').textContent='Choose both dinner details or clear both.';return}
+ const owner=checkoutKey();el('askGroup').disabled=true;
+ try{
+   const {id}=await groupPost('create',{owner,email:el('organizerEmail').value.trim(),size,day:quote.day,tour:tours.indexOf(tour),
+     stay:lodging?{rooms:roomCount,arrive:checkIn,leave:checkOut}:null,
+     pickup:el('pickup').value.trim(),dinner:time?{time,area}:null});
+   localStorage.setItem('groupOwner:'+id,owner);
+   const email=el('organizerEmail').value;
+   if(email)sessionStorage.setItem('groupEmail:'+id,email);
+   location.assign(groupUrl(id));
+ }catch(error){el('status').textContent=error.message;el('askGroup').disabled=false}
+};
+function drawGroup(v){
+ groupState=v;
+ el('groupPlan').textContent=v.day+' · '+v.tour+' · '+v.time+' · '+money(v.price)+' per tour guest';
+ el('groupStay').textContent=v.rooms?v.rooms+' room(s), '+v.arrive+' to '+v.leave+' · '+money(v.lodging)+' shared across '+v.size+' travelers.':'No shared stay selected.';
+ el('responseCount').textContent=v.count+' of '+v.size+' answered'+(v.proposedSeats && v.count<v.size?' · Draft estimate: '+money(v.lodging+v.proposedSeats*v.price)+' CAD for '+v.proposedSeats+' tour guest(s).':'');
+ el('groupShare').hidden=el('organizerReview').hidden=!groupOwner;
+ el('replyForm').hidden=v.booked || (!v.mine && v.count===v.size);
+ if(v.mine){
+   if(!el('guestName').value){el('guestName').value=v.mine.name;el('replyForm').querySelector('[value="'+(v.mine.joining?'yes':'no')+'"]').checked=true}
+   el('myShare').textContent='Your saved choice: '+(v.mine.joining?'joining the tour':'skipping the tour')+'. Your share: '+money(v.mine.cost)+' CAD.';
+ }
+ if(!groupOwner)return;
+ if(!el('groupEmail').value && v.email)el('groupEmail').value=v.email;
+ el('guestList').replaceChildren(...v.people.map(p=>{const li=document.createElement('li');li.textContent=p.name+' · '+(p.joining?'tour':'skipping tour')+' · '+money(p.cost);return li}));
+ el('groupTotal').textContent=v.rooms+' room(s) · '+v.seats+' tour seat(s) · '+money(v.total)+' CAD'+(v.count===v.size?' total':' so far');
+ el('bookGroup').disabled=v.booked || v.count!==v.size || !v.seats;
+ if(v.count===v.size && !v.seats)el('groupNotice').textContent='At least one traveler must join the tour to book this pilot trip.';
+ if(v.booked){
+   const a=document.createElement('a');a.href=location.pathname+'?itinerary='+encodeURIComponent(v.booking);a.textContent='Open booked itinerary';el('groupNotice').replaceChildren(a);
+ }
+}
+async function refreshGroup(){
+ try{drawGroup(await groupPost('view',{id:groupId,owner:groupOwner,guest:guestKey}))}
+ catch(error){el('groupNotice').textContent=error.message}
+}
+function openGroup(id){
+ const review=new URLSearchParams(location.hash.slice(1)).get('review');
+ if(review && /^[0-9a-f-]{36}$/i.test(review)){
+   localStorage.setItem('groupOwner:'+id,review);
+   history.replaceState(null,'',groupUrl(id));
+ }
+ groupId=id;groupOwner=localStorage.getItem('groupOwner:'+id);
+ guestKey=localStorage.getItem('groupGuest:'+id)||checkoutKey();localStorage.setItem('groupGuest:'+id,guestKey);
+ el('groupEmail').value=sessionStorage.getItem('groupEmail:'+id)||'';
+ el('search').parentElement.hidden=true;el('groupPanel').hidden=false;el('inviteLink').value=new URL(groupUrl(id),location.href).href;
+ el('copyInvite').onclick=()=>navigator.clipboard.writeText(el('inviteLink').value).then(()=>el('copyInvite').textContent='Link copied').catch(()=>el('inviteLink').select());
+ el('refreshGroup').onclick=refreshGroup;
+ el('replyForm').onsubmit=async e=>{
+   e.preventDefault();
+   try{
+     drawGroup(await groupPost('reply',{id,guest:guestKey,owner:groupOwner,name:el('guestName').value,
+       joining:el('replyForm').querySelector(':checked').value==='yes'}));
+   }catch(error){el('groupNotice').textContent=error.message}
+ };
+ el('bookGroup').onclick=async()=>{
+   if(!el('groupEmail').reportValidity())return;
+   el('bookGroup').disabled=true;
+   try{
+     const {token}=await groupPost('book',{id,owner:groupOwner,revision:groupState.revision,total:groupState.total,email:el('groupEmail').value.trim()});
+     localStorage.setItem('roamOrganizer:'+token,groupOwner);
+     location.assign(location.pathname+'?itinerary='+encodeURIComponent(token));
+   }catch(error){await refreshGroup();el('groupNotice').textContent=error.message}
+ };
+ refreshGroup();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshGroup()});
+}
+const shared=params.get('itinerary');
+if(params.get('group')){openGroup(params.get('group'))}else if(shared){
+ el('search').parentElement.hidden=true;
+ loadReceipt(shared).catch(error=>{el('status').textContent=error.message});
+}else if(pending()){
+ el('retry').hidden=false;el('search').parentElement.hidden=true;
+ el('status').textContent='Resume your last checkout to check its result.';
+}
+</script></html>
