@@ -1,0 +1,183 @@
+'use strict';
+// Service offers: every case here is SIMULATED with fixtures (no network). The live check of one real operator
+// (Cheers! Okanagan Tours) is done by hand against its real pages, not here.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
+const so = require('../service-offers');
+
+const NOW = '2026-12-01T18:00:00.000Z';
+const offer = (extra = {}) => ({ operator: 'Test Tours', product: 'Public wine tour', unit: 'adult', price: { amount: 149, currency: 'CAD', from: true }, duration: { minutes: 210, kind: 'length' },
+  booking_url: 'https://book.example/reserve/', status: 'advertised', verified_at: '2026-11-30',
+  evidence: [{ type: 'operator-page', url: 'https://op.example/tour', anchor: 'This public wine tour' }, { type: 'checkfront-public', host: 'book.example', item_id: 515 }, { type: 'checkfront-api', host: 'book.example', item_id: 515 }], ...extra });
+function make({ offers = { 7: offer() }, cardPrices = {}, now = NOW, secrets = {}, fetchFn } = {}) {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'offers-')), 'service-offers.json');
+  fs.writeFileSync(file, JSON.stringify({ offers }));
+  const db = new DatabaseSync(':memory:');
+  db.exec('CREATE TABLE price_overrides (venue_id INTEGER PRIMARY KEY, from_price REAL, per TEXT, basis TEXT, hidden INTEGER, decided_at TEXT, reviewer TEXT)');
+  db.exec('CREATE TABLE price_checks (venue_id INTEGER PRIMARY KEY, status TEXT, checked_at TEXT, detail TEXT)');
+  let clock = now;
+  const api = so.createServiceOffers({ db, file, cardPrices, now: () => new Date(clock), secrets, fetchFn, sleep: async () => {} });
+  return { api, db, setNow: (t) => { clock = t; } };
+}
+const page = (amount, extra = {}) => ({ ok: true, amount, unit: 'person', durationMinutes: 210, ...extra });
+const booking = (amount, extra = {}) => ({ ok: true, amount, currency: 'CAD', minParty: 1, ...extra });
+const down = { ok: false, reason: 'unreachable' };
+
+test('formatDuration keeps halves, ranges and short visits readable in both languages', () => {
+  assert.equal(so.formatDuration({ minutes: 210 }), '3½ hours');
+  assert.equal(so.formatDuration({ minutes: 210 }, true), '3½ heures');
+  assert.equal(so.formatDuration({ minutes: 90 }), '90 min');
+  assert.equal(so.formatDuration({ minutes: 60 }), '1 hour');
+  assert.equal(so.formatDuration({ min_minutes: 120, max_minutes: 180 }), '2–3 hours');
+  assert.equal(so.formatDuration(null), '');
+});
+
+test('pickLowest: child prices, deposits, add-ons, discounts and sold-out departures never win', () => {
+  const options = [
+    { variant: 'Child', amount: 49, unit: 'adult', kind: 'child', available: true },
+    { variant: 'Deposit', amount: 25, unit: 'adult', kind: 'deposit', available: true },
+    { variant: 'Lunch add-on', amount: 20, unit: 'adult', kind: 'addon', available: true },
+    { variant: 'Locals discount', amount: 99, unit: 'adult', kind: 'discount', available: true },
+    { variant: '9 AM', amount: 119, unit: 'adult', available: false, durationMinutes: 90 },
+    { variant: '2 PM', amount: 149, unit: 'adult', available: true, durationMinutes: 210 },
+  ];
+  assert.equal(so.pickLowest(options, { unit: 'adult' }).variant, '2 PM');
+});
+
+test('pickLowest: a group or vehicle total is never turned into an adult fare, and units stay separate', () => {
+  const options = [{ variant: 'Private van', amount: 600, unit: 'vehicle', available: true }, { variant: 'Airport shuttle', amount: 35, unit: 'transfer', available: true }];
+  assert.equal(so.pickLowest(options, { unit: 'adult' }), null);
+  assert.equal(so.pickLowest(options, { unit: 'vehicle' }).amount, 600);
+});
+
+test('pickLowest: unavoidable fees count toward which option is cheapest', () => {
+  const options = [{ variant: 'A', amount: 100, mandatoryFees: 30, unit: 'adult', available: true }, { variant: 'B', amount: 120, unit: 'adult', available: true }];
+  assert.equal(so.pickLowest(options).variant, 'B');
+});
+
+test('price increase and decrease: the booking page and the operator page agreeing move the price', () => {
+  for (const next of [159, 139]) {
+    const q = so.decide(offer(), { 'operator-page': page(next), 'checkfront-public': booking(next), 'checkfront-api': { ok: false, reason: 'needs key' } }, null, NOW);
+    assert.equal(q.status, 'advertised'); assert.equal(q.amount, next); assert.equal(q.ok_at, NOW);
+  }
+});
+
+test('the booking system alone may move the price; a web page alone may not', () => {
+  const viaBooking = so.decide(offer(), { 'operator-page': down, 'checkfront-public': booking(159) }, null, NOW);
+  assert.equal(viaBooking.status, 'advertised'); assert.equal(viaBooking.amount, 159);
+  const viaPage = so.decide(offer(), { 'operator-page': page(99), 'checkfront-public': down }, null, NOW);
+  assert.equal(viaPage.status, 'check'); assert.equal(viaPage.amount, 149);
+});
+
+test('sources that disagree show "Check current price"', () => {
+  const q = so.decide(offer(), { 'operator-page': page(149), 'checkfront-public': booking(169) }, null, NOW);
+  assert.equal(q.status, 'check'); assert.match(q.problems.join(' '), /disagree/);
+});
+
+test('group minimum: the larger minimum party from either source is carried on the quote', () => {
+  const q = so.decide(offer(), { 'operator-page': page(149, { minParty: 8 }), 'checkfront-public': booking(149, { minParty: 8 }) }, null, NOW);
+  assert.equal(q.min_party, 8);
+  const cleared = so.decide(offer({ min_party: 8 }), { 'operator-page': page(149), 'checkfront-public': booking(149, { minParty: 1 }) }, { min_party: 8, amount: 149, status: 'advertised' }, NOW);
+  assert.equal(cleared.min_party, null);
+});
+
+test('authorised booking system: two variants with different lengths; price and duration come from the same one', () => {
+  const api = { ok: true, options: [{ variant: 'Express tasting tour', amount: 99, unit: 'adult', available: true, durationMinutes: 90 }, { variant: 'Classic tour', amount: 149, unit: 'adult', available: true, durationMinutes: 210 }] };
+  const q = so.decide(offer(), { 'checkfront-api': api }, null, NOW);
+  assert.equal(q.status, 'bookable'); assert.equal(q.amount, 99); assert.equal(q.duration_minutes, 90); assert.equal(q.variant, 'Express tasting tour');
+});
+
+test('authorised booking system: a sold-out cheap departure is skipped; everything sold out says so', () => {
+  const some = { ok: true, options: [{ variant: '9 AM', amount: 99, unit: 'adult', available: false, durationMinutes: 90 }, { variant: '2 PM', amount: 149, unit: 'adult', available: true, durationMinutes: 210 }] };
+  const q = so.decide(offer(), { 'checkfront-api': some }, null, NOW);
+  assert.equal(q.amount, 149); assert.equal(q.duration_minutes, 210); assert.equal(q.status, 'bookable');
+  const none = { ok: true, options: some.options.map((o) => ({ ...o, available: false })) };
+  assert.equal(so.decide(offer(), { 'checkfront-api': none }, null, NOW).status, 'sold_out');
+});
+
+test('provider outage keeps the last quote, and an expired quote becomes "Check current price" with the duration kept', async () => {
+  const { api, db, setNow } = make({ fetchFn: async () => { throw new Error('down'); } });
+  db.exec("CREATE TABLE IF NOT EXISTS t (x)");
+  const q = await api.refreshOne(7);
+  assert.equal(q.amount, 149); assert.equal(q.ok_at, null); assert.ok(q.problems.length >= 2);
+  let o = api.get(7);
+  assert.equal(o.status, 'advertised'); // still inside the hand verification's lifetime
+  assert.equal(api.headline(o, false), 'From $149 CAD / adult · 3½ hours');
+  setNow('2027-06-01T18:00:00.000Z');
+  o = api.get(7);
+  assert.equal(o.status, 'check');
+  assert.equal(api.headline(o, false), '3½ hours · Check current price');
+  assert.match(api.detailsHtml(7, false), /Check current price →/);
+  assert.doesNotMatch(api.cardBoxHtml(7, false), /\$149/);
+});
+
+test('missing duration is omitted, never guessed', () => {
+  const { api } = make({ offers: { 7: offer({ duration: undefined }) } });
+  assert.equal(api.headline(api.get(7), false), 'From $149 CAD / adult');
+  assert.doesNotMatch(api.detailsHtml(7, false), /<dt>Duration<\/dt>/);
+});
+
+test('selling unit is preserved in the headline', () => {
+  const { api } = make({ offers: { 7: offer({ unit: 'vehicle', price: { amount: 600, currency: 'CAD', from: true }, duration: { minutes: 240, kind: 'length' } }) } });
+  assert.equal(api.headline(api.get(7), false), 'From $600 CAD / vehicle · 4 hours');
+});
+
+test('full refresh through the readers: a live-shaped booking page and operator page produce an advertised quote with the group minimum', async () => {
+  const inv = JSON.stringify({ inventory: `<div id="cf-item-data-515" class="cf-item-data"><strong aria-label='Price: $149'>\n $149.00<span class='cf-currency cf-currencydisplay-currency'>CAD</span></strong><em class="cc-parent" aria-hidden="true">From</em></div>` });
+  const item = `<option value='518' class='cf-status-danger' data-param-rules='{&quot;placeholder&quot;:{&quot;MIN&quot;:&quot;0&quot;,&quot;MAX&quot;:&quot;0&quot;}}'>Choose<option value='514' class='x' data-param-rules='{&quot;g&quot;:{&quot;MIN&quot;:&quot;8&quot;,&quot;MAX&quot;:&quot;24&quot;}}'>10 AM Public Wine Tour`;
+  const html = '<p>Shuttles from $35 per person.</p><h1>Public Wine Tours</h1><p>This public wine tour features 3 wineries. $149 per person Includes: tasting fees, gratuity, and tax Duration: 3.5 hours Departs: 10 AM. In fall the Public Wine Tour has a minimum booking of 8 guests.</p>';
+  const fetchFn = async (url) => ({ ok: true, text: async () => (/inventory/.test(url) ? inv : /reserve\/item/.test(url) ? item : html) });
+  const { api } = make({ fetchFn });
+  const q = await api.refreshOne(7);
+  assert.equal(q.status, 'advertised'); assert.equal(q.amount, 149); assert.equal(q.min_party, 8); assert.equal(q.duration_minutes, 210);
+  const box = api.cardBoxHtml(7, false);
+  assert.match(box, /From \$149 CAD \/ adult · 3½ hours/); assert.match(box, /Minimum 8 guests/); assert.match(box, /Operator-advertised/);
+  const details = api.detailsHtml(7, false);
+  assert.match(details, /From \$149 CAD \/ adult/); assert.match(details, /3½ hours/); assert.match(details, /Last verified/); assert.match(details, /https:\/\/op\.example\/tour/);
+});
+
+test('an operator page is read only beside the named service: a cheaper price elsewhere on the page is ignored', () => {
+  const html = '<p>Airport shuttle $35 per person.</p><p>This public wine tour runs daily. $149 per person Duration: 3.5 hours</p>';
+  assert.equal(so.readOperatorPage(html, { anchor: 'This public wine tour' }).amount, 149);
+  assert.equal(so.readOperatorPage(html, { anchor: 'Helicopter tour' }).ok, false);
+});
+
+test('a visitor date check answers bookable or sold out only through the authorised booking system', async () => {
+  const body = (status) => JSON.stringify({ item: { name: 'Public Wine Tour', unit: 'D', rate: { status, start_time: 36000, end_time: 48600, summary: { price: { total: '$149.00' } } } } });
+  let status = 'AVAILABLE';
+  const fetchFn = async (url) => ({ ok: true, text: async () => (/api\/3\.0/.test(url) ? body(status) : '') });
+  const withKey = make({ fetchFn, secrets: { 'book.example': 'k' } });
+  let q = await withKey.api.quoteFor(7, { date: '2026-12-12', party: 2 });
+  assert.equal(q.status, 'bookable'); assert.equal(q.amount, 149); assert.equal(q.durationMinutes, 210);
+  status = 'SOLD_OUT';
+  q = await withKey.api.quoteFor(7, { date: '2026-12-13', party: 2 });
+  assert.equal(q.status, 'sold_out'); assert.equal(q.amount, null);
+  const noKey = make({ fetchFn });
+  assert.equal((await noKey.api.quoteFor(7, { date: '2026-12-12', party: 2 })).status, 'check');
+});
+
+test('owner corrections and hidden prices are respected; researched card prices stay advertised or unverified', () => {
+  const cardPrices = { 7: { from: 120, per: 'person', basis: 'Owner price', owner: true }, 8: { from: 30, basis: 'Tasting (30 min)', conf: 'site', source: 'https://w.example/' }, 9: { from: 12, basis: 'Entry', conf: 'listing', source: '' }, 10: { from: 50, basis: 'x', conf: 'site', source: 'https://x.example/' } };
+  const { api, db } = make({ cardPrices, offers: { 7: offer(), 10: offer() } });
+  db.prepare("INSERT INTO price_overrides (venue_id, reviewer, hidden, decided_at) VALUES (7, 'owner', 0, '2026-11-20')").run();
+  db.prepare("INSERT INTO price_overrides (venue_id, reviewer, hidden) VALUES (10, 'dayton', 1)").run();
+  assert.equal(api.get(7).origin, 'owner'); assert.equal(api.get(7).amount, 120); assert.equal(api.cardBoxHtml(7, false), '');
+  assert.equal(api.get(10), null);
+  assert.equal(api.get(8).status, 'advertised'); assert.deepEqual(api.get(8).recordedDuration, { minutes: 30 });
+  assert.equal(api.get(9).status, 'unverified');
+  assert.equal(api.get(11), null);
+});
+
+test('coverage counts every eligible service and says what each one is missing', () => {
+  const cardPrices = { 8: { from: 30, basis: 'Tasting (30 min)', conf: 'site', source: 'https://w.example/' }, 9: { from: 12, basis: 'Entry', conf: 'listing', source: '' } };
+  const { api } = make({ cardPrices });
+  const venues = [{ id: 7, name: 'Test Tours', type: 'tour' }, { id: 8, name: 'Winery', type: 'winery' }, { id: 9, name: 'Gallery', type: 'indoor' }, { id: 12, name: 'Heli Co', type: 'tour' }, { id: 13, name: 'Free Park', type: 'outdoor', free_entry: 1 }, { id: 14, name: 'Cafe', type: 'cafe' }];
+  const c = api.coverage(venues);
+  assert.equal(c.totals.eligible, 4); assert.equal(c.totals.advertised, 2, JSON.stringify(c.rows)); assert.equal(c.totals.unverified, 1); assert.equal(c.totals.noPrice, 1);
+  assert.equal(c.totals.durationVerified, 1); assert.equal(c.totals.durationRecorded, 1);
+  assert.match(c.rows.find((r) => r.id === 12).gap, /No price researched/);
+});

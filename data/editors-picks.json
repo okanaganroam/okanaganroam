@@ -1,6 +1,30 @@
 {
   "_about": "Homepage Editor's Picks (2026-10-27). Chosen by Okanagan Roam, never paid: a paid spot would be a separate row labelled Sponsored. The first 4 usable picks show (four a week since 2026-11-09); the rest are backups that step in, in order, when a pick is skipped (closed for the season or by a dated closure, not operating, or without its own photo). The row always shows 4 cards and hides with fewer than 4. 'why' is one short line (EN + FR). A pick can set 'photo' to another of the place's own photos (one that suits the season); it must be a wide (landscape) photo with the subject in the middle, since the card shows a wide strip.",
   "updated": "2026-11-30",
+  "two_hours": {
+    "_about": "Got two hours? (2026-11-30): one short outing that takes the last Editor's Picks card on the homepage. Edit it here. Two stops, in order, each with the listing id and the minutes spent there; between_minutes is the walk or drive between them (between: 'walk' or 'drive'). The card shows only when publish is true, both listings are live and open today, and the three times add up to 120 minutes or less; otherwise the usual pick shows. The card photo is the second stop's photo unless photo_from is 1 or 'photo' names one of the places' own photos.",
+    "publish": true,
+    "title": "Coffee and a waterfront walk",
+    "title_fr": "Un café et une balade au bord du lac",
+    "why": "Start with a coffee from a small Kelowna roastery, then walk it off on the boardwalk at Waterfront Park. The two are about a kilometre apart, and the lakefront path is flat and free.",
+    "why_fr": "Commencez par un café chez un petit torréfacteur de Kelowna, puis allez marcher sur la promenade du Waterfront Park. Environ un kilomètre les sépare, et le sentier au bord du lac est plat et gratuit.",
+    "between": "walk",
+    "between_minutes": 13,
+    "stops": [
+      {
+        "id": 743,
+        "minutes": 40,
+        "tip": "Known for inventive drinks. The torched banana latte is the one to order.",
+        "tip_fr": "Réputé pour ses boissons inventives. Commandez le latte à la banane flambée."
+      },
+      {
+        "id": 1193,
+        "minutes": 50,
+        "tip": "Follow the boardwalk along the water toward City Park. Dogs are welcome on leash on the walkways.",
+        "tip_fr": "Suivez la promenade au bord de l’eau vers City Park. Les chiens en laisse sont bienvenus sur les sentiers."
+      }
+    ]
+  },
   "picks": [
     {
       "id": 895,

@@ -158,6 +158,14 @@ const skiResortPages = require('./ski-resort-pages');
 const townPages = require('./town-pages');
 
 const homeSimple = require('./home-simple');
+const twoHours = require('./two-hours');
+// Site polish (2026-11-30): one small additive stylesheet, loaded last on every page (spacing, tap targets, focus, crops).
+const sitePolish = (() => { try { const css = String(require('./site-polish').css || '').trim(); return { block: css ? `<style>${css}</style>` : '' }; } catch (e) { return { block: '' }; } })();
+function withSitePolish(html) {
+  if (!sitePolish.block || typeof html !== 'string' || html.indexOf(sitePolish.block) !== -1 || html.indexOf('/styles/shared/site-polish.css') !== -1) return html;
+  const at = html.indexOf('</head>');
+  return at === -1 ? html : html.slice(0, at) + sitePolish.block + '\n' + html.slice(at);
+}
 // Optional like the other helper modules: a copy of server.js on its own still starts (pages then keep their old look).
 const roamPolish = (() => { try { return require('./roam-polish'); } catch (e) { return { block: '', apply: (h) => h }; } })();
 
@@ -21823,7 +21831,7 @@ function renderHomeEditorsPicksHTML({ now = homepageNow(), data = loadEditorsPic
   picks.length = 4;
   if (rotate && picks.length > 1) { const k = editorsPicksDayIndex(now) % picks.length; picks.push(...picks.splice(0, k)); }
   const typeFr = (v) => v.type === 'outdoor' ? 'Lieu de plein air' : ((CATEGORY_LABELS_FR[v.type] || CATEGORY_LABELS[v.type]).singular);
-  const cards = picks.map(({ v, photo, why, whyFr }) => {
+  const cardList = picks.map(({ v, photo, why, whyFr }) => {
     const img = photoSized(photo, 480), big = photoSized(photo, 960);
     const srcset = big !== img ? ` srcset="${escapeHtml(img)} 480w, ${escapeHtml(big)} 960w" sizes="(max-width: 640px) 72vw, (max-width: 1099px) 23vw, 320px"` : '';
     return `<a class="home-pick-card home-editors-card" href="/${v.region}/${CATEGORY_SLUGS[v.type]}/${escapeHtml(v.slug)}" data-pick-id="${Number(v.id)}">
@@ -21834,7 +21842,13 @@ function renderHomeEditorsPicksHTML({ now = homepageNow(), data = loadEditorsPic
         <span class="home-event-place"><span class="home-en">${escapeHtml(why)}</span><span class="home-fr" lang="fr">${escapeHtml(whyFr)}</span></span>
       </span>
     </a>`;
-  }).join('');
+  });
+  // Got two hours? (2026-11-30): a publishable outing takes the last card position; the other picks stay where they are.
+  // No publishable outing (not published, a stop gone or closed today, or over two hours): the usual pick shows there.
+  let twoHoursOuting = null;
+  try { twoHoursOuting = homeTwoHoursOuting(data, now, seasons, notOperating); } catch (e) { twoHoursOuting = null; }
+  if (twoHoursOuting) cardList[cardList.length - 1] = twoHoursOuting.card;
+  const cards = cardList.join('');
   return `
 <section class="discover-section home-row home-row-carousel" id="editorsPicks">
   <div class="wrap-wide">
@@ -21844,8 +21858,38 @@ function renderHomeEditorsPicksHTML({ now = homepageNow(), data = loadEditorsPic
     </div>
     <div class="home-scroll-row">${cards}</div>
   </div>
-</section>${picks.length > 4 ? HOME_CAROUSEL_SCRIPT : ''}`;
+</section>${picks.length > 4 ? HOME_CAROUSEL_SCRIPT : ''}${twoHoursOuting ? twoHoursOuting.dialog : ''}`;
 }
+// The "Got two hours?" outing from data/editors-picks.json ("two_hours"), checked against the live listings. -> { card, dialog } or null.
+function twoHoursClosedReason(v, now, seasons, notOperating) {
+  const st = seasons && seasons.get(v.id);
+  if (st && st.kind === 'closed') return 'closed for the season';
+  if ((st && st.kind === 'temp_closed' && st.current) || (notOperating && notOperating.has(v.id))) return 'closed today';
+  try {
+    const date = todayLocal(now);
+    const weekday = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(`${date}T12:00:00Z`).getUTCDay()];
+    const hs = hoursModule && v.hours ? hoursModule.statusAt(hoursModule.parseHours(hoursWithExtras(v, now)), { weekday, minutes: 12 * 60, date }) : null;
+    if (hs && hs.closedToday) return 'closed all day today';
+  } catch (e) { /* unknown hours never hide the outing */ }
+  return '';
+}
+function twoHoursDeps(now, seasons, notOperating) {
+  return {
+    getVenue,
+    escapeHtml,
+    photoSized,
+    ownPhoto: (src) => EDITORS_PICK_OWN_PHOTO_RE.test(String(src || '')),
+    venueHref: (v) => (CATEGORY_SLUGS[v.type] && REGION_LABELS[v.region] ? `/${v.region}/${CATEGORY_SLUGS[v.type]}/${v.slug}` : ''),
+    regionLabel: (v) => REGION_LABELS[v.region] || v.region,
+    typeLabel: (v, fr) => (fr ? (v.type === 'outdoor' ? 'Lieu de plein air' : ((CATEGORY_LABELS_FR[v.type] || CATEGORY_LABELS[v.type]).singular)) : CATEGORY_LABELS[v.type].singular),
+    tripQuery: (v) => `${v.name}, ${REGION_LABELS[v.region] || v.region}, Okanagan Valley, BC`,
+    closedReason: (v) => twoHoursClosedReason(v, now, seasons, notOperating),
+  };
+}
+function homeTwoHoursOuting(data, now, seasons, notOperating) {
+  return twoHours.build(data && data.two_hours, twoHoursDeps(now, seasons, notOperating));
+}
+
 // Featured partners (2026-11-30, Dayton: "Add a home-page reward"): businesses that spent their points on a month on the home
 // page (owner_point_redemptions, reward 'homepage', scheduled or done for this month). Under Editor's Picks, labelled as what it
 // is and never mixed with the picks. Same skips as the picks: gone, closed for the season or today, not operating, or without
@@ -25669,6 +25713,7 @@ const SHARED_STYLE_BLOCKS = [
   ['browse-hub', () => renderBrowseHubStyles()],
   // Roam design system (2026-11-11): tokens, utilities and the guide template (roam-polish.js).
   ['roam-polish', () => roamPolish.block],
+  ['site-polish', () => sitePolish.block],
 ];
 let sharedStyleTable = null;
 function sharedStyles() {
@@ -26401,7 +26446,7 @@ function installSharedStylesheetResponse(res, req = {}) {
       return realEnd(req.restCardsJson ? m[2] : withVersionedImages(m[2]));
     }
     if (held && body != null && typeof body !== 'function') {
-      try { body = withMainSkipTarget(withRestCardsDeferred(withSharedStylesheets(roamPolish.apply(withFontFallbacks(withFilterBarReady(withLazyCardPhotos(withChipWidths(String(body))))))))); } catch (e) { /* the inline page is still correct */ }
+      try { body = withMainSkipTarget(withRestCardsDeferred(withSharedStylesheets(withSitePolish(roamPolish.apply(withFontFallbacks(withFilterBarReady(withLazyCardPhotos(withChipWidths(String(body)))))))))); } catch (e) { /* the inline page is still correct */ }
       // Image cache busting (2026-10-19): last, so nothing above sees a query on an image URL, and the waiting cards'
       // hash (withRestCardsDeferred) is of their plain text, as /cards/rest/ computes it.
       try { body = withVersionedImages(body); } catch (e) { /* plain image URLs still work */ }
@@ -32649,6 +32694,34 @@ const priceCheck = require('./price-check').createPriceCheck({
   db, prices: CARD_PRICES,
   venueName: (id) => { try { const r = db.prepare('SELECT name FROM venues WHERE id = ?').get(Number(id)); return r ? r.name : null; } catch (e) { return null; } },
 });
+// Service offers (service-offers.js, 2026-11-30): one price-and-duration record per bookable service, shared by cards,
+// place pages and the owner's coverage report. Operators' booking-system keys, when they share one, arrive as
+// SERVICE_OFFER_KEYS ({"host":"key"}); without a key an offer stays an operator-advertised rate.
+const serviceOffers = require('./service-offers').createServiceOffers({
+  db, cardPrices: CARD_PRICES, userAgent: require('./price-check').USER_AGENT,
+  secrets: (() => { try { return JSON.parse(process.env.SERVICE_OFFER_KEYS || '{}'); } catch (e) { return {}; } })(),
+});
+const offerQuoteCache = new Map();
+function serviceOfferCoverageHtml() {
+  let venues = [];
+  try { venues = db.prepare('SELECT id, name, region, type, free_entry, redirect_to, description, cuisine FROM venues').all(); } catch (e) { venues = []; }
+  const lengths = new Map();
+  try { for (const r of db.prepare('SELECT venue_id, info FROM venue_tour_info').all()) { try { if (JSON.parse(r.info || '{}').length) lengths.set(r.venue_id, true); } catch (e) { /* skip */ } } } catch (e) { /* no table */ }
+  const c = serviceOffers.coverage(venues, { tourLength: (id) => lengths.get(id) });
+  const t = c.totals, e = adminReviewEsc;
+  const upd = { 'checkfront-api': 'booking system (notifications or every 6 hours)', 'checkfront-public': 'booking page, daily', 'operator-page': 'operator page, weekly', owner: 'entered by the business', manual: 'by hand', none: 'not re-checked' };
+  const gaps = c.rows.filter((r) => r.gap).sort((a, b) => a.gap.localeCompare(b.gap) || a.name.localeCompare(b.name));
+  return `<section class="rv-section" id="offer-coverage"><h2>Service prices and durations: coverage</h2>
+    <p class="rv-meta">${t.eligible} bookable services. Price: ${t.bookable} verified bookable, ${t.advertised} operator-advertised, ${t.unverified} unverified, ${t.check} showing “Check current price”, ${t.noPrice} with no price.
+    Duration: ${t.durationVerified} verified, ${t.durationRecorded} recorded with the price, ${t.durationOwner} entered by the business, ${t.durationNone} unknown.
+    Updates: ${Object.entries(t.byUpdate).map(([k, n]) => `${n} ${e(upd[k] || k)}`).join('; ')}. No source sends notifications yet.</p>
+    <p class="rv-meta"><button type="button" id="offerRunNow">Re-check mapped offers now</button> <span id="offerRunLine"></span></p>
+    <details><summary>${gaps.length} with something missing</summary><table class="rv-table"><thead><tr><th>Place</th><th>Type</th><th>Price</th><th>Duration</th><th>What is missing</th></tr></thead><tbody>
+    ${gaps.map((r) => `<tr><td>${e(r.name)} <small>#${r.id} ${e(r.region || '')}</small></td><td>${e(r.type)}</td><td>${e(r.price)}</td><td>${e(r.duration)}</td><td>${e(r.gap)}</td></tr>`).join('')}
+    </tbody></table></details>
+    <script>(function(){var b=document.getElementById('offerRunNow');if(b)b.addEventListener('click',function(){b.disabled=true;fetch('/admin/review/offers/run',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:'{}'}).then(function(r){return r.json();}).then(function(j){document.getElementById('offerRunLine').textContent=j.error||'Started. Reload this page in a minute.';}).catch(function(){b.disabled=false;});});})();</script>
+  </section>`;
+}
 // "2–8 hr" / "45 min–3 hr" from a list's trip lengths in minutes (null with fewer than two different lengths).
 function tourLengthRange(mins, hiMins = []) {
   const m = (mins || []).filter((x) => Number.isFinite(x) && x > 0);
@@ -42240,7 +42313,12 @@ function foodDrinkBatchedCardsHtml(venues, matchIds, matchCount, advisoryNotes, 
       const priceAllowed = !extra.priceAllowed || extra.priceAllowed(venueById.get(Number(venueId)), priceInfo);
       const price = priceAllowed ? cardPriceFor(venueId) : null;
       if (!priceAllowed) chunk = chunk.replace(/<span class="chip chip-feat chip-price"[^>]*>[\s\S]*?<\/span>/g, chip => /^Free(?: to visit)?$/i.test(chip.replace(/<[^>]+>/g, '').trim()) ? chip : '');
-      if (price && priceInfo && priceInfo.basis) {
+      // A mapped service offer (service-offers.js) fills the price box itself: price, unit, matching duration, conditions, status.
+      const offerBox = priceAllowed ? serviceOffers.cardBoxHtml(venueId, false) : '';
+      if (offerBox) {
+        chunk = chunk.replace(/<span class="chip chip-feat chip-price"[^>]*>[\s\S]*?<\/span>/g, '');
+        chunk = chunk.replace('<div class="card-slot card-slot-fee">', () => '<div class="card-slot card-slot-fee">' + offerBox);
+      } else if (price && priceInfo && priceInfo.basis) {
         const priceHtml = `<div class="fd-price-context"><strong>${escapeHtml(price)}</strong><span>${escapeHtml(priceInfo.basis)}</span></div>`;
         const priceLabel = escapeHtml(price.replace(/ \/ person$/, ''));
         chunk = chunk.replace(/<span class="chip chip-feat chip-price"[^>]*>[\s\S]*?<\/span>/g, (chip) => {
@@ -50815,8 +50893,12 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
     const text = fr ? visitTextFr(row.text) : visitTextPolish(row.text);
     return text ? `<p class="venue-glance">${escapeHtml(text)}</p>` : '';
   })();
-  const visitHtml = visitInfoHtml(tourRowsVaryNotes(venue, breweryFoodRowOn(venue, visitRowsOwnerCovered(venue, visitInfoRaw, opts.now || new Date()), opts.now || new Date())), fr, { type: venue.type });
-  const visitInfo = visitHtml ? visitInfoRaw : null;
+  const visitHtmlBase = visitInfoHtml(tourRowsVaryNotes(venue, breweryFoodRowOn(venue, visitRowsOwnerCovered(venue, visitInfoRaw, opts.now || new Date()), opts.now || new Date())), fr, { type: venue.type });
+  const visitInfo = visitHtmlBase ? visitInfoRaw : null;
+  // The price and duration on record for this service, with its source and last verification (service-offers.js).
+  let offerDetailsHtml = '';
+  try { offerDetailsHtml = serviceOffers.detailsHtml(venue.id, !!fr); } catch (e) { offerDetailsHtml = ''; }
+  const visitHtml = offerDetailsHtml + visitHtmlBase;
   // Box polish (2026-10-31): Good to Know drops its Menu row when the Plan your visit box already links that page
   // (a winery's "Menu" was its restaurant's menu, also behind the Restaurant row's "More").
   const urlKey = (u) => String(u || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/?#]+$/, '');
@@ -51411,8 +51493,8 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
       editorialHtml, whyHtml: venueWhyHtml,
       recognitionHtml: fr ? '' : cvChipHtml + (isHiddenGem ? hiddenGemBadgeHtml() + ' ' : '') + (isLocalFavourite ? localFavouriteBadgeHtml() : ''),
       // Winery: the box leaves out the rows the Tastings card above already shows (no tasting listed twice, 2026-11-08).
-      visitHtml: winery ? visitInfoHtml(require('./niche-tastings').withoutTastingCardRows(nichePrices ? require('./niche-tastings').nicheVisitInfoWithPrices(visitInfoRaw, nichePrices) : visitInfoRaw, escapeHtml, nichePrices), false)
-        : nichePrices ? visitInfoHtml(require('./niche-tastings').nicheVisitInfoWithPrices(visitInfoRaw, nichePrices), false, { type: venue.type }) : visitHtml, descriptionHtml: !fr && (copperProfile || winery || desc.rest) ? '<p class="venue-description">' + escapeHtml(descText || '') + '</p>' : '',
+      visitHtml: winery ? offerDetailsHtml + visitInfoHtml(require('./niche-tastings').withoutTastingCardRows(nichePrices ? require('./niche-tastings').nicheVisitInfoWithPrices(visitInfoRaw, nichePrices) : visitInfoRaw, escapeHtml, nichePrices), false)
+        : nichePrices ? offerDetailsHtml + visitInfoHtml(require('./niche-tastings').nicheVisitInfoWithPrices(visitInfoRaw, nichePrices), false, { type: venue.type }) : visitHtml, descriptionHtml: !fr && (copperProfile || winery || desc.rest) ? '<p class="venue-description">' + escapeHtml(descText || '') + '</p>' : '',
       badgesHtml: fr ? '' : '<p class="chips">' + hiddenGemChip + attributeChipsFor(!!happyHourHtml) + '</p>',
       dogNoteHtml: !fr && !copperProfile && dogNote ? '<p class="fd-dog-note"><strong>Dogs:</strong> ' + escapeHtml(dogNote) + '</p>' : '',
       // Copper's deals card carries its happy hour times and its price is in the line under the name, so those two rows go;
@@ -79510,6 +79592,7 @@ function renderAdminReviewPage() {
     ${section('liveupdates', 'Changes owners made live (last 14 days)', instant, renderAdminInstantCard, 'None in the last 14 days.')}
     ${section('prices', 'Price checks', priceFlags, (r) => priceCheck.cardHtml(r, { esc: adminReviewEsc, editBox: adminEditBox }), 'Nothing waiting: every card price matched its page at the last check.')}
     <p class="rv-meta" id="priceRunLine">${priceCheck.isRunning() ? 'A price check is running now.' : priceRun ? `Last price check started ${adminReviewEsc(String(priceRun.started_at).slice(0, 16).replace('T', ' '))} UTC${priceRun.finished_at ? `: ${priceRun.checked} prices checked, ${priceRun.flagged} waiting` : ' (still running or stopped by a restart)'}. ${priceCheck.quietCount() ? `${priceCheck.quietCount()} pages could not be read or only show other prices (normal, nothing to do). ` : ''}It runs by itself once a week.` : 'No price check has run yet. It runs by itself once a week.'} <button type="button" class="rv-btn" id="priceRunNow">Check all prices now</button></p>
+    ${serviceOfferCoverageHtml()}
     ${section('staledeals', `Stale happy hour deals (over ${HH_DEALS_STALE_DAYS} days)`, staleDeals, renderAdminStaleDealsCard, 'None: every happy hour deal on file was checked in the last 120 days.')}
     ${section('stalespecials', `Stale weekly specials (over ${SPECIALS_STALE_DAYS} days)`, staleSpecials, renderAdminStaleSpecialsCard, 'None: every weekly special on file was checked in the last 120 days.')}
     ${section('stalenights', `Stale weekly nights (over ${NIGHTS_STALE_DAYS} days)`, staleNights, renderAdminStaleNightsCard, 'None: every weekly night on file was checked in the last 120 days.')}
@@ -87942,6 +88025,35 @@ const server = http.createServer(async (req, res) => {
       res.setHeader('Set-Cookie', adminCookieHeader(req, '', 0));
       return sendJSON(res, 200, { ok: true });
     }
+    if (pathname === '/admin/review/offers/run' && method === 'POST') {
+      if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      serviceOffers.tick({ force: true }).catch((e) => console.error('[service-offers]', e.message));
+      return sendJSON(res, 202, { ok: true });
+    }
+    // A visitor's own date and party size for one service: price and inventory are asked for together (cached 10 minutes).
+    {
+      const m = /^\/api\/offers\/(\d+)\/quote$/.exec(pathname);
+      if (m && method === 'GET') {
+        const q = new URL(req.url, 'http://x').searchParams;
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? q.get('date') : null;
+        const party = Math.min(Math.max(parseInt(q.get('party') || '1', 10) || 1, 1), 60);
+        if (!date) return sendJSON(res, 400, { error: 'A date is needed.' });
+        const key = `${m[1]}|${date}|${party}`, hit = offerQuoteCache.get(key);
+        if (hit && Date.now() - hit.at < 600000) return sendJSON(res, 200, hit.body);
+        return serviceOffers.quoteFor(Number(m[1]), { date, party }).then((body) => { if (offerQuoteCache.size > 500) offerQuoteCache.clear(); offerQuoteCache.set(key, { at: Date.now(), body }); sendJSON(res, 200, body); })
+          .catch(() => sendJSON(res, 200, { status: 'check' }));
+      }
+    }
+    // A booking system's change notification: re-quotes that operator's offers at once. Off until SERVICE_OFFER_NOTIFY_SECRET is set.
+    if (pathname === '/api/offers/notify' && method === 'POST') {
+      const secret = process.env.SERVICE_OFFER_NOTIFY_SECRET;
+      const q = new URL(req.url, 'http://x').searchParams;
+      const given = String(req.headers['x-roam-offers-secret'] || q.get('key') || '');
+      if (!secret || given.length !== secret.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(secret))) return sendJSON(res, 404, { error: 'Not found' });
+      const host = String(q.get('host') || '').toLowerCase();
+      return sendJSON(res, 200, { ok: true, requoted: serviceOffers.notify(host) });
+    }
     if (pathname === '/admin/review/price-check/run' && method === 'POST') {
       if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
@@ -88757,7 +88869,7 @@ function startDigestTimer() {
   }, 15 * 60 * 1000);
   t.unref();
   if (process.env.PRICE_CHECK_DISABLED !== '1') {
-    const pc = setInterval(() => { const r = priceCheck.tick(); if (r) r.catch((e) => console.error('[price-check]', e.message)); }, 15 * 60 * 1000);
+    const pc = setInterval(() => { const r = priceCheck.tick(); if (r) r.catch((e) => console.error('[price-check]', e.message)); serviceOffers.tick().catch((e) => console.error('[service-offers]', e.message)); }, 15 * 60 * 1000);
     pc.unref();
   }
 }
@@ -88948,6 +89060,7 @@ module.exports = {
   eventCardSrcsetAttrs,
   withFilterBarReady,
   withFontFallbacks,
+  withSitePolish,
   HOME_CARD_SIZE_FILES,
   LAZY_CARD_EAGER,
   // Lighter pages (2026-10-18)

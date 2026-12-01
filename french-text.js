@@ -98,9 +98,11 @@ const FR_TEXT = {
   'Free': 'Gratuit',
   'Ice skating': 'Patinage sur glace', 'Ice skating · Hockey': 'Patinage sur glace · Hockey',
   'Indoor pool, gyms and fitness centre, plus 12 pickleball and 6 tennis courts (Basil Meikle) outside': 'Piscine intérieure, gymnases et centre de conditionnement physique, plus 12 terrains de pickleball et 6 courts de tennis extérieurs (Basil Meikle)',
-  'By donation': 'Contribution volontaire', 'No set entry price': 'Aucun prix d’entrée fixe', 'No entry fee': 'Aucuns frais d’entrée',
+  'By donation': 'Contribution volontaire',
+  'Operator-advertised': 'Tarif affiché par l’exploitant', 'Verified bookable': 'Réservable, vérifié', 'Check current price': 'Vérifier le prix actuel', 'Price unverified': 'Prix non vérifié', 'Public wine tour': 'Visite de vignobles publique', 'No set entry price': 'Aucun prix d’entrée fixe', 'No entry fee': 'Aucuns frais d’entrée',
   // Indoor test 1 (2026-11-19): a by-donation place's card price.
   'By donation': 'Contribution volontaire',
+  'Operator-advertised': 'Tarif affiché par l’exploitant', 'Verified bookable': 'Réservable, vérifié', 'Check current price': 'Vérifier le prix actuel', 'Price unverified': 'Prix non vérifié', 'Public wine tour': 'Visite de vignobles publique',
   // Indoor test 2 (2026-11-19): a price for a whole room, lane, game or group (the card's small line under the price).
   'Per room': 'Par salle', 'Per lane': 'Par allée', 'Per game': 'Par partie', 'Per group': 'Par groupe',
   // Indoor test 3 (2026-11-19): a theatre's card price is its lowest ticket (« À partir de 25 $ · Billets »).
