@@ -104,6 +104,916 @@
       "status": "advertised",
       "verified_at": "2026-11-30",
       "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1577": {
+      "operator": "Toast the Okanagan Wine Tours",
+      "product": "West Kelowna wine tour",
+      "product_fr": "Visite de vignobles de West Kelowna",
+      "unit": "person",
+      "price": {
+        "amount": 119,
+        "currency": "CAD",
+        "from": true
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.toasttheokanagan.com/",
+          "anchor": "West Kelowna Wine Tours From",
+          "span": 40
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1584": {
+      "operator": "Okanagan Mountain Helicopters (OK Heli)",
+      "product": "Okanagan Lake & Knox Mountain flightseeing tour",
+      "product_fr": "Survol en hélicoptère du lac Okanagan et du mont Knox",
+      "unit": "person",
+      "price": {
+        "amount": 219,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "duration": {
+        "minutes": 15,
+        "kind": "length",
+        "note": "Operator states: “Approximately 15 Minutes”"
+      },
+      "min_party": 2,
+      "condition": "minimum 2 people to book; year-round by reservation",
+      "condition_fr": "minimum de 2 personnes par réservation; toute l’année, sur réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okheli.ca/okanagan-tours/kelowna-flightseeing-tours/",
+          "anchor": "Knox Mountain Tour From the airport",
+          "span": 700
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1585": {
+      "operator": "Desert Salmon Charters",
+      "product": "Half-day private fishing charter",
+      "product_fr": "Excursion de pêche privée d’une demi-journée",
+      "unit": "group",
+      "price": {
+        "amount": 675,
+        "currency": "CAD",
+        "from": true,
+        "includes": "your guide, the boat and fuel, all rods, tackle and gear",
+        "includes_fr": "le guide, le bateau et le carburant, ainsi que les cannes, les leurres et tout l’équipement",
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 300,
+        "kind": "length"
+      },
+      "condition": "private charter, price for the whole boat (up to 4 guests); fishing licence not included",
+      "condition_fr": "excursion privée, prix pour le bateau entier (jusqu’à 4 personnes); permis de pêche non compris",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.desertsalmon.com/",
+          "anchor": "Half Day 5 hours on the water",
+          "span": 45
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1586": {
+      "operator": "Beach Bum Tours",
+      "product": "Private half-day West Kelowna wine tour",
+      "product_fr": "Visite de vignobles privée d’une demi-journée à West Kelowna",
+      "unit": "person",
+      "price": {
+        "amount": 139,
+        "currency": "CAD",
+        "from": true,
+        "includes": "wine tasting fees, pick-up and drop-off",
+        "includes_fr": "les frais de dégustation, la prise en charge et le retour",
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "length",
+        "note": "Operator states: “The half day wine tour is approximately 4 hours”"
+      },
+      "condition": "private tour, priced per person",
+      "condition_fr": "visite privée, prix par personne",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://beachbumtours.ca/beach-bum-wine-tour/",
+          "anchor": "West Kelowna Wine Tour Private half day wine tours from",
+          "span": 60
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1587": {
+      "operator": "A Grape Experience Wine Tours",
+      "product": "Half-day public Kelowna wine tour",
+      "product_fr": "Visite de vignobles publique d’une demi-journée à Kelowna",
+      "unit": "person",
+      "price": {
+        "amount": 130,
+        "currency": "CAD",
+        "from": true,
+        "includes": "tastings at 4 wineries (or any combination of winery, cidery, distillery or brewery)",
+        "includes_fr": "les dégustations dans 4 vignobles (ou toute combinaison de vignoble, cidrerie, distillerie ou brasserie)",
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "length",
+        "max_minutes": 300
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://agrapeexperience.ca/kelowna-wine-tours/",
+          "anchor": "Half Day Public Kelowna Wine Tours are approx.",
+          "span": 170
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1589": {
+      "operator": "Big White Ski Resort",
+      "product": "Interpretive group snowshoe tour",
+      "product_fr": "Randonnée guidée d’interprétation en raquettes (en groupe)",
+      "unit": "person",
+      "price": {
+        "amount": 64,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "duration": {
+        "minutes": 120,
+        "kind": "length"
+      },
+      "condition": "ages 16+; Nordic trail pass and snowshoe rental not included",
+      "condition_fr": "16 ans et plus; laissez-passer de sentiers nordiques et location de raquettes non compris",
+      "departures": "Daily at 10:00 AM and 1:00 PM",
+      "departures_fr": "Tous les jours à 10 h et à 13 h",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/events-activities/tours/snowshoeing-tours",
+          "anchor": "Snowshoe Tours Morning: 10:00am Afternoon: 1:00pm",
+          "span": 330
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1590": {
+      "operator": "Big White Ski Resort",
+      "product": "Backcountry Explorer winter fat-tire eBike tour",
+      "product_fr": "Randonnée hivernale en vélo électrique à pneus surdimensionnés « Backcountry Explorer »",
+      "unit": "person",
+      "price": {
+        "amount": 89,
+        "currency": "CAD",
+        "from": false,
+        "includes": "premium fat tire eBike, professional guide and photo stops",
+        "includes_fr": "un vélo électrique à pneus surdimensionnés haut de gamme, un guide professionnel et des arrêts photo"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length"
+      },
+      "condition": "ages 15+; maximum 4 people per tour",
+      "condition_fr": "15 ans et plus; maximum de 4 personnes par sortie",
+      "departures": "Daily at 1:00 PM",
+      "departures_fr": "Tous les jours à 13 h",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/events-activities/tours/ebikes",
+          "anchor": "Backcountry Explorer: 1:00pm",
+          "span": 230
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1591": {
+      "operator": "Wicked Wine Tours",
+      "product": "West Kelowna wine tour",
+      "product_fr": "Visite de vignobles de West Kelowna",
+      "unit": "person",
+      "price": {
+        "amount": 139,
+        "currency": "CAD",
+        "from": true,
+        "includes": "door-to-door service, winery reservations and standard tasting fees",
+        "includes_fr": "le service porte-à-porte, les réservations aux vignobles et les frais de dégustation de base",
+        "tax_note": "Plus GST"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://wicked.tours/",
+          "anchor": "West Kelowna Wine Tours From",
+          "span": 40
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1592": {
+      "operator": "Uncorked Okanagan Wine Tours",
+      "product": "Full-day Westside Wine Trail tour (West Kelowna)",
+      "product_fr": "Visite d’une journée de la route des vins Westside (West Kelowna)",
+      "unit": "person",
+      "price": {
+        "amount": 169,
+        "currency": "CAD",
+        "from": false
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.uncorkedokanagan.com/wine-tours/",
+          "anchor": "Full Day Westside Wine Trail W. Kelowna",
+          "span": 330
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1594": {
+      "operator": "Skaha Rock Adventures",
+      "product": "5.5-hour Rock Climbing Sampler",
+      "product_fr": "Initiation à l’escalade de rocher (5,5 heures)",
+      "unit": "person",
+      "price": {
+        "amount": 140,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 330,
+        "kind": "length"
+      },
+      "condition": "at a 3:1 client-to-guide ratio; ages 5+",
+      "condition_fr": "à un ratio de 3 clients par guide; 5 ans et plus",
+      "departures": "8:00 AM to 1:30 PM",
+      "departures_fr": "De 8 h à 13 h 30",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.skaharockclimbing.com/rock-climbing/rock-climbing-sampler/",
+          "anchor": "Rates Cost:",
+          "span": 130
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1603": {
+      "operator": "ATB Watersports",
+      "product": "All-inclusive boat charter, 1 hour",
+      "product_fr": "Sortie en bateau tout compris, 1 heure",
+      "unit": "hour",
+      "price": {
+        "amount": 310,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.atbwatersports.com/rates",
+          "anchor": "Our Rates All-inclusive",
+          "span": 40
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1604": {
+      "operator": "South Okanagan Tours",
+      "product": "Private charter, Expedition luxury SUV (1 to 7 passengers)",
+      "product_fr": "Service privé avec chauffeur, VUS de luxe Expedition (1 à 7 passagers)",
+      "unit": "hour",
+      "price": {
+        "amount": 99,
+        "currency": "CAD",
+        "from": true
+      },
+      "condition": "price per vehicle per hour; operator lists $99-$119/hour",
+      "condition_fr": "prix par véhicule et par heure; l’exploitant affiche de 99 $ à 119 $ l’heure",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.southokanagantours.ca/shuttletransportation-services",
+          "anchor": "Expedition Luxury SUV 1-7 passenger",
+          "span": 50
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1607": {
+      "operator": "Corks & Cactus Tours",
+      "product": "Half-day private Osoyoos & Oliver wine tour",
+      "product_fr": "Visite de vignobles privée d’une demi-journée à Osoyoos et Oliver",
+      "unit": "person",
+      "price": {
+        "amount": 110,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "length",
+        "note": "Operator states: “Four Hour Tour (10:00 AM Pick Up & 2:00 PM Drop Off)”"
+      },
+      "min_party": 4,
+      "condition": "private tour; 1 to 4 people pay a flat $440; maximum 12; Osoyoos pick-up only",
+      "condition_fr": "visite privée; tarif fixe de 440 $ pour 1 à 4 personnes; maximum de 12; prise en charge à Osoyoos seulement",
+      "departures": "10:00 AM pick-up, 2:00 PM drop-off",
+      "departures_fr": "Prise en charge à 10 h, retour à 14 h",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://corksandcactus.com/",
+          "anchor": "Half Day Private Osoyoos & Oliver Day Wine Tour",
+          "span": 60
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1615": {
+      "operator": "Gostlin Keefer Lake Lodge",
+      "product": "3-day shoulder-season catskiing package",
+      "product_fr": "Forfait de catski de 3 jours en saison intermédiaire",
+      "unit": "person",
+      "price": {
+        "amount": 5063.53,
+        "currency": "CAD",
+        "from": true,
+        "includes": "guided catskiing, accommodation (double occupancy), all meals and Kelowna airport shuttle transfers",
+        "includes_fr": "le catski guidé, l’hébergement (occupation double), tous les repas et la navette depuis l’aéroport de Kelowna",
+        "tax_note": "Plus tax"
+      },
+      "condition": "3-night package: arrive Saturday evening, catskiing Sunday to Tuesday; based on double occupancy",
+      "condition_fr": "forfait de 3 nuits : arrivée le samedi soir, catski du dimanche au mardi; en occupation double",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://keeferlakelodge.com/winter",
+          "anchor": "3-DAY SHOULDER",
+          "span": 40
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1616": {
+      "operator": "Elements Adventure Company",
+      "product": "Basic Wild Mushroom Identification Tour",
+      "product_fr": "Excursion d’initiation à l’identification des champignons sauvages",
+      "unit": "person",
+      "price": {
+        "amount": 65,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 180,
+        "kind": "length"
+      },
+      "condition": "participants provide their own transportation; rain or shine",
+      "condition_fr": "les participants assurent leur propre transport; beau temps, mauvais temps",
+      "departures": "9 AM to noon or 1 PM to 4 PM",
+      "departures_fr": "De 9 h à midi ou de 13 h à 16 h",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.elementsadventures.com/tours/mushroom-tours/",
+          "anchor": "Tour Duration 3 hrs: 9 am - noon or 1 pm - 4 pm Cost",
+          "span": 80
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1636": {
+      "operator": "Kelowna Downtown Marina",
+      "product": "Kayak rental, 1 hour",
+      "product_fr": "Location de kayak, 1 heure",
+      "unit": "hour",
+      "price": {
+        "amount": 25,
+        "currency": "CAD",
+        "from": true,
+        "includes": "life jackets",
+        "includes_fr": "les gilets de sauvetage"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "rental"
+      },
+      "condition": "$25 for the 8-10 AM hour; $30 for one hour at other times",
+      "condition_fr": "25 $ pour l’heure de 8 h à 10 h; 30 $ l’heure le reste de la journée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.kelownadowntownmarina.com/boat-rentals/",
+          "anchor": "Kayak Looking for a good workout",
+          "span": 130
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1637": {
+      "operator": "Eldorado Yacht Club",
+      "product": "Adult kayak or paddleboard rental, 1 hour",
+      "product_fr": "Location de kayak ou de planche à pagaie pour adulte, 1 heure",
+      "unit": "hour",
+      "price": {
+        "amount": 25,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "rental"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://eldoradoyachtclub.ca/rentals",
+          "anchor": "Adult Kayaks and Paddleboards",
+          "span": 45
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1638": {
+      "operator": "Okanagan Beach Rentals",
+      "product": "Single sit-on-top kayak (8’6 to 10’) rental, 1 hour",
+      "product_fr": "Location de kayak simple ouvert (8 pi 6 po à 10 pi), 1 heure",
+      "unit": "hour",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false,
+        "includes": "life jackets and marine safety kit",
+        "includes_fr": "les gilets de sauvetage et la trousse de sécurité nautique"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "rental",
+        "note": "Operator states: “$ 20 / hr $ 35 / 2 hrs”"
+      },
+      "condition": "Kelowna locations open May 15 to Sept 15",
+      "condition_fr": "emplacements de Kelowna ouverts du 15 mai au 15 septembre",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.okanaganbeachrentals.com/rentals",
+          "anchor": "Single Kayak - 8’6 to 10’",
+          "span": 34
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1639": {
+      "operator": "Kelowna Cruises",
+      "product": "Afternoon cruise, adult (13+)",
+      "product_fr": "Croisière d’après-midi, adulte (13 ans et plus)",
+      "unit": "adult",
+      "price": {
+        "amount": 55,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 90,
+        "kind": "length"
+      },
+      "condition": "daily in July and August",
+      "condition_fr": "tous les jours en juillet et en août",
+      "departures": "1:00 PM and 3:00 PM from 230 Queensway Ave, downtown Kelowna",
+      "departures_fr": "13 h et 15 h, du 230, avenue Queensway, au centre-ville de Kelowna",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.kelownacruises.com/activities/lunch-and-afternoon-cruises",
+          "anchor": "Try one of our 1.5 hour Okanagan Lake afternoon cruises",
+          "span": 420
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1700": {
+      "operator": "Okanagan Beach Rentals (Sun-Oka Beach)",
+      "product": "Single sit-on-top kayak (8’6 to 10’) rental, 1 hour",
+      "product_fr": "Location de kayak simple ouvert (8 pi 6 po à 10 pi), 1 heure",
+      "unit": "hour",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false,
+        "includes": "life jackets and marine safety kit",
+        "includes_fr": "les gilets de sauvetage et la trousse de sécurité nautique"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "rental",
+        "note": "Operator states: “$ 20 / hr $ 35 / 2 hrs”"
+      },
+      "condition": "Sun-Oka Beach Provincial Park location open June 23 to Sept 7, daily 10:00 AM to 6:00 PM",
+      "condition_fr": "emplacement du parc provincial Sun-Oka Beach ouvert du 23 juin au 7 septembre, tous les jours de 10 h à 18 h",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.okanaganbeachrentals.com/rentals",
+          "anchor": "Single Kayak - 8’6 to 10’",
+          "span": 34
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1759": {
+      "operator": "Lake Life Pontoon Cruises",
+      "product": "2-hour private boat cruise",
+      "product_fr": "Croisière privée en bateau de 2 heures",
+      "unit": "group",
+      "price": {
+        "amount": 495,
+        "currency": "CAD",
+        "from": false,
+        "includes": "private boat with licensed captain, fuel, cooler with ice and bottled water",
+        "includes_fr": "le bateau privé avec capitaine breveté, le carburant, une glacière avec glace et de l’eau embouteillée"
+      },
+      "duration": {
+        "minutes": 120,
+        "kind": "length"
+      },
+      "condition": "private cruise, price per group of up to 6; additional guests $50 per person",
+      "condition_fr": "croisière privée, prix par groupe de 6 personnes au plus; 50 $ par personne supplémentaire",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://lakelifepontooncruises.ca/kelowna-boat-tours/",
+          "anchor": "2-Hour Private Boat Cruise",
+          "span": 45
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1760": {
+      "operator": "LakeSurf Premium Rentals",
+      "product": "Single kayak rental, 1 hour",
+      "product_fr": "Location de kayak simple, 1 heure",
+      "unit": "hour",
+      "price": {
+        "amount": 35,
+        "currency": "CAD",
+        "from": false,
+        "includes": "life jackets",
+        "includes_fr": "les gilets de sauvetage"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "rental"
+      },
+      "condition": "$500 damage deposit",
+      "condition_fr": "dépôt de garantie de 500 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://lakesurf.ca/rentals/",
+          "anchor": "All Life Jackets Included Seats 1 Hour 2 Hours 4 Hours All Day Multiday Single",
+          "span": 90
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1763": {
+      "operator": "Lust 4 Luxury Tours",
+      "product": "Private custom West Kelowna wine tour (4 tasting experiences)",
+      "product_fr": "Visite de vignobles privée sur mesure à West Kelowna (4 dégustations)",
+      "unit": "person",
+      "price": {
+        "amount": 144,
+        "currency": "CAD",
+        "from": true
+      },
+      "condition": "private tour, priced per person",
+      "condition_fr": "visite privée, prix par personne",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.lust4luxurytours.com/custom-wine-tours/private-custom-west-kelowna-wine-tours/",
+          "anchor": "BOOK TOUR From:",
+          "span": 30
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1767": {
+      "operator": "Western Canyoning Adventure",
+      "product": "Adrenaline Canyoning Tour Kelowna (half day)",
+      "product_fr": "Excursion de canyonisme « Adrenaline » à Kelowna (demi-journée)",
+      "unit": "person",
+      "price": {
+        "amount": 232,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "length"
+      },
+      "condition": "groups of 2 to 10 people; minimum weight 70 lb",
+      "condition_fr": "groupes de 2 à 10 personnes; poids minimal de 70 lb",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.westcanyon.ca/adrenaline-canyoning-kelowna/",
+          "anchor": "Book your tour now and come with us on the trip of a lifetime! Price:",
+          "span": 460
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1768": {
+      "operator": "Kelowna Bike Rentals",
+      "product": "City Hybrid bike rental, 2 hours",
+      "product_fr": "Location de vélo hybride urbain, 2 heures",
+      "unit": "rental",
+      "price": {
+        "amount": 25,
+        "currency": "CAD",
+        "from": false,
+        "includes": "helmet, lock, maintenance kit and backpack",
+        "includes_fr": "le casque, le cadenas, la trousse d’entretien et le sac à dos"
+      },
+      "duration": {
+        "minutes": 120,
+        "kind": "rental",
+        "note": "Operator’s price table: “Bike Type 2 Hours 4 Hours 8 Hours 24 Hours … City Hybrid $25 $45 $75 $100”"
+      },
+      "condition": "open May 9 to Sept 1, closed Wednesdays and Thursdays",
+      "condition_fr": "ouvert du 9 mai au 1er septembre, fermé les mercredis et jeudis",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.kelownabikerentals.ca/prices",
+          "anchor": "City Hybrid",
+          "span": 20
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1770": {
+      "operator": "Okanagan Lake Boat Rentals",
+      "product": "Bayliner Sport 195 boat rental, 2 hours",
+      "product_fr": "Location de bateau Bayliner Sport 195, 2 heures",
+      "unit": "rental",
+      "price": {
+        "amount": 389,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 120,
+        "kind": "rental"
+      },
+      "condition": "price per boat (capacity 8)",
+      "condition_fr": "prix par bateau (capacité de 8 personnes)",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.okanaganlakeboatrentals.com/rentals/",
+          "anchor": "Bayliner Sport 195 Capacity - 8",
+          "span": 330
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1771": {
+      "operator": "Vine49 Wine Tours",
+      "product": "Fill The Bus half-day public wine tour",
+      "product_fr": "Visite de vignobles publique d’une demi-journée « Fill The Bus »",
+      "unit": "person",
+      "price": {
+        "amount": 129,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "length"
+      },
+      "condition": "wine trail chosen by the operator",
+      "condition_fr": "route des vins choisie par l’exploitant",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://vine49winetours.com/book-a-tour/",
+          "anchor": "$129.00 Fill The Bus Wine Tour",
+          "span": 330
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1795": {
+      "operator": "Triple Splash Sea-Doo Rentals",
+      "product": "Spark Trixx 3-Up Sea-Doo rental (1 to 8 hours)",
+      "product_fr": "Location de motomarine Spark Trixx 3 places (1 à 8 heures)",
+      "unit": "rental",
+      "price": {
+        "amount": 159,
+        "currency": "CAD",
+        "from": true,
+        "includes": "a full tank of fuel and life jackets",
+        "includes_fr": "le plein de carburant et les gilets de sauvetage",
+        "tax_note": "Plus tax"
+      },
+      "condition": "booking fees extra; $1,500 damage deposit; primary renter 19+",
+      "condition_fr": "frais de réservation en sus; dépôt de garantie de 1 500 $; locataire principal de 19 ans ou plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://triplesplashseadoorentals.com/",
+          "anchor": "Spark Trixx 3-Up 1-8 Hour Rental Rates",
+          "span": 130
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1805": {
+      "operator": "Wine Tours Gone South",
+      "product": "Happy Hour wine tour (seasonal)",
+      "product_fr": "Visite de vignobles « Happy Hour » (saisonnière)",
+      "unit": "person",
+      "price": {
+        "amount": 69,
+        "currency": "CAD",
+        "from": false,
+        "includes": "taxes",
+        "includes_fr": "les taxes"
+      },
+      "condition": "seasonal; pick-up in Osoyoos only; tasting fees not included",
+      "condition_fr": "saisonnière; prise en charge à Osoyoos seulement; frais de dégustation non compris",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.winetoursgonesouth.ca/south-okanagan-wine-tours",
+          "anchor": "$69/ Per Person Happy Hour Tour (Seasonal)",
+          "span": 60
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1807": {
+      "operator": "Unique Blend South Okanagan Tours",
+      "product": "Wine Tour Package One (three-hour private tour)",
+      "product_fr": "Forfait vin numéro un (visite privée de trois heures)",
+      "unit": "person",
+      "price": {
+        "amount": 85,
+        "currency": "CAD",
+        "from": false,
+        "includes": "tax, pick-up and drop-off at your accommodation",
+        "includes_fr": "les taxes, la prise en charge et le retour à votre hébergement"
+      },
+      "duration": {
+        "minutes": 180,
+        "kind": "length",
+        "note": "Operator states: “A three hour tour from pick up to drop off at your accommodation.”"
+      },
+      "condition": "private tour for small groups, priced per person; available in Osoyoos and Oliver; tasting fees not included",
+      "condition_fr": "visite privée pour petits groupes, prix par personne; offerte à Osoyoos et à Oliver; frais de dégustation non compris",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.uniqueblendtours.ca/our-services",
+          "anchor": "Wine Tour Package One",
+          "span": 40
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1930": {
+      "operator": "Baldy Mountain Resort",
+      "product": "Single cat ride to the upper terrain",
+      "product_fr": "Une montée en dameuse vers le secteur supérieur",
+      "unit": "person",
+      "price": {
+        "amount": 35,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Friday to Sunday from 10 AM; lift ticket needed to reach the meeting spot",
+      "condition_fr": "du vendredi au dimanche à partir de 10 h; billet de remontée requis pour se rendre au point de rencontre",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://baldyresort.com/cat-skiing-baldy-mountain/",
+          "anchor": "A single ride is",
+          "span": 20
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1932": {
+      "operator": "Big White Ski Resort",
+      "product": "Kelowna Rockets game ticket with return bus from Big White",
+      "product_fr": "Billet pour un match des Rockets de Kelowna avec autobus aller-retour depuis Big White",
+      "unit": "person",
+      "price": {
+        "amount": 70,
+        "currency": "CAD",
+        "from": false,
+        "includes": "ticket to the game and transportation to and from Big White Ski Resort",
+        "includes_fr": "le billet pour le match et le transport aller-retour depuis la station Big White",
+        "tax_note": "Plus tax"
+      },
+      "condition": "on scheduled game dates",
+      "condition_fr": "aux dates de match prévues",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/events-activities/tours/kelowna-rockets-hockey",
+          "anchor": "all you need is your team spirit. Tickets are",
+          "span": 65
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
     }
   }
 }

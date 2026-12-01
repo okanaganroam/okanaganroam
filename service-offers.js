@@ -73,7 +73,7 @@ function formatDuration(d, fr) {
   const one = (m) => {
     m = Math.round(Number(m));
     if (!Number.isFinite(m) || m <= 0) return null;
-    if (m < 120 && m % 60) return { n: String(m), u: 'min' };
+    if (m < 60 || (m < 120 && m % 30)) return { n: String(m), u: 'min' };
     const h = m / 60, whole = Math.floor(h), frac = h - whole;
     const f = frac === 0 ? '' : frac === 0.5 ? '½' : frac === 0.25 ? '¼' : frac === 0.75 ? '¾' : null;
     if (f === null) return { n: (fr ? String(Math.round(h * 10) / 10).replace('.', ',') : String(Math.round(h * 10) / 10)), u: 'h' };
@@ -118,7 +118,7 @@ function pickLowest(options, { unit = 'adult', party = 1, requireAvailable = fal
 // ---------- reading the operator's own pages ----------
 function htmlText(html) {
   return String(html || '').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;|&#8217;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+    .replace(/&nbsp;/g, ' ').replace(/&#0?36;/g, '$').replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;|&#8217;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 }
 // An operator page is tied to one service by an `anchor` phrase: only the text within `span` characters after the
 // anchor is read, so the lowest dollar figure elsewhere on the page is never picked up.
@@ -302,7 +302,9 @@ function createServiceOffers({ db, file, cardPrices = {}, fetchFn, now = () => n
   function unitText(o, fr) { return o.unit ? ` / ${T(fr, o.unit)}` : ''; }
   // The one-line headline every surface uses: "From $149 CAD / adult · 3½ hours", or "3½ hours · Check current price".
   function headline(o, fr) {
-    const dur = formatDuration(o.duration, fr);
+    // "$25 / hour · 1 hour" says the hour twice: an hourly rate with a one-hour period shows the rate alone.
+    const sameHour = o.unit === 'hour' && o.duration && Number(o.duration.minutes) === 60 && !o.duration.max_minutes;
+    const dur = sameHour ? '' : formatDuration(o.duration, fr);
     const durText = dur ? (o.duration.kind === 'typical' ? `${T(fr, 'Typical visit')} ${dur}` : dur) : '';
     if (o.status === 'check' || o.amount == null) return [durText, o.label && o.status !== 'check' ? o.label : T(fr, 'Check current price')].filter(Boolean).join(' · ');
     const price = `${o.from ? `${T(fr, 'From')} ` : ''}${formatMoney(o.amount, o.currency, fr)}${unitText(o, fr)}`;
@@ -313,17 +315,20 @@ function createServiceOffers({ db, file, cardPrices = {}, fetchFn, now = () => n
   }
   function conditionLine(o, fr) {
     const parts = [];
-    if (o.minParty && o.minParty > 1) parts.push(T(fr, 'Minimum {n} guests', { n: o.minParty }));
     const c = fr ? (o.conditionFr || o.condition) : o.condition;
-    if (c) parts.push(c);
+    // A condition that already states the minimum ("Minimum 2 adults; ...") is not repeated.
+    if (o.minParty && o.minParty > 1 && !/^\s*minimum\b/i.test(c || '')) parts.push(T(fr, 'Minimum {n} guests', { n: o.minParty }));
+    if (c) parts.push(parts.length ? c : c.charAt(0).toUpperCase() + c.slice(1));
     return parts.join(' ');
   }
   // The card's price box, for a mapped offer only: other cards keep the box they already have.
   function cardBoxHtml(venueId, fr) {
     const o = get(venueId);
     if (!o || o.origin !== 'mapped') return '';
-    const cond = conditionLine(o, fr);
-    return `<div class="fd-price-context fd-offer fd-offer-${o.status}"><strong>${esc(headline(o, fr))}</strong><span>${esc((fr && o.productFr) || o.product)}</span>${cond ? `<span class="fd-offer-cond">${esc(cond)}</span>` : ''}<span class="fd-offer-tag">${esc(statusLabel(o, fr))}</span></div>`;
+    // Cards stay compact: the minimum party always shows; a longer condition is left to the place page's price details.
+    const full = conditionLine(o, fr), minOnly = o.minParty && o.minParty > 1 ? T(fr, 'Minimum {n} guests', { n: o.minParty }) : '';
+    const cond = full.length <= 56 ? full : minOnly;
+    return `<div class="fd-price-context fd-offer fd-offer-${o.status}" data-offer-id="${o.venueId}"><strong>${esc(headline(o, fr))}</strong><span>${esc((fr && o.productFr) || o.product)}</span>${cond ? `<span class="fd-offer-cond">${esc(cond)}</span>` : ''}<span class="fd-offer-tag">${esc(statusLabel(o, fr))}</span></div>`;
   }
   function whenText(iso, fr) {
     if (!iso) return T(fr, 'Not re-checked yet');
@@ -449,7 +454,8 @@ function createServiceOffers({ db, file, cardPrices = {}, fetchFn, now = () => n
 
   // ---------- coverage, for the owner ----------
   // venues: [{ id, name, region, type, free_entry, redirect_to, description, cuisine }]
-  function coverage(venues, { tourLength } = {}) {
+  // otherPrice(v): a price the site already shows from another source (golf green fees from the Plan your visit box).
+  function coverage(venues, { tourLength, otherPrice } = {}) {
     const rows = [];
     for (const v of venues || []) {
       if (v.redirect_to) continue;
@@ -459,7 +465,9 @@ function createServiceOffers({ db, file, cardPrices = {}, fetchFn, now = () => n
       if (!eligible) continue;
       const dur = o && (o.duration ? 'verified' : o.recordedDuration ? 'recorded' : null) || (tourLength && tourLength(v.id) ? 'owner' : null);
       let price = 'none', gap = '';
-      if (!o) gap = 'No price researched yet';
+      const other = !o && otherPrice ? otherPrice(v) : null;
+      if (other) { price = 'other'; gap = `Shows “${other}” from its Plan your visit box; not yet a mapped offer with a source to re-check`; }
+      else if (!o) gap = 'No price researched yet';
       else if (o.status === 'bookable') price = 'bookable';
       else if (o.status === 'check') { price = 'check'; gap = (o.problems && o.problems[0]) || 'Last confirmation too old'; }
       else if (o.status === 'advertised') {
@@ -472,7 +480,7 @@ function createServiceOffers({ db, file, cardPrices = {}, fetchFn, now = () => n
       rows.push({ id: v.id, name: v.name, region: v.region, type: v.type, price, duration: dur || 'none', origin: o ? o.origin : null, update: o ? o.update : 'none', gap });
     }
     const count = (f) => rows.filter(f).length;
-    return { rows, totals: { eligible: rows.length, bookable: count((r) => r.price === 'bookable'), advertised: count((r) => r.price === 'advertised'), unverified: count((r) => r.price === 'unverified'), check: count((r) => r.price === 'check'), noPrice: count((r) => r.price === 'none'),
+    return { rows, totals: { eligible: rows.length, bookable: count((r) => r.price === 'bookable'), advertised: count((r) => r.price === 'advertised'), unverified: count((r) => r.price === 'unverified'), check: count((r) => r.price === 'check'), noPrice: count((r) => r.price === 'none'), otherSource: count((r) => r.price === 'other'),
       durationVerified: count((r) => r.duration === 'verified'), durationRecorded: count((r) => r.duration === 'recorded'), durationOwner: count((r) => r.duration === 'owner'), durationNone: count((r) => r.duration === 'none'),
       byUpdate: rows.reduce((a, r) => { a[r.update] = (a[r.update] || 0) + 1; return a; }, {}), mapped: count((r) => r.origin === 'mapped') } };
   }

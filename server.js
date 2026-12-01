@@ -32704,15 +32704,16 @@ const serviceOffers = require('./service-offers').createServiceOffers({
 const offerQuoteCache = new Map();
 function serviceOfferCoverageHtml() {
   let venues = [];
-  try { venues = db.prepare('SELECT id, name, region, type, free_entry, redirect_to, description, cuisine FROM venues').all(); } catch (e) { venues = []; }
+  try { venues = db.prepare('SELECT id, name, region, type, slug, free_entry, redirect_to, description, cuisine FROM venues').all(); } catch (e) { venues = []; }
   const lengths = new Map();
   try { for (const r of db.prepare('SELECT venue_id, info FROM venue_tour_info').all()) { try { if (JSON.parse(r.info || '{}').length) lengths.set(r.venue_id, true); } catch (e) { /* skip */ } } } catch (e) { /* no table */ }
-  const c = serviceOffers.coverage(venues, { tourLength: (id) => lengths.get(id) });
+  const golfPrices = typeof GOLF_CARD_PRICES === 'object' && GOLF_CARD_PRICES ? GOLF_CARD_PRICES : {};
+  const c = serviceOffers.coverage(venues, { tourLength: (id) => lengths.get(id), otherPrice: (v) => (v.type === 'golf' ? golfPrices[`${v.region}/${v.slug}`] || null : null) });
   const t = c.totals, e = adminReviewEsc;
   const upd = { 'checkfront-api': 'booking system (notifications or every 6 hours)', 'checkfront-public': 'booking page, daily', 'operator-page': 'operator page, weekly', owner: 'entered by the business', manual: 'by hand', none: 'not re-checked' };
   const gaps = c.rows.filter((r) => r.gap).sort((a, b) => a.gap.localeCompare(b.gap) || a.name.localeCompare(b.name));
   return `<section class="rv-section" id="offer-coverage"><h2>Service prices and durations: coverage</h2>
-    <p class="rv-meta">${t.eligible} bookable services. Price: ${t.bookable} verified bookable, ${t.advertised} operator-advertised, ${t.unverified} unverified, ${t.check} showing “Check current price”, ${t.noPrice} with no price.
+    <p class="rv-meta">${t.eligible} bookable services. Price: ${t.bookable} verified bookable, ${t.advertised} operator-advertised, ${t.unverified} unverified, ${t.check} showing “Check current price”, ${t.otherSource} priced from their Plan your visit box, ${t.noPrice} with no price.
     Duration: ${t.durationVerified} verified, ${t.durationRecorded} recorded with the price, ${t.durationOwner} entered by the business, ${t.durationNone} unknown.
     Updates: ${Object.entries(t.byUpdate).map(([k, n]) => `${n} ${e(upd[k] || k)}`).join('; ')}. No source sends notifications yet.</p>
     <p class="rv-meta"><button type="button" id="offerRunNow">Re-check mapped offers now</button> <span id="offerRunLine"></span></p>
@@ -48744,6 +48745,8 @@ function frCardMetaText(t) {
 }
 function frenchTwinHtml(html, enPath, search = '') {
   if (!/^<!DOCTYPE html>/i.test(html)) return html;
+  // A mapped service offer's card box is rebuilt in French from the same record (service-offers.js).
+  html = html.replace(/<div class="fd-price-context fd-offer[^"]*" data-offer-id="(\d+)">[\s\S]*?<\/div>/g, (m, id) => { try { return serviceOffers.cardBoxHtml(Number(id), true) || m; } catch (e) { return m; } });
   // Tour test 2 (Whistler, 2026-11-16): the Complete & Verified chip on a French card says « Complète et vérifiée ».
   html = html.replace(/(<span class="chip complete-verified-badge"[^>]*>(?:<span[^>]*>[^<]*<\/span>)?)Complete &amp; Verified(<\/span>)/g, '$1Compl\u00e8te et v\u00e9rifi\u00e9e$2');
   // Tour test 3 (Whistler, 2026-11-17): a tour card's trip length in French (« Jusqu’à 1 h », « 2–3 h »; it read "Up to 1 hr").
@@ -88649,6 +88652,12 @@ const server = http.createServer(async (req, res) => {
     if (STATIC_FILE_PATH_RE.test(pathname) && !pathname.startsWith('/api/')) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       return res.end('Not found');
+    }
+    // A person's browser asking for a page that does not exist (any address the routes above did not claim, such as
+    // /nope-404) gets the Page Not Found page; scripts and API clients keep the JSON answer.
+    if ((method === 'GET' || method === 'HEAD') && !pathname.startsWith('/api/') && !pathname.startsWith('/admin') && /\btext\/html\b/.test(String(req.headers.accept || ''))) {
+      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(method === 'HEAD' ? undefined : render404Page(pathname));
     }
     return sendJSON(res, 404, { error: 'Not found' });
 

@@ -30,7 +30,10 @@ const down = { ok: false, reason: 'unreachable' };
 test('formatDuration keeps halves, ranges and short visits readable in both languages', () => {
   assert.equal(so.formatDuration({ minutes: 210 }), '3½ hours');
   assert.equal(so.formatDuration({ minutes: 210 }, true), '3½ heures');
-  assert.equal(so.formatDuration({ minutes: 90 }), '90 min');
+  assert.equal(so.formatDuration({ minutes: 90 }), '1½ hours');
+  assert.equal(so.formatDuration({ minutes: 45 }), '45 min');
+  assert.equal(so.formatDuration({ minutes: 135 }), '2¼ hours');
+  assert.equal(so.formatDuration({ minutes: 90, max_minutes: 120 }), '1½–2 hours');
   assert.equal(so.formatDuration({ minutes: 60 }), '1 hour');
   assert.equal(so.formatDuration({ min_minutes: 120, max_minutes: 180 }), '2–3 hours');
   assert.equal(so.formatDuration(null), '');
@@ -180,4 +183,26 @@ test('coverage counts every eligible service and says what each one is missing',
   assert.equal(c.totals.eligible, 4); assert.equal(c.totals.advertised, 2, JSON.stringify(c.rows)); assert.equal(c.totals.unverified, 1); assert.equal(c.totals.noPrice, 1);
   assert.equal(c.totals.durationVerified, 1); assert.equal(c.totals.durationRecorded, 1);
   assert.match(c.rows.find((r) => r.id === 12).gap, /No price researched/);
+});
+
+test('a mapped card box carries its listing id, so a French list page can rebuild it in French from the same record', () => {
+  const { api } = make({ offers: { 7: offer({ product_fr: 'Visite de vignobles publique', min_party: 8, condition: 'in fall and winter', condition_fr: 'en automne et en hiver' }) } });
+  assert.match(api.cardBoxHtml(7, false), /^<div class="fd-price-context fd-offer fd-offer-advertised" data-offer-id="7">/);
+  const fr = api.cardBoxHtml(7, true);
+  assert.match(fr, /À partir de 149 \$ CAD \/ adulte · 3½ heures/); assert.match(fr, /Visite de vignobles publique/); assert.match(fr, /Minimum 8 personnes en automne et en hiver/); assert.match(fr, /Tarif affiché par l’exploitant/);
+});
+
+test('coverage: a price shown from another source (a golf green fee) is counted apart from "no price"', () => {
+  const { api } = make({ offers: {} });
+  const c = api.coverage([{ id: 20, name: 'Fairway', type: 'golf', region: 'kelowna', slug: 'fairway' }, { id: 21, name: 'Links', type: 'golf', region: 'kelowna', slug: 'links' }], { otherPrice: (v) => (v.slug === 'fairway' ? 'From $39' : null) });
+  assert.equal(c.totals.otherSource, 1); assert.equal(c.totals.noPrice, 1);
+  assert.match(c.rows.find((r) => r.id === 20).gap, /From \$39/);
+});
+
+test('wording: an hourly rate does not repeat its hour, and a condition that states the minimum is not doubled', () => {
+  const { api } = make({ offers: { 7: offer({ unit: 'hour', price: { amount: 25, currency: 'CAD', from: true }, duration: { minutes: 60, kind: 'rental' } }), 8: offer({ min_party: 2, condition: 'Minimum 2 adults; child rate $39' }), 9: offer({ min_party: 8, condition: 'in fall and winter' }), 10: offer({ condition: 'wine trail chosen by the operator' }) } });
+  assert.equal(api.headline(api.get(7), false), 'From $25 CAD / hour');
+  assert.equal(api.conditionLine(api.get(8), false), 'Minimum 2 adults; child rate $39');
+  assert.equal(api.conditionLine(api.get(9), false), 'Minimum 8 guests in fall and winter');
+  assert.equal(api.conditionLine(api.get(10), false), 'Wine trail chosen by the operator');
 });

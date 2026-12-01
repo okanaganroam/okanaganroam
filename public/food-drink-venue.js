@@ -1,4 +1,10 @@
 (function () {
+  // Wide screens (2026-11-30): "More about" starts open, so the left column fills the space beside the sidebar
+  // (it ended in a blank band several hundred pixels tall). Phones keep it folded.
+  try {
+    var more = document.querySelector('details.fd-details.fd-card');
+    if (more && window.matchMedia && window.matchMedia('(min-width: 900px)').matches) more.open = true;
+  } catch (e) { /* the fold still opens by hand */ }
   function openTarget(hash) {
     var target = document.getElementById(hash.slice(1));
     if (!target) return;
