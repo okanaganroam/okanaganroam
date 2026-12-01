@@ -66444,6 +66444,7 @@ function menuPreviewUrl(f) { return `/owner-menus/preview/${f.preview_key}.${f.k
 
 // A menu as stored and published: { sections: [{ name, note, items: [{ name, description, price, dietary, check }] }] }.
 // Anything else in what was sent is dropped; text is trimmed, flattened and capped. Empty dishes and sections go.
+const MENU_PHOTO_PATH_RE = /^\/images\/menus\/\d{1,6}\/[a-z0-9][a-z0-9-]{0,80}\.(?:jpg|webp|png)$/;
 function normalizeMenuData(raw) {
   const text = (v, max) => (typeof v === 'string' ? v : '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
   const out = { sections: [] };
@@ -66461,6 +66462,9 @@ function normalizeMenuData(raw) {
       // How long a tour takes ("3 hours"), typed in on its own line (2026-10-18). Only kept when given.
       const duration = text(it.duration, MENU_LIMITS.duration);
       if (duration) item.duration = duration;
+      // Dish photo (2026-11-30, Dayton: "add any photos from their menu"): the venue's own photo of this dish, saved on
+      // our site under /images/menus/; only a local path of that shape is kept, never an outside address.
+      if (typeof it.photo === 'string' && MENU_PHOTO_PATH_RE.test(it.photo)) item.photo = it.photo;
       // Where the dish is in the owner's photo (page file id + box), shown under it while checking; never published.
       const src = it.src;
       if (src && Number.isInteger(src.f) && src.f > 0 && Array.isArray(src.b) && src.b.length === 4 && src.b.every((n) => Number.isFinite(n) && n >= 0 && n <= 20000)) {
@@ -74053,7 +74057,9 @@ function menuItemHtml(it, lang, keep = false) {
   const labels = MENU_DIETARY_LABELS[lang === 'fr' ? 'fr' : 'en'];
   const tags = it.dietary.map((d) => `<span class="vm-tag">${escapeHtml(labels[d])}</span>`).join('');
   const dur = it.duration && lang === 'fr' ? menuDurationFr(it.duration) : it.duration;
-  return `<li class="vm-item"><div class="vm-line"><span class="vm-name"${k}>${escapeHtml(it.name)}</span>${it.price ? `<span class="vm-price">${escapeHtml(menuPriceLabel(it.price, lang))}</span>` : ''}</div>${dur || it.description ? `<p class="vm-desc"${it.description && !dur ? k : ''}>${escapeHtml([dur, it.description].filter(Boolean).join(' \u00b7 '))}</p>` : ''}${tags ? `<p class="vm-tags">${tags}</p>` : ''}</li>`;
+  const photo = it.photo && MENU_PHOTO_PATH_RE.test(it.photo)
+    ? `<img class="vm-photo" src="${escapeHtml(it.photo)}" alt="${escapeHtml(it.name)}" width="88" height="88" loading="lazy" decoding="async">` : '';
+  return `<li class="vm-item${photo ? ' vm-has-photo' : ''}">${photo}<div class="vm-line"><span class="vm-name"${k}>${escapeHtml(it.name)}</span>${it.price ? `<span class="vm-price">${escapeHtml(menuPriceLabel(it.price, lang))}</span>` : ''}</div>${dur || it.description ? `<p class="vm-desc"${it.description && !dur ? k : ''}>${escapeHtml([dur, it.description].filter(Boolean).join(' \u00b7 '))}</p>` : ''}${tags ? `<p class="vm-tags">${tags}</p>` : ''}</li>`;
 }
 const VENUE_MENU_CSS = `<style>
   .vm-preview { margin: 22px 0 8px; }
@@ -74066,6 +74072,9 @@ const VENUE_MENU_CSS = `<style>
   .vm-name { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
   .vm-price { flex: 0 1 auto; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
   .vm-desc { margin: 3px 0 0; font-size: 0.92rem; opacity: 0.8; }
+  /* Dish photos (2026-11-30): the venue's own photo, a small square beside the dish. */
+  .vm-has-photo { display: flow-root; }
+  .vm-photo { float: right; width: 88px; height: 88px; object-fit: cover; border-radius: 10px; margin: 2px 0 4px 12px; background: #EEE6DA; }
   .vm-tags { margin: 5px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .vm-tag { font-size: 0.74rem; font-weight: 800; background: #E9F6EE; color: #22603C; border-radius: 999px; padding: 2px 8px; }
   .vm-list .vm-sub { font-weight: 700; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, #6B6258); margin: 12px 0 2px; padding: 0; border: 0; }

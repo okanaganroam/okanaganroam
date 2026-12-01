@@ -171,3 +171,20 @@ test('owner editing a research menu and publishing makes it owner-sourced', asyn
   const draft = db.prepare("SELECT * FROM venue_menus WHERE venue_id = ? AND status = 'ready'").get(v.id);
   assert.equal(draft.source, 'owner');
 });
+
+// Dish photos (2026-11-30): a researched menu can carry the venue's own photo of a dish, saved under /images/menus/<id>/.
+// Only that local shape is kept; an outside address is dropped. The photo shows beside the dish on the /menu page.
+test('dish photos: local /images/menus/ paths show beside the dish; outside addresses are dropped', async () => {
+  const v = mk({ name: 'Photo Donair House' });
+  const items = DATA.sections[0].items.map((it) => ({ ...it }));
+  items[0].photo = `/images/menus/${v.id}/butter-chicken.jpg`;
+  items[1].photo = 'https://evil.example.com/x.jpg';
+  items[2].photo = `/images/menus/${v.id}/../../secret.jpg`;
+  const r = await add(v, { data: { sections: [{ name: 'Mains', note: '', items }] } });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const page = await getText(menuPath(v));
+  assert.equal(page.status, 200);
+  assert.match(page.text, new RegExp(`<li class="vm-item vm-has-photo"><img class="vm-photo" src="/images/menus/${v.id}/butter-chicken.jpg" alt="Butter Chicken" width="88" height="88" loading="lazy" decoding="async">`));
+  assert.doesNotMatch(page.text, /evil\.example\.com|secret\.jpg/);
+  assert.equal((page.text.match(/class="vm-photo"/g) || []).length, 1);
+});
