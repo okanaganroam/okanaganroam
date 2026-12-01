@@ -4,6 +4,4433 @@
     "window_days": 30
   },
   "offers": {
+    "8": {
+      "operator": "50th Parallel Estate Winery",
+      "product": "Essential Tasting, flight of 5 wines",
+      "product_fr": "Dégustation « Essential », 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus taxes"
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator states: “30 MINUTES”"
+      },
+      "condition": "tasting fees are not waived with purchase",
+      "condition_fr": "frais de dégustation non annulés à l’achat",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.50thparallel.com/reservation/",
+          "anchor": "Experience Details Essential Tasting",
+          "span": 75
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "9": {
+      "operator": "8th Generation Vineyard",
+      "product": "Tasting: one cider and five wines",
+      "product_fr": "Dégustation : un cidre et cinq vins",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator states: “Tastings run about thirty minutes”"
+      },
+      "condition": "fee waived when you take a bottle home",
+      "condition_fr": "frais annulés à l’achat d’une bouteille",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://8thgeneration.com/",
+          "anchor": "Tastings run about thirty minutes",
+          "span": 165
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "32": {
+      "operator": "Arrowleaf Cellars",
+      "product": "Bar Tasting, 4 wines",
+      "product_fr": "Dégustation au comptoir, 4 vins",
+      "unit": "person",
+      "price": {
+        "amount": 7,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "duration": {
+        "minutes": 15,
+        "kind": "length"
+      },
+      "condition": "standing at the bar; groups of 1 to 7; reservations highly recommended",
+      "condition_fr": "debout au comptoir; groupes de 1 à 7; réservation fortement recommandée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.arrowleafcellars.com/wine-tasting",
+          "anchor": "Bar Tasting Sample a selection of four Arrowleaf wines",
+          "span": 371
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "39": {
+      "operator": "BNA Brewing (BNA Bowl Kelowna)",
+      "product": "10-pin bowling lane rental, Sunday to Thursday",
+      "product_fr": "Location d’une allée de 10 quilles, du dimanche au jeudi",
+      "unit": "hour",
+      "price": {
+        "amount": 45,
+        "currency": "CAD",
+        "from": true
+      },
+      "condition": "Per lane, up to six people; $55 per hour Friday and Saturday; shoe rental $5 a pair",
+      "condition_fr": "par allée, jusqu’à six personnes; 55 $ l’heure le vendredi et le samedi; souliers 5 $ la paire",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bnabrewing.com/bna-bowl",
+          "anchor": "Lane rental at BNA Bowl is",
+          "span": 71
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "40": {
+      "operator": "BNA Brewing (BNA Bowl Vernon)",
+      "product": "Duckpin bowling lane rental, Sunday to Thursday",
+      "product_fr": "Location d’une allée de petites quilles (duckpin), du dimanche au jeudi",
+      "unit": "hour",
+      "price": {
+        "amount": 35,
+        "currency": "CAD",
+        "from": true
+      },
+      "condition": "Per lane; $45 per hour Friday and Saturday; 10-pin lanes are $45 to $55 per hour",
+      "condition_fr": "par allée; 45 $ l’heure le vendredi et le samedi; allées de 10 quilles de 45 $ à 55 $ l’heure",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bnabrewing.com/bna-bowl-vernon",
+          "anchor": "A lane rental for Duckpin",
+          "span": 45
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "56": {
+      "operator": "Bartier Bros. Vineyard & Winery",
+      "product": "Bar Tasting Experience, 5 wines of your choice",
+      "product_fr": "Dégustation au comptoir, 5 vins au choix",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 20,
+        "kind": "length",
+        "max_minutes": 30,
+        "note": "Operator states: “Length: 20–30 mins”"
+      },
+      "condition": "fee is non-refundable; daily, last tasting at 4:30 PM",
+      "condition_fr": "frais non remboursables; tous les jours, dernière dégustation à 16 h 30",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://bartierbros.com/reservation/experiences/",
+          "anchor": "Bar Tasting Experience Taste 5 wines",
+          "span": 213
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "73": {
+      "operator": "Black Market Wine Co.",
+      "product": "Portfolio Tasting, guided, 5 wines",
+      "product_fr": "Dégustation guidée « Portfolio », 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "refundable with purchase",
+      "condition_fr": "remboursable à l’achat",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://blackmarketwine.ca/reservation/",
+          "anchor": "Portfolio Tasting Visit our small winery",
+          "span": 770
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "75": {
+      "operator": "Black Swift Vineyards",
+      "product": "Wine Tasting, guided",
+      "product_fr": "Dégustation guidée",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "walk-ins welcome; reservations encouraged at peak times",
+      "condition_fr": "sans réservation; réservation conseillée en période de pointe",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://blackswiftvineyards.com/pages/visit-us",
+          "anchor": "Wine Tasting Elevate your visit with a guided tasting",
+          "span": 312
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "104": {
+      "operator": "Burrowing Owl Estate Winery",
+      "product": "Wine tasting, 5 current-vintage wines",
+      "product_fr": "Dégustation de 5 vins du millésime courant",
+      "unit": "person",
+      "price": {
+        "amount": 5,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 20,
+        "kind": "length",
+        "note": "Operator states: “Make a reservation for a 20-minute wine-tasting appointment”"
+      },
+      "condition": "appointments preferred; limited in winter; proceeds support burrowing owl conservation",
+      "condition_fr": "rendez-vous recommandé; offre réduite en hiver; recettes versées à la conservation de la chevêche des terriers",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.burrowingowlwine.ca/visit-us/visit-the-winery/",
+          "anchor": "Wine tastings are",
+          "span": 55
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "125": {
+      "operator": "CedarCreek Estate Winery",
+      "product": "Taste of Terroir guided tasting, 5 Platinum-tier wines",
+      "product_fr": "Dégustation guidée « Taste of Terroir », 5 vins de la gamme Platinum",
+      "unit": "person",
+      "price": {
+        "amount": 37,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fall and winter tasting; experiences available until 5 PM daily",
+      "condition_fr": "dégustation d’automne et d’hiver; expériences offertes jusqu’à 17 h tous les jours",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.cedarcreek.bc.ca/tastings-experiences/",
+          "anchor": "Seasonal Experiences Taste of Terroir",
+          "span": 76
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "140": {
+      "operator": "Chronos Winery",
+      "product": "Portfolio Tasting, 4 wines",
+      "product_fr": "Dégustation « Portfolio », 4 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 20,
+        "kind": "length",
+        "max_minutes": 30,
+        "note": "Operator states: “Duration: 20-30 minutes”"
+      },
+      "condition": "refundable with 1 bottle purchase; reservations recommended",
+      "condition_fr": "remboursable à l’achat d’une bouteille; réservation recommandée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.timewines.ca/chronos-tasting-room/",
+          "anchor": "Portfolio Tasting An introduction to Chronos wines",
+          "span": 198
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "160": {
+      "operator": "Crescent Hill Winery",
+      "product": "Wine tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with any purchase; walk-ins and bookings accepted",
+      "condition_fr": "frais annulés à tout achat; avec ou sans réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://crescenthillwinery.com/pages/visit-the-winery",
+          "anchor": "Our tasting fee of",
+          "span": 57
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "179": {
+      "operator": "Dirty Laundry Winery",
+      "product": "Wine tasting, 5 pre-selected wines",
+      "product_fr": "Dégustation de 5 vins présélectionnés",
+      "unit": "person",
+      "price": {
+        "amount": 6,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "walk-in only, first come, first served",
+      "condition_fr": "sans réservation seulement, premier arrivé, premier servi",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.dirtylaundry.ca/visit/tasting-room/",
+          "anchor": "Tastings are",
+          "span": 50
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "198": {
+      "operator": "Elephant Island Winery",
+      "product": "Current Release Tasting, 4 wines",
+      "product_fr": "Dégustation « Current Release », 4 vins",
+      "unit": "person",
+      "price": {
+        "amount": 8.7,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "max_minutes": 45,
+        "note": "Operator states: “Allow 30–45 minutes to fully enjoy this experience”"
+      },
+      "condition": "seated tasting; open by appointment from November 1 until the spring season",
+      "condition_fr": "dégustation assise; sur rendez-vous du 1er novembre jusqu’à la saison printanière",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://elephantislandwine.com/visit/",
+          "anchor": "CURRENT RELEASE TASTING Relaxed",
+          "span": 124
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "206": {
+      "operator": "Evolve Sparkling House",
+      "product": "Splash + Dash tasting, 3 pours",
+      "product_fr": "Dégustation « Splash + Dash », 3 vins",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length"
+      },
+      "condition": "reservations recommended; closed January 2027",
+      "condition_fr": "réservation recommandée; fermé en janvier 2027",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.timewines.ca/evolve-sparkling-house/",
+          "anchor": "Splash + Dash Short on time",
+          "span": 560
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "223": {
+      "operator": "French Door Estate Winery",
+      "product": "Signature Tasting, seated flight of 4 wines",
+      "product_fr": "Dégustation « Signature », 4 vins, assise",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "max_minutes": 45,
+        "note": "Operator states: “Over the course of 30 to 45 minutes”"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://frenchdoorwinery.com/tasting-room/",
+          "anchor": "Signature Tasting A pre-selected flight of 4 wines",
+          "span": 116
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "243": {
+      "operator": "Gold Hill Winery",
+      "product": "Sample tasting, 3 to 5 wines",
+      "product_fr": "Dégustation de 3 à 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with a wine purchase; walk-ins welcome",
+      "condition_fr": "frais annulés à l’achat de vin; sans réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.goldhillwinery.com/visit/tasting-room/",
+          "anchor": "sample tastings where we offer",
+          "span": 84
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "271": {
+      "operator": "Here’s the Thing Vineyards",
+      "product": "Wine tasting, your choice of 5 wines",
+      "product_fr": "Dégustation de 5 vins au choix",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with a three-bottle purchase; first come, first served",
+      "condition_fr": "frais annulés à l’achat de trois bouteilles; premier arrivé, premier servi",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://heresthethingvineyards.com/tasting/",
+          "anchor": "Our tastings are",
+          "span": 55
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "290": {
+      "operator": "Intersection Estate Winery",
+      "product": "Wine tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with a bottle purchase per person tasting",
+      "condition_fr": "frais annulés à l’achat d’une bouteille par personne",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.xwine.ca/visit-us",
+          "anchor": "Tasting Fees are",
+          "span": 55
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "291": {
+      "operator": "Intrigue Wines",
+      "product": "Tasting experience, flight of 4 wines",
+      "product_fr": "Dégustation de 4 vins",
+      "unit": "person",
+      "price": {
+        "amount": 6,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "tasting fee is non-refundable; tastings 10 AM to 5 PM daily",
+      "condition_fr": "frais non remboursables; dégustations de 10 h à 17 h tous les jours",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.intriguewines.com/visit/",
+          "anchor": "Enjoy a tasting experience",
+          "span": 84
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "308": {
+      "operator": "JoieFarm Winery",
+      "product": "Classic Tasting, 6 wines",
+      "product_fr": "Dégustation « Classic », 6 vins",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator states: “Tastings generally last approximately 30 minutes”"
+      },
+      "condition": "tasting room closed for the season, reopening in 2027",
+      "condition_fr": "salle de dégustation fermée pour la saison, réouverture en 2027",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://joiefarm.com/place/tasting-room/",
+          "anchor": "Classic Tasting The Classic Tasting offers",
+          "span": 188
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "350": {
+      "operator": "La Frenz Winery",
+      "product": "Bar Wine Flight of current release wines",
+      "product_fr": "Dégustation au comptoir des vins du millésime courant",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "offered 30 April to 27 November 2026; refundable with 1 bottle per guest",
+      "condition_fr": "offerte du 30 avril au 27 novembre 2026; remboursable à l’achat d’une bouteille par personne",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.lafrenzwinery.com/visit/",
+          "anchor": "Bar Wine Flight",
+          "span": 340
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "357": {
+      "operator": "Lakeboat Vineyard & Winery",
+      "product": "Wine tasting, 5 wines",
+      "product_fr": "Dégustation de 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false,
+        "includes": "taxes",
+        "includes_fr": "les taxes"
+      },
+      "condition": "tasting room closed for the season; fee waived with a bottle per tasting",
+      "condition_fr": "salle de dégustation fermée pour la saison; frais annulés à l’achat d’une bouteille par dégustation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://lakeboatwinery.com/",
+          "anchor": "Tastings are 5 wines for",
+          "span": 63
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "366": {
+      "operator": "Lightning Rock Winery",
+      "product": "Wine tasting, 5+ current releases",
+      "product_fr": "Dégustation de 5 vins et plus du millésime courant",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false,
+        "includes": "tax ($13 plus tax)",
+        "includes_fr": "les taxes (13 $ plus taxes)"
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "max_minutes": 45,
+        "note": "Operator states: “30–45 Minutes”"
+      },
+      "condition": "walk-ins welcome",
+      "condition_fr": "sans réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://lightningrockwinery.com/visit/",
+          "anchor": "30–45 Minutes",
+          "span": 54
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "370": {
+      "operator": "Little Straw Vineyards",
+      "product": "Standard Tasting",
+      "product_fr": "Dégustation « Standard »",
+      "unit": "person",
+      "price": {
+        "amount": 12,
+        "currency": "CAD",
+        "from": false
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://littlestraw.bc.ca/tastings-experiences/",
+          "anchor": "Standard Tasting The tasting room is cozy",
+          "span": 811
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "374": {
+      "operator": "Luckhurst Farm & Distillery",
+      "product": "Spirits tasting, served straight up",
+      "product_fr": "Dégustation de spiritueux, servis nature",
+      "unit": "tasting",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Same price to taste three spirits as sample cocktails",
+      "condition_fr": "même prix pour déguster trois spiritueux en mini-cocktails",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://luckhurstfarm.com/explore/distillery/",
+          "anchor": "Enjoy a tasting at the distillery Tasting option #1",
+          "span": 81
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "396": {
+      "operator": "Martin’s Lane Winery",
+      "product": "Private winery tour with a flight of Pinot Noirs and Riesling",
+      "product_fr": "Visite privée du vignoble avec dégustation de pinots noirs et de riesling",
+      "unit": "person",
+      "price": {
+        "amount": 200,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "by request only; no minors",
+      "condition_fr": "sur demande seulement; mineurs non admis",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.martinslanewinery.com/visit/",
+          "anchor": "flight of our limited-release Pinot Noirs and Riesling",
+          "span": 149
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "409": {
+      "operator": "Millionaires’ Row Cider Co.",
+      "product": "Cider tasting at the stand-up tasting bar",
+      "product_fr": "Dégustation de cidres au comptoir",
+      "unit": "tasting",
+      "price": {
+        "amount": 5,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Fee waived with any purchase; tasting room closed for the season, reopening in 2027",
+      "condition_fr": "frais annulés avec tout achat; salon de dégustation fermé pour la saison, réouverture en 2027",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.millionairesrowcider.com/tasting-room",
+          "anchor": "What is your tasting fee? We have a",
+          "span": 55
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "412": {
+      "operator": "Mission Hill Family Estate Winery",
+      "product": "Seasonal Tasting, seated",
+      "product_fr": "Dégustation saisonnière, assise",
+      "unit": "person",
+      "price": {
+        "amount": 40,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 45,
+        "kind": "length",
+        "note": "Operator states: “$40 per person 45 minutes”"
+      },
+      "condition": "ages 19+",
+      "condition_fr": "19 ans et plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.missionhillwinery.com/visit/tastings-experiences",
+          "anchor": "Seasonal Tasting Enjoy a seated tasting in our Boutique",
+          "span": 346
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "418": {
+      "operator": "Moon Curser Vineyards",
+      "product": "Wine tasting at the main tasting bar, 5 pre-selected wines",
+      "product_fr": "Dégustation au comptoir principal, 5 vins présélectionnés",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "condition": "closed for the season; waived with the purchase of 1 bottle per person",
+      "condition_fr": "fermé pour la saison; frais annulés à l’achat d’une bouteille par personne",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.mooncurser.com/visit-us/tasting-options/",
+          "anchor": "Wine Tasting at Main Tasting Bar",
+          "span": 104
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "439": {
+      "operator": "Nighthawk Vineyards",
+      "product": "Wine tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 5,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator states: “Tastings are 30 minutes in duration”"
+      },
+      "condition": "waived with the purchase of a bottle per person; walk-ins welcome",
+      "condition_fr": "frais annulés à l’achat d’une bouteille par personne; sans réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://nighthawkvineyards.com/tastings/",
+          "anchor": "Your tasting experience: Tastings are",
+          "span": 75
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "442": {
+      "operator": "Noble Ridge Vineyard & Winery",
+      "product": "Curated tasting, 5 wines",
+      "product_fr": "Dégustation choisie de 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "redeemed with a bottle purchase per tasting; maximum 6 people per reservation",
+      "condition_fr": "remboursé à l’achat d’une bouteille par dégustation; maximum de 6 personnes par réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.nobleridge.com/visit-us/",
+          "anchor": "Curated tasting of 5 wines.",
+          "span": 103
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "457": {
+      "operator": "Okanagan Spirits Craft Distillery",
+      "product": "Drop-in tasting of three spirits",
+      "product_fr": "Dégustation sans réservation de trois spiritueux",
+      "unit": "tasting",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Fee waived with a spirit purchase; no booking needed",
+      "condition_fr": "frais annulés à l’achat d’un spiritueux; sans réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okanaganspirits.com/pages/drop-in-tastings",
+          "anchor": "consider calling ahead for a group tasting session so we can do our best to accommodate! Tasting fee is",
+          "span": 163
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "458": {
+      "operator": "Okanagan Spirits Craft Distillery",
+      "product": "Drop-in tasting of three spirits",
+      "product_fr": "Dégustation sans réservation de trois spiritueux",
+      "unit": "tasting",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Fee waived with a spirit purchase; no booking needed",
+      "condition_fr": "frais annulés à l’achat d’un spiritueux; sans réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okanaganspirits.com/pages/drop-in-tastings",
+          "anchor": "consider calling ahead for a group tasting session so we can do our best to accommodate! Tasting fee is",
+          "span": 163
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "468": {
+      "operator": "Over the Fence Winery",
+      "product": "Walk-in tasting, 5 wines of the day",
+      "product_fr": "Dégustation sans réservation, 5 vins du jour",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "waived with the purchase of a bottle per tasting; no reservations required",
+      "condition_fr": "frais annulés à l’achat d’une bouteille par dégustation; sans réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.overthefencewinery.ca/experiences",
+          "anchor": "Choose 5 of the available wines of the day. Tasting are",
+          "span": 94
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "473": {
+      "operator": "Painted Rock Estate Winery",
+      "product": "Seated tasting, 5 wines",
+      "product_fr": "Dégustation assise de 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 40,
+        "kind": "length",
+        "note": "Operator states: “Please allow a minimum of 40 minutes in your schedule”"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://paintedrock.ca/tasting-room/",
+          "anchor": "Red Icon is always poured as the final wine. Tastings are",
+          "span": 96
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "489": {
+      "operator": "Peak Cellars",
+      "product": "Tasting Experience, flight of 4 wines",
+      "product_fr": "Dégustation « Tasting Experience », 4 vins",
+      "unit": "person",
+      "price": {
+        "amount": 18,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "duration": {
+        "minutes": 15,
+        "kind": "length",
+        "max_minutes": 25,
+        "note": "Operator states: “Duration: 15–25 minutes”"
+      },
+      "condition": "walk-ins welcome or reserve in advance",
+      "condition_fr": "avec ou sans réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://peakcellars.com/tasting",
+          "anchor": "Our Tasting Experience is a lively",
+          "span": 620
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "491": {
+      "operator": "Pentâge Winery",
+      "product": "Wine tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 12,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "closed until May 20, 2027; $6 of the fee is waived with a wine purchase",
+      "condition_fr": "fermé jusqu’au 20 mai 2027; 6 $ des frais sont annulés à l’achat de vin",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://pentage.com/pages/visit-our-winery",
+          "anchor": "first-come, first-served. Tasting Fee:",
+          "span": 77
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "500": {
+      "operator": "Phantom Creek Estates",
+      "product": "Seated Tasting, guided flight of 5 estate wines",
+      "product_fr": "Dégustation assise, 5 vins du domaine",
+      "unit": "person",
+      "price": {
+        "amount": 25,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 45,
+        "kind": "length",
+        "note": "Operator states: “45 min”"
+      },
+      "condition": "up to 6 guests",
+      "condition_fr": "jusqu’à 6 personnes",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://phantomcreekestates.com/experiences",
+          "anchor": "Seated Tasting A guided flight of five estate wines",
+          "span": 168
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "516": {
+      "operator": "Platinum Bench Estate Winery & Artisan Bread Co.",
+      "product": "Wine and bread tasting: four 1 oz pours with four bread pairing samples",
+      "product_fr": "Dégustation vin et pain : quatre verres d’une once et quatre bouchées de pain",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "max_minutes": 40,
+        "note": "Operator states: “You should expect your visit to take 30-40 minutes for the tasting and to complete any purchases”"
+      },
+      "condition": "closed for the season, reopening Easter 2027; no reservations required",
+      "condition_fr": "fermé pour la saison, réouverture à Pâques 2027; sans réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.platinumbench.com/oliver-winery/wine-tasting/",
+          "anchor": "Your tasting features",
+          "span": 149
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "521": {
+      "operator": "Poplar Grove Winery",
+      "product": "The Benchmark Experience, 5 wines",
+      "product_fr": "Dégustation « Benchmark », 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator states: “30 Minutes”"
+      },
+      "condition": "standing tasting; fee is non-refundable",
+      "condition_fr": "dégustation debout; frais non remboursables",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.poplargrove.ca/reservations/visit/",
+          "anchor": "The Benchmark Experience Enjoy our signature Benchmark tasting",
+          "span": 316
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "526": {
+      "operator": "Priest Creek Family Estate Winery",
+      "product": "Standard Tasting, 5 guided pours",
+      "product_fr": "Dégustation « Standard », 5 vins commentés",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator states: “$15 per person, About 30 minutes”"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://priestcreekwinery.com/visit",
+          "anchor": "Standard Tasting",
+          "span": 55
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "544": {
+      "operator": "Red Barn Winery",
+      "product": "The Ride: a pour in the production area plus four more pours",
+      "product_fr": "« The Ride » : un verre dans l’aire de production et quatre autres vins",
+      "unit": "person",
+      "price": {
+        "amount": 35,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Wednesday to Sunday, 11 AM to 5 PM; last tasting at 4:15 PM",
+      "condition_fr": "du mercredi au dimanche, de 11 h à 17 h; dernière dégustation à 16 h 15",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.redbarn.wine/visit/",
+          "anchor": "Last Tasting at 4:15pm The ride",
+          "span": 70
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "550": {
+      "operator": "River Stone Estate Winery",
+      "product": "Taste the Terroir Experience, 4 wines",
+      "product_fr": "Dégustation « Taste the Terroir », 4 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "condition": "tasting room closed for the season; fee is non-refundable",
+      "condition_fr": "salle de dégustation fermée pour la saison; frais non remboursables",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.riverstoneestatewinery.ca/book-a-tasting-now/",
+          "anchor": "Taste the Terroir Experience",
+          "span": 344
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "561": {
+      "operator": "Rust Wine Co.",
+      "product": "“Smashable” Tasting of lighter-bodied wines",
+      "product_fr": "Dégustation « Smashable » de vins légers",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "first come, first served; no appointment necessary",
+      "condition_fr": "premier arrivé, premier servi; sans rendez-vous",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.rustwine.com/pages/visit-us",
+          "anchor": "Tasting of lighter-bodied wines for",
+          "span": 74
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "565": {
+      "operator": "Sage Hills Wine",
+      "product": "Wine tasting, 6 samples of certified organic wine",
+      "product_fr": "Dégustation de 6 vins certifiés biologiques",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with the purchase of a bottle; first come, first served",
+      "condition_fr": "frais annulés à l’achat d’une bouteille; premier arrivé, premier servi",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.sagehillswine.com/visit",
+          "anchor": "learn about our organic, low-intervention & natural wines",
+          "span": 96
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "578": {
+      "operator": "Serendipity Winery",
+      "product": "Regular tasting flight",
+      "product_fr": "Dégustation régulière",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "waived if you buy a bottle; tasting room open daily until October",
+      "condition_fr": "frais annulés à l’achat d’une bouteille; salle de dégustation ouverte tous les jours jusqu’en octobre",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.serendipitywinery.com/",
+          "anchor": "A regular tasting flight in our tasting room",
+          "span": 101
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "606": {
+      "operator": "SpearHead Winery",
+      "product": "Wine Tasting, guided tasting of 5 wines",
+      "product_fr": "Dégustation guidée de 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator states: “This 30-minute experience”"
+      },
+      "condition": "reservations highly recommended",
+      "condition_fr": "réservation fortement recommandée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.spearheadwinery.com/visit-us/",
+          "anchor": "Wine Tasting Enjoy a guided tasting through five wines",
+          "span": 269
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "621": {
+      "operator": "SummerGate Winery",
+      "product": "Tasting flight of six new wines",
+      "product_fr": "Dégustation des six nouveaux vins",
+      "unit": "person",
+      "price": {
+        "amount": 6,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with the purchase of a bottle of wine",
+      "condition_fr": "frais annulés à l’achat d’une bouteille",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://summergate.ca/",
+          "anchor": "Tasting flights of our six new wines",
+          "span": 83
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "622": {
+      "operator": "Summerhill Pyramid Winery",
+      "product": "Earth Steward White Tasting, 4 organic wines",
+      "product_fr": "Dégustation « Earth Steward » de blancs, 4 vins biologiques",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "drop in, no need to reserve; open daily",
+      "condition_fr": "sans réservation; ouvert tous les jours",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://summerhill.bc.ca/tastings",
+          "anchor": "Earth Steward White Tasting",
+          "span": 66
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "689": {
+      "operator": "The Hatch",
+      "product": "Tasting flight of 5 wines",
+      "product_fr": "Dégustation de 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "walk-ins when possible; reserving online is recommended",
+      "condition_fr": "sans réservation selon les disponibilités; réservation en ligne recommandée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://thehatchwines.com/",
+          "anchor": "tasting flight of 5 wines.",
+          "span": 65
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "717": {
+      "operator": "The View Winery & Wards Cider",
+      "product": "Tasting flight of 5 wines or ciders",
+      "product_fr": "Dégustation de 5 vins ou cidres",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with a purchase of $25",
+      "condition_fr": "frais annulés à l’achat de 25 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://theviewwinery.com/events-2/",
+          "anchor": "We offer a flight of 5 wines or ciders for",
+          "span": 84
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "742": {
+      "operator": "Twice The Dice Board Game Cafe",
+      "product": "Stay & Play board game admission, adults 13+",
+      "product_fr": "Entrée Stay & Play pour jeux de société, adultes de 13 ans et plus",
+      "unit": "adult",
+      "price": {
+        "amount": 7,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Stay as long as you like; food and drinks extra",
+      "condition_fr": "restez aussi longtemps que vous le souhaitez; nourriture et boissons en sus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://twicethedice.com/",
+          "anchor": "grab our yearly pass for unlimited visits.",
+          "span": 72
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "751": {
+      "operator": "Upper Bench Estate Winery and Creamery",
+      "product": "Wine & Cheese Tasting at the stand-up bar, 4 wines with cheese",
+      "product_fr": "Dégustation vins et fromages au comptoir, 4 vins",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "waived with the purchase of one bottle of wine; first tasting 11:00 AM, last 4:45 PM",
+      "condition_fr": "frais annulés à l’achat d’une bouteille; première dégustation à 11 h, dernière à 16 h 45",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://upperbench.ca/tasting-options/",
+          "anchor": "Inside stand up bar experience",
+          "span": 77
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "757": {
+      "operator": "Ve Oh Lay Acres",
+      "product": "Full Wine Tasting, 8 wines",
+      "product_fr": "Dégustation complète, 8 vins",
+      "unit": "person",
+      "price": {
+        "amount": 9.99,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "refundable with a bottle purchase; a free 3-wine tasting is also offered",
+      "condition_fr": "remboursable à l’achat d’une bouteille; une dégustation gratuite de 3 vins est aussi offerte",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.veohlayacres.com/tastings-experiences/",
+          "anchor": "Full Wine Tasting",
+          "span": 58
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "784": {
+      "operator": "Wild Goose Winery",
+      "product": "Wine tasting, 5 wines",
+      "product_fr": "Dégustation de 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 5,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "by appointment only November 30 to March 1; fees donated to The Nature Trust of BC",
+      "condition_fr": "sur rendez-vous seulement du 30 novembre au 1er mars; frais versés à The Nature Trust of BC",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://wildgoosewinery.ca/about/tasting-room/",
+          "anchor": "Tasting Details Taste 5 wines for just",
+          "span": 76
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "812": {
+      "operator": "Azhadi Vineyards",
+      "product": "Discovery Experience, 3 wines of your choosing",
+      "product_fr": "Expérience « Discovery », 3 vins au choix",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 20,
+        "kind": "length"
+      },
+      "condition": "standing tasting; walk-ins welcome, reservations encouraged",
+      "condition_fr": "dégustation debout; sans réservation, réservation conseillée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://azhadivineyards.com/experiences/",
+          "anchor": "New Discovery Experience",
+          "span": 200
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "821": {
+      "operator": "Canter Cellars",
+      "product": "Tasting experience",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "waived with the purchase of a bottle; first come, first served",
+      "condition_fr": "frais annulés à l’achat d’une bouteille; premier arrivé, premier servi",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.cantercellars.com/visit-us/",
+          "anchor": "TASTING EXPERIENCE Available on a first come, first served basis",
+          "span": 103
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "823": {
+      "operator": "Chain Reaction Winery",
+      "product": "Wine Tasting Only Experience, curated flight of 4 to 5 wines",
+      "product_fr": "Dégustation seulement, 4 ou 5 vins choisis",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "waived with a wine purchase; season runs April 1 to the end of October",
+      "condition_fr": "frais annulés à l’achat de vin; saison du 1er avril à la fin d’octobre",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.chainreactionwine.com/reservation/",
+          "anchor": "Pizza is not included in this reservation type.",
+          "span": 86
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "824": {
+      "operator": "CheckMate Artisanal Winery",
+      "product": "Four Moves guided seated tasting, 4 Chardonnays",
+      "product_fr": "Dégustation guidée assise « Four Moves », 4 chardonnays",
+      "unit": "person",
+      "price": {
+        "amount": 50,
+        "currency": "CAD",
+        "from": false
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.checkmatewinery.com/visit/",
+          "anchor": "Four Moves Four moves. Four Chardonnays.",
+          "span": 231
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "826": {
+      "operator": "Crown & Thieves",
+      "product": "Wine tasting, flight of 4 small-batch wines",
+      "product_fr": "Dégustation de 4 vins en petits lots",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "prepaid reservations for groups of 1 to 14; walk-ins when space allows",
+      "condition_fr": "réservations prépayées pour groupes de 1 à 14; sans réservation selon l’espace",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://crownthieves.com/",
+          "anchor": "Sample a flight of four bold, small-batch wines",
+          "span": 339
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "830": {
+      "operator": "Four Shadows Vineyard & Winery",
+      "product": "Wine tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "refunded with the purchase of a bottle per person",
+      "condition_fr": "remboursé à l’achat d’une bouteille par personne",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://fourshadowsvineyard.com/aboutus/hours/",
+          "anchor": "Tasting Room & Patio: Tastings only",
+          "span": 76
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "834": {
+      "operator": "Gneiss Wines",
+      "product": "Wine tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with purchase",
+      "condition_fr": "frais annulés à l’achat",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.gneisswines.com/visit/",
+          "anchor": "We are open daily 11am-7pm Tastings:",
+          "span": 75
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "835": {
+      "operator": "Haywire Winery",
+      "product": "Haywire Tastings: host-guided tasting flight",
+      "product_fr": "Dégustation guidée « Haywire Tastings »",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator states: “TIME 30 MINS | $20 PER GUEST”"
+      },
+      "condition": "last seating 30 minutes before close",
+      "condition_fr": "dernière dégustation 30 minutes avant la fermeture",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://haywirewinery.com/experience/all-experiences/",
+          "anchor": "Haywire Tastings Join us for a curated tasting flight",
+          "span": 400
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "837": {
+      "operator": "Hidden Vines Family Estate Winery",
+      "product": "Tasting of four wines",
+      "product_fr": "Dégustation de quatre vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "open April to November",
+      "condition_fr": "ouvert d’avril à novembre",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://hiddenvines.ca/visit",
+          "anchor": "Come enjoy a tasting of four wines for",
+          "span": 78
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "839": {
+      "operator": "Kalala Organic Estate Winery",
+      "product": "Regular Tasting",
+      "product_fr": "Dégustation régulière",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.kalala.ca/tastings-experiences/",
+          "anchor": "Regular Tasting At Kalala Organic Estate Winery",
+          "span": 800
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "843": {
+      "operator": "Lang Vineyards",
+      "product": "Wine tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived if you purchase a bottle",
+      "condition_fr": "frais annulés à l’achat d’une bouteille",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://langvineyards.ca/reservations/",
+          "anchor": "Tasting Fee is",
+          "span": 53
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "847": {
+      "operator": "Liquidity Wines",
+      "product": "Liquid Intelligence: Curated Tasting Experience, 5 wines, seated",
+      "product_fr": "Dégustation « Liquid Intelligence », 5 vins, assise",
+      "unit": "person",
+      "price": {
+        "amount": 29,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "reservations encouraged",
+      "condition_fr": "réservation conseillée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.liquiditywines.com/experiences",
+          "anchor": "Liquid Intelligence: Curated Tasting Experience",
+          "span": 108
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "849": {
+      "operator": "Lunessence Winery & Vineyards",
+      "product": "Flight of 5 wines",
+      "product_fr": "Dégustation de 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "by appointment",
+      "condition_fr": "sur rendez-vous",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://lunessencewinery.com",
+          "anchor": "We offer a flight of 5 wines for",
+          "span": 72
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "850": {
+      "operator": "Maverick Estate Winery",
+      "product": "Estate Tasting Experience, 5 wines",
+      "product_fr": "Dégustation « Estate », 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "max_minutes": 40,
+        "note": "Operator states: “You should expect your visit to take 30-40 minutes for the tasting and to complete any purchases”"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.maverickwine.ca/reservations",
+          "anchor": "The Estate Tasting Experience is",
+          "span": 37
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "852": {
+      "operator": "Mocojo Winery",
+      "product": "Wine tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 5,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "non-refundable fee; first come, first served; maximum 6 people per tasting",
+      "condition_fr": "frais non remboursables; premier arrivé, premier servi; maximum de 6 personnes par dégustation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.mocojowines.com/wine-tasting",
+          "anchor": "There is a non-refundable tasting fee of",
+          "span": 78
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "854": {
+      "operator": "Niche Wine Company",
+      "product": "Splash & Dash Wine Tasting, guided, 4 wines",
+      "product_fr": "Dégustation guidée « Splash & Dash », 4 vins",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator states: “Daily | 30 minutes | $15”"
+      },
+      "condition": "offered daily",
+      "condition_fr": "offerte tous les jours",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://nichewinecompany.com/reservation/",
+          "anchor": "splash & dash wine tasting",
+          "span": 88
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "858": {
+      "operator": "Observatory Wines",
+      "product": "Wine Tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "max_minutes": 60,
+        "note": "Operator states: “30-60 minutes”"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.observatorywines.ca/",
+          "anchor": "30-60 minutes Wine Tasting",
+          "span": 65
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "859": {
+      "operator": "Origin Wines",
+      "product": "Wine tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with the purchase of 2 bottles of wine per person",
+      "condition_fr": "frais annulés à l’achat de 2 bouteilles par personne",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.originwines.ca/wine-tastings-faq.html",
+          "anchor": "How much does a tasting cost? Tastings are",
+          "span": 84
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "865": {
+      "operator": "Road 13 Vineyards",
+      "product": "Seasonal Selections tasting, 4 wines",
+      "product_fr": "Dégustation « Seasonal Selections », 4 vins",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.road13vineyards.com/tastings-experiences/",
+          "anchor": "Seasonal Selections",
+          "span": 58
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "866": {
+      "operator": "Roche Wines",
+      "product": "“Savoir-Faire” Tasting, 4 to 5 wines",
+      "product_fr": "Dégustation « Savoir-Faire », 4 ou 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length"
+      },
+      "condition": "reservations encouraged",
+      "condition_fr": "réservation conseillée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://rterroir.ca/visit",
+          "anchor": "Savoir-Faire",
+          "span": 66
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "877": {
+      "operator": "The Gallery Winery",
+      "product": "Seated tasting, 4 daily featured wines",
+      "product_fr": "Dégustation assise de 4 vins du jour",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus taxes"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.thegallerywinery.com/visit/",
+          "anchor": "four of our daily featured wines for",
+          "span": 75
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "882": {
+      "operator": "Vows & Vines Vineyard",
+      "product": "Self-Guided Tasting, flight of 4 wines",
+      "product_fr": "Dégustation autoguidée de 4 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Friday to Monday, 11 AM to 5 PM; waived with the purchase of a bottle",
+      "condition_fr": "du vendredi au lundi, de 11 h à 17 h; frais annulés à l’achat d’une bouteille",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://vowsandvinesvineyard.com/wine/",
+          "anchor": "Self-Guided Tasting Friday",
+          "span": 230
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1096": {
+      "operator": "Coldstream Golf Course",
+      "product": "9-hole green fee",
+      "product_fr": "Droit de jeu, 9 trous",
+      "unit": "round",
+      "price": {
+        "amount": 16,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "18 holes $22",
+      "condition_fr": "18 trous : 22 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://coldstreamgolfcourse.com/services-and-fees/",
+          "anchor": "GREEN FEES 9 Holes",
+          "span": 168
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1114": {
+      "operator": "Fairview Mountain Golf Club",
+      "product": "18-hole Beat The Heat Twilight green fee, 4 PM to close",
+      "product_fr": "Droit de jeu 18 trous « Beat The Heat Twilight », de 16 h à la fermeture",
+      "unit": "round",
+      "price": {
+        "amount": 60,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "2027 rates; tee off 4 PM or later; half a power cart is $20 extra",
+      "condition_fr": "tarifs 2027; départ à 16 h ou après; demi-voiturette 20 $ en sus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://fairviewmountain.com/rates",
+          "anchor": "4:00pm - Close (Beat The Heat Twilight)",
+          "span": 51
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1115": {
+      "operator": "Nk’Mip Canyon Desert Golf Course",
+      "product": "Twilight green fee, after 4 PM",
+      "product_fr": "Droit de jeu crépuscule, après 16 h",
+      "unit": "round",
+      "price": {
+        "amount": 54,
+        "currency": "CAD",
+        "from": false,
+        "includes": "use of the driving range before the round",
+        "includes_fr": "l’accès au terrain d’exercice avant la partie"
+      },
+      "condition": "April 1 to close, 2027 season; tee off after 4 PM; power cart extra",
+      "condition_fr": "du 1er avril à la fermeture, saison 2027; départ après 16 h; voiturette en sus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://nkmipcanyon.ca/rates/",
+          "anchor": "Twilight After 4 PM",
+          "span": 31
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1124": {
+      "operator": "Simplex Sportszone",
+      "product": "Trackman golf studio, Monday to Thursday, 1 to 4 people",
+      "product_fr": "Studio de golf Trackman, du lundi au jeudi, de 1 à 4 personnes",
+      "unit": "hour",
+      "price": {
+        "amount": 36.75,
+        "currency": "CAD",
+        "from": true,
+        "includes": "tax",
+        "includes_fr": "les taxes"
+      },
+      "condition": "Per studio; $60 per hour Friday to Sunday and holidays",
+      "condition_fr": "par studio; 60 $ l’heure du vendredi au dimanche et les jours fériés",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://simplexsports.com/book/",
+          "anchor": "Trackman Golf Studios (per hour for 1-4 people)",
+          "span": 72
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1128": {
+      "operator": "The Fringe Indoor Golf",
+      "product": "Trackman simulator bay",
+      "product_fr": "Baie de simulateur Trackman",
+      "unit": "hour",
+      "price": {
+        "amount": 40,
+        "currency": "CAD",
+        "from": true
+      },
+      "condition": "Hourly rates range from $40 to $80; unstaffed 24/7 facility, booked online",
+      "condition_fr": "tarifs horaires de 40 $ à 80 $; sans personnel, ouvert jour et nuit, réservation en ligne",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://golfthefringe.com/",
+          "anchor": "with secure mobile access and hourly rates ranging from",
+          "span": 67
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1129": {
+      "operator": "GOLFBOX",
+      "product": "TrackMan simulator bay, nighttime rate (11 PM to 6 AM)",
+      "product_fr": "Baie de simulateur TrackMan, tarif de nuit (23 h à 6 h)",
+      "unit": "hour",
+      "price": {
+        "amount": 35,
+        "currency": "CAD",
+        "from": true
+      },
+      "condition": "Per bay, up to four golfers; winter rates to April 30, 2027; $50-$60 at other times",
+      "condition_fr": "par baie, jusqu’à quatre golfeurs; tarifs d’hiver jusqu’au 30 avril 2027; 50 $ à 60 $ autrement",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.golfbox.ca/simulator-bays/rates-info",
+          "anchor": "NIGHTTIME 11:00 PM–6:00 AM",
+          "span": 51
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1131": {
+      "operator": "Back Nine Indoor Golf (Vernon)",
+      "product": "Simulator tee time",
+      "product_fr": "Heure de départ sur simulateur",
+      "unit": "hour",
+      "price": {
+        "amount": 70,
+        "currency": "CAD",
+        "from": true
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://backninegolf.ca/local/vernonbc/",
+          "anchor": "Book a tee time with your friends (starting at",
+          "span": 61
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1233": {
+      "operator": "Big White Ski Resort",
+      "product": "Nordic day trail pass",
+      "product_fr": "Laissez-passer d’un jour, sentiers nordiques",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "condition": "2026/27 rate; $10 card fee extra; not needed with a lift ticket or season pass",
+      "condition_fr": "Tarif 2026-2027; frais de carte de 10 $ en sus; inutile avec un billet de remontée ou un abonnement",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/events-activities/winter-activities/nordic-trails",
+          "anchor": "Trail Access Pass Day Trail Pass",
+          "span": 50
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1235": {
+      "operator": "Baldy Mountain Resort",
+      "product": "Magic Carpet lift ticket, full day",
+      "product_fr": "Billet de tapis magique, journée complète",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Beginner Magic Carpet area only; half day (from 1:30 pm) $15; RFID card extra",
+      "condition_fr": "Zone débutants (tapis magique) seulement; demi-journée (dès 13 h 30) 15 $; carte RFID en sus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://baldyresort.com/lift-tickets/",
+          "anchor": "Magic Carpet LIFT TICKET FULL DAY HALF DAY",
+          "span": 98
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1236": {
+      "operator": "Sovereign Lake Nordic Centre",
+      "product": "Adult cross-country ski day ticket",
+      "product_fr": "Billet d’un jour de ski de fond, adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 28,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "2026/27 rate, ages 19–64",
+      "condition_fr": "Tarif 2026-2027, 19 à 64 ans",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://sovereignlake.com/rates/day-tickets/ski-day-tickets/",
+          "anchor": "Toboggan Adult (19-64)",
+          "span": 43
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1237": {
+      "operator": "Nickel Plate Nordic Centre",
+      "product": "Adult single day pass (Nordic skiing)",
+      "product_fr": "Laissez-passer d’un jour, adulte (ski nordique)",
+      "unit": "adult",
+      "price": {
+        "amount": 23.5,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Sales open when the centre opens for the season; adult snowshoe pass $13.50",
+      "condition_fr": "Vente dès l’ouverture du centre pour la saison; raquette adulte 13,50 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://nickelplatenordic.org/product/day-pass/",
+          "anchor": "Choose an option Adult Single",
+          "span": 50
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1238": {
+      "operator": "Telemark Nordic Club",
+      "product": "Adult snowshoe pass, 1 day or night",
+      "product_fr": "Laissez-passer de raquette adulte, 1 jour ou soirée",
+      "unit": "adult",
+      "price": {
+        "amount": 11,
+        "currency": "CAD",
+        "from": false,
+        "includes": "GST",
+        "includes_fr": "la TPS"
+      },
+      "condition": "2026–27 proposed rate, ages 19+; adult 1-day ski pass $22",
+      "condition_fr": "Tarif proposé 2026-2027, 19 ans et plus; ski de fond adulte 1 jour 22 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://telemarknordic.com/day-passes/",
+          "anchor": "5.50 $11",
+          "span": 8
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1239": {
+      "operator": "Osoyoos Desert Centre",
+      "product": "Adult admission",
+      "product_fr": "Entrée adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 12,
+        "currency": "CAD",
+        "from": false,
+        "includes": "a guided or self-guided boardwalk tour",
+        "includes_fr": "une visite guidée ou autonome de la promenade"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "typical",
+        "note": "Operator: \"Self-guided tours vary depending upon your pace; most visitors take one hour.\""
+      },
+      "condition": "Open May through early October; closed for the 2026 season",
+      "condition_fr": "Ouvert de mai à début octobre; fermé pour la saison 2026",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.desert.org/visit-us",
+          "anchor": "children under 18) Adults -",
+          "span": 33
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1241": {
+      "operator": "Kelowna Nordic Ski and Snowshoe Club",
+      "product": "Adult snowshoe day pass",
+      "product_fr": "Laissez-passer d’un jour de raquette, adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Ages 19+; valid for one visit within 7 days of purchase; adult ski day pass $20",
+      "condition_fr": "19 ans et plus; valable pour une visite dans les 7 jours suivant l’achat; ski adulte 20 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.kelownanordic.ca/day-passes",
+          "anchor": "Adult Snowshoe Day Pass",
+          "span": 28
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1242": {
+      "operator": "ZipZone Peachland",
+      "product": "Kestrel Two Line Tour, general admission (19+)",
+      "product_fr": "Parcours Kestrel à deux tyroliennes, admission générale (19 ans et plus)",
+      "unit": "adult",
+      "price": {
+        "amount": 89,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length",
+        "note": "Operator: \"Up to 1 hour\""
+      },
+      "condition": "Guided tour, two ziplines; ages 19+ rate",
+      "condition_fr": "Visite guidée, deux tyroliennes; tarif 19 ans et plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://zipzone.ca/adventures/six-lines/",
+          "anchor": "Kestrel Two Line Tour Up to 1 hour",
+          "span": 555
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1243": {
+      "operator": "Oyama Zipline Adventure Park",
+      "product": "Aerial Obstacle Park, adult (18+)",
+      "product_fr": "Parc d’obstacles aériens, adulte (18 ans et plus)",
+      "unit": "adult",
+      "price": {
+        "amount": 52.43,
+        "currency": "CAD",
+        "from": false,
+        "includes": "taxes and fees",
+        "includes_fr": "les taxes et les frais"
+      },
+      "duration": {
+        "minutes": 120,
+        "kind": "length"
+      },
+      "condition": "Mid-May to September; closed Tuesdays and Wednesdays",
+      "condition_fr": "De la mi-mai à septembre; fermé les mardis et mercredis",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://oyamazipline.com/attractions/aerial-park/",
+          "anchor": "Aerial Obstacle Park in Oyama, BC Book Now Adults Ages 18 & Up",
+          "span": 273
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1288": {
+      "operator": "Coyote Cruises",
+      "product": "Single Tube & Bus Combo",
+      "product_fr": "Forfait bouée simple et autobus",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false,
+        "includes": "the shuttle bus back to the start",
+        "includes_fr": "la navette de retour au point de départ"
+      },
+      "condition": "Single float only; ages 15 and under need an adult; arrive before 3:45 pm",
+      "condition_fr": "Une seule descente; 15 ans et moins accompagnés d’un adulte; arriver avant 15 h 45",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://coyotecruises.com/tube-and-bus-combo",
+          "anchor": "Single Tube & Bus Combo Ages 15 and under must be accompanied by an adult",
+          "span": 219
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1290": {
+      "operator": "Splash BC Water Parks",
+      "product": "Evening Pass (5–7 PM)",
+      "product_fr": "Laissez-passer de soirée (17 h à 19 h)",
+      "unit": "person",
+      "price": {
+        "amount": 24,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Access 5–7 PM only; Day Pass (11 AM–7 PM) $34; ages 5+",
+      "condition_fr": "Accès de 17 h à 19 h seulement; laissez-passer de jour (11 h à 19 h) 34 $; 5 ans et plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okanaganwibit.com/product/kelowna-wibit/",
+          "anchor": "Evening Pass",
+          "span": 16
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1291": {
+      "operator": "Splash BC Water Parks",
+      "product": "Evening Pass (5–7 PM)",
+      "product_fr": "Laissez-passer de soirée (17 h à 19 h)",
+      "unit": "person",
+      "price": {
+        "amount": 24,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Access 5–7 PM only; Day Pass (11 AM–7 PM) $34; ages 5+",
+      "condition_fr": "Accès de 17 h à 19 h seulement; laissez-passer de jour (11 h à 19 h) 34 $; 5 ans et plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okanaganwibit.com/product/penticton-wibit/",
+          "anchor": "Evening Pass",
+          "span": 16
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1292": {
+      "operator": "Splash BC Water Parks",
+      "product": "Evening Pass (5–7 PM)",
+      "product_fr": "Laissez-passer de soirée (17 h à 19 h)",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Access 5–7 PM only; Day Pass (11 AM–7 PM) $30; ages 5+",
+      "condition_fr": "Accès de 17 h à 19 h seulement; laissez-passer de jour (11 h à 19 h) 30 $; 5 ans et plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okanaganwibit.com/product/peachland-wibit/",
+          "anchor": "Evening Pass",
+          "span": 16
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1293": {
+      "operator": "Pier Water Sports",
+      "product": "Single kayak rental, 1 hour",
+      "product_fr": "Location de kayak simple, 1 heure",
+      "unit": "rental",
+      "price": {
+        "amount": 29,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST and PST"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "rental"
+      },
+      "condition": "Prices rise 10% on holidays; stand-up paddleboard is the same rate",
+      "condition_fr": "Prix majorés de 10 % les jours fériés; même tarif pour la planche à pagaie",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://pierwatersports.com/rentals",
+          "anchor": "Single Kayak Multi-Day rentals are available.",
+          "span": 142
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1294": {
+      "operator": "Sun n’ SUP",
+      "product": "Paddleboard daily rental (10 am–4 pm)",
+      "product_fr": "Location de planche à pagaie à la journée (10 h à 16 h)",
+      "unit": "day",
+      "price": {
+        "amount": 75,
+        "currency": "CAD",
+        "from": false,
+        "includes": "SUP paddle, PFD and a board cart",
+        "includes_fr": "la pagaie, le VFI et un chariot"
+      },
+      "duration": {
+        "minutes": 360,
+        "kind": "rental",
+        "note": "Operator: \"DAILY (10am-4pm)\""
+      },
+      "condition": "Debit or cash only for daily rentals; credit-card security pre-authorisation required",
+      "condition_fr": "Débit ou comptant seulement pour la location à la journée; préautorisation de sécurité par carte de crédit",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.sunnsup.com/rentals/",
+          "anchor": "Rental Period Price DAILY (10am-4pm)",
+          "span": 43
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1297": {
+      "operator": "Peachland Beach Rentals",
+      "product": "Single bike rental, first hour",
+      "product_fr": "Location de vélo simple, première heure",
+      "unit": "rental",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "rental",
+        "note": "Operator: \"$20.00 for the first hour and $10 thereafter\""
+      },
+      "condition": "$10 for each hour after the first; seasonal (summer)",
+      "condition_fr": "10 $ par heure supplémentaire; saisonnier (été)",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://peachlandrentals.com/",
+          "anchor": "Single bikes:",
+          "span": 20
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1298": {
+      "operator": "SWR Boat Rentals (Summerland Waterfront Resort)",
+      "product": "Stand-up paddleboard rental, half hour",
+      "product_fr": "Location de planche à pagaie, une demi-heure",
+      "unit": "rental",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "rental",
+        "note": "Operator: \"Half hour $10\""
+      },
+      "condition": "First come, first served; one hour $20",
+      "condition_fr": "Premier arrivé, premier servi; une heure 20 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://summerlandresorthotel.com/the-resort/tour-the-resort/boat-rentals/",
+          "anchor": "Stand Up Paddleboards (SUPs) are available on a first-come, first-serve basis. Pricing Half hour",
+          "span": 100
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1300": {
+      "operator": "Okanagan Skydive",
+      "product": "Tandem skydive from 10,000 ft, regular price (1 to 3 people)",
+      "product_fr": "Saut en tandem à 10 000 pi, prix régulier (1 à 3 personnes)",
+      "unit": "person",
+      "price": {
+        "amount": 399,
+        "currency": "CAD",
+        "from": false,
+        "includes": "15 minutes of training and the jump",
+        "includes_fr": "15 minutes de formation et le saut"
+      },
+      "condition": "Group rate $379 per person for 4 or more; video and photos extra",
+      "condition_fr": "Tarif de groupe 379 $ par personne pour 4 et plus; vidéo et photos en sus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okanaganskydive.com/pricing.html",
+          "anchor": "Regular Price Per person 1 to 3 people",
+          "span": 90
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1301": {
+      "operator": "Freedom Flight Park & School",
+      "product": "Hang gliding training hill introduction lesson",
+      "product_fr": "Leçon d’initiation au deltaplane sur la pente école",
+      "unit": "session",
+      "price": {
+        "amount": 200,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 120,
+        "max_minutes": 180,
+        "kind": "length",
+        "note": "Operator: \"This is a 2- 3 hour immersion to the sport\""
+      },
+      "condition": "Cost is deducted from the H1 or H2 course if you continue",
+      "condition_fr": "Coût déduit du cours H1 ou H2 si vous poursuivez",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://freedomflightschool.com/hang-gliding-lessons.html",
+          "anchor": "immersion to the sport by learning how the glider works",
+          "span": 600
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1302": {
+      "operator": "Paraglide Canada",
+      "product": "Tandem paragliding flight with instructor (basic)",
+      "product_fr": "Vol en parapente biplace avec instructeur (de base)",
+      "unit": "person",
+      "price": {
+        "amount": 250,
+        "currency": "CAD",
+        "from": true
+      },
+      "duration": {
+        "minutes": 60,
+        "max_minutes": 90,
+        "kind": "length",
+        "note": "Operator: \"60–90 minutes total time\"; \"Flights last between 15-30 minutes (depending on conditions)\""
+      },
+      "condition": "Passenger weight 60–240 lb; sold as a certificate valid 1 year",
+      "condition_fr": "Poids du passager 60 à 240 lb; vendu sous forme de certificat valable 1 an",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://paraglidecanada.com/collections/courses/products/tandem-paragliding-flight",
+          "anchor": "2027 Tandem Paragliding Flights Regular price",
+          "span": 53
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1303": {
+      "operator": "Okanagan ATV Tours",
+      "product": "Two-Hour ATV Tour, driver",
+      "product_fr": "Excursion en VTT de deux heures, conducteur",
+      "unit": "person",
+      "price": {
+        "amount": 184,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 90,
+        "kind": "length",
+        "note": "Operator: \"Trip Length: 1.5 hours + 30 minute orientation & training\""
+      },
+      "departures": "Morning or afternoon",
+      "departures_fr": "Le matin ou l’après-midi",
+      "condition": "Driver rate; passenger $138, child under 16 $92",
+      "condition_fr": "Tarif conducteur; passager 138 $, enfant de moins de 16 ans 92 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okanaganatvtours.com/",
+          "anchor": "Two-Hour ATV Tours Start times: Morning or afternoon Trip Length: 1.5 hours + 30 minute orientation & training Price:",
+          "span": 122
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1304": {
+      "operator": "Full Cyrcle Adventures",
+      "product": "Family Off-Road 4x4 Buggy Adventure, 2-seater buggy",
+      "product_fr": "Aventure familiale hors route en buggy 4x4, buggy 2 places",
+      "unit": "vehicle",
+      "price": {
+        "amount": 350,
+        "currency": "CAD",
+        "from": false,
+        "includes": "guide, buggy and helmets",
+        "includes_fr": "le guide, le buggy et les casques",
+        "tax_note": "Plus GST, processing fee and fuel surcharge"
+      },
+      "duration": {
+        "minutes": 120,
+        "kind": "length"
+      },
+      "departures": "10:00 AM, 1:00 PM and 4:00 PM",
+      "departures_fr": "10 h, 13 h et 16 h",
+      "condition": "Per 2-seater buggy (max 2 adults); drivers 19+ with a driver’s licence",
+      "condition_fr": "Par buggy 2 places (max. 2 adultes); conducteurs de 19 ans et plus avec permis",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://fullcyrcleadv.ca/atv-adventures/family-off-road-4x4-buggy-adventure/",
+          "anchor": "Duration: 2-hour round trip (includes training | ride time) Cost:",
+          "span": 70
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1305": {
+      "operator": "Sun Hills Riding Centre",
+      "product": "1 Hour Tour trail ride",
+      "product_fr": "Randonnée équestre d’une heure",
+      "unit": "rider",
+      "price": {
+        "amount": 100,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length"
+      },
+      "condition": "Reservations by phone, text or email",
+      "condition_fr": "Réservation par téléphone, texto ou courriel",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://sunhillsriding.ca/prices.html",
+          "anchor": "This tour is approximately 1 hour long",
+          "span": 123
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1306": {
+      "operator": "Inspire Trails (Myra Canyon Ranch)",
+      "product": "Okanagan Vista Walk trail ride",
+      "product_fr": "Randonnée équestre Okanagan Vista Walk",
+      "unit": "person",
+      "price": {
+        "amount": 140,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 75,
+        "kind": "length",
+        "note": "Operator: \"Okanagan Vista Walk Up to 1 Hour 15 Minutes | $140 per person\""
+      },
+      "condition": "Closed for the 2026 season",
+      "condition_fr": "Fermé pour la saison 2026",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.inspiretrails.ca/",
+          "anchor": "Hour 15 Minutes |",
+          "span": 22
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1307": {
+      "operator": "Okanagan Stables",
+      "product": "Mini Intro Programme",
+      "product_fr": "Programme Mini Intro",
+      "unit": "person",
+      "price": {
+        "amount": 85,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "duration": {
+        "minutes": 45,
+        "kind": "length",
+        "note": "Operator: \"Length of Programme: Approximately 45 minutes\""
+      },
+      "condition": "For new or nervous riders of any age; gratuities not included",
+      "condition_fr": "Pour cavaliers débutants ou craintifs de tout âge; pourboire non compris",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.okanaganstables.com/rides-and-rates.php",
+          "anchor": "Length of Programme: Approximately 45 minutes Price per Person:",
+          "span": 84
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1314": {
+      "operator": "Headwaters Family Camp",
+      "product": "Tent or camper campsite (2 people)",
+      "product_fr": "Emplacement de camping pour tente ou roulotte (2 personnes)",
+      "unit": "night",
+      "price": {
+        "amount": 28,
+        "currency": "CAD",
+        "from": true,
+        "tax_note": "Plus GST"
+      },
+      "condition": "Monday–Thursday rate; Friday–Sunday $33; extra adults $7 a night",
+      "condition_fr": "Tarif du lundi au jeudi; du vendredi au dimanche 33 $; adulte supplémentaire 7 $ par nuit",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://headwatersbc.com/rates/",
+          "anchor": "Tent and Camper Rates Mon-Thu Fri-Sun Campsite (2 people)",
+          "span": 61
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1316": {
+      "operator": "Okanagan Bucktail Co.",
+      "product": "Half Day Fishing Charter",
+      "product_fr": "Excursion de pêche d’une demi-journée",
+      "unit": "group",
+      "price": {
+        "amount": 500,
+        "currency": "CAD",
+        "from": false,
+        "includes": "rods, reels, downriggers and bucktail flies",
+        "includes_fr": "les cannes, moulinets, lests et mouches bucktail"
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "length"
+      },
+      "condition": "Per boat, max 4 guests; BC freshwater fishing licence not included",
+      "condition_fr": "Par bateau, 4 personnes max.; permis de pêche en eau douce de la C.-B. non compris",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okanaganbucktailco.ca/",
+          "anchor": "Half Day Fishing Charter 4 hours",
+          "span": 141
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1320": {
+      "operator": "MNP Place",
+      "product": "Leisure Rink public skate",
+      "product_fr": "Patinage public, patinoire de loisir",
+      "unit": "person",
+      "price": {
+        "amount": 5,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Small rink; online registration only, maximum 20 skaters; non-refundable",
+      "condition_fr": "Petite patinoire; inscription en ligne seulement, 20 patineurs max.; non remboursable",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://mnpplace.com/programs/",
+          "anchor": "Leisure Rink - Public Skate",
+          "span": 150
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1322": {
+      "operator": "City of West Kelowna (Mount Boucherie Arenas)",
+      "product": "Public skate admission, adult 19+",
+      "product_fr": "Entrée au patinage public, adulte de 19 ans et plus",
+      "unit": "adult",
+      "price": {
+        "amount": 5.85,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Skate rental $2.95 a pair",
+      "condition_fr": "location de patins : 2,95 $ la paire",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.westkelownacity.ca/en/parks-recreation-and-culture/public-skate-schedule.aspx",
+          "anchor": "Public and Family Skate Fees Age Fee Adult 19+",
+          "span": 58
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1323": {
+      "operator": "District of Lake Country (Winfield Arena)",
+      "product": "Public skating admission, age 18 and over",
+      "product_fr": "Entrée au patinage public, 18 ans et plus",
+      "unit": "person",
+      "price": {
+        "amount": 4,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Sunday and Wednesday public skates are free; no skate rentals",
+      "condition_fr": "patinage public gratuit le dimanche et le mercredi; aucune location de patins",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.lakecountry.bc.ca/arena",
+          "anchor": "Age 18 +",
+          "span": 20
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1325": {
+      "operator": "Armstrong Spallumcheen Parks & Recreation (Nor-Val Sports Centre)",
+      "product": "Adult 19+/Senior drop-in skating, Sunbelt Arena",
+      "product_fr": "Patinage libre adultes de 19 ans et plus et aînés, aréna Sunbelt",
+      "unit": "person",
+      "price": {
+        "amount": 2,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Wednesdays, 11:45 AM to 12:45 PM",
+      "condition_fr": "les mercredis, de 11 h 45 à 12 h 45",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://asprd.com/drop-in-programs/",
+          "anchor": "Adult 19+/Senior Skating",
+          "span": 59
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1328": {
+      "operator": "City of Penticton (McLaren Arena)",
+      "product": "Public skate single admission, adult 19-59",
+      "product_fr": "Entrée simple au patinage public, adulte de 19 à 59 ans",
+      "unit": "adult",
+      "price": {
+        "amount": 5.5,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Skate rental $4.25",
+      "condition_fr": "location de patins : 4,25 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.penticton.ca/parks-recreation/facility-hours-rates-bookings/ice-skating",
+          "anchor": "Adult (19-59 years)",
+          "span": 29
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1334": {
+      "operator": "Vernon Snowmobile Association",
+      "product": "Trail pass, per snowmobile",
+      "product_fr": "Laissez-passer de sentier, par motoneige",
+      "unit": "vehicle",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Per machine; buy online before riding",
+      "condition_fr": "Par motoneige; à acheter en ligne avant de partir",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://sledvernon.ca/trail-pass/",
+          "anchor": "before hitting the trails",
+          "span": 37
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1335": {
+      "operator": "Okanagan Rec Rentals",
+      "product": "1 Hour Scenic Snowmobile Tour, single rider",
+      "product_fr": "Excursion panoramique en motoneige d’une heure, conducteur seul",
+      "unit": "person",
+      "price": {
+        "amount": 199,
+        "currency": "CAD",
+        "from": false,
+        "includes": "safety gear and a snowmobile orientation",
+        "includes_fr": "l’équipement de sécurité et une initiation à la motoneige"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length"
+      },
+      "departures": "10:00 AM and 12:00 PM daily",
+      "departures_fr": "10 h et 12 h tous les jours",
+      "condition": "Damage deposit per snowmobile; advance bookings of 3 or more snowmobiles required",
+      "condition_fr": "Dépôt de garantie par motoneige; réservation à l’avance de 3 motoneiges ou plus exigée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.okanaganrecrentals.com/snowmobile-tours/",
+          "anchor": "1 Hour Scenic Tours SLED",
+          "span": 32
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1336": {
+      "operator": "Rodney’s REEL Outdoors",
+      "product": "Half-day guided fishing charter, 1–2 guests",
+      "product_fr": "Excursion de pêche guidée d’une demi-journée, 1 ou 2 personnes",
+      "unit": "group",
+      "price": {
+        "amount": 650,
+        "currency": "CAD",
+        "from": false,
+        "includes": "all fishing tackle and equipment",
+        "includes_fr": "tout l’équipement de pêche",
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "length"
+      },
+      "condition": "Per boat, not per person; licence and gratuity extra; fuel surcharge may apply",
+      "condition_fr": "Par bateau, non par personne; permis et pourboire en sus; supplément carburant possible",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.kelownafishing.com/guided-fishing-trips-charter-rates/",
+          "anchor": "Half Day 4 Hours 1 &#8211; 2 Guests",
+          "span": 40
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1337": {
+      "operator": "Kangaroo Creek Farm",
+      "product": "Admission, adults and youth (16–64)",
+      "product_fr": "Entrée, adultes et jeunes (16 à 64 ans)",
+      "unit": "adult",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": true
+      },
+      "condition": "Low-season rate; high season $30",
+      "condition_fr": "Tarif de basse saison; haute saison 30 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://kangaroocreekfarm.com/",
+          "anchor": "Low Season Rates (Check Season Hours for exact low season dates) Adults and Youth (16 years to 64):",
+          "span": 103
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1339": {
+      "operator": "Nk’Mip Desert Cultural Centre",
+      "product": "Adult admission",
+      "product_fr": "Entrée adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 19,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "condition": "Pets are not permitted on the trail",
+      "condition_fr": "Animaux interdits sur le sentier",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.nkmipdesert.com/hours-rates-accessibility",
+          "anchor": "Rates are subject to applicable taxes. Adult",
+          "span": 51
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1371": {
+      "operator": "Barefoot Beach Resort",
+      "product": "Studio yurt (sleeps 2)",
+      "product_fr": "Yourte studio (2 personnes)",
+      "unit": "night",
+      "price": {
+        "amount": 145,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Peak-season rate; 3-night minimum in July and August, 2 nights Apr–Jun and Sep–Oct",
+      "condition_fr": "Tarif de haute saison; minimum 3 nuits en juillet-août, 2 nuits d’avril à juin et en sept.-oct.",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.barefootresortbc.com/yurt-rentals",
+          "anchor": "Rates Peak season pricing",
+          "span": 33
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1374": {
+      "operator": "Riverside RV Park & Campground",
+      "product": "Unserviced campsite",
+      "product_fr": "Emplacement sans services",
+      "unit": "night",
+      "price": {
+        "amount": 35,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "No hookups; power-only sites $40, full hook-up $45",
+      "condition_fr": "Sans raccordements; emplacement avec électricité 40 $, tous services 45 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://enderbycamping.com/sites/",
+          "anchor": "Unserviced Sites",
+          "span": 20
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1378": {
+      "operator": "Cedar Falls Campground",
+      "product": "Cabin (2 adults and 2 children)",
+      "product_fr": "Chalet (2 adultes et 2 enfants)",
+      "unit": "night",
+      "price": {
+        "amount": 90,
+        "currency": "CAD",
+        "from": true,
+        "tax_note": "Plus GST, PST and MRDT"
+      },
+      "condition": "Three-night minimum; bring your own bedding; no pets in the cabin",
+      "condition_fr": "Minimum de trois nuits; apportez votre literie; animaux interdits dans le chalet",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://cedarfalls.ca/",
+          "anchor": "The cost starts at",
+          "span": 25
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1379": {
+      "operator": "Lake Front RV Park",
+      "product": "1/2 Service RV site (30 amp + water), daily",
+      "product_fr": "Emplacement VR demi-service (30 A + eau), à la journée",
+      "unit": "night",
+      "price": {
+        "amount": 50,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax (5%)"
+      },
+      "condition": "Full-service sites $65",
+      "condition_fr": "Emplacements tous services 65 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://lakefrontrvpark.com/rates/",
+          "anchor": "1/2 Service (30AMP + WATER)",
+          "span": 37
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1382": {
+      "operator": "Mabel Lake Resort & Marina",
+      "product": "RV & campground site, off season",
+      "product_fr": "Emplacement VR et camping, basse saison",
+      "unit": "night",
+      "price": {
+        "amount": 65,
+        "currency": "CAD",
+        "from": true
+      },
+      "condition": "2026 off-season rate (May 8–Jun 26, Sep 7–Oct 12); weekly bookings only Jul 4–Aug 28",
+      "condition_fr": "Tarif basse saison 2026 (8 mai-26 juin, 7 sept.-12 oct.); à la semaine seulement du 4 juill. au 28 août",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://mabellakeresort.com/accommodations/campground-rates/",
+          "anchor": "RV & Campground RATES 2026 Off Season",
+          "span": 75
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1392": {
+      "operator": "Big White Ski Resort",
+      "product": "Nordic day trail pass",
+      "product_fr": "Laissez-passer d’un jour, sentiers nordiques",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "condition": "2026/27 rate; $10 card fee extra; not needed with a lift ticket or season pass",
+      "condition_fr": "Tarif 2026-2027; frais de carte de 10 $ en sus; inutile avec un billet de remontée ou un abonnement",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/events-activities/winter-activities/nordic-trails",
+          "anchor": "Trail Access Pass Day Trail Pass",
+          "span": 50
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1393": {
+      "operator": "Big White Ski Resort",
+      "product": "Day trail pass (Twinkling Trail access)",
+      "product_fr": "Laissez-passer d’un jour (accès au Twinkling Trail)",
+      "unit": "person",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "condition": "2026/27 rate; $10 card fee extra; not needed with a lift ticket or season pass",
+      "condition_fr": "Tarif 2026-2027; frais de carte de 10 $ en sus; inutile avec un billet de remontée ou un abonnement",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/events-activities/winter-activities/twinkling-trail",
+          "anchor": "Trail Access Pass Day Trail Pass",
+          "span": 50
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1394": {
+      "operator": "Candle Creek Kennels at Big White",
+      "product": "Dog sled tour, one sled (max. 2 riders)",
+      "product_fr": "Excursion en traîneau à chiens, un traîneau (max. 2 personnes)",
+      "unit": "group",
+      "price": {
+        "amount": 399,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "condition": "Per sled; capacity 130 kg / 285 lb, maximum 2 riders",
+      "condition_fr": "Par traîneau; capacité 130 kg / 285 lb, 2 personnes max.",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/events-activities/tours/dog-sled-tours",
+          "anchor": "2026-2027 Dog Sled Tour Rates DOG SLED",
+          "span": 95
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1395": {
+      "operator": "Outback Snowmobile Tours at Big White",
+      "product": "1 Hour Snowmobile Tour, single rider",
+      "product_fr": "Excursion en motoneige d’une heure, conducteur seul",
+      "unit": "person",
+      "price": {
+        "amount": 179,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax and a $12 per person land use fee"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length"
+      },
+      "departures": "11:00 AM and 5:30 PM",
+      "departures_fr": "11 h et 17 h 30",
+      "condition": "Drivers 16+ with a valid driver’s licence; $1,000 deposit per group",
+      "condition_fr": "Conducteurs de 16 ans et plus avec permis valide; dépôt de 1 000 $ par groupe",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/events-activities/tours/snowmobile-tours",
+          "anchor": "1 HOUR Departing: 11:00am & 5:30pm",
+          "span": 39
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1396": {
+      "operator": "Big White Ski Resort",
+      "product": "Horse-drawn sleigh ride, 1/2 hour group tour, adult",
+      "product_fr": "Promenade en traîneau à chevaux, tour de groupe d’une demi-heure, adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 38,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus taxes"
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator: \"1/2 Hour Tour Times: 3:00pm & 4:00pm\"; tour durations may vary with snow and trail conditions"
+      },
+      "departures": "3:00 PM and 4:00 PM",
+      "departures_fr": "15 h et 16 h",
+      "condition": "Ages 12 and over; December 14, 2026 to March 30, 2027",
+      "condition_fr": "12 ans et plus; du 14 décembre 2026 au 30 mars 2027",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/events-activities/tours/sleigh-rides-group-or-private",
+          "anchor": "Tour Times: 3:00pm & 4:00pm",
+          "span": 43
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1404": {
+      "operator": "Echo Lake Resort",
+      "product": "Campsite, sites A–C (up to 6 people)",
+      "product_fr": "Emplacement de camping, sites A à C (jusqu’à 6 personnes)",
+      "unit": "night",
+      "price": {
+        "amount": 50,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST and a 3% booking fee"
+      },
+      "condition": "2027 rate; maximum 6 people per site",
+      "condition_fr": "Tarif 2027; 6 personnes max. par emplacement",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://echolakeresort.ca/campgrounds/",
+          "anchor": "Campsites A-C",
+          "span": 17
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1410": {
+      "operator": "Okanagan Parasail",
+      "product": "Parasail flight, 9–11 AM (2 or more parasailers)",
+      "product_fr": "Vol en parachute ascensionnel, 9 h à 11 h (2 personnes ou plus)",
+      "unit": "person",
+      "price": {
+        "amount": 89,
+        "currency": "CAD",
+        "from": false
+      },
+      "min_party": 2,
+      "condition": "Minimum 2 parasailers; 9–11 AM flights; $99 per person from 12 to 7 PM",
+      "condition_fr": "Minimum 2 personnes; vols de 9 h à 11 h; 99 $ par personne de 12 h à 19 h",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.okanaganparasail.com/",
+          "anchor": "2 or More Parasailers",
+          "span": 25
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1418": {
+      "operator": "Tin Whistle Brewing",
+      "product": "Beer School: guided brewery tour with a welcome beer and a guided tasting of four beers",
+      "product_fr": "École de la bière : visite guidée de la brasserie avec bière de bienvenue et dégustation guidée de quatre bières",
+      "unit": "person",
+      "price": {
+        "amount": 75,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 120,
+        "kind": "length"
+      },
+      "condition": "Saturdays and Sundays, November to May; ages 19+; runs with at least 2 people booked",
+      "condition_fr": "sam. et dim., de novembre à mai; 19 ans et plus; a lieu si au moins 2 inscrits",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.tinwhistlebrewery.com/beer-school",
+          "anchor": "booked for the tour to run.",
+          "span": 87
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1419": {
+      "operator": "La Petite Abeille Cider",
+      "product": "Indoor cider tasting",
+      "product_fr": "Dégustation de cidres à l’intérieur",
+      "unit": "tasting",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Fee waived with one 750 mL bottle purchase; seasonal, last day was October 12",
+      "condition_fr": "frais annulés à l’achat d’une bouteille de 750 ml; saisonnier, dernier jour le 12 octobre",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.lpacider.com",
+          "anchor": "Tastings are conducted indoors. Tasting Fee is",
+          "span": 66
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1422": {
+      "operator": "Farm Gate Winery",
+      "product": "Wine tasting",
+      "product_fr": "Dégustation de vins",
+      "unit": "person",
+      "price": {
+        "amount": 5,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with the purchase of regular-priced wine",
+      "condition_fr": "frais annulés à l’achat de vin à prix courant",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.farmgatewinery.com/",
+          "anchor": "Our tasting fee of",
+          "span": 59
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1441": {
+      "operator": "Lakefront Sports Centre",
+      "product": "Water bike rental, 30 minutes",
+      "product_fr": "Location de vélo aquatique, 30 minutes",
+      "unit": "rental",
+      "price": {
+        "amount": 30,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "rental",
+        "note": "Operator: \"Water Bike … 30 Minutes | $30\""
+      },
+      "condition": "1 hour $49; single kayak or paddleboard from $39 an hour",
+      "condition_fr": "1 heure 49 $; kayak simple ou planche à pagaie dès 39 $ l’heure",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.lakefrontsports.com/kayak-paddleboard-rentals",
+          "anchor": "keeping your hands free to take in the scenery. 30 Minutes |",
+          "span": 64
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1442": {
+      "operator": "Lakefront Marina (Lakefront Sports Centre), Osoyoos",
+      "product": "Single kayak rental, 1 hour",
+      "product_fr": "Location de kayak simple, 1 heure",
+      "unit": "rental",
+      "price": {
+        "amount": 30,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "rental"
+      },
+      "condition": "Paddleboard is the same rate; 2 hours $49",
+      "condition_fr": "Même tarif pour la planche à pagaie; 2 heures 49 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.lakefrontsports.com/kayak-paddleboard-rentals-osoyoos",
+          "anchor": "easy-to-paddle single kayak. 1 Hour |",
+          "span": 41
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1443": {
+      "operator": "Myra Canyon Bicycle Rental & Tours",
+      "product": "Adult bike rental, half day",
+      "product_fr": "Location de vélo adulte, demi-journée",
+      "unit": "rental",
+      "price": {
+        "amount": 48,
+        "currency": "CAD",
+        "from": false,
+        "includes": "a helmet",
+        "includes_fr": "le casque",
+        "tax_note": "Plus tax"
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "rental",
+        "note": "Operator: \"Half day; 9am-1pm or 1:30pm-5:30pm\""
+      },
+      "condition": "Book by midnight the day before",
+      "condition_fr": "Réservation avant minuit la veille",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.myracanyonrental.com/rentals/",
+          "anchor": "Adult Bike Jamis Citizen 2 Half Day",
+          "span": 42
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1444": {
+      "operator": "Hoodoo Adventure Company",
+      "product": "Mountain bike rental (Trek Marlin 5, Giant Talon or Giant ATX)",
+      "product_fr": "Location de vélo de montagne (Trek Marlin 5, Giant Talon ou Giant ATX)",
+      "unit": "day",
+      "price": {
+        "amount": 55,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Daily rate; e-bikes $100 a day",
+      "condition_fr": "Tarif à la journée; vélos électriques 100 $ par jour",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://hoodooadventures.ca/rentals",
+          "anchor": "Mountain Bikes Trek Marlin 5 Giant Talon Giant ATX Rent for",
+          "span": 63
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1447": {
+      "operator": "Luxury Lake Tours",
+      "product": "Private boat tour, 1 hour",
+      "product_fr": "Excursion privée en bateau, 1 heure",
+      "unit": "group",
+      "price": {
+        "amount": 310,
+        "currency": "CAD",
+        "from": false,
+        "includes": "fuel, a certified captain and life jackets",
+        "includes_fr": "le carburant, un capitaine certifié et les gilets de sauvetage"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length"
+      },
+      "condition": "Price is for the boat, based on 6 people; gratuity not included",
+      "condition_fr": "Prix pour le bateau, sur la base de 6 personnes; pourboire non compris",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://luxurylaketours.com/boat-tours/",
+          "anchor": "Plenty of add-ons such as wakeboards, tubes, food, and much more. 1 Hour",
+          "span": 77
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1457": {
+      "operator": "H2O Adventure + Fitness Centre (YMCA)",
+      "product": "Facility drop-in, adult 25-64",
+      "product_fr": "Entrée libre aux installations, adulte de 25 à 64 ans",
+      "unit": "adult",
+      "price": {
+        "amount": 13.35,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "condition": "Photo ID required for ages 19+",
+      "condition_fr": "pièce d’identité avec photo exigée pour les 19 ans et plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.ymcasibc.ca/Locations/H2O/Drop-In",
+          "anchor": "Type Facility Drop‑in 10‑visit Punch Card Adult",
+          "span": 67
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1460": {
+      "operator": "EXIT Kelowna Escape Games",
+      "product": "Haunted escape game",
+      "product_fr": "Jeu d’évasion Haunted",
+      "unit": "person",
+      "price": {
+        "amount": 35,
+        "currency": "CAD",
+        "from": false,
+        "includes": "tax",
+        "includes_fr": "les taxes"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length"
+      },
+      "min_party": 2,
+      "condition": "2 to 6 players; ages 7 and up",
+      "condition_fr": "de 2 à 6 joueurs; 7 ans et plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://e-exit.ca/kelowna/portfolio-item/haunted/",
+          "anchor": "GROUP SIZE Maximum: 6 players",
+          "span": 419
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1461": {
+      "operator": "Beyond the Crux Climbing Gym",
+      "product": "Drop-in climbing, adult",
+      "product_fr": "Escalade à la séance, adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 19,
+        "currency": "CAD",
+        "from": false
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.beyondthecrux.info/",
+          "anchor": "Drop-In Rates Adult",
+          "span": 29
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1464": {
+      "operator": "Xperience Games Kelowna",
+      "product": "Physical or cooperative VR escape room",
+      "product_fr": "Salle d’évasion physique ou en réalité virtuelle coopérative",
+      "unit": "player",
+      "price": {
+        "amount": 38,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length",
+        "note": "Operator page: “60-minute adventure”."
+      },
+      "condition": "Children under six enter free with an adult",
+      "condition_fr": "gratuit pour les moins de six ans accompagnés d’un adulte",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://xperiencegames.ca/pricing",
+          "anchor": "Book Kelowna Physical & cooperative VR",
+          "span": 78
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1465": {
+      "operator": "Scandia Golf & Games",
+      "product": "Mini golf, indoor or outdoor, adult 18+",
+      "product_fr": "Mini-golf intérieur ou extérieur, adulte de 18 ans et plus",
+      "unit": "adult",
+      "price": {
+        "amount": 18,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Indoor course year-round; outdoor course seasonal",
+      "condition_fr": "parcours intérieur toute l’année; parcours extérieur en saison",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.scandiagolfandgames.com/mini-golf/",
+          "anchor": "Scandia Mini Golf Pricing - Indoor or Outdoor Adult (18+)",
+          "span": 69
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1481": {
+      "operator": "Johnson Bentley Memorial Aquatic Centre",
+      "product": "Pool single admission, adult 18+",
+      "product_fr": "Entrée simple à la piscine, adulte de 18 ans et plus",
+      "unit": "adult",
+      "price": {
+        "amount": 6.4,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Pool only; pool and weight room together is $8.90",
+      "condition_fr": "piscine seulement; piscine et salle de musculation : 8,90 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.westkelownacity.ca/en/parks-recreation-and-culture/johnson-bentley-aquatic-centre.aspx",
+          "anchor": "Adult (18 years +)",
+          "span": 28
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1489": {
+      "operator": "Virtual Rcades",
+      "product": "General admission: 60 minutes on 30+ VR motion simulators and gaming pods",
+      "product_fr": "Entrée générale : 60 minutes sur plus de 30 simulateurs de mouvement RV et modules de jeu",
+      "unit": "person",
+      "price": {
+        "amount": 40,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length",
+        "note": "Operator page: “full access to over 30+ VR Motion Simulators and Gaming Pods for 60 minutes”."
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://virtualrcades.com/",
+          "anchor": "GENERAL ADMISSION",
+          "span": 29
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1491": {
+      "operator": "Gneiss Climbing",
+      "product": "Adult day pass",
+      "product_fr": "Laissez-passer d’un jour, adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Shoe rental $5; twilight pass $12 after 9 PM except Sunday",
+      "condition_fr": "location de chaussons : 5 $; laissez-passer de soirée à 12 $ après 21 h, sauf le dimanche",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.gneissclimbing.com/climb-1",
+          "anchor": "individual ADULT DAY PASS",
+          "span": 33
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1495": {
+      "operator": "Kelowna Karting & Entertainment",
+      "product": "Indoor kart race, guest price, 1 race",
+      "product_fr": "Course de kart intérieur, prix invité, 1 course",
+      "unit": "race",
+      "price": {
+        "amount": 29.99,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 8,
+        "kind": "length",
+        "note": "Operator page: “8 MINUTE RACES”."
+      },
+      "condition": "Adult karts: ages 12+ and 57 in. tall; member price $25.99",
+      "condition_fr": "karts adultes : 12 ans et plus et 57 po; prix membre : 25,99 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://kelownakarting.com/pages/pricing",
+          "anchor": "Guest 1 Race =",
+          "span": 24
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1496": {
+      "operator": "KF Centre for Excellence",
+      "product": "Admission",
+      "product_fr": "Entrée",
+      "unit": "person",
+      "price": {
+        "amount": 5,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "$10 per family; open Tuesday to Saturday, 10 AM to 5 PM",
+      "condition_fr": "10 $ par famille; ouvert du mardi au samedi, de 10 h à 17 h",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://kfcentre.ca/",
+          "anchor": "/FAMILY OR",
+          "span": 22
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1499": {
+      "operator": "Catelowna Cat Cafe",
+      "product": "Cat lounge visit, 1-hour slot",
+      "product_fr": "Visite au salon des chats, plage d’une heure",
+      "unit": "person",
+      "price": {
+        "amount": 16,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length"
+      },
+      "condition": "Ages 5 and up; children 5-12 with an adult; reservations recommended",
+      "condition_fr": "5 ans et plus; enfants de 5 à 12 ans accompagnés d’un adulte; réservation recommandée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://catelowna.com/book-a-visit",
+          "anchor": "Reservations are booked in",
+          "span": 66
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1502": {
+      "operator": "Penticton Art Gallery",
+      "product": "Adult admission",
+      "product_fr": "Entrée adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.pentictonartgallery.com/planyourvisit",
+          "anchor": "ADULTS",
+          "span": 12
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1503": {
+      "operator": "SS Sicamous Museum & Heritage Park",
+      "product": "Adult admission, ages 13-54",
+      "product_fr": "Entrée adulte, de 13 à 54 ans",
+      "unit": "adult",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.sssicamous.ca/hours-of-operation",
+          "anchor": "Admission Rates Adults (Ages 13-54)",
+          "span": 50
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1514": {
+      "operator": "Nixdorf Classic Cars",
+      "product": "Showroom admission",
+      "product_fr": "Entrée à la salle d’exposition",
+      "unit": "person",
+      "price": {
+        "amount": 20,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Closed until May 2027; $15 per person for groups of 4 or more",
+      "condition_fr": "fermé jusqu’en mai 2027; 15 $ par personne pour les groupes de 4 ou plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://nixdorfclassiccars.com/",
+          "anchor": "Addmission:",
+          "span": 23
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1526": {
+      "operator": "Okanagan Science Centre",
+      "product": "Adult general admission",
+      "product_fr": "Entrée générale adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 12,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "condition": "Tickets sold in person at the front desk",
+      "condition_fr": "billets vendus sur place à l’accueil",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okscience.ca/pages/booking-information",
+          "anchor": "purchased in person at the front desk of our centre. ADULT -",
+          "span": 68
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1528": {
+      "operator": "Beyond Belief Escape Rooms",
+      "product": "60-minute escape room for 2 people ($40 per person)",
+      "product_fr": "Salle d’évasion de 60 minutes pour 2 personnes (40 $ par personne)",
+      "unit": "group",
+      "price": {
+        "amount": 80,
+        "currency": "CAD",
+        "from": false,
+        "includes": "tax",
+        "includes_fr": "les taxes"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length",
+        "note": "Operator page: “60 Minute Escape Room Pricing”."
+      },
+      "min_party": 2,
+      "condition": "Per-person rate drops with group size, to $30 each for 8",
+      "condition_fr": "le tarif par personne baisse selon la taille du groupe, jusqu’à 30 $ chacun à 8",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://beyondbelief.ca/pricing/",
+          "anchor": "60 Minute Escape Room Pricing: 2 People -",
+          "span": 53
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1531": {
+      "operator": "Caetani Cultural Centre",
+      "product": "Adult admission, self-guided visit",
+      "product_fr": "Entrée adulte, visite autonome",
+      "unit": "adult",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Tuesday to Saturday; closed Sundays and Mondays; not during guided tours",
+      "condition_fr": "du mardi au samedi; fermé le dimanche et le lundi; pas pendant les visites guidées",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://caetani.org/tours",
+          "anchor": "Please contact us at 250-275-1525 if you have any questions. Admission is",
+          "span": 85
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1537": {
+      "operator": "Lincoln Lanes",
+      "product": "Open bowling, adult",
+      "product_fr": "Quilles libres, adulte",
+      "unit": "game",
+      "price": {
+        "amount": 7,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Shoe rental $4",
+      "condition_fr": "location de souliers : 4 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.lincolnlanes.ca/?page_id=151",
+          "anchor": "OPEN BOWLING Bowling Rates Adults:",
+          "span": 44
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1549": {
+      "operator": "Kelowna Curling Club",
+      "product": "Try Curling session with instructor and equipment",
+      "product_fr": "Séance d’initiation au curling avec instructeur et équipement",
+      "unit": "person",
+      "price": {
+        "amount": 25,
+        "currency": "CAD",
+        "from": false,
+        "includes": "an instructor and all required equipment",
+        "includes_fr": "un instructeur et tout l’équipement requis"
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length",
+        "note": "Operator page: “This one-hour session includes an instructor and all required equipment.”"
+      },
+      "condition": "Up to 8 per session; a solo booking may be rescheduled if no one else books",
+      "condition_fr": "jusqu’à 8 par séance; une réservation solo peut être déplacée si personne d’autre ne réserve",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.kelownacurling.com/sheets/index/try_curling/",
+          "anchor": "Try Curling Come out and give curling a try!",
+          "span": 164
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1554": {
+      "operator": "Löyly Floating Sauna",
+      "product": "Community Session: shared sauna and plunge pool",
+      "product_fr": "Séance communautaire : sauna et bassin froid partagés",
+      "unit": "session",
+      "price": {
+        "amount": 45,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 80,
+        "kind": "length",
+        "note": "Operator page: “Get shared access to the sauna + plunge pool for 80 minutes.”"
+      },
+      "condition": "Shared session; private session for up to 7 guests is $270",
+      "condition_fr": "séance partagée; séance privée jusqu’à 7 personnes : 270 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.loylyfloatingsauna.ca/",
+          "anchor": "Community Session Our most popular option.",
+          "span": 192
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1557": {
+      "operator": "Peachland Community Centre",
+      "product": "Drop-in pickleball",
+      "product_fr": "Pickleball libre",
+      "unit": "session",
+      "price": {
+        "amount": 5.5,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Maximum 22 players per drop-in session",
+      "condition_fr": "maximum de 22 joueurs par séance libre",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.peachland.ca/pickleball",
+          "anchor": "Drop-in Rates",
+          "span": 21
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1561": {
+      "operator": "Penticton Virtual Reality Studio",
+      "product": "1 VR headset by the hour (can be shared by 2 participants)",
+      "product_fr": "1 casque RV à l’heure (peut être partagé par 2 participants)",
+      "unit": "rental",
+      "price": {
+        "amount": 49.99,
+        "currency": "CAD",
+        "from": true
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.inthevive.com/book-online",
+          "anchor": "1 Headset 1 Headset can be shared by 2 Participants",
+          "span": 126
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1563": {
+      "operator": "Shelter Floating Sauna",
+      "product": "Shelter Social Session (shared sauna)",
+      "product_fr": "Séance sociale Shelter (sauna partagé)",
+      "unit": "person",
+      "price": {
+        "amount": 37,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 70,
+        "kind": "length",
+        "note": "Operator page: “70 MINUTES UP TO 8 PEOPLE $37 PER PERSON”."
+      },
+      "condition": "Shared session, up to 8 people",
+      "condition_fr": "séance partagée, jusqu’à 8 personnes",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.sheltersauna.com/services",
+          "anchor": "small groups who enjoy a shared environment and value connection.",
+          "span": 135
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1569": {
+      "operator": "Ethos Parkour & Movement",
+      "product": "Open gym drop-in, 1 hour",
+      "product_fr": "Gymnase libre à la séance, 1 heure",
+      "unit": "session",
+      "price": {
+        "amount": 12.5,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 60,
+        "kind": "length"
+      },
+      "condition": "Waiver required",
+      "condition_fr": "décharge exigée",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://ethosparkour.com/pricing",
+          "anchor": "1hr Open Gym Drop-ins:",
+          "span": 32
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1572": {
+      "operator": "Planet Bee Honey Farm & Honeymoon Meadery",
+      "product": "“Basically Bees” drop-in presentation",
+      "product_fr": "Présentation sans réservation « Basically Bees »",
+      "unit": "person",
+      "price": {
+        "amount": 8,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 20,
+        "kind": "length",
+        "max_minutes": 30,
+        "note": "Operator page: “\"Basically Bees\" - 20-30 minutes”."
+      },
+      "condition": "Weekends in June and September, daily in July and August; ages 3 and up",
+      "condition_fr": "fins de semaine en juin et septembre, tous les jours en juillet et août; 3 ans et plus",
+      "departures": "11 AM and 2 PM",
+      "departures_fr": "11 h et 14 h",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://planetbee.com/pages/group-bookings-info",
+          "anchor": "Basically Bees\" -",
+          "span": 57
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1573": {
+      "operator": "Canadian Wildlife Museum",
+      "product": "Museum viewing, adult",
+      "product_fr": "Visite du musée, adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 18,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://canadianwildlifemuseum.com/",
+          "anchor": "MUSEUM VIEWING RATES : ADULTS",
+          "span": 109
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1576": {
+      "operator": "Bare Wine Tours",
+      "product": "Best Value half-day public wine tour",
+      "product_fr": "Visite de vignobles publique d’une demi-journée",
+      "unit": "adult",
+      "price": {
+        "amount": 129,
+        "currency": "CAD",
+        "from": true,
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "length"
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.barewinetours.com/public-wine-tours",
+          "anchor": "Best Value Half-Day Public Kelowna Wine Tours",
+          "span": 120
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1577": {
+      "operator": "Toast the Okanagan Wine Tours",
+      "product": "West Kelowna wine tour",
+      "product_fr": "Visite de vignobles de West Kelowna",
+      "unit": "person",
+      "price": {
+        "amount": 119,
+        "currency": "CAD",
+        "from": true
+      },
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.toasttheokanagan.com/",
+          "anchor": "West Kelowna Wine Tours From",
+          "span": 40
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
     "1579": {
       "operator": "Cheers! Okanagan Tours",
       "product": "Public wine tour",
@@ -34,7 +4461,12 @@
         {
           "type": "checkfront-public",
           "host": "cheersokanagantours.checkfront.com",
-          "item_id": 515
+          "item_id": 515,
+          "variants": [
+            514,
+            512
+          ],
+          "param": "spontaneouswine"
         },
         {
           "type": "checkfront-api",
@@ -45,36 +4477,9 @@
       ],
       "status": "advertised",
       "verified_at": "2026-11-30",
-      "gap": "Open seats cannot be seen from the public booking page. Verified-bookable status needs a Checkfront API key from Cheers.",
+      "gap": "The booking page shows no departures open online in the next 30 days; it will read “Verified bookable” on its own when Cheers opens some.",
       "product_fr": "Visite de vignobles publique",
       "departures_fr": "10 h et 14 h, du centre-ville de Kelowna"
-    },
-    "1576": {
-      "operator": "Bare Wine Tours",
-      "product": "Best Value half-day public wine tour",
-      "product_fr": "Visite de vignobles publique d’une demi-journée",
-      "unit": "adult",
-      "price": {
-        "amount": 129,
-        "currency": "CAD",
-        "from": true,
-        "tax_note": "Plus GST"
-      },
-      "duration": {
-        "minutes": 240,
-        "kind": "length"
-      },
-      "evidence": [
-        {
-          "type": "operator-page",
-          "url": "https://www.barewinetours.com/public-wine-tours",
-          "anchor": "Best Value Half-Day Public Kelowna Wine Tours",
-          "span": 120
-        }
-      ],
-      "status": "advertised",
-      "verified_at": "2026-11-30",
-      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
     },
     "1580": {
       "operator": "Smile Cycle Tours",
@@ -99,28 +4504,6 @@
           "url": "https://www.smilecycletours.ca/tour/kelowna-brewery-tour/",
           "anchor": "All Tours Public Tour",
           "span": 220
-        }
-      ],
-      "status": "advertised",
-      "verified_at": "2026-11-30",
-      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
-    },
-    "1577": {
-      "operator": "Toast the Okanagan Wine Tours",
-      "product": "West Kelowna wine tour",
-      "product_fr": "Visite de vignobles de West Kelowna",
-      "unit": "person",
-      "price": {
-        "amount": 119,
-        "currency": "CAD",
-        "from": true
-      },
-      "evidence": [
-        {
-          "type": "operator-page",
-          "url": "https://www.toasttheokanagan.com/",
-          "anchor": "West Kelowna Wine Tours From",
-          "span": 40
         }
       ],
       "status": "advertised",
@@ -392,6 +4775,38 @@
       "verified_at": "2026-11-30",
       "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
     },
+    "1597": {
+      "operator": "Grape Escapes Wine Tours",
+      "product": "Simply Sipping Naramata Wine Tour, 4 wineries",
+      "product_fr": "Visite de vignobles Simply Sipping à Naramata, 4 vignobles",
+      "unit": "person",
+      "price": {
+        "amount": 169,
+        "currency": "CAD",
+        "from": false,
+        "includes": "all standard winery tasting fees and a 3-course picnic lunch",
+        "includes_fr": "tous les frais de dégustation réguliers et un pique-nique trois services",
+        "tax_note": "Plus GST"
+      },
+      "duration": {
+        "minutes": 240,
+        "kind": "length",
+        "max_minutes": 360
+      },
+      "departures": "Daily between 10:30 and 11 AM, pickup at any Penticton address",
+      "departures_fr": "tous les jours entre 10 h 30 et 11 h, prise en charge à toute adresse de Penticton",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://grapeescapes.ca/naramata-wine-tours/",
+          "anchor": "Simply Sipping Naramata Wine Tour",
+          "span": 673
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
     "1603": {
       "operator": "ATB Watersports",
       "product": "All-inclusive boat charter, 1 hour",
@@ -532,6 +4947,31 @@
       "verified_at": "2026-11-30",
       "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
     },
+    "1634": {
+      "operator": "Kelowna Family YMCA",
+      "product": "Facility drop-in, adult 25-64",
+      "product_fr": "Entrée libre aux installations, adulte de 25 à 64 ans",
+      "unit": "adult",
+      "price": {
+        "amount": 11.75,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus tax"
+      },
+      "condition": "Photo ID required for ages 19+",
+      "condition_fr": "pièce d’identité avec photo exigée pour les 19 ans et plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.ymcasibc.ca/Locations/Kelowna-Family-Y/Drop-In",
+          "anchor": "Type Facility Drop‑in 10‑visit Punch Card Adult",
+          "span": 67
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
     "1636": {
       "operator": "Kelowna Downtown Marina",
       "product": "Kayak rental, 1 hour",
@@ -649,6 +5089,63 @@
       "verified_at": "2026-11-30",
       "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
     },
+    "1666": {
+      "operator": "Kettle Valley Winery",
+      "product": "Tasting appointment",
+      "product_fr": "Dégustation sur rendez-vous",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 30,
+        "kind": "length",
+        "note": "Operator states: “Maximum 30 minute tastings”"
+      },
+      "condition": "tasting room closed until spring 2027; by appointment; refunded with a bottle per person",
+      "condition_fr": "salle de dégustation fermée jusqu’au printemps 2027; sur rendez-vous; remboursé à l’achat d’une bouteille par personne",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://kettlevalleywinery.com",
+          "anchor": "to book an appointment. There is a",
+          "span": 73
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1697": {
+      "operator": "Gallery One Twenty-Seven (Peggie Collins)",
+      "product": "In-studio painting class, one 2-hour session",
+      "product_fr": "Cours de peinture en atelier, une séance de 2 heures",
+      "unit": "session",
+      "price": {
+        "amount": 65,
+        "currency": "CAD",
+        "from": false
+      },
+      "duration": {
+        "minutes": 120,
+        "kind": "length"
+      },
+      "condition": "By arrangement; some supplies included; four sessions for $240",
+      "condition_fr": "sur rendez-vous; certaines fournitures comprises; quatre séances pour 240 $",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://peggiecollinsdesign.com/pages/art-classes",
+          "anchor": "One - 2hr. session",
+          "span": 30
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
     "1700": {
       "operator": "Okanagan Beach Rentals (Sun-Oka Beach)",
       "product": "Single sit-on-top kayak (8’6 to 10’) rental, 1 hour",
@@ -674,6 +5171,30 @@
           "url": "https://www.okanaganbeachrentals.com/rentals",
           "anchor": "Single Kayak - 8’6 to 10’",
           "span": 34
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1711": {
+      "operator": "Mackie Lake House",
+      "product": "Guided house tour, adult",
+      "product_fr": "Visite guidée de la maison, adulte",
+      "unit": "adult",
+      "price": {
+        "amount": 15,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "By appointment",
+      "condition_fr": "sur rendez-vous",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.mackiehouse.ca/tours/",
+          "anchor": "to book a tour. Admission is:",
+          "span": 39
         }
       ],
       "status": "advertised",
@@ -907,6 +5428,30 @@
       "verified_at": "2026-11-30",
       "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
     },
+    "1804": {
+      "operator": "Splash BC Water Parks",
+      "product": "Evening Pass (5–7 PM)",
+      "product_fr": "Laissez-passer de soirée (17 h à 19 h)",
+      "unit": "person",
+      "price": {
+        "amount": 22,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "Access 5–7 PM only; Day Pass (11 AM–7 PM) $32; ages 5+",
+      "condition_fr": "Accès de 17 h à 19 h seulement; laissez-passer de jour (11 h à 19 h) 32 $; 5 ans et plus",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://okanaganwibit.com/product/osoyoos-wibit/",
+          "anchor": "Evening Pass",
+          "span": 16
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
     "1805": {
       "operator": "Wine Tours Gone South",
       "product": "Happy Hour wine tour (seasonal)",
@@ -964,6 +5509,64 @@
       "verified_at": "2026-11-30",
       "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
     },
+    "1927": {
+      "operator": "Big White Ski Resort",
+      "product": "Night skiing lift ticket, adult 19-64, online price",
+      "product_fr": "Billet de remontée de soirée, adulte de 19 à 64 ans, prix en ligne",
+      "unit": "adult",
+      "price": {
+        "amount": 30,
+        "currency": "CAD",
+        "from": false,
+        "tax_note": "Plus GST"
+      },
+      "condition": "2026-27 online price; $40 at the window; $10 card fee on a new ticket",
+      "condition_fr": "prix en ligne 2026-2027; 40 $ au guichet; frais de carte de 10 $ pour un nouveau billet",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/events-activities/winter-activities/night-skiing",
+          "anchor": "NIGHT TICKET ONLINE PRICE SAVE 25% WINDOW PRICE ADULT (19-64)",
+          "span": 71
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1928": {
+      "operator": "Big White Ski & Board School",
+      "product": "Discover Half Day beginner group lesson, adult 13+",
+      "product_fr": "Leçon de groupe pour débutants Discover d’une demi-journée, 13 ans et plus",
+      "unit": "person",
+      "price": {
+        "amount": 149,
+        "currency": "CAD",
+        "from": false,
+        "includes": "a 2-hour group ski or snowboard lesson, full-day rental equipment and a beginner lift ticket",
+        "includes_fr": "une leçon de groupe de ski ou de planche de 2 heures, l’équipement de location pour la journée et un billet de remontée débutant",
+        "tax_note": "Plus tax"
+      },
+      "duration": {
+        "minutes": 120,
+        "kind": "length"
+      },
+      "condition": "First-timers; 2026-27 standard rate ($134.10 booked online in advance)",
+      "condition_fr": "pour débutants; tarif régulier 2026-2027 (134,10 $ en réservant en ligne à l’avance)",
+      "departures": "Daily at 10 AM or 1 PM",
+      "departures_fr": "tous les jours à 10 h ou à 13 h",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.bigwhite.com/ski-school/beginner-lessons",
+          "anchor": "Half Day: 2 hours Full Day: 2 x 2 hours Daily Ski or Snowboard 1 - First Timer",
+          "span": 228
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
     "1930": {
       "operator": "Baldy Mountain Resort",
       "product": "Single cat ride to the upper terrain",
@@ -1009,6 +5612,30 @@
           "url": "https://www.bigwhite.com/events-activities/tours/kelowna-rockets-hockey",
           "anchor": "all you need is your team spirit. Tickets are",
           "span": 65
+        }
+      ],
+      "status": "advertised",
+      "verified_at": "2026-11-30",
+      "gap": "Operator page only: open seats are not visible, so this stays an advertised rate until the operator shares booking-system access."
+    },
+    "1933": {
+      "operator": "Kismet Estate Winery",
+      "product": "Wine tasting, 5 wines",
+      "product_fr": "Dégustation de 5 vins",
+      "unit": "person",
+      "price": {
+        "amount": 10,
+        "currency": "CAD",
+        "from": false
+      },
+      "condition": "fee waived with any bottle purchase; walk-ins, no reservation needed",
+      "condition_fr": "frais annulés à l’achat d’une bouteille; sans réservation",
+      "evidence": [
+        {
+          "type": "operator-page",
+          "url": "https://www.kismetestatewinery.com/visit-us/",
+          "anchor": "Note Tasting fee",
+          "span": 55
         }
       ],
       "status": "advertised",
