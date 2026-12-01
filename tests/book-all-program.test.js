@@ -37,3 +37,13 @@ test('Book All program: the card escapes text and links each step to its own Don
   assert.match(html, /0 of \d+ steps done/);
   assert.doesNotMatch(html, /<script/i);
 });
+
+test('Book All notes: log newest first, words and files listed, text escaped', () => {
+  const n = bap.loadNotes();
+  assert.ok(n.log.length && n.learn.length && n.files.length);
+  for (let i = 1; i < n.log.length; i++) assert.ok(n.log[i - 1].date >= n.log[i].date);
+  const html = bap.notesHtml({ log: [{ date: '2026-12-01', title: '<b>x</b>', body: 'a & b' }], learn: [{ word: 'Chargeback', means: 'm' }], files: [{ name: 'List', where: 'drafts/x.csv' }] });
+  assert.match(html, /What's happened so far/); assert.match(html, /Learn the words/); assert.match(html, /Where things are/);
+  assert.match(html, /&lt;b&gt;x&lt;\/b&gt;/); assert.doesNotMatch(html, /<b>x<\/b>/);
+  assert.match(bap.cardHtml(new (require('node:sqlite').DatabaseSync)(':memory:')), /Learn the words/);
+});

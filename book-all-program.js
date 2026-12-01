@@ -7,6 +7,7 @@ const path = require('path');
 const { esc } = require('./dashboard-layout');
 
 const FILE = path.join(__dirname, 'data', 'book-all-program.json');
+const NOTES = path.join(__dirname, 'data', 'book-all-notes.json');
 const ID = /^[a-z0-9-]{1,40}$/;
 const SITES = { both: 'Both sites', ok: 'Okanagan', wr: 'Whistler' };
 const WHO = { you: 'You', claude: 'Ask Claude' };
@@ -18,6 +19,23 @@ function load(file = FILE) {
       .map((x) => ({ ...x, items: x.items.filter((i) => i && ID.test(i.id) && i.title).map((i) => ({ ...i, key: `${x.id}.${i.id}` })) }));
     return { title: p.title || 'Book All program', goal: p.goal || '', phases };
   } catch (e) { return { title: 'Book All program', goal: '', phases: [] }; }
+}
+// Plain-language notes (2026-12-01, Dayton: "super easy for me to know and learn"): a dated log of what happened,
+// the words explained, and where each file lives. Newest log entry first.
+function loadNotes(file = NOTES) {
+  try {
+    const n = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const ok = (a, ...keys) => (Array.isArray(a) ? a : []).filter((x) => x && keys.every((k) => typeof x[k] === 'string' && x[k]));
+    return { log: ok(n.log, 'date', 'title', 'body').sort((a, b) => b.date.localeCompare(a.date)), learn: ok(n.learn, 'word', 'means'), files: ok(n.files, 'name', 'where') };
+  } catch (e) { return { log: [], learn: [], files: [] }; }
+}
+function notesHtml(n = loadNotes()) {
+  const nice = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const parts = [];
+  if (n.log.length) parts.push(`<details open><summary><span>What's happened so far</span><small>${n.log.length} notes</small></summary><ul>${n.log.map((x) => `<li><div><p style="margin:0"><span class="bap-tag bap-site">${esc(nice(x.date))}</span><b>${esc(x.title)}</b></p><p class="bap-how">${esc(x.body)}</p></div></li>`).join('')}</ul></details>`);
+  if (n.learn.length) parts.push(`<details><summary><span>Learn the words</span><small>${n.learn.length}</small></summary><ul>${n.learn.map((x) => `<li><div><p style="margin:0"><b>${esc(x.word)}</b></p><p class="bap-how">${esc(x.means)}</p></div></li>`).join('')}</ul></details>`);
+  if (n.files.length) parts.push(`<details><summary><span>Where things are</span><small>${n.files.length}</small></summary><ul>${n.files.map((x) => `<li><div><p style="margin:0"><b>${esc(x.name)}</b></p><p class="bap-how">${esc(x.where)}</p></div></li>`).join('')}</ul></details>`);
+  return parts.length ? `<h4 style="margin:16px 0 0">Notes</h4>${parts.join('')}` : '';
 }
 function ensure(db) { db.exec('CREATE TABLE IF NOT EXISTS book_all_done (id TEXT PRIMARY KEY, done_at TEXT NOT NULL)'); }
 function doneMap(db) {
@@ -70,7 +88,7 @@ function cardHtml(db) {
   if (!p.phases.length) return '';
   const pct = p.all ? Math.round((100 * p.finished) / p.all) : 0;
   const phases = p.phases.map((ph) => `<details${ph.id === p.current ? ' open' : ''}><summary><span>${esc(ph.title)}</span><small>${ph.count} of ${ph.total}${ph.count === ph.total ? ' ✓' : ''}</small></summary><ul>${ph.items.map(itemHtml).join('')}</ul></details>`).join('');
-  return `${CSS}<div class="card bap"><h3>${esc(p.title)}</h3><p class="bap-how">${esc(p.goal)}</p><div class="bap-bar" role="img" aria-label="${pct}% done"><span style="width:${pct}%"></span></div><p class="bap-how">${p.finished} of ${p.all} steps done</p>${phases}</div>`;
+  return `${CSS}<div class="card bap"><h3>${esc(p.title)}</h3><p class="bap-how">${esc(p.goal)}</p><div class="bap-bar" role="img" aria-label="${pct}% done"><span style="width:${pct}%"></span></div><p class="bap-how">${p.finished} of ${p.all} steps done</p>${phases}${notesHtml()}</div>`;
 }
 
-module.exports = { load, progress, setDone, cardHtml };
+module.exports = { load, loadNotes, notesHtml, progress, setDone, cardHtml };
