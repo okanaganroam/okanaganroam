@@ -1,0 +1,35 @@
+{
+ "_about": "Plain-language notes for the Book All program card on the dashboard. Newest log entry first. Claude adds an entry every time something happens.",
+ "log": [
+  {"date": "2026-12-01", "title": "Checkfront and Xola: nothing to sign up for", "body": "Neither has a partner program to join. Each business adds us inside its own booking system (Checkfront calls it a partner account, Xola calls it an agent), sets our commission, and pays us directly. So for these 38 businesses, our partner offer will include a short \"here's how to add us\" step. FareHarbor is different: it has a real program, and our application went in on Nov 23."},
+  {"date": "2026-12-01", "title": "Picked the best way to work with each business", "body": "Read all 724 business websites again to see which booking system each uses. Across both sites: 123 can book automatically once we're their partner (61 of them use FareHarbor), 21 already earn through Viator, 22 ski hills need a resort deal, 402 need the direct way (we take payment and pay them by Wise), and 145 are request-to-book (golf, appointment calendars)."},
+  {"date": "2026-12-01", "title": "Listed every business we can earn on", "body": "Okanagan: 546 businesses (wineries 193, outdoor 93, tours 94, indoor 81, golf 52 and more). Whistler: 178 (tours 68, outdoor 37, indoor 36 and more). Left out: restaurants, cafés, bars, beaches, free places, city recreation centres and BC Parks, because none of them pay commission."},
+  {"date": "2026-12-01", "title": "Book All plan and this checklist started", "body": "Six phases: ground rules, find businesses, business portal, Book All button, Banker, then launch. Nothing real gets charged until Phase 1 (the BC licence question) is answered."},
+  {"date": "2026-11-30", "title": "Private test version proven", "body": "A hidden test site already does the whole group trip: invite friends, one card payment charged only if every booking confirms ($0 if anything fails), private pages for each traveler, emails and reminders. It uses test cards and a demo hotel only."}
+ ],
+ "learn": [
+  {"word": "Book All", "means": "One button that books every bookable stop in a trip with one card payment."},
+  {"word": "Commission", "means": "Our cut of a booking, like 10% of a $100 tour = $10."},
+  {"word": "Affiliate", "means": "We send the guest to a partner site (like Viator). They take the payment and pay us a commission later. Easiest, no money handling."},
+  {"word": "Reseller connection", "means": "We book straight into the business's own booking system (like FareHarbor) and earn the commission they set for us. Fully automatic once set up."},
+  {"word": "Direct (we take payment)", "means": "The guest pays us; after the trip we pay the business their share by Wise and keep our commission."},
+  {"word": "Request to book", "means": "The guest's card is held, the business confirms, then it's charged. Used when there's no live calendar (golf, appointments)."},
+  {"word": "Merchant of record", "means": "Whoever takes the guest's money. That's us for Direct bookings, so refunds and chargebacks are ours to handle."},
+  {"word": "Holding balance", "means": "A separate Wise balance where guest money waits until the business is paid. Only our commission moves out to our own money."},
+  {"word": "Payout", "means": "Paying a business what it's owed. We'll do it weekly, after the trip date, and you approve each batch."},
+  {"word": "Chargeback", "means": "A guest asks their bank to take back a card payment. The money comes out of our Stripe account plus a fee (about $15) unless we prove the booking was fine."},
+  {"word": "3D Secure", "means": "The bank's extra \"is this you?\" check during payment. If a payment passed it and turns out to be fraud, the bank usually covers the loss, not us."},
+  {"word": "Card hold (authorization)", "means": "Money is reserved on the card but not taken yet. We hold first, book everything, then charge once. If something fails we drop the hold and the guest pays $0."},
+  {"word": "Partner account / agent", "means": "What Checkfront and Xola call us once a business adds us in its own system so we can book for them."},
+  {"word": "Travel licence (BC)", "means": "Consumer Protection BC licence that may be needed to take payment for travel sold by other businesses. The first thing to confirm before real money."},
+  {"word": "Test mode / sandbox", "means": "Practice payments with fake cards. Nothing real is charged."}
+ ],
+ "files": [
+  {"name": "The plan in plain words", "where": "docs/book-all-plan.md (site code)"},
+  {"name": "Okanagan business list (546)", "where": "drafts/book-all/okanagan-business-list-2026-12-01.csv + okanagan-business-list-summary.md"},
+  {"name": "Whistler business list (178)", "where": "drafts/book-all/whistler-business-list-2026-12-01.csv + whistler-business-list-summary.md"},
+  {"name": "How we'll work with each business", "where": "drafts/book-all/booking-methods-summary.md"},
+  {"name": "Private test version (code)", "where": "github.com/okanaganroam/roam-booking-preview (private)"},
+  {"name": "Stripe + Wise setup guide", "where": "drafts/wise and stripe set up.pdf"}
+ ]
+}

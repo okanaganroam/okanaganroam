@@ -20,7 +20,7 @@
     {"id": "list-ok", "who": "claude", "site": "ok", "title": "List every Okanagan business that sells something bookable", "say": "Build the Okanagan Book All business list.", "how": "Tours, activities, rentals, lessons, tastings, tickets, stays. How each one sells today (FareHarbor, Rezdy, Bókun, Checkfront, own site, phone). Starts from the Nov booking research."},
     {"id": "list-wr", "who": "claude", "site": "wr", "title": "List every Whistler business that sells something bookable", "say": "Build the Whistler Book All business list."},
     {"id": "method", "who": "claude", "site": "both", "title": "Pick the best way to work with each business", "say": "Tag each Book All business with the best booking method.", "how": "Affiliate link, reseller connection, direct (we take payment and pay them by Wise) or request to book."},
-    {"id": "programs", "who": "you", "site": "both", "title": "Join the reseller and affiliate programs", "how": "FareHarbor (applied Nov 23), Viator, Rezdy, Bókun, Checkfront, GetYourGuide. Claude opens each sign-up page."},
+    {"id": "programs", "who": "you", "site": "both", "title": "Join the reseller and affiliate programs", "how": "FareHarbor is the real program (applied Nov 23, covers 61 businesses). Checkfront and Xola have no program: each business adds us itself (that goes in the partner offer). Still to check: Peek, Zaui, Bookeo, Rezdy, GetYourGuide. Claude opens each sign-up page."},
     {"id": "offer", "who": "claude", "site": "both", "title": "Write the partner offer", "say": "Write the Book All partner offer and the portal sign-up wording.", "how": "One short page plus a \"Get bookings from us\" button in the business portal."}
    ]
   },
