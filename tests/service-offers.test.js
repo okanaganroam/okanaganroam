@@ -99,7 +99,10 @@ test('authorised booking system: a sold-out cheap departure is skipped; everythi
   const q = so.decide(offer(), { 'checkfront-api': some }, null, NOW);
   assert.equal(q.amount, 149); assert.equal(q.duration_minutes, 210); assert.equal(q.status, 'bookable');
   const none = { ok: true, options: some.options.map((o) => ({ ...o, available: false })) };
-  assert.equal(so.decide(offer(), { 'checkfront-api': none }, null, NOW).status, 'sold_out');
+  // Sold out is an answer about chosen dates; with no dates chosen the published rate stays, flagged as having nothing open.
+  assert.equal(so.decide(offer(), { 'checkfront-api': none }, null, NOW, { dated: true }).status, 'sold_out');
+  const undated = so.decide(offer(), { 'checkfront-api': none }, null, NOW);
+  assert.equal(undated.status, 'advertised'); assert.equal(undated.no_open_days, true);
 });
 
 test('provider outage keeps the last quote, and an expired quote becomes "Check current price" with the duration kept', async () => {
@@ -205,4 +208,50 @@ test('wording: an hourly rate does not repeat its hour, and a condition that sta
   assert.equal(api.conditionLine(api.get(8), false), 'Minimum 2 adults; child rate $39');
   assert.equal(api.conditionLine(api.get(9), false), 'Minimum 8 guests in fall and winter');
   assert.equal(api.conditionLine(api.get(10), false), 'Wine trail chosen by the operator');
+});
+
+test('the reader understands a price written with the sign after the number, and the encoded dollar sign', () => {
+  assert.equal(so.readOperatorPage('<p>Yurt night tour 120$ CAD (per person) or 650$ CAD (private). Duration: 2 hours</p>', { anchor: 'Yurt night tour' }).amount, 120);
+  assert.equal(so.readOperatorPage('<p>Simply Sipping &#036; 169 Per Person (+ GST)</p>', { anchor: 'Simply Sipping' }).amount, 169);
+  const r = so.readOperatorPage('<p>Classic tour $149 per person, kids 99$</p>', { anchor: 'Classic tour' });
+  assert.equal(r.amount, 149); assert.equal(r.unit, 'person');
+});
+
+
+// The public booking page's rate check, shaped like a real answer (one departure, two days).
+const rateAnswer = (days) => JSON.stringify({ locale: { currency: 'CAD' }, item: { item_id: 514, name: '10 AM Public Wine Tour', rules: JSON.stringify({ param: { guests: { MIN: '8', MAX: '24' } }, deposit: { amount: 100, type: 'P' } }),
+  rate: { status: 'CLOSED', dates: Object.fromEntries(days.map(([d, status, open]) => [d, { status, price: { guests: 149 }, timeslots: [{ status, start_time: '10:00', end_time: '13:30', A: open, start_date: 1000000, end_date: 1000000 + 210 * 60 }], stock: { A: open } }])) } } });
+
+test('public booking page rate check: open seats for the whole party make it bookable, with the length from the departure times', () => {
+  const r = so.readCheckfrontRate(rateAnswer([['20261205', 'U', 0], ['20261206', 'A', 12], ['20261207', 'A', 5]]), { param: 'guests', party: 8 });
+  assert.equal(r.ok, true); assert.equal(r.minParty, 8); assert.equal(r.fullPaymentDue, true);
+  assert.deepEqual(r.options.map((o) => o.available), [false, true, false]); // 5 open seats cannot take a party of 8
+  assert.equal(r.options[1].durationMinutes, 210); assert.equal(r.options[1].amount, 149);
+  const q = so.decide(offer(), { 'checkfront-public': { ok: true, amount: 149, currency: 'CAD', minParty: 8, options: r.options } }, null, NOW);
+  assert.equal(q.status, 'bookable'); assert.equal(q.amount, 149); assert.equal(q.duration_minutes, 210); assert.equal(q.min_party, 8);
+});
+
+test('public booking page rate check: nothing open in the window stays an advertised rate and says so; a chosen date reads sold out', () => {
+  const r = so.readCheckfrontRate(rateAnswer([['20261205', 'U', 0], ['20261206', 'U', 0]]), { param: 'guests', party: 8 });
+  const reading = { 'operator-page': { ok: true, amount: 149, durationMinutes: 210, minParty: 8 }, 'checkfront-public': { ok: true, amount: 149, currency: 'CAD', minParty: 8, options: r.options } };
+  const q = so.decide(offer(), reading, null, NOW);
+  assert.equal(q.status, 'advertised'); assert.equal(q.no_open_days, true); assert.equal(q.amount, 149); assert.equal(q.min_party, 8);
+  assert.equal(so.decide(offer(), reading, null, NOW, { dated: true }).status, 'sold_out');
+  const split = so.decide(offer(), { ...reading, 'operator-page': { ok: true, amount: 139 } }, null, NOW);
+  assert.equal(split.status, 'check');
+});
+
+test('full flow through the public booking page: the place page says no departures are open online, and a date check answers sold out', async () => {
+  const inv = JSON.stringify({ inventory: `<div id="cf-item-data-515" class="cf-item-data"><strong aria-label='Price: $149'>\n $149.00<span class='cf-currency cf-currencydisplay-currency'>CAD</span></strong></div>` });
+  const item = `<option value='514' class='x' data-param-rules='{&quot;guests&quot;:{&quot;MIN&quot;:&quot;8&quot;,&quot;MAX&quot;:&quot;24&quot;}}'>10 AM Public Wine Tour`;
+  const html = '<p>This public wine tour features 3 wineries. $149 per person Duration: 3.5 hours</p>';
+  const posts = [];
+  const fetchFn = async (url, opts) => { if (opts.method === 'POST') posts.push(String(opts.body)); return { ok: true, text: async () => (/call=rate/.test(url) ? rateAnswer([['20261205', 'U', 0]]) : /inventory/.test(url) ? inv : /reserve\/item/.test(url) ? item : html) }; };
+  const o = offer({ min_party: 8 }); o.evidence[1] = { type: 'checkfront-public', host: 'book.example', item_id: 515, variants: [514, 512], param: 'guests' };
+  const { api } = make({ offers: { 7: o }, fetchFn });
+  const q = await api.refreshOne(7);
+  assert.equal(q.status, 'advertised'); assert.equal(q.no_open_days, true); assert.equal(posts.length, 2); assert.match(posts[0], /children=514&item_id=514&start_date=2026-12-01&end_date=2026-12-31&qty=8/);
+  assert.match(api.detailsHtml(7, false), /None open to book online in the next 30 days/);
+  assert.match(api.detailsHtml(7, false), /data-offer-check="7"/);
+  assert.equal((await api.quoteFor(7, { date: '2026-12-05', party: 8 })).status, 'sold_out');
 });

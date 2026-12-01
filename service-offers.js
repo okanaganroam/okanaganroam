@@ -38,11 +38,12 @@ const ADULT_UNITS = new Set(['adult', 'person', 'guest', 'rider', 'player']);
 const FR = {
   From: 'À partir de', 'Check current price': 'Vérifier le prix actuel', 'Price unverified': 'Prix non vérifié',
   'Verified bookable': 'Réservable, vérifié', 'Operator-advertised': 'Tarif affiché par l’exploitant', 'Sold out for these dates': 'Complet à ces dates',
-  adult: 'adulte', person: 'personne', guest: 'personne', rider: 'personne', player: 'joueur', vehicle: 'véhicule', group: 'groupe', session: 'séance', hour: 'heure', day: 'jour', rental: 'location',
+  adult: 'adulte', person: 'personne', guest: 'personne', rider: 'personne', player: 'joueur', vehicle: 'véhicule', group: 'groupe', session: 'séance', hour: 'heure', day: 'jour', rental: 'location', night: 'nuit', round: 'partie', flight: 'palette', tasting: 'dégustation', game: 'partie', race: 'course', lane: 'allée', pot: 'pièce', bucket: 'seau',
   'Price details': 'Détails du prix', Price: 'Prix', Duration: 'Durée', 'Typical visit': 'Visite type', 'Rental period': 'Durée de location', Condition: 'Condition', Departures: 'Départs',
   'What this price is': 'Ce que ce prix représente', Source: 'Source', 'Last verified': 'Dernière vérification', 'Not re-checked yet': 'Pas encore revérifié',
   'Operator’s page': 'Page de l’exploitant', 'Booking page': 'Page de réservation', 'Set by the business': 'Fourni par l’entreprise',
   'Minimum {n} guests': 'Minimum {n} personnes', 'Includes {x}': 'Comprend {x}', 'Taxes extra': 'Taxes en sus', 'Due today: {x}': 'À payer aujourd’hui : {x}',
+  'Open departures': 'Départs disponibles', 'None open to book online in the next {n} days. The operator may still take bookings by phone.': 'Aucun départ réservable en ligne dans les {n} prochains jours. L’exploitant peut tout de même accepter des réservations par téléphone.',
   'Check a date': 'Vérifier une date', Date: 'Date', Guests: 'Personnes', Check: 'Vérifier',
   'The lowest standard adult rate we could confirm for the next {n} days, for one adult unless a larger minimum is shown. Child prices, deposits, add-ons and restricted discounts are left out.':
     'Le tarif adulte régulier le plus bas que nous avons pu confirmer pour les {n} prochains jours, pour un adulte sauf si un minimum plus élevé est indiqué. Les tarifs enfants, dépôts, suppléments et rabais restreints sont exclus.',
@@ -129,7 +130,11 @@ function readOperatorPage(html, ev) {
   const near = text.slice(at, at + (ev.span || 600));
   const out = { ok: true };
   // The first price after the anchor is this service's headline rate (a child rate or an upgrade listed after it is not read).
-  const pm = /(?:\$|CAD\s?\$?)\s?(\d{1,3}(?:,\d{3})+|\d{1,5})(\.\d{1,2})?/.exec(near);
+  // Some operators write the sign after the number ("120$ CAD", "3295$"): whichever form comes first after the anchor wins.
+  const lead = /(?:\$|CAD\s?\$?)\s?(\d{1,3}(?:,\d{3})+|\d{1,5})(\.\d{1,2})?/.exec(near);
+  const trail = /(?:^|[^\d.,$])(\d{1,3}(?:,\d{3})+|\d{1,5})(\.\d{1,2})?\s?\$(?!\s?\d)/.exec(near);
+  let pm = lead;
+  if (trail && (!lead || trail.index < lead.index)) { const at = trail.index + trail[0].indexOf(trail[1]); pm = Object.assign([trail[0].slice(trail[0].indexOf(trail[1])), trail[1], trail[2]], { index: at }); }
   if (pm) {
     out.amount = Number(pm[1].replace(/,/g, '') + (pm[2] || ''));
     const after = near.slice(pm.index + pm[0].length, pm.index + pm[0].length + 30);
@@ -179,6 +184,32 @@ function readCheckfrontItem(html) {
   const mins = variants.map((v) => v.minParty).filter((n) => n != null);
   return { ok: true, variants, minParty: mins.length ? Math.min(...mins) : null };
 }
+// The public booking page's own rate check (what the page asks when a visitor picks a departure and a date range):
+// price per guest, open seats per day, the departure's start and end time, and the party-size rule, together.
+// -> { ok, options: [{ variant, date, amount, unit, kind, available, durationMinutes, minParty }], fullPaymentDue }
+function readCheckfrontRate(json, { param, party = 1 } = {}) {
+  let data = json;
+  if (typeof json === 'string') { try { data = JSON.parse(json); } catch (e) { return { ok: false, reason: 'the booking page did not answer in the expected form' }; } }
+  const item = data && data.item, rate = item && item.rate;
+  if (!item || !rate || !rate.dates) return { ok: false, reason: 'no rate returned for this departure' };
+  let rules = item.rules; if (typeof rules === 'string') { try { rules = JSON.parse(rules); } catch (e) { rules = {}; } }
+  const pr = (rules && rules.param && rules.param[param]) || {};
+  const min = Number(pr.MIN) > 1 ? Number(pr.MIN) : null, max = Number(pr.MAX) > 0 ? Number(pr.MAX) : null;
+  const options = [];
+  for (const [date, day] of Object.entries(rate.dates)) {
+    const amount = day && day.price ? Number(param ? day.price[param] : Object.values(day.price)[0]) : NaN;
+    if (!Number.isFinite(amount) || amount <= 0) continue;
+    const slot = (day.timeslots || [])[0] || {};
+    const open = Number(slot.A != null ? slot.A : day.stock && day.stock.A);
+    const mins = slot.start_date && slot.end_date && slot.end_date > slot.start_date ? Math.round((slot.end_date - slot.start_date) / 60) : null;
+    // 'A' with enough open seats for the party is bookable; 'U' (or no seats) is not; anything else is unknown.
+    const available = day.status === 'U' || open === 0 ? false : (day.status === 'A' && Number.isFinite(open) ? open >= Math.max(party, min || 1) : null);
+    options.push({ variant: item.name || null, date, amount, currency: (data.locale && data.locale.currency) || 'CAD', unit: 'adult', kind: 'standard', available, durationMinutes: mins, minParty: min, maxParty: max });
+  }
+  if (!options.length) return { ok: false, reason: 'no priced days returned for this departure' };
+  const dep = rules && rules.deposit;
+  return { ok: true, options, minParty: min, fullPaymentDue: !!(dep && dep.type === 'P' && Number(dep.amount) === 100) };
+}
 // Checkfront's authorised API (v3.0, needs the operator's key): one item, rated for a date and party.
 // Written from Checkfront's published API description; exercised with fixtures only until an operator shares a key.
 function readCheckfrontApiItem(json) {
@@ -196,7 +227,7 @@ function readCheckfrontApiItem(json) {
 // ---------- deciding what may be shown ----------
 // offer: the mapped record.  readings: { 'operator-page': {...}, 'checkfront-public': {...}, 'checkfront-api': {...} }
 // previous: the last stored quote (or null).  -> the new quote to store.
-function decide(offer, readings, previous, nowIso) {
+function decide(offer, readings, previous, nowIso, { dated = false } = {}) {
   const page = readings['operator-page'], cfp = readings['checkfront-public'], api = readings['checkfront-api'];
   const prev = previous || {};
   const base = { checked_at: nowIso, ok_at: prev.ok_at || null, amount: prev.amount != null ? prev.amount : offer.price && offer.price.amount, currency: prev.currency || (offer.price && offer.price.currency) || 'CAD',
@@ -212,8 +243,24 @@ function decide(offer, readings, previous, nowIso) {
     const open = pickLowest(api.options, { unit: offer.unit, party, requireAvailable: true });
     const any = open || pickLowest(api.options, { unit: offer.unit, party });
     if (open) return { ...base, ok_at: nowIso, status: 'bookable', amount: open.amount, currency: open.currency || base.currency, unit: open.unit || offer.unit, duration_minutes: open.durationMinutes || null, min_party: open.minParty || offer.min_party || null, variant: open.variant || null };
-    if (api.options && api.options.length && api.options.every((o) => o.available === false)) return { ...base, ok_at: nowIso, status: 'sold_out' };
+    if (api.options && api.options.length && api.options.every((o) => o.available === false)) return dated ? { ...base, ok_at: nowIso, status: 'sold_out' } : { ...base, ok_at: nowIso, status: 'advertised', no_open_days: true };
     if (any) return { ...base, ok_at: nowIso, status: 'advertised', amount: any.amount, duration_minutes: any.durationMinutes || base.duration_minutes };
+  }
+  // The public booking page's own rate check: open seats, price and length per departure, the same as a visitor sees.
+  if (cfp && cfp.ok && cfp.options && cfp.options.length) {
+    const party = Math.max(1, offer.min_party || 1, cfp.minParty || 1);
+    const open = pickLowest(cfp.options, { unit: offer.unit, party, requireAvailable: true });
+    const mins = (cfp.options.find((o) => o.durationMinutes) || {}).durationMinutes || base.duration_minutes;
+    const minParty = cfp.minParty || null;
+    if (open) return { ...base, ok_at: nowIso, status: 'bookable', amount: open.amount, currency: open.currency || base.currency, duration_minutes: open.durationMinutes || mins, min_party: minParty, variant: open.variant || null, includes: page && page.ok ? page.includes : undefined };
+    if (cfp.options.every((o) => o.available === false)) {
+      if (dated) return { ...base, ok_at: nowIso, status: 'sold_out', duration_minutes: mins, min_party: minParty };
+      // Nothing open in the window: the operator's published rate still stands, as an advertised rate, and we say so.
+      const amount = Math.min(...cfp.options.map((o) => o.amount));
+      const pageAgrees = !(page && page.ok) || Number(page.amount) === amount;
+      return { ...base, ok_at: nowIso, status: pageAgrees ? 'advertised' : 'check', amount: pageAgrees ? amount : base.amount, duration_minutes: mins, min_party: minParty, no_open_days: true,
+        includes: page && page.ok ? page.includes : undefined, problems: pageAgrees ? base.problems : [...base.problems, `sources disagree: booking page $${amount}, operator page $${page.amount}`] };
+    }
   }
   // The public booking page gives the system's own price and party rule, but not open seats: an advertised rate.
   const amounts = [];
@@ -288,7 +335,7 @@ function createServiceOffers({ db, file, cardPrices = {}, fetchFn, now = () => n
         duration: minutes ? { minutes, max_minutes: offer.duration && offer.duration.max_minutes, kind: (offer.duration && offer.duration.kind) || 'length' } : (offer.duration && offer.duration.max_minutes ? offer.duration : null),
         minParty: q.min_party != null ? q.min_party : offer.min_party || null, condition: offer.condition || null, conditionFr: offer.condition_fr || null, departures: offer.departures || null,
         sourceLabel: page || type === 'manual' ? 'Operator’s page' : 'Booking page', sourceUrl: (page && page.url) || offer.booking_url || null, bookingUrl: offer.booking_url || (page && page.url) || null,
-        verifiedAt: okAt, problems: (q.detail && q.detail.problems) || [], update: type, supportsDates: evidenceTypes(offer).includes('checkfront-api') };
+        verifiedAt: okAt, problems: (q.detail && q.detail.problems) || [], update: type, supportsDates: evidenceTypes(offer).includes('checkfront-api') || (offer.evidence || []).some((e) => e.type === 'checkfront-public' && e.variants && e.variants.length), noOpenDays: !!(q.detail && q.detail.no_open_days) };
     }
     if (!card) return null;
     const n = Number(card.from);
@@ -355,6 +402,7 @@ function createServiceOffers({ db, file, cardPrices = {}, fetchFn, now = () => n
     add(o.duration && o.duration.kind === 'rental' ? 'Rental period' : o.duration && o.duration.kind === 'typical' ? 'Typical visit' : 'Duration', dur ? esc(dur) : '');
     add('Departures', o.departures ? esc((fr && o.departuresFr) || o.departures) : '');
     add('Condition', esc(conditionLine(o, fr)));
+    if (o.noOpenDays) add('Open departures', esc(T(fr, 'None open to book online in the next {n} days. The operator may still take bookings by phone.', { n: config.window_days })));
     const why = { bookable: 'The booking system confirmed open space at this rate.', advertised: 'The operator publishes this rate. We could not see open seats, so confirm availability when you book.', unverified: 'This figure did not come from the operator’s own page or booking system.', check: 'Our last confirmation is too old, or the operator’s pages disagree. Check the current price with the operator.', sold_out: 'Nothing is open for the dates asked about.' }[o.status];
     const what = o.origin === 'mapped' ? `${T(fr, 'The lowest standard adult rate we could confirm for the next {n} days, for one adult unless a larger minimum is shown. Child prices, deposits, add-ons and restricted discounts are left out.', { n: config.window_days })} ` : '';
     add('What this price is', esc(what + T(fr, why)));
@@ -369,12 +417,12 @@ function createServiceOffers({ db, file, cardPrices = {}, fetchFn, now = () => n
   }
 
   // ---------- refreshing ----------
-  async function fetchText(url, headers = {}) {
+  async function fetchText(url, headers = {}, body = null) {
     const f = fetchFn || globalThis.fetch;
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 15000);
     try {
-      const res = await f(url, { headers: { 'User-Agent': userAgent, Accept: 'text/html,application/json', ...headers }, signal: ctl.signal, redirect: 'follow' });
+      const res = await f(url, { method: body ? 'POST' : 'GET', body: body || undefined, headers: { 'User-Agent': userAgent, Accept: 'text/html,application/json', ...(body ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), ...headers }, signal: ctl.signal, redirect: 'follow' });
       if (!res.ok) return { ok: false, reason: `answered ${res.status}` };
       return { ok: true, text: await res.text() };
     } catch (e) { return { ok: false, reason: 'unreachable' }; } finally { clearTimeout(timer); }
@@ -394,7 +442,23 @@ function createServiceOffers({ db, file, cardPrices = {}, fetchFn, now = () => n
       await wait(config.request_gap_ms);
       const b = await fetchText(`https://${ev.host}/reserve/item/?inline=1&item_id=${ev.item_id}&start_date=${day}&end_date=${day}`);
       const item = b.ok ? readCheckfrontItem(b.text) : b;
-      return { ...inv, minParty: item.ok ? item.minParty : null, variants: item.ok ? item.variants : null };
+      const out = { ...inv, minParty: item.ok ? item.minParty : null, variants: item.ok ? item.variants : null };
+      // With the departures mapped, ask the page's own rate check about each one: one request covers the whole window.
+      if (ev.variants && ev.variants.length) {
+        const qty = Math.max(1, party || 1, out.minParty || 1);
+        const iso = (d) => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+        const from = iso(date ? day : ymd(now())), to = iso(date ? day : ymd(now().getTime() + config.window_days * 86400000));
+        const options = [];
+        for (const v of ev.variants) {
+          await wait(config.request_gap_ms);
+          const form = `pg_parent_id=${ev.item_id}&children=${v}&item_id=${v}&start_date=${from}&end_date=${to}&qty=${qty}&ui_date=1&ui_param=1${ev.param ? `&param[${ev.param}]=${qty}` : ''}`;
+          const r = await fetchText(`https://${ev.host}/reserve/api/?call=rate`, {}, form);
+          const read = r.ok ? readCheckfrontRate(r.text, { param: ev.param, party: qty }) : r;
+          if (read.ok) { options.push(...read.options); if (read.minParty) out.minParty = read.minParty; }
+        }
+        if (options.length) out.options = options;
+      }
+      return out;
     }
     if (ev.type === 'checkfront-api') {
       const key = secrets[ev.host];
@@ -411,12 +475,12 @@ function createServiceOffers({ db, file, cardPrices = {}, fetchFn, now = () => n
     if (!offer || !(offer.evidence || []).length) return null;
     const readings = {};
     for (const ev of offer.evidence) { readings[ev.type] = await readEvidence(ev, opts); await wait(opts.date ? 0 : config.request_gap_ms); }
-    const q = decide(offer, readings, opts.date ? null : quoteOf(venueId), now().toISOString());
+    const q = decide(offer, readings, opts.date ? null : quoteOf(venueId), now().toISOString(), { dated: !!opts.date });
     if (opts.date) return q; // a visitor's date check is answered, never stored as the headline
     if (db) {
       db.prepare(`INSERT INTO service_offer_quotes (venue_id, status, amount, currency, unit, duration_minutes, min_party, detail, checked_at, ok_at) VALUES (?,?,?,?,?,?,?,?,?,?)
         ON CONFLICT(venue_id) DO UPDATE SET status=excluded.status, amount=excluded.amount, currency=excluded.currency, unit=excluded.unit, duration_minutes=excluded.duration_minutes, min_party=excluded.min_party, detail=excluded.detail, checked_at=excluded.checked_at, ok_at=excluded.ok_at`)
-        .run(Number(venueId), q.status, q.amount, q.currency, q.unit, q.duration_minutes, q.min_party, JSON.stringify({ problems: q.problems, includes: q.includes || null, variant: q.variant || null }), q.checked_at, q.ok_at);
+        .run(Number(venueId), q.status, q.amount, q.currency, q.unit, q.duration_minutes, q.min_party, JSON.stringify({ problems: q.problems, includes: q.includes || null, variant: q.variant || null, no_open_days: !!q.no_open_days }), q.checked_at, q.ok_at);
     }
     return q;
   }
@@ -521,4 +585,4 @@ else if(q.status==='sold_out')out.textContent=fr?'Complet à ces dates.':'Sold o
 else out.textContent=fr?'Vérifiez le prix actuel auprès de l’exploitant.':'Check the current price with the operator.';
 }).catch(function(){out.textContent=fr?'Vérifiez le prix actuel auprès de l’exploitant.':'Check the current price with the operator.';});});})();</script>`;
 
-module.exports = { createServiceOffers, pickLowest, decide, formatDuration, formatMoney, durationFromBasis, readOperatorPage, readCheckfrontInventory, readCheckfrontItem, readCheckfrontApiItem, STATUSES, DEFAULT_CONFIG };
+module.exports = { createServiceOffers, pickLowest, decide, formatDuration, formatMoney, durationFromBasis, readOperatorPage, readCheckfrontInventory, readCheckfrontItem, readCheckfrontRate, readCheckfrontApiItem, STATUSES, DEFAULT_CONFIG };

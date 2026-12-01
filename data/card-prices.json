@@ -19,16 +19,16 @@
   "source": "https://coldstreamgolfcourse.com/services-and-fees/"
  },
  "1114": {
-  "basis": "18-hole 'Beat The Heat Twilight' green fee (4 PM-close), cart extra",
+  "basis": "18-hole Beat The Heat Twilight green fee, 4 PM to close",
   "conf": "site",
-  "from": 55,
+  "from": 60,
   "per": "round",
   "source": "https://fairviewmountain.com/rates"
  },
  "1115": {
-  "basis": "Twilight after 4PM green fee",
+  "basis": "Twilight green fee, after 4 PM",
   "conf": "site",
-  "from": 51,
+  "from": 54,
   "per": "round",
   "source": "https://nkmipcanyon.ca/rates/"
  },
@@ -123,17 +123,15 @@
   "source": "https://apexresort.com/lift-ticket-prices/"
  },
  "1235": {
-  "basis": "Magic Carpet half-day lift ticket (adult)",
+  "basis": "Magic Carpet lift ticket, full day",
   "conf": "site",
-  "from": 15,
-  "per": "ticket",
+  "from": 20,
   "source": "https://baldyresort.com/lift-tickets/"
  },
  "1236": {
-  "basis": "Adult snowshoe season pass, in-season (Nov-Apr)",
+  "basis": "Adult cross-country ski day ticket",
   "conf": "site",
-  "from": 269,
-  "per": "season",
+  "from": 28,
   "source": "https://sovereignlake.com/rates/day-tickets/ski-day-tickets/"
  },
  "1237": {
@@ -305,10 +303,9 @@
   "source": "https://paraglidecanada.com/collections/courses/products/tandem-paragliding-flight"
  },
  "1303": {
-  "basis": "Passenger on 1.5-hr ATV tour (driver $184)",
+  "basis": "Two-Hour ATV Tour, driver",
   "conf": "site",
-  "from": 138,
-  "per": "person",
+  "from": 184,
   "source": "https://okanaganatvtours.com/"
  },
  "1304": {
@@ -325,10 +322,9 @@
   "source": "https://sunhillsriding.ca/prices.html"
  },
  "1306": {
-  "basis": "Okanagan Vista Walk, 1-hour trail ride",
+  "basis": "Okanagan Vista Walk trail ride",
   "conf": "site",
-  "from": 125,
-  "per": "person",
+  "from": 140,
   "source": "https://www.inspiretrails.ca/"
  },
  "1307": {
@@ -611,9 +607,9 @@
   "source": "https://peachlandrv.ca/rates/"
  },
  "1378": {
-  "basis": "Cabin, 2 adults + 2 kids (3-night min)",
+  "basis": "Cabin (2 adults and 2 children)",
   "conf": "site",
-  "from": 85,
+  "from": 90,
   "per": "night",
   "source": "https://cedarfalls.ca/"
  },
@@ -2293,9 +2289,9 @@
   "source": "https://okanaganspirits.com/pages/drop-in-tastings"
  },
  "468": {
-  "basis": "Wine flights (walk-in tasting of 5 wines is $15, waived with a bottle)",
+  "basis": "Walk-in tasting, 5 wines of the day",
   "conf": "site",
-  "from": 12,
+  "from": 15,
   "source": "https://www.overthefencewinery.ca/experiences"
  },
  "473": {
@@ -2543,10 +2539,9 @@
   "source": "https://vanwestenvineyards.com/"
  },
  "757": {
-  "basis": "Full Wine Tasting / Barrel Tasting (cheapest)",
+  "basis": "Full Wine Tasting, 8 wines",
   "conf": "site",
-  "from": 9,
-  "per": "person",
+  "from": 9.99,
   "source": "https://www.veohlayacres.com/tastings-experiences/"
  },
  "759": {
