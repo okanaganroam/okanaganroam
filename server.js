@@ -86884,6 +86884,35 @@ const server = http.createServer(async (req, res) => {
     // /events is (otherwise "trip" would be treated as an unrecognized
     // region and 404). Static markup only — the actual itinerary is
     // generated client-side via a POST to /api/trip/generate (Stage 1).
+    const bookingPilotEnabled = process.env.TRIP_BOOKING_PILOT === '1' && require('./trip-pilot-reservations').enabled();
+    if (bookingPilotEnabled && pathname.startsWith('/api/trip/booking-pilot/')) {
+      const pilot = require('./trip-pilot-reservations');
+      res.setHeader('Cache-Control', 'no-store');
+      try {
+        const action = pathname.slice('/api/trip/booking-pilot/'.length);
+        if (method === 'GET' && action === 'availability') {
+          return sendJSON(res, 200, {tours: pilot.store().availability(query.day), roomRate: pilot.roomRate});
+        }
+        if (method === 'POST' && (action === 'reserve' || action === 'add-outing' || action === 'organizer-inbox' || ['group-create','group-view','group-reply','group-book'].includes(action))) {
+          let input;
+          try { input = await readBody(req); } catch { return sendJSON(res, 400, {error:'Invalid checkout.'}); }
+          if(action.startsWith('group-'))return sendJSON(res,200,pilot.store().groups(action,input));
+          if (action === 'organizer-inbox') return sendJSON(res, 200, pilot.store().organizerInbox(input));
+          return sendJSON(res, 200, action === 'reserve' ? pilot.store().reserve(input) : pilot.store().addOuting(input));
+        }
+        if (method === 'GET' && action === 'before-dinner') {
+          return sendJSON(res, 200, pilot.store().dinnerOptions(query.token, query.time || query.area ? {time:query.time,area:query.area} : null));
+        }
+        if (method === 'GET' && action === 'itinerary') return sendJSON(res, 200, pilot.store().itinerary(query.token));
+        return sendJSON(res, 404, {error:'Unknown booking action.'});
+      } catch (error) {
+        return sendJSON(res, error.status || 500, {error: error.status ? error.message : 'Test inventory is temporarily unavailable.'});
+      }
+    }
+    if (bookingPilotEnabled && pathname === '/trip/booking-pilot' && method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      return res.end(fs.readFileSync(require('path').join(__dirname, 'trip-booking-pilot.html')));
+    }
     if (pathname === '/trip' && method === 'GET') {
       // Build My Trip V3 preview opt-in/opt-out (only while TRIP_PLANNER_V3
       // is 'preview' or 'on'; with it off these parameters are ignored).
@@ -86907,7 +86936,27 @@ const server = http.createServer(async (req, res) => {
         // "See live prices" (2026-11-20): only this page, only with stays on and Stay22 set up, may frame Stay22's map.
         if (staysMode && placesToStay.affiliateConfig().provider === 'stay22') res.setHeader('Content-Security-Policy', TRIP_STAYS_CSP);
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-        return res.end(html);
+        const groupChat = bookingPilotEnabled ? require('./trip-group-chat').markup('/api/trip/booking-pilot/', '/trip/booking-pilot') : '';
+        if (bookingPilotEnabled && query.bookingPilot === '1') {
+          const pilot = `<script>
+            document.addEventListener('submit', function (event) {
+              const form = event.target;
+              if (form.id !== 't3Form' && form.id !== 'v4ChatForm') return;
+              const input = form.querySelector('#t3Input, #v4ChatIn');
+              if (!input || !/(?:wine|winery|vineyard) tours?|(?:tours?.*today|today.*tours?)|what (?:can|could|should) (?:we|i) do today|what to do today|things to do today/i.test(input.value)) return;
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              const params = new URLSearchParams({ q: input.value });
+              for (const key of ['Arrive', 'Leave', 'Adults', 'Kids', 'Rooms']) {
+                const field = document.getElementById('t3' + key);
+                if (field && field.value !== '') params.set(key.toLowerCase(), field.value);
+              }
+              location.assign('/trip/booking-pilot?' + params);
+            }, true);
+          </script>`;
+          return res.end(html.replace('</body>', groupChat + pilot + '</body>'));
+        }
+        return res.end(groupChat ? html.replace('</body>',groupChat + '</body>') : html);
       }
       let html = renderTripPlannerPage(isTripPlannerV2Enabled());
       if (tripHasQuery && !/<meta name="robots"/.test(html.split('</head>')[0])) html = html.replace(/(<link rel="canonical" href="[^"]*">\n?)/, '<meta name="robots" content="noindex, follow">\n$1');
