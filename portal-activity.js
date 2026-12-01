@@ -125,6 +125,20 @@ function scannerLike(req, ip, pathname, now = Date.now()) {
   return fresh.paths.size > SCAN_MAX_DISTINCT;
 }
 
+// Once per link per day (2026-11-30): the claim page showed 9,258 opens in 30 days against ~670 claim emails sent, so the
+// two signs above were not enough (scanners spread over many addresses). A claim or edit link now counts at most once a
+// day, however many browsers open it. Short-lived in-process hashes, never stored.
+const linkSeenToday = new Map();
+function firstOpenToday(pathname, day) {
+  for (const d of linkSeenToday.keys()) if (d !== day) linkSeenToday.delete(d);
+  const set = linkSeenToday.get(day) || new Set();
+  linkSeenToday.set(day, set);
+  const h = require('node:crypto').createHash('sha256').update(String(pathname).replace(/^\/fr(?=\/)/, '')).digest('hex').slice(0, 16);
+  if (set.has(h)) return false;
+  if (set.size < 20000) set.add(h);
+  return true;
+}
+
 function createPortalCounter(db) {
   const up = db.prepare('INSERT INTO site_event_counts (day, name, n) VALUES (?, ?, 1) ON CONFLICT(day, name) DO UPDATE SET n = n + 1');
   function bump(req, name, ip, now = new Date()) {
@@ -145,7 +159,7 @@ function createPortalCounter(db) {
           if (counted && code !== 200 && code !== 429) bump(req, `portal:why:login_failed:${why()}`, ip);
           return counted;
         }
-        if (method === 'GET') return code === 200 && !(SCAN_STEPS.has(key) && scannerLike(req, ip, pathname)) ? bump(req, storedName(key), ip) : false;
+        if (method === 'GET') return code === 200 && !(SCAN_STEPS.has(key) && (scannerLike(req, ip, pathname) || !firstOpenToday(pathname, dayOf(new Date())))) ? bump(req, storedName(key), ip) : false;
         if (FORM_POST_STEPS.has(key) && scriptedPost(req)) return false;
         const counted = bump(req, storedName(code < 400 ? key : `${key}_failed`), ip);
         if (counted && code >= 400) bump(req, `portal:why:${key}_failed:${why()}`, ip);
@@ -180,4 +194,4 @@ function createPortalCounter(db) {
 }
 
 module.exports = {
-  whyCode, safeWhy, scannerLike, _resetScanMemory: () => scanSeen.clear(), STEPS, CLIENT_KEYS, STEP_KEYS, classify, createPortalCounter };
+  whyCode, safeWhy, scannerLike, _resetScanMemory: () => { scanSeen.clear(); linkSeenToday.clear(); }, STEPS, CLIENT_KEYS, STEP_KEYS, classify, createPortalCounter };
