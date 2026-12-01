@@ -1947,6 +1947,15 @@ const MIN_INDEXABLE_CATEGORY_VENUES = 3;
 // "Plan your visit" lines: a few short lines, the same size as the research rows they replace; whether they should
 // count is Dayton's call, so they don't flip a page to indexable yet.)
 const MIN_INDEXABLE_VENUE_DESC_WORDS = 45;
+// SEO plan step 1 (2026-12-01): thin pages we keep live for visitors but take out of Google, in judged batches of about
+// 25. data/seo-noindex.json lists their English paths; each one gets noindex and is left out of the sitemap.
+const SEO_NOINDEX_PATHS = (() => {
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'seo-noindex.json'), 'utf8'));
+    return new Set((d.batches || []).flatMap((b) => b.pages || []));
+  } catch (e) { return new Set(); }
+})();
+function seoNoindexed(p) { return SEO_NOINDEX_PATHS.has(String(p || '').replace(/\/+$/, '')); }
 let venueOwnerContentCache = null, venueOwnerContentVersionStmt = null;
 function venueOwnerContentIds() {
   try {
@@ -21154,7 +21163,7 @@ function renderComboGuidePage(region, combo, venues, filter = null, now = new Da
   if (singles[0]) crumbs.push({ name: guideBadgeHeading(region, singles[0]).heading.slice(0, -(` in ${regionLabel}`).length), href: `/guide/${region}/${singles[0]}` });
   return renderCuratedHubPage({
     path,
-    noindex: venues.length < MIN_INDEXABLE_GUIDE_VENUES,
+    noindex: venues.length < MIN_INDEXABLE_GUIDE_VENUES || seoNoindexed(`/guide/${region}/${combo.slug}`),
     region,
     name: heading.replace(` in ${regionLabel}`, ''),
     crumbs,
@@ -48348,7 +48357,7 @@ function buildSitemapXml() {
       ({ region, badge, lastmod }) =>
         `  <url>\n    <loc>https://okanaganroam.com/guide/${region}/${badge}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`
     ),
-    ...listComboGuides(MIN_INDEXABLE_GUIDE_VENUES).map(
+    ...listComboGuides(MIN_INDEXABLE_GUIDE_VENUES).filter((c) => !seoNoindexed(`/guide/${c.region}/${c.slug}`)).map(
       ({ region, slug, lastmod }) =>
         `  <url>\n    <loc>https://okanaganroam.com/guide/${region}/${slug}</loc>\n    <lastmod>${toLastmod(lastmod)}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>`
     ),

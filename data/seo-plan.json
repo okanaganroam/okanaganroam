@@ -13,6 +13,7 @@
     { "date": "2026-11-03", "site": "Both", "what": "Whistler URL fixes; guide authors and real dates; Rockets/Vees titles; Kelowna guide intros", "state": "live", "judge": "2026-12-01", "verdict": "Judged Dec 1: too early to tell (no Google impressions on the changed pages yet)" },
     { "date": "2026-11-17", "site": "Okanagan", "what": "Happy hour guide moved to /guide/kelowna/happy_hour with new \"Happy Hours in <Town> Right Now\" titles", "state": "live", "judge": "2026-12-01", "verdict": "Judged Dec 1: too early to tell (no Google impressions on the changed pages yet)" },
     { "date": "2026-11-18", "site": "Both", "what": "Build My Trip page: new title, heading, intro, example trips and FAQ", "state": "live", "judge": "2026-12-01", "verdict": "Judged Dec 1: too early to tell (no Google impressions on the changed pages yet)" },
+    { "date": "2026-12-01", "site": "Okanagan", "what": "Step 1, batch 1: 25 combo guides (for example Dog-Friendly Patios in Peachland) taken out of Google. Still live for visitors. All had zero Google impressions. List in data/seo-noindex.json", "state": "live", "judge": "2026-12-15" },
     { "date": "2026-12-02", "site": "Okanagan", "what": "Homepage heading the same all year (\"Things to Do in the Okanagan\") and no hidden French text on English pages (PR #1187, waiting)", "state": "held", "judge": "2026-12-30" }
   ],
   "strategy": [
@@ -31,7 +32,7 @@
   ],
   "roadmap": [
     { "when": "Dec 1", "what": "Done: read Search Console. The three live changes can't be judged yet. PR #1187 stays held.", "who": "You and Claude" },
-    { "when": "Early Dec", "what": "Step 1: list thin and strong pages; you approve the first batch of 25 to noindex or improve.", "who": "Claude, then you" },
+    { "when": "Early Dec", "what": "Step 1: list thin and strong pages (done Dec 1). Batch 1: 25 combo guides out of Google (PR, Dec 1).", "who": "Claude, then you" },
     { "when": "Dec 15", "what": "Re-read Search Console. Judge batch 1. Decide on #1187 if impressions are clearly rising.", "who": "You and Claude" },
     { "when": "December", "what": "Steps 2 and 3: first tourism-board and chamber follow-ups; pick the 5 to 10 searches to win and start with one page.", "who": "Claude" },
     { "when": "January", "what": "Next batch of pages; first data story pitched to local press; About page upgraded.", "who": "Claude" },
