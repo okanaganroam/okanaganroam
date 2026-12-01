@@ -205,3 +205,60 @@ test('Railway pilot requires its own HTTPS base, a database on the volume and a 
   assert.equal(hostedConfigReady({...env,TRIP_PILOT_DB:'/data-old/pilot.sqlite'},true),false);
   assert.equal(hostedConfigReady({...env,TRIP_PILOT_PUBLIC_URL:'http://localhost/trip'},true),false);
 });
+
+test('CAD 335 test card: decline releases the room; retries across restart capture only once',t=>{
+  const {DatabaseSync}=require('node:sqlite');
+  const dir=mkdtempSync(path.join(tmpdir(),'roam-card-'));
+  const file=path.join(dir,'inventory.sqlite');
+  let store=createStore(file);
+  const ledger=new DatabaseSync(file,{readOnly:true});
+  t.after(()=>{ledger.close();store.close();rmSync(dir,{recursive:true,force:true})});
+  const day='2090-07-12',order={key:randomUUID(),email:'test@example.test',day,tour:0,party:1,guests:2,
+    stay:{rooms:1,arrive:day,leave:'2090-07-13'},expected:33500,pickup:'',
+    testPayment:{attempt:randomUUID(),scenario:'tour-decline'}};
+  const scalar=sql=>Object.values(ledger.prepare(sql).get())[0];
+  // Preserve a different party's existing room and seat on the same date.
+  store.reserve({...order,key:randomUUID(),testPayment:null});
+  const baseline=store.availability(day)[0].seats;
+  assert.equal(store.reserve(order).declined,true);
+  store.close();store=createStore(file);
+  assert.equal(store.reserve(order).declined,true);
+  assert.equal(scalar("SELECT COUNT(*) FROM test_card_orders WHERE state='voided'"),1);
+  assert.equal(scalar("SELECT COUNT(*) FROM test_card_orders WHERE state='captured'"),0);
+  assert.equal(scalar('SELECT COUNT(*) FROM test_supplier_confirmations'),0);
+  assert.equal(scalar('SELECT rooms FROM room_use'),1);
+  assert.equal(scalar('SELECT COUNT(*) FROM bookings'),1);
+  assert.equal(scalar('SELECT COUNT(*) FROM itinerary_mail'),1);
+  assert.equal(store.availability(day)[0].seats,baseline);
+  const approved={...order,testPayment:{attempt:randomUUID(),scenario:'approve'}};
+  const saved=store.reserve(approved);
+  store.close();store=createStore(file);
+  assert.deepEqual(store.reserve(approved),saved);
+  assert.deepEqual(store.reserve({...approved,testPayment:{...approved.testPayment,attempt:randomUUID()}}),saved);
+  assert.equal(scalar("SELECT COUNT(*) FROM test_card_orders WHERE state='captured'"),1);
+  assert.equal(scalar("SELECT SUM(amount) FROM test_card_orders WHERE state='captured'"),33500);
+  assert.equal(scalar('SELECT COUNT(*) FROM test_supplier_confirmations'),2);
+  assert.equal(scalar('SELECT rooms FROM room_use'),2);
+  assert.equal(store.availability(day)[0].seats,baseline-1);
+  assert.match(store.itinerary(saved.token).receipt,/Test card charged \$335.00 CAD once/);
+});
+
+test('group stays open after a test tour decline and closes once after a successful retry',t=>{
+  const store=createStore(':memory:');t.after(()=>store.close());
+  const owner=randomUUID(),email='test@example.test',day='2090-07-14';
+  const {id}=store.groups('group-create',{owner,email,day,tour:0,size:2,
+    stay:{rooms:1,arrive:day,leave:'2090-07-15'}});
+  store.groups('group-reply',{id,guest:randomUUID(),name:'Alex',joining:true});
+  store.groups('group-reply',{id,guest:randomUUID(),name:'Sam',joining:false});
+  const view=()=>store.groups('group-view',{id,owner});
+  const order={id,owner,email,revision:view().revision,total:33500,testPayment:{attempt:randomUUID(),scenario:'tour-decline'}};
+  assert.equal(store.groups('group-book',order).declined,true);
+  assert.equal(view().booked,false);
+  assert.equal(store.availability(day)[0].seats,6);
+  const approved={...order,testPayment:{attempt:randomUUID(),scenario:'approve'}};
+  const {token}=store.groups('group-book',approved);
+  assert.equal(store.groups('group-book',approved).token,token);
+  assert.equal(view().booked,true);
+  assert.equal(store.availability(day)[0].seats,5);
+  assert.match(store.itinerary(token).receipt,/Test card charged \$335.00 CAD once/);
+});

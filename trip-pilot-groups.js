@@ -72,7 +72,8 @@ module.exports=function groupPlanner(db,{tours,roomRate,dateOk,reserve,validateE
       if(rows.length!==d.size||i.revision!==group.revision||i.total!==total)fail(409,'Refresh the responses and review the latest total.');
       if(!seats)fail(400,'This wine-tour pilot requires at least one tour guest.');
       const result=reserve({key:group.owner,day:d.day,tour:d.tour,party:seats,guests:d.size,stay:d.stay,expected:total,
-        email:i.email,pickup:d.pickup,dinner:d.dinner});
+        email:i.email,pickup:d.pickup,dinner:d.dinner,testPayment:i.testPayment});
+      if(result.declined)return result;
       db.prepare('UPDATE trip_groups SET booking=? WHERE id=?').run(result.token,i.id);
       return result;
     }

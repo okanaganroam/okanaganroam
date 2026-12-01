@@ -9,7 +9,7 @@
 <section><form id="search"><label for="request">What would you like to do?</label><textarea id="request" rows="2">Find a wine tour for four in Kelowna tomorrow, back before dinner at 6 pm.</textarea>
 <button type="button" class="secondary" id="today">Find tours for today</button><p id="context" hidden></p><div class="row"><label>Tour date<input type="date" id="date" required></label><label>Adults joining the tour<input type="number" id="party" min="1" max="16" value="4" required></label><button>Find options</button></div><small>Review the date and group size before searching. Times are local to Kelowna.</small></form></section>
 <button id="retry" hidden>Retry saved checkout</button><p id="status" role="status"></p><button class="secondary" id="alternative" hidden></button><div class="grid" id="results" hidden><section><h2>Choose your plans</h2><fieldset id="choices"></fieldset></section>
-<section><h2>Your trip</h2><div id="summary" aria-live="polite"></div><label for="organizerEmail">Where should we send your itinerary?</label><input id="organizerEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" aria-describedby="emailHelp"><small id="emailHelp">Your group-ready notice, confirmation and trip updates go here. Use an approved test address in this preview.</small><label for="pickup">Pickup location (optional)</label><input id="pickup" maxlength="150" placeholder="Hotel or meeting point"><details id="dinnerDetails"><summary>Add dinner plans for the tour date</summary><label>Dinner time <input type="time" id="mealTime"></label><label>Dinner area <select id="mealArea"><option value="">Select area</option><option value="downtown">Downtown Kelowna</option><option value="mission">Lower Mission</option><option value="west">West Kelowna</option></select></label></details><p></p><button id="askGroup" class="secondary">Ask my group</button> <button id="book">Book all · demo</button></section></div>
+<section><h2>Your trip</h2><div id="summary" aria-live="polite"></div><label for="organizerEmail">Where should we send your itinerary?</label><input id="organizerEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" aria-describedby="emailHelp"><small id="emailHelp">Your group-ready notice, confirmation and trip updates go here. Use an approved test address in this preview.</small><label for="pickup">Pickup location (optional)</label><input id="pickup" maxlength="150" placeholder="Hotel or meeting point"><details id="dinnerDetails"><summary>Add dinner plans for the tour date</summary><label>Dinner time <input type="time" id="mealTime"></label><label>Dinner area <select id="mealArea"><option value="">Select area</option><option value="downtown">Downtown Kelowna</option><option value="mission">Lower Mission</option><option value="west">West Kelowna</option></select></label></details><p></p><button id="askGroup" class="secondary">Ask my group</button> <details><summary>Test card settings</summary><label>Simulated supplier response<select id="paymentScenario"><option value="approve">Confirm all items</option><option value="tour-decline">Tour declines after the room is reserved</option></select></label><small>Uses a simulated card and test inventory.</small></details><button id="book">Book all · demo</button></section></div>
 <section id="groupPanel" hidden>
 <h2>Ask my group</h2><p id="groupPlan"></p><p id="groupStay"></p>
 <div id="groupShare" hidden><label>Share this link with your travelers<input id="inviteLink" readonly></label><button class="secondary" id="copyInvite">Copy invitation link</button></div>
@@ -17,7 +17,7 @@
 <fieldset><legend>Will you join the wine tour?</legend><label><input type="radio" name="join" value="yes" required> Count me in</label><label><input type="radio" name="join" value="no"> I’ll skip this</label></fieldset><button>Save my choice</button></form>
 <p id="myShare" role="status"></p><p id="responseCount"></p>
 <div id="organizerReview" hidden><h3>Group summary</h3><ul id="guestList"></ul><p id="groupTotal"></p>
-<button class="secondary" id="refreshGroup">Refresh responses</button><label>Organizer email<input id="groupEmail" type="email" required autocomplete="email"></label><button id="bookGroup">Book group · demo</button></div>
+<button class="secondary" id="refreshGroup">Refresh responses</button><label>Organizer email<input id="groupEmail" type="email" required autocomplete="email"></label><details><summary>Test card settings</summary><label>Simulated supplier response<select id="groupPaymentScenario"><option value="approve">Confirm all items</option><option value="tour-decline">Tour declines after the room is reserved</option></select></label><small>Uses a simulated card and test inventory.</small></details><button id="bookGroup">Book group · demo</button></div>
 <p role="status" id="groupNotice"></p></section><section id="confirmation" hidden><h2>Test itinerary confirmed</h2><pre id="receipt"></pre><div id="outingPanel"><h3>Before dinner</h3><div id="mealMissing" hidden><p>This itinerary has no saved dinner. Enter your plans for the tour date to check options.</p><label>Dinner time <input type="time" id="tryTime"></label><label>Dinner area <select id="tryArea"><option value="">Select area</option><option value="downtown">Downtown Kelowna</option><option value="mission">Lower Mission</option><option value="west">West Kelowna</option></select></label></div><button id="beforeDinner" class="secondary">What fits before dinner?</button><p id="mealAnswer" role="status" style="white-space:pre-line"></p><div id="outingActions"></div></div><p id="outingNotice" role="status"></p><details id="mailInbox" hidden><summary>Organizer’s test email inbox</summary><div id="mailList" aria-live="polite"></div></details><a id="permalink">Open saved itinerary</a> <button id="copy" class="secondary">Copy link</button> <button id="download">Save itinerary</button> <button class="secondary" id="again">Plan another trip</button></section></main>
 <script>
 'use strict';
@@ -89,6 +89,7 @@ function priceSplit(total,lodging,tour){
 }
 function summarize(){
  const {tour,roomCount,nights,lodging,total}=totals();
+ el('book').textContent='Book trip · '+money(total)+' CAD (test card)';
  el('summary').innerHTML='<p>'+tour.name+' · '+money(tour.price)+' × '+quote.party+'</p>'
    +(lodging?'<p>'+nights+' night(s) × '+roomCount+' room(s) · '+money(lodging)+'</p>':'')
    +'<p><strong>'+money(total)+' CAD total</strong><br>'+priceSplit(total,lodging,tour)+'</p><small>Sample prices include fees and taxes.</small><br>';
@@ -247,7 +248,12 @@ async function submit(order){
  sending=true;setBusy(true);
  try{
    pending(order);
-   const {token}=await callApi('reserve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});
+   const result=await callApi('reserve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});
+   if(result.declined){
+     pending(null);el('retry').hidden=true;el('search').parentElement.hidden=false;el('status').textContent=result.message;
+     return;
+   }
+   const {token}=result;
    localStorage.setItem('roamOrganizer:'+token,order.key);
    await loadReceipt(token);pending(null);
  }catch(error){
@@ -277,7 +283,7 @@ el('book').onclick=()=>{
  if(!el('organizerEmail').reportValidity())return;
  const time=el('mealTime').value,area=el('mealArea').value;
  if(Boolean(time)!==Boolean(area)){el('status').textContent='Choose both a dinner time and area, or clear both.';el('dinnerDetails').open=true;return}
- submit({email:el('organizerEmail').value.trim(),dinner:time?{time,area}:null,key:checkoutKey(),tour:tours.indexOf(tour),day:quote.day,party:quote.party,
+ submit({testPayment:{attempt:checkoutKey(),scenario:el('paymentScenario').value},email:el('organizerEmail').value.trim(),dinner:time?{time,area}:null,key:checkoutKey(),tour:tours.indexOf(tour),day:quote.day,party:quote.party,
    guests:Math.max(adults,quote.party)+kids,stay:lodging?{rooms:roomCount,arrive:checkIn,leave:checkOut}:null,
    expected:total,pickup:el('pickup').value.trim()});
 };
@@ -321,6 +327,7 @@ function drawGroup(v){
  if(!el('groupEmail').value && v.email)el('groupEmail').value=v.email;
  el('guestList').replaceChildren(...v.people.map(p=>{const li=document.createElement('li');li.textContent=p.name+' · '+(p.joining?'tour':'skipping tour')+' · '+money(p.cost);return li}));
  el('groupTotal').textContent=v.rooms+' room(s) · '+v.seats+' tour seat(s) · '+money(v.total)+' CAD'+(v.count===v.size?' total':' so far');
+ el('bookGroup').textContent='Book trip · '+money(v.total)+' CAD (test card)';
  el('bookGroup').disabled=v.booked || v.count!==v.size || !v.seats;
  if(v.count===v.size && !v.seats)el('groupNotice').textContent='At least one traveler must join the tour to book this pilot trip.';
  if(v.booked){
@@ -354,7 +361,9 @@ function openGroup(id){
    if(!el('groupEmail').reportValidity())return;
    el('bookGroup').disabled=true;
    try{
-     const {token}=await groupPost('book',{id,owner:groupOwner,revision:groupState.revision,total:groupState.total,email:el('groupEmail').value.trim()});
+     const result=await groupPost('book',{id,testPayment:{attempt:checkoutKey(),scenario:el('groupPaymentScenario').value},owner:groupOwner,revision:groupState.revision,total:groupState.total,email:el('groupEmail').value.trim()});
+     if(result.declined){await refreshGroup();el('groupNotice').textContent=result.message;return}
+     const {token}=result;
      localStorage.setItem('roamOrganizer:'+token,groupOwner);
      location.assign(location.pathname+'?itinerary='+encodeURIComponent(token));
    }catch(error){await refreshGroup();el('groupNotice').textContent=error.message}

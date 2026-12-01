@@ -52,6 +52,13 @@ function createStore(filename,itineraryPage=process.env.TRIP_PILOT_PUBLIC_URL ||
       day TEXT NOT NULL, tour INTEGER NOT NULL, seats INTEGER NOT NULL, receipt TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS tours_by_day ON bookings(day,tour);
+    CREATE TABLE IF NOT EXISTS test_card_orders(
+      attempt TEXT PRIMARY KEY, order_key TEXT NOT NULL, signature TEXT NOT NULL, amount INTEGER NOT NULL,
+      state TEXT NOT NULL CHECK(state IN ('authorized','voided','captured')), booking TEXT UNIQUE);
+    CREATE UNIQUE INDEX IF NOT EXISTS one_test_capture ON test_card_orders(order_key) WHERE state='captured';
+    CREATE TABLE IF NOT EXISTS test_supplier_confirmations(
+      attempt TEXT NOT NULL REFERENCES test_card_orders(attempt), kind TEXT NOT NULL,
+      reference TEXT NOT NULL UNIQUE, PRIMARY KEY(attempt,kind));
     CREATE TABLE IF NOT EXISTS organizer_contacts(token TEXT PRIMARY KEY REFERENCES bookings(token), email TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS group_ready_mail(token TEXT PRIMARY KEY,subject TEXT NOT NULL,body TEXT NOT NULL,link TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS mail_queue(
@@ -150,11 +157,23 @@ function createStore(filename,itineraryPage=process.env.TRIP_PILOT_PUBLIC_URL ||
     const details=[day,tour,party,guests,stay && [stay.arrive,stay.leave,stay.rooms],expected,pickup];
     if(dinner)details.push(dinner);
     const selection=JSON.stringify(details);
+    const card=input.testPayment;
+    if(card && (!uuid.test(card.attempt)||!['approve','tour-decline'].includes(card.scenario)))
+      reject(400,'Choose a supported test payment scenario.');
     const nested=db.isTransaction;
     db.exec(nested?'SAVEPOINT reserve_booking':'BEGIN IMMEDIATE');
     try{
       const existing=db.prepare('SELECT token,selection FROM bookings WHERE request_key=?').get(key);
       const email=typeof input.email==='string'?input.email.trim():'';
+      const signature=card?JSON.stringify([key,selection,email,card.scenario]):null;
+      const decline={declined:true,message:'Tour declined. The test authorization was voided. No charge or room reservation remains.'};
+      if(card){
+        const prior=db.prepare('SELECT state,signature FROM test_card_orders WHERE attempt=?').get(card.attempt);
+        if(prior && prior.signature!==signature)reject(409,'This payment attempt already has a different selection.');
+        if(prior?.state==='voided'){
+          db.exec(nested?'RELEASE reserve_booking':'COMMIT');return decline;
+        }
+      }
       if(existing){
         const contact=db.prepare('SELECT email FROM organizer_contacts WHERE token=?').get(existing.token);
         if((contact?.email||'')!==email || existing.selection!==selection)reject(409,'This checkout already has a different selection.');
@@ -167,11 +186,33 @@ function createStore(filename,itineraryPage=process.env.TRIP_PILOT_PUBLIC_URL ||
       const total=offer.price*party+lodging;
       if(expected!==total)reject(409,'The price changed. Review the updated total.');
       if(stay && stay.arrive<new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver'}).format(new Date()))reject(400,'Choose a current or future check-in date.');
+      if(card){
+        db.prepare("INSERT INTO test_card_orders(attempt,order_key,signature,amount,state) VALUES(?,?,?,?,'authorized')")
+          .run(card.attempt,key,signature,total);
+        db.exec('SAVEPOINT test_supplier_bookings');
+      }
       for(let i=0;i<nights;i++){
         const night=new Date(Date.parse(stay.arrive)+i*dayMillis).toISOString().slice(0,10);
         const used=db.prepare('SELECT rooms FROM room_use WHERE day=?').get(night)?.rooms||0;
         if(used+stay.rooms>roomCapacity)reject(409,'Rooms are unavailable for this stay. You can book the tour alone.');
         db.prepare('INSERT INTO room_use VALUES(?,?) ON CONFLICT(day) DO UPDATE SET rooms=rooms+excluded.rooms').run(night,stay.rooms);
+      }
+      let roomRef,tourRef;
+      if(card){
+        const confirm=db.prepare('INSERT INTO test_supplier_confirmations VALUES(?,?,?)');
+        if(stay){
+          roomRef='ROOM-'+randomUUID();
+          confirm.run(card.attempt,'room',roomRef);
+        }
+        // The test tour supplier responds only after the room inventory and confirmation exist.
+        if(card.scenario==='tour-decline'){
+          db.exec('ROLLBACK TO test_supplier_bookings; RELEASE test_supplier_bookings');
+          db.prepare("UPDATE test_card_orders SET state='voided' WHERE attempt=?").run(card.attempt);
+          db.exec(nested?'RELEASE reserve_booking':'COMMIT');return decline;
+        }
+        tourRef='TOUR-'+randomUUID();
+        confirm.run(card.attempt,'tour',tourRef);
+        db.exec('RELEASE test_supplier_bookings');
       }
       const token=randomUUID();
       const split=lodging && party<guests?money(offer.price+lodging/guests)+' per tour participant · '+money(lodging/guests)+' per stay-only guest':money(total/party)+' per person, equal split';
@@ -179,9 +220,12 @@ function createStore(filename,itineraryPage=process.env.TRIP_PILOT_PUBLIC_URL ||
         pickup?'Requested pickup: '+pickup:'Pickup and return: downtown Kelowna demo meeting point',
         ...(stay?['Downtown Kelowna guesthouse · '+stay.rooms+' room(s)','Check-in: '+stay.arrive+' · Checkout: '+stay.leave]:[]),
         ...(dinner?['Dinner plan: '+dinner.time+' · '+dinnerAreas[dinner.area].label+' · '+day]:[]),
-        'Trip total: '+money(total)+' CAD · '+split,'Test inventory only. No charge.'].join('\n');
+        'Trip total: '+money(total)+' CAD · '+split,
+        ...(card?['Test card charged '+money(total)+' CAD once.',...(stay?['Test room confirmation: '+roomRef]:[]),'Test tour confirmation: '+tourRef]:[]),
+        'Test inventory only. No real charge.'].join('\n');
       db.prepare('INSERT INTO bookings VALUES(?,?,?,?,?,?,?)').run(token,key,selection,day,tour,party,receipt);
       db.prepare('INSERT INTO organizer_contacts VALUES(?,?)').run(token,email);
+      if(card)db.prepare("UPDATE test_card_orders SET state='captured',booking=? WHERE attempt=? AND state='authorized'").run(token,card.attempt);
       deliverPreviewEmail(token,1);
       db.exec(nested?'RELEASE reserve_booking':'COMMIT');return {token};
     }catch(error){db.exec(nested?'ROLLBACK TO reserve_booking; RELEASE reserve_booking':'ROLLBACK');throw error}
