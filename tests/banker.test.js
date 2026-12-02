@@ -204,3 +204,13 @@ test('Banker: a real business with no payout email blocks approval and is named;
   const csv = B.wiseBatchCsv(bk.list(), bk.payouts().find((p) => p.id === id), emails);
   assert.match(csv, /Lakeside Winery,owner@lakeside\.example,/); assert.match(csv, /Valley Tours,hi@valley\.example,/);
 });
+
+test('Banker: Whistler businesses without a payout email are flagged and their Approve button is off', () => {
+  const db = new DatabaseSync(':memory:'); const bk = B.createBanker(db);
+  const wr = [{ id: 1, site: 'whistler', business: 'Peak Tours', method: 'direct', visit_date: '2026-12-01', guest_cents: 10000, rate_bp: 1500, status: 'confirmed', practice: 0, ref: 'PAY-w-0', payout_id: null }];
+  const rows = B.withRemote(bk.list(), wr);
+  const html = renderBankerPage({ rows, payouts: [], now: NOW, remote: { error: null, rows: wr }, emails: {} });
+  assert.match(html, /No payout email on file for this business:<\/b> Peak Tours/);
+  assert.doesNotMatch(html, /Approve Whistler’s batch \(/);
+  assert.match(renderBankerPage({ rows, payouts: [], now: NOW, remote: { error: null, rows: wr }, emails: { 'Peak Tours': 'a@peak.example' } }), /Approve Whistler’s batch \(/);
+});

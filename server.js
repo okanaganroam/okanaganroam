@@ -39,12 +39,12 @@ async function whistlerBookAllAction(action, body) {
   } catch (e) { return 'wr_unreachable'; }
 }
 async function whistlerBookAllLines() {
-  const remote = { error: null, rows: [], payouts: [] };
+  const remote = { error: null, rows: [], payouts: [], emails: {} };
   const wToken = (process.env.WHISTLER_ADMIN_TOKEN || '').trim();
   if (!wToken) { remote.error = 'not connected yet: add WHISTLER_ADMIN_TOKEN to this site.'; return remote; }
   try {
     const r = await fetch(`${process.env.WHISTLER_BASE_URL || 'https://whistlerroam.com'}/api/admin/book-all/lines`, { headers: { Authorization: `Bearer ${wToken}`, 'User-Agent': 'okanaganroam-dashboard' }, signal: AbortSignal.timeout(8000) });
-    if (r.status === 200) { const j = await r.json(); remote.rows = j.rows || []; remote.payouts = j.payouts || []; }
+    if (r.status === 200) { const j = await r.json(); remote.rows = j.rows || []; remote.payouts = j.payouts || []; remote.emails = j.emails || {}; }
     else remote.error = r.status === 404 ? 'doesn’t have the Book All update yet.' : `answered ${r.status}.`;
   } catch (e) { remote.error = 'couldn’t be reached right now.'; }
   return remote;
@@ -88208,7 +88208,7 @@ const server = http.createServer(async (req, res) => {
       if (!ENRICHMENT_ADMIN_TOKEN) return res.end(ownerSimplePage('Banker', '<h1>Banker</h1><p>The admin key is not set up on this server.</p>'));
       if (!signedIn) return res.end(renderAdminReviewLoginPage());
       const remote = await whistlerBookAllLines();
-      return res.end(bankerPage.renderBankerPage({ emails: payoutEmailMap(banker.list()), rows: require('./banker').withRemote(banker.list(), remote.rows), payouts: banker.payouts().concat(require('./banker').remotePayouts(remote.payouts)), remote, notice: String(query.notice || '').slice(0, 40) }));
+      return res.end(bankerPage.renderBankerPage({ emails: { ...(remote.emails || {}), ...payoutEmailMap(banker.list()) }, rows: require('./banker').withRemote(banker.list(), remote.rows), payouts: banker.payouts().concat(require('./banker').remotePayouts(remote.payouts)), remote, notice: String(query.notice || '').slice(0, 40) }));
     }
     // Banker statement (one business, one month) and the year CSV for the accountant. Admin only, read only.
     if ((pathname === '/admin/dashboard/banker/statement' || pathname === '/admin/dashboard/banker/year.csv') && method === 'GET') {
@@ -88268,7 +88268,12 @@ const server = http.createServer(async (req, res) => {
       let form = null;
       try { form = await commissionsPage.readForm(req); } catch (e) { form = null; }
       const action = pathname.split('/').pop();
-      const notice = await whistlerBookAllAction(action, action === 'approve' ? {} : { id: Number(form && form.id), kind: form && form.kind });
+      let notice;
+      if (action === 'approve') {
+        const wr = await whistlerBookAllLines(); const B = require('./banker');
+        const missing = wr.error ? [] : B.missingPayoutEmails(B.remoteReady(B.withRemote([], wr.rows), new Date()), (n) => (wr.emails || {})[n]);
+        notice = missing.length ? 'missing_email' : await whistlerBookAllAction(action, {});
+      } else notice = await whistlerBookAllAction(action, { id: Number(form && form.id), kind: form && form.kind });
       res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });
       return res.end();
     }

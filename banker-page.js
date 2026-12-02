@@ -41,7 +41,8 @@ function post(action, label, extra = '', cls = '', confirmText = '') {
 function renderBankerPage({ rows, payouts, notice = '', now = new Date(), remote = null, emails = {} }) {
   const t = B.totals(rows, payouts, now);
   const ready = B.batchLines(B.readyToPay(rows, now));
-  const missing = B.missingPayoutEmails(B.readyToPay(rows, now), (name) => emails[name]);
+  const missing = B.missingPayoutEmails(B.readyToPay(rows.filter((r) => !r.remote), now), (name) => emails[name]);
+  const wrMissing = B.missingPayoutEmails(B.remoteReady(rows, now), (name) => emails[name]);
   const practiceOnly = rows.length > 0 && rows.every((r) => r.practice);
   const n = NOTICES[notice];
 
@@ -72,7 +73,8 @@ ${t.monthCancelled ? `<div class="tile"><p class="t">Cancelled this month</p><p 
     return `<tr><td>Week of ${esc(p.week_of)}${p.practice ? ' <span class="bk-tag">practice</span>' : ''}</td><td class="n"><b>${esc(money(total))}</b></td><td>${p.status === 'sent' ? `<span class="bk-dim">Sent ${esc(String(p.sent_at || '').slice(0, 10))}</span>` : post('wr/sent', 'Mark as sent', `<input type="hidden" name="id" value="${p.remote_id}">`, 'bk-btn2', 'Did you send every Whistler payment in this batch in Wise?')}</td></tr>`; }).join('');
   const wrSection = remote && !remote.error ? `<h2 class="sec" id="wrpay">Whistler Roam payouts</h2><div class="card">
     ${wrLines.length ? `<div class="tw"><table><tr><th>Business</th><th class="n">Bookings</th><th class="n">Send them</th></tr>${wrLines.map((x) => `<tr><td>${esc(x.business)}</td><td class="n">${num(x.count)}</td><td class="n"><b>${esc(money(x.pay))}</b></td></tr>`).join('')}</table></div>
-    <div class="bk-row">${post('wr/approve', `Approve Whistler’s batch (${money(wrReady)})`, '', '', 'Approve Whistler’s batch? You will still send each payment in Wise yourself.')}</div>` : '<p class="empty">Nothing ready on Whistler. A booking becomes ready the day after the visit.</p>'}
+    ${wrMissing.length ? `<p class="bk-note bad"><b>No payout email on file for ${wrMissing.length === 1 ? 'this business' : 'these businesses'}:</b> ${wrMissing.map(esc).join(', ')}. The batch can’t be approved until ${wrMissing.length === 1 ? 'it has' : 'each has'} one (they add it in Get bookings on Whistler Roam).</p>` : ''}
+    <div class="bk-row">${wrMissing.length ? '<span class="bk-dim">Approve is off until every business above has an email.</span>' : post('wr/approve', `Approve Whistler’s batch (${money(wrReady)})`, '', '', 'Approve Whistler’s batch? You will still send each payment in Wise yourself.')}</div>` : '<p class="empty">Nothing ready on Whistler. A booking becomes ready the day after the visit.</p>'}
     ${wrBatches ? `<div class="tw"><table><tr><th>Batch</th><th class="n">Total</th><th></th></tr>${wrBatches}</table></div>` : ''}</div>` : '';
   const pay = `<h2 class="sec" id="pay">This week’s payouts</h2><div class="card">${wrNote}
     ${missing.length ? `<p class="bk-note bad"><b>No payout email on file for ${missing.length === 1 ? 'this business' : 'these businesses'}:</b> ${missing.map(esc).join(', ')}. The Wise file would have no recipient for ${missing.length === 1 ? 'it' : 'them'}, so the batch can’t be approved yet. Add the business’s email in its owner link, then reload.</p>` : ''}
