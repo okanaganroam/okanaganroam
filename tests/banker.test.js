@@ -68,6 +68,11 @@ test('Banker: refunds, chargebacks, owed back, statement and year summary', () =
   assert.equal(bk.markRefund(lake.id, 'refunded'), false, 'not twice');
   assert.equal(bk.markRefund(lake.id, 'nonsense'), false);
   assert.equal(bk.totals(NOW).owedBack, 36000 - 5400, 'we paid them, then refunded: they owe it back');
+  const month = NOW.toISOString().slice(0, 7);
+  const exp = bk.list().filter((r) => r.visit_date.slice(0, 7) === month && B.split(r).weTakePayment && ['refunded', 'cancelled'].includes(r.status));
+  assert.ok(exp.length >= 1, 'practice data has a refunded line this month');
+  assert.equal(bk.totals(NOW).monthCancelled, exp.length);
+  assert.equal(bk.totals(NOW).monthCancelledCents, exp.reduce((a, r) => a + r.guest_cents, 0));
   const cb = B.split({ method: 'direct', guest_cents: 10000, rate_bp: 1500, status: 'chargeback' });
   assert.deepEqual([cb.commission, cb.business, cb.dispute, cb.keep], [0, 0, 1500, -(320 + 1500)]);
   const st = bk.statement('okanagan', 'Practice: Lakeside Wine Tours', NOW.toISOString().slice(0, 7));

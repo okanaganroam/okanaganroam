@@ -72,12 +72,13 @@ const remoteReady = (rows, now) => rows.filter((b) => b.remote && split(b).weTak
 
 function totals(rows, payouts, now = new Date()) {
   const month = today(now).slice(0, 7);
-  const t = { held: 0, monthCommission: 0, monthKeep: 0, ready: 0, readyCount: 0, owedToUs: 0, sentOut: 0, approvedNotSent: 0, owedBack: 0 };
+  const t = { held: 0, monthCommission: 0, monthKeep: 0, ready: 0, readyCount: 0, owedToUs: 0, sentOut: 0, approvedNotSent: 0, owedBack: 0, monthCancelled: 0, monthCancelledCents: 0 };
   const paidStatus = Object.fromEntries(payouts.map((p) => [p.id, p.status]));
   for (const b of rows) {
     const s = split(b);
     if (s.weTakePayment && s.live && paidStatus[b.payout_id] !== 'sent') t.held += b.guest_cents; // guest money still with us
     if (b.visit_date.slice(0, 7) === month) { t.monthCommission += s.commission; t.monthKeep += s.keep; }
+    if (b.visit_date.slice(0, 7) === month && s.weTakePayment && ['refunded', 'cancelled'].includes(b.status)) { t.monthCancelled += 1; t.monthCancelledCents += b.guest_cents; } // cancelled or refunded: money went back to the guest
     t.owedToUs += s.owedToUs;
     if (b.payout_id && paidStatus[b.payout_id] === 'sent') t.sentOut += s.business;
     if (b.payout_id && paidStatus[b.payout_id] === 'approved') t.approvedNotSent += s.business;
