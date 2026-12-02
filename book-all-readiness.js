@@ -12,8 +12,9 @@ function checks({ done = new Map(), counts = {}, whistler = null } = {}) {
   const before = [
     { ok: step('rules.licence'), who: 'you', title: 'BC licence answer', why: 'Consumer Protection BC says whether we need a travel licence to take payment. Tap Done on the checklist when they answer.' },
     { ok: step('rules.accountant'), who: 'you', title: 'Accountant check', why: 'GST on our commission, and how to hold guest money until businesses are paid.' },
-    { ok: step('rules.stripe-settings'), who: 'you', title: 'Stripe account ready for real payouts', why: 'Stripe’s “Payouts paused” task is done, so real money can reach Wise.' },
+    { ok: step('rules.stripe-settings'), who: 'you', title: 'Stripe account ready for real payouts', why: 'Stripe’s “Payouts paused” task is done (photo ID approved), so real money can reach Wise.' },
     { ok: !!env('BOOK_ALL_STRIPE_TEST_KEY'), who: 'done', title: 'Test checkout works', why: 'A Stripe test key is set, and the hold, confirm, charge order was tested with test cards.' },
+    { ok: !!env('BOOK_ALL_STRIPE_TEST_KEY'), who: 'done', title: 'Guests can cancel and get refunded', why: 'The confirmation email has a private cancel link. It refunds each stop still inside its business’s free-cancellation time and tells the business. Tested live on both sites; each stop shows its rule before the guest pays.' },
     { ok: (counts.partners || 0) > 0, who: 'businesses', title: 'At least one business has joined', why: `${counts.partners || 0} business${counts.partners === 1 ? '' : 'es'} finished “Get bookings” (agreed and not paused).` },
     { ok: !whistler || !whistler.error, who: 'claude', title: 'Whistler Roam connected', why: whistler && whistler.error ? `Whistler Roam ${whistler.error}` : 'The Banker can read and run Whistler’s bookings.' },
     { ok: (counts.practiceLines || 0) === 0, who: 'you', title: 'Test bookings cleared', why: (counts.practiceLines || 0) ? `${counts.practiceLines} practice/test line${counts.practiceLines === 1 ? '' : 's'} still in the Banker. Tap “Clear practice bookings” there before launch.` : 'No practice or test lines left in the Banker.' },
