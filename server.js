@@ -88142,6 +88142,14 @@ const server = http.createServer(async (req, res) => {
       const rows = site === 'whistler' ? require('./banker').withRemote([], (await whistlerBookAllLines()).rows) : banker.list();
       return res.end(bankerPage.renderStatement(require('./banker').statement(rows, banker.payouts(), site, String(query.business || '').slice(0, 120), month)));
     }
+    // Wise batch file for one approved batch (upload it in Wise > Batch payments). Admin only, read only, no bank numbers.
+    if (pathname === '/admin/dashboard/banker/wise.csv' && method === 'GET') {
+      if (!ENRICHMENT_ADMIN_TOKEN || !adminSessionValid(req)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); return res.end(renderAdminReviewLoginPage()); }
+      const p = banker.payouts().find((x) => x.id === Number(query.id));
+      if (!p) { res.writeHead(303, { Location: '/admin/dashboard/banker?notice=not_found', 'Cache-Control': 'no-store' }); return res.end(); }
+      res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="wise-batch-${p.week_of}.csv"`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      return res.end(require('./banker').wiseBatchCsv(banker.list(), p));
+    }
     // Whistler Roam's payouts and refunds from this page: passed to Whistler with the admin token (it keeps its own lines).
     if (/^\/admin\/dashboard\/banker\/wr\/(approve|sent|refund)$/.test(pathname) && method === 'POST') {
       if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
