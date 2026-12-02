@@ -99,10 +99,10 @@ async function createIntent(db, q, { orderId, date }, stripe) {
   if (!q.stops.length) return { ok: false, error: 'nothing' };
   const prior = alreadyPaid(db, q, orderId); if (prior) return prior;
   try {
-    const pi = await stripe('POST', 'payment_intents', { amount: String(q.total), currency: 'cad', capture_method: 'manual', 'payment_method_types[]': 'card', // cards only: no Klarna/Affirm/Link
+    const pi = await stripe('POST', 'payment_intents', { amount: String(q.total), currency: 'cad', capture_method: 'manual', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never', // the page shows the card option only (paymentMethodTypes)
       'metadata[book_all_order]': orderId, description: `Book All order ${codeFor(orderId)}` }, `${orderId}-intent`);
     return { ok: true, clientSecret: pi.client_secret, intentId: pi.id, total: q.total };
-  } catch (e) { return { ok: false, error: 'payment_setup' }; }
+  } catch (e) { console.error('Book All intent', e.code, e.message); return { ok: false, error: 'payment_setup' }; }
 }
 
 // Typed-card path, step 2: the guest's card is on hold. Check it is OUR payment for THIS order and the price we quote now, then
