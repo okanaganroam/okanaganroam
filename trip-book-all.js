@@ -99,7 +99,7 @@ async function createIntent(db, q, { orderId, date }, stripe) {
   if (!q.stops.length) return { ok: false, error: 'nothing' };
   const prior = alreadyPaid(db, q, orderId); if (prior) return prior;
   try {
-    const pi = await stripe('POST', 'payment_intents', { amount: String(q.total), currency: 'cad', capture_method: 'manual', 'payment_method_types[]': 'card', // cards only, to match the page's paymentMethodTypes
+    const pi = await stripe('POST', 'payment_intents', { amount: String(q.total), currency: 'cad', capture_method: 'manual', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never', // which methods show is set in the Stripe Dashboard (this account refuses payment_method_types)
       'metadata[book_all_order]': orderId, description: `Book All order ${codeFor(orderId)}` }, `${orderId}-intent`);
     return { ok: true, clientSecret: pi.client_secret, intentId: pi.id, total: q.total };
   } catch (e) { console.error('Book All intent', e.code, e.message); return { ok: false, error: 'payment_setup' }; }
@@ -327,7 +327,7 @@ function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
   var stripeJs=null,elements=null;
   function mountCard(q){var load=function(cb){if(window.Stripe)return cb();var sc=document.createElement('script');sc.src='https://js.stripe.com/v3/';sc.onload=cb;document.head.appendChild(sc)};
     load(function(){var host=document.getElementById('baPay');if(!host||!window.Stripe)return;stripeJs=stripeJs||window.Stripe(q.pk);
-      elements=stripeJs.elements({mode:'payment',amount:q.total,currency:'cad',captureMethod:'manual',paymentMethodTypes:['card'],locale:'${fr ? 'fr' : 'en'}'});elements.create('payment').mount('#baPay')})}
+      elements=stripeJs.elements({mode:'payment',amount:q.total,currency:'cad',captureMethod:'manual',locale:'${fr ? 'fr' : 'en'}'});elements.create('payment').mount('#baPay')})}
   function unbusy(){busy=false;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=false})}
   function showBad(msg){document.getElementById('baOut').innerHTML='<p class="ba-bad"><b>'+esc(T.nothing)+'</b> '+esc(msg)+' '+esc(T.zero)+'</p>'}
   function bookCard(q){if(busy||!elements||!stripeJs)return;
