@@ -72,6 +72,13 @@
   "command": "zsh \"/Users/dr/Desktop/Work/Okanagan Roam/okanaganroam/drafts/fitness-spa-2026-11/add-batch1.sh\" okanagan_dec13"
  },
  {
+  "id": "holiday-hours-recheck-2026-12-14",
+  "due": "2026-12-14",
+  "who": "claude",
+  "title": "Recheck holiday hours for the busiest places",
+  "say": "Recheck the 35 busiest food places that had not posted holiday hours on Dec 2 (list in drafts/holiday-hours-2026-12/findings.md, Kinton first), then build a Dec 24-Jan 1 closure script."
+ },
+ {
   "id": "wellness-dec20",
   "due": "2026-12-20",
   "who": "you",
