@@ -71,17 +71,55 @@ function stripeCaller(fetchImpl = fetch) {
   };
 }
 const TEST_CARDS = { approve: 'pm_card_visa', decline: 'pm_card_chargeDeclined' };
+// Real card entry (2026-12-02). The guest types a card into Stripe's own Payment Element (the card number never touches our
+// server). Test mode only for now: needs the test secret key AND a pk_test_ publishable key (public, safe in the page).
+const publishableKey = () => { const k = String(process.env.BOOK_ALL_STRIPE_PUBLISHABLE_KEY || '').trim(); return testKey() && /^pk_test_[A-Za-z0-9]+$/.test(k) ? k : ''; };
+// The page that shows the card form may load Stripe.js and talk to Stripe, nothing else new.
+const stripeCsp = (csp) => String(csp).replace("script-src 'self'", "script-src 'self' https://js.stripe.com").replace("frame-src 'self'", "frame-src 'self' https://js.stripe.com https://hooks.stripe.com").replace("connect-src 'self'", "connect-src 'self' https://api.stripe.com");
 
+const validOrder = (orderId, date) => /^[a-f0-9-]{36}$/i.test(String(orderId || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(date || ''));
+const alreadyPaid = (db, q, orderId) => { const prior = db.prepare('SELECT ref, status FROM banker_bookings WHERE ref LIKE ?').all(`PAY-${orderId}-%`); return prior.length ? { ok: true, repeat: true, code: codeFor(orderId), total: q.total, charged: q.total } : null; };
+
+// Test-card path (the admin demo buttons): holds Stripe's built-in test card, then finishes like a typed card.
 async function checkout(db, q, { orderId, date, scenario = 'approve', failStop = -1, lang = 'en' }, stripe) {
-  if (!/^[a-f0-9-]{36}$/i.test(String(orderId || '')) || !/^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) || !TEST_CARDS[scenario]) return { ok: false, error: 'invalid' };
+  if (!validOrder(orderId, date) || !TEST_CARDS[scenario]) return { ok: false, error: 'invalid' };
   if (!q.stops.length) return { ok: false, error: 'nothing' };
-  const prior = db.prepare('SELECT ref, status FROM banker_bookings WHERE ref LIKE ?').all(`PAY-${orderId}-%`);
-  if (prior.length) return { ok: true, repeat: true, code: codeFor(orderId), total: q.total, charged: q.total };
+  const prior = alreadyPaid(db, q, orderId); if (prior) return prior;
   let pi;
   try {
     pi = await stripe('POST', 'payment_intents', { amount: String(q.total), currency: 'cad', capture_method: 'manual', confirm: 'true', payment_method: TEST_CARDS[scenario],
       'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never', 'metadata[book_all_order]': orderId, description: `Book All test order ${codeFor(orderId)}` }, `${orderId}-hold`);
   } catch (e) { return { ok: false, error: /declin|card_|insufficient|expired|incorrect_cvc/i.test(String(e.code)) ? 'card_declined' : 'payment_setup', charged: 0 }; }
+  return finishCheckout(db, q, { orderId, date, failStop, lang }, stripe, pi);
+}
+
+// Typed-card path, step 1: an empty payment (manual capture) the page fills in with the guest's card via Stripe.js.
+async function createIntent(db, q, { orderId, date }, stripe) {
+  if (!validOrder(orderId, date)) return { ok: false, error: 'invalid' };
+  if (!q.stops.length) return { ok: false, error: 'nothing' };
+  const prior = alreadyPaid(db, q, orderId); if (prior) return prior;
+  try {
+    const pi = await stripe('POST', 'payment_intents', { amount: String(q.total), currency: 'cad', capture_method: 'manual', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never',
+      'metadata[book_all_order]': orderId, description: `Book All order ${codeFor(orderId)}` }, `${orderId}-intent`);
+    return { ok: true, clientSecret: pi.client_secret, intentId: pi.id, total: q.total };
+  } catch (e) { return { ok: false, error: 'payment_setup' }; }
+}
+
+// Typed-card path, step 2: the guest's card is on hold. Check it is OUR payment for THIS order and the price we quote now, then
+// confirm the stops and charge once (same finish as the test-card path).
+async function completeCheckout(db, q, { orderId, date, intentId, failStop = -1, lang = 'en' }, stripe) {
+  if (!validOrder(orderId, date) || !/^pi_[A-Za-z0-9]+$/.test(String(intentId || ''))) return { ok: false, error: 'invalid' };
+  if (!q.stops.length) return { ok: false, error: 'nothing' };
+  const prior = alreadyPaid(db, q, orderId); if (prior) return prior;
+  let pi;
+  try { pi = await stripe('GET', `payment_intents/${intentId}`); } catch (e) { return { ok: false, error: 'payment_setup', charged: 0 }; }
+  const release = () => stripe('POST', `payment_intents/${pi.id}/cancel`, null, `${orderId}-cancel`).catch(() => {});
+  if (!pi.metadata || pi.metadata.book_all_order !== orderId || pi.amount !== q.total || pi.currency !== 'cad') { await release(); return { ok: false, error: 'mismatch', charged: 0 }; }
+  if (pi.status !== 'requires_capture') { if (pi.status !== 'canceled') await release(); return { ok: false, error: 'card_declined', charged: 0 }; }
+  return finishCheckout(db, q, { orderId, date, failStop, lang }, stripe, pi);
+}
+
+async function finishCheckout(db, q, { orderId, date, failStop = -1, lang = 'en' }, stripe, pi) {
   if (pi.livemode !== false || pi.status !== 'requires_capture') { await stripe('POST', `payment_intents/${pi.id}/cancel`, null, `${orderId}-cancel`).catch(() => {}); return { ok: false, error: 'hold_failed', charged: 0 }; }
   // Confirm each stop. Today a stop "confirms" when the business is still open that day (the practice check); the real
   // business confirmation plugs in here. failStop lets the test page show a stop failing.
@@ -268,8 +306,8 @@ async function sendBookingEmails(db, order, send, businessTo) {
 // The script added to /trip when switched on. Plain strings only, so it is safe to inline.
 function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
   const T = fr
-    ? { h: 'Tout réserver', p: 'Ces arrêts se réservent en un seul paiement :', for: 'pour', btn: 'Tout réserver', test: 'Mode essai : rien n’est réservé ni facturé.', ok: 'Réservé (essai)', email: 'Courriel pour votre confirmation', needEmail: 'Ajoutez votre courriel pour recevoir votre confirmation.', emailed: 'Confirmation envoyée.', pay: 'Payer et tout réserver', testPay: 'Mode test : carte de test Stripe, aucun vrai paiement.', tryDecline: 'Essai : la carte est refusée', tryStop: 'Essai : un arrêt ne confirme pas', paid: 'Payé et réservé (test)', charged: 'débité', nothing: 'Rien n’a été réservé.', declined: 'La carte a été refusée.', couldnt: 'n’a pas pu confirmer, la retenue a été annulée.', wrong: 'Un problème est survenu.', zero: 'Vous payez 0 $.', day: 'Date', closed: 'Pas disponible ce jour-là :' }
-    : { h: 'Book All', p: 'These stops can be booked in one checkout:', for: 'for', btn: 'Book All', test: 'Practice mode: nothing is booked or charged.', ok: 'Booked (practice)', email: 'Email for your confirmation', needEmail: 'Add your email so we can send your confirmation.', emailed: 'Confirmation sent.', pay: 'Pay & Book All', testPay: 'Test mode: Stripe test card, no real money.', tryDecline: 'Try it: the card declines', tryStop: 'Try it: a stop can’t confirm', paid: 'Paid and booked (test)', charged: 'charged', nothing: 'Nothing was booked.', declined: 'The card was declined.', couldnt: 'couldn’t confirm, so the hold was cancelled.', wrong: 'Something went wrong.', zero: 'You pay $0.', day: 'Date', closed: 'Not available that day:' };
+    ? { h: 'Tout réserver', p: 'Ces arrêts se réservent en un seul paiement :', for: 'pour', btn: 'Tout réserver', test: 'Mode essai : rien n’est réservé ni facturé.', ok: 'Réservé (essai)', email: 'Courriel pour votre confirmation', needEmail: 'Ajoutez votre courriel pour recevoir votre confirmation.', emailed: 'Confirmation envoyée.', pay: 'Payer et tout réserver', testPay: 'Mode test : carte de test Stripe, aucun vrai paiement.', tryDecline: 'Essai : la carte est refusée', tryStop: 'Essai : un arrêt ne confirme pas', paid: 'Payé et réservé (test)', charged: 'débité', nothing: 'Rien n’a été réservé.', declined: 'La carte a été refusée.', couldnt: 'n’a pas pu confirmer, la retenue a été annulée.', wrong: 'Un problème est survenu.', zero: 'Vous payez 0 $.', cardNote: 'Mode test : utilisez la carte 4242 4242 4242 4242, une date future et un CVC quelconque. Aucun vrai paiement.', cardWait: 'Paiement en cours…', cardPay: 'Payer et tout réserver', day: 'Date', closed: 'Pas disponible ce jour-là :' }
+    : { h: 'Book All', p: 'These stops can be booked in one checkout:', for: 'for', btn: 'Book All', test: 'Practice mode: nothing is booked or charged.', ok: 'Booked (practice)', email: 'Email for your confirmation', needEmail: 'Add your email so we can send your confirmation.', emailed: 'Confirmation sent.', pay: 'Pay & Book All', testPay: 'Test mode: Stripe test card, no real money.', tryDecline: 'Try it: the card declines', tryStop: 'Try it: a stop can’t confirm', paid: 'Paid and booked (test)', charged: 'charged', nothing: 'Nothing was booked.', declined: 'The card was declined.', couldnt: 'couldn’t confirm, so the hold was cancelled.', wrong: 'Something went wrong.', zero: 'You pay $0.', cardNote: 'Test mode: use card 4242 4242 4242 4242, any future date, any CVC. No real money.', cardWait: 'Processing…', cardPay: 'Pay & Book All', day: 'Date', closed: 'Not available that day:' };
   return `<script>(function(){
   var T=${JSON.stringify(T)};var DEMO=${demo ? 'true' : 'false'};var API=${JSON.stringify(api)};var el=document.getElementById('t3Result');if(!el)return;var busy=false,last='',guests=2,res=null,email='',day=new Date(Date.now()+864e5).toISOString().slice(0,10);
   function money(c){var n=(c/100).toFixed(c%100?2:0);return ${fr ? "n.replace('.',',')+'\\u00a0$'" : "'$'+n"}}
@@ -279,13 +317,28 @@ function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
     if(!c){c=document.createElement('section');c.id='baCard';c.className='ba-card';var days=el.querySelector('.v4-days');if(!days)return;days.parentNode.insertBefore(c,days.nextSibling)}
     c.innerHTML='<h3>'+esc(T.h)+'</h3><p>'+esc(T.p)+'</p><ul>'+q.stops.map(function(s){return '<li><b>'+esc(s.name)+'</b><span>'+esc(s.item)+'</span><em>'+money(s.total)+'</em>'+(s.policy?'<small>'+esc(s.${fr ? 'policyFr' : 'policy'})+'</small>':'')+'</li>'}).join('')+'</ul>'
       +((q.closed||[]).length?'<p class="ba-closed">'+esc(T.closed)+' '+esc(q.closed.join(', '))+'</p>':'')+'<label>'+esc(T.day)+' <input type="date" id="baDay" value="'+esc(q.date)+'"></label><label>'+esc(T.email)+' <input type="email" id="baEmail" autocomplete="email" inputmode="email" value="'+esc(email)+'" placeholder="you@example.com"></label><label>'+esc(T.for)+' <select id="baGuests">'+[1,2,3,4,5,6,7,8].map(function(n){return '<option'+(n===q.guests?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label>'
-      +(q.stops.length?'<button type="button" id="baGo">'+esc(q.payment==='test'?T.pay:T.btn)+' · '+money(q.total)+'</button>'+(q.payment==='test'?'<button type="button" class="ba-alt" data-s="decline">'+esc(T.tryDecline)+'</button><button type="button" class="ba-alt" data-s="stop">'+esc(T.tryStop)+'</button>':''):'')+'<p class="ba-test">'+esc(q.payment==='test'?T.testPay:T.test)+'</p><div id="baOut" aria-live="polite">'+(res?res:'')+'</div>';
+      +(q.stops.length&&q.payment==='card'?'<div id="baPay" class="ba-pay"></div><p class="ba-note">'+esc(T.cardNote)+'</p>':'')+(q.stops.length?'<button type="button" id="baGo">'+esc(q.payment==='test'?T.pay:T.btn)+' · '+money(q.total)+'</button>'+(q.payment==='test'?'<button type="button" class="ba-alt" data-s="decline">'+esc(T.tryDecline)+'</button><button type="button" class="ba-alt" data-s="stop">'+esc(T.tryStop)+'</button>':''):'')+'<p class="ba-test">'+esc(q.payment==='test'?T.testPay:T.test)+'</p><div id="baOut" aria-live="polite">'+(res?res:'')+'</div>';
     document.getElementById('baGuests').onchange=function(e){guests=Number(e.target.value);res=null;refresh(true)};
     document.getElementById('baDay').onchange=function(e){day=e.target.value;res=null;refresh(true)};document.getElementById('baEmail').oninput=function(e){email=e.target.value};
-    var go=document.getElementById('baGo');if(go)go.onclick=function(){book(q.payment==='test'?'approve':null)};Array.prototype.forEach.call(document.querySelectorAll('#baCard .ba-alt'),function(b){b.onclick=function(){book(b.getAttribute('data-s'))}})}
+    var go=document.getElementById('baGo');if(go)go.onclick=function(){if(q.payment==='card')bookCard(q);else book(q.payment==='test'?'approve':null)};if(q.payment==='card')mountCard(q);Array.prototype.forEach.call(document.querySelectorAll('#baCard .ba-alt'),function(b){b.onclick=function(){book(b.getAttribute('data-s'))}})}
   function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({lang:'${fr ? 'fr' : 'en'}'},b))}).then(function(r){return r.json()})}
   function refresh(force){var list=ids();var key=list.join(',')+'|'+guests+'|'+day;if(!list.length&&!DEMO){card(null);return}if(key===last&&!force&&document.getElementById('baCard'))return;last=key;
     post(API+'quote',{ids:list,guests:guests,date:day,demo:DEMO}).then(card).catch(function(){})}
+  var stripeJs=null,elements=null;
+  function mountCard(q){var load=function(cb){if(window.Stripe)return cb();var sc=document.createElement('script');sc.src='https://js.stripe.com/v3/';sc.onload=cb;document.head.appendChild(sc)};
+    load(function(){var host=document.getElementById('baPay');if(!host||!window.Stripe)return;stripeJs=stripeJs||window.Stripe(q.pk);
+      elements=stripeJs.elements({mode:'payment',amount:q.total,currency:'cad',captureMethod:'manual',locale:'${fr ? 'fr' : 'en'}'});elements.create('payment').mount('#baPay')})}
+  function unbusy(){busy=false;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=false})}
+  function showBad(msg){document.getElementById('baOut').innerHTML='<p class="ba-bad"><b>'+esc(T.nothing)+'</b> '+esc(msg)+' '+esc(T.zero)+'</p>'}
+  function bookCard(q){if(busy||!elements||!stripeJs)return;
+    if(!/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(email)){document.getElementById('baOut').innerHTML='<p class="ba-bad">'+esc(T.needEmail)+'</p>';return}
+    busy=true;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=true});document.getElementById('baOut').innerHTML='<p>'+esc(T.cardWait)+'</p>';
+    var id=(crypto.randomUUID&&crypto.randomUUID())||'00000000-0000-4000-8000-'+String(Date.now()).slice(-12);var body={id:id,ids:ids(),guests:guests,date:day,demo:DEMO,email:email};var intent=null;
+    elements.submit().then(function(r){if(r.error)throw{msg:r.error.message};return post(API+'intent',body)})
+      .then(function(r){if(!r.ok)throw{msg:T.wrong};intent=r;return stripeJs.confirmPayment({elements:elements,clientSecret:r.clientSecret,redirect:'if_required',confirmParams:{return_url:location.href}})})
+      .then(function(c){if(c.error)throw{msg:c.error.message};return post(API+'complete',Object.assign({intentId:intent.intentId},body))})
+      .then(function(r){document.getElementById('baOut').innerHTML=r.ok?'<p class="ba-ok"><b>'+esc(T.paid)+'</b> · '+esc(r.code)+' · '+esc(T.charged)+' '+money(r.charged)+(r.emailed?' · '+esc(T.emailed):'')+'</p>':'<p class="ba-bad"><b>'+esc(T.nothing)+'</b> '+esc(r.error==='card_declined'?T.declined:r.error==='stop_failed'?(r.failed+' '+T.couldnt):T.wrong)+' '+esc(T.zero)+'</p>'})
+      .catch(function(e){showBad((e&&e.msg)||T.wrong)}).then(unbusy)}
   function book(mode){if(busy)return;busy=true;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=true});
     var id=(crypto.randomUUID&&crypto.randomUUID())||'00000000-0000-4000-8000-'+String(Date.now()).slice(-12);
     var url=mode?API+'checkout':API+'book';var body={id:id,ids:ids(),guests:guests,date:day,demo:DEMO,email:email};if(mode&&!/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(email)){busy=false;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=false});document.getElementById('baOut').innerHTML='<p class="ba-bad">'+esc(T.needEmail)+'</p>';return}if(mode){body.scenario=mode==='decline'?'decline':'approve';if(mode==='stop')body.failStop=1}
@@ -293,7 +346,7 @@ function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
       :'<p class="ba-bad"><b>'+esc(T.nothing)+'</b> '+esc(r.error==='card_declined'?T.declined:r.error==='stop_failed'?(r.failed+' '+T.couldnt):T.wrong)+' '+esc(T.zero)+'</p>';document.getElementById('baOut').innerHTML=res})
       .catch(function(){}).then(function(){busy=false;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=false})})}
   new MutationObserver(function(){refresh(false)}).observe(el,{childList:true,subtree:true});refresh(false);
-  var st=document.createElement('style');st.textContent='.ba-card{background:#fffdf8;border:2px solid #1b303c;border-radius:16px;padding:14px 16px;margin:14px 0}.ba-card h3{margin:0 0 4px;font-size:1.15rem}.ba-card p{margin:0 0 8px}.ba-card ul{list-style:none;margin:0 0 10px;padding:0}.ba-card li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-bottom:1px solid #e4dfd2}.ba-card li span{grid-column:1;color:#5d6b70;font-size:.9rem}.ba-card li small{grid-column:1;color:#2f6b4f;font-size:.82rem}.ba-card li em{grid-row:1/4;grid-column:2;font-style:normal;font-weight:800;align-self:center}.ba-card label{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}.ba-card select{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-alt{width:100%;min-height:44px;margin-top:8px;border:1px solid #e4dfd2;border-radius:12px;background:none;color:#1b303c;font:800 .95rem system-ui,sans-serif;cursor:pointer}#baGo{width:100%;min-height:52px;border:0;border-radius:12px;background:#1b303c;color:#fff;font:800 1.05rem system-ui,sans-serif;cursor:pointer}#baGo:disabled{opacity:.6}.ba-card input[type=email]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2;flex:1;min-width:0}.ba-card input[type=date]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-closed{color:#a8460f;font-size:.9rem}.ba-test{color:#5d6b70;font-size:.85rem;margin:8px 0 0}.ba-ok{background:#e1f3e8;color:#1a7a4c;border-radius:10px;padding:10px 12px;margin:10px 0 0}.ba-bad{background:#fbeadd;color:#a8460f;border-radius:10px;padding:10px 12px;margin:10px 0 0}';document.head.appendChild(st);
+  var st=document.createElement('style');st.textContent='.ba-pay{margin:8px 0}.ba-note{font-size:.82rem;color:#5b6b73}.ba-card{background:#fffdf8;border:2px solid #1b303c;border-radius:16px;padding:14px 16px;margin:14px 0}.ba-card h3{margin:0 0 4px;font-size:1.15rem}.ba-card p{margin:0 0 8px}.ba-card ul{list-style:none;margin:0 0 10px;padding:0}.ba-card li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-bottom:1px solid #e4dfd2}.ba-card li span{grid-column:1;color:#5d6b70;font-size:.9rem}.ba-card li small{grid-column:1;color:#2f6b4f;font-size:.82rem}.ba-card li em{grid-row:1/4;grid-column:2;font-style:normal;font-weight:800;align-self:center}.ba-card label{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}.ba-card select{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-alt{width:100%;min-height:44px;margin-top:8px;border:1px solid #e4dfd2;border-radius:12px;background:none;color:#1b303c;font:800 .95rem system-ui,sans-serif;cursor:pointer}#baGo{width:100%;min-height:52px;border:0;border-radius:12px;background:#1b303c;color:#fff;font:800 1.05rem system-ui,sans-serif;cursor:pointer}#baGo:disabled{opacity:.6}.ba-card input[type=email]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2;flex:1;min-width:0}.ba-card input[type=date]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-closed{color:#a8460f;font-size:.9rem}.ba-test{color:#5d6b70;font-size:.85rem;margin:8px 0 0}.ba-ok{background:#e1f3e8;color:#1a7a4c;border-radius:10px;padding:10px 12px;margin:10px 0 0}.ba-bad{background:#fbeadd;color:#a8460f;border-radius:10px;padding:10px 12px;margin:10px 0 0}';document.head.appendChild(st);
 })();</script>`;
 }
 
@@ -314,4 +367,4 @@ function clearTestRecords(db) {
   }
   return { ok: true, deleted };
 }
-module.exports = { clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, stripeCaller, testKey, TEST_CARDS };
+module.exports = { clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, createIntent, completeCheckout, publishableKey, stripeCsp, stripeCaller, testKey, TEST_CARDS };

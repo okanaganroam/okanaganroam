@@ -152,3 +152,60 @@ test('booking emails: before launch everything goes to the test inbox, marked [T
   delete process.env.BOOK_ALL_LIVE;
   assert.equal(TBA.validEmail('a@b.co'), true); assert.equal(TBA.validEmail('nope'), false);
 });
+
+test('Typed card: intent first, then verify it is our payment for this order and price before charging once', async () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(':memory:'); require('../banker').ensure(db);
+  const intents = new Map(); const calls = [];
+  const fake = async (method, path, params) => {
+    calls.push(`${method} ${path.replace(/pi_\w+/, 'pi')}`);
+    if (method === 'POST' && path === 'payment_intents') { const pi = { id: 'pi_' + intents.size, livemode: false, status: 'requires_payment_method', amount: Number(params.amount), currency: params.currency, metadata: { book_all_order: params['metadata[book_all_order]'] }, client_secret: 'pi_secret' }; intents.set(pi.id, pi); return pi; }
+    const [, id, act] = path.split('/'); const pi = intents.get(id);
+    if (method === 'GET') return pi;
+    if (act === 'cancel') { pi.status = 'canceled'; return pi; }
+    if (act === 'capture') { pi.status = 'succeeded'; pi.amount_received = pi.amount; return pi; }
+    throw new Error('unexpected ' + path);
+  };
+  const q = { stops: [{ name: 'A', site: 'okanagan', total: 5000 }, { name: 'B', site: 'okanagan', total: 8000 }], total: 13000 };
+  const o = (n) => `11111111-2222-4333-8444-${String(n).padStart(12, '0')}`;
+  const i1 = await TBA.createIntent(db, q, { orderId: o(1), date: '2027-06-26' }, fake);
+  assert.deepEqual([i1.ok, i1.clientSecret, i1.total], [true, 'pi_secret', 13000]);
+  // The guest has not entered a card yet: nothing is charged.
+  let r = await TBA.completeCheckout(db, q, { orderId: o(1), date: '2027-06-26', intentId: i1.intentId }, fake);
+  assert.deepEqual([r.ok, r.error, r.charged], [false, 'card_declined', 0]);
+  assert.equal(intents.get(i1.intentId).status, 'canceled', 'an unpaid intent is released');
+  // Card on hold: now it charges once.
+  const i2 = await TBA.createIntent(db, q, { orderId: o(2), date: '2027-06-26' }, fake);
+  intents.get(i2.intentId).status = 'requires_capture';
+  calls.length = 0;
+  r = await TBA.completeCheckout(db, q, { orderId: o(2), date: '2027-06-26', intentId: i2.intentId }, fake);
+  assert.deepEqual([r.ok, r.charged], [true, 13000]);
+  assert.deepEqual(calls, ['GET payment_intents/pi', 'POST payment_intents/pi/capture']);
+  calls.length = 0;
+  assert.equal((await TBA.completeCheckout(db, q, { orderId: o(2), date: '2027-06-26', intentId: i2.intentId }, fake)).repeat, true);
+  assert.equal(calls.length, 0, 'a repeat never charges again');
+  // Someone else's intent, or a price that changed, is refused and released.
+  const i3 = await TBA.createIntent(db, q, { orderId: o(3), date: '2027-06-26' }, fake);
+  intents.get(i3.intentId).status = 'requires_capture';
+  r = await TBA.completeCheckout(db, q, { orderId: o(4), date: '2027-06-26', intentId: i3.intentId }, fake);
+  assert.equal(r.error, 'mismatch');
+  const i5 = await TBA.createIntent(db, q, { orderId: o(5), date: '2027-06-26' }, fake);
+  intents.get(i5.intentId).status = 'requires_capture';
+  r = await TBA.completeCheckout(db, { ...q, total: 9000 }, { orderId: o(5), date: '2027-06-26', intentId: i5.intentId }, fake);
+  assert.equal(r.error, 'mismatch'); assert.equal(intents.get(i5.intentId).status, 'canceled');
+  assert.equal((await TBA.completeCheckout(db, q, { orderId: o(6), date: '2027-06-26', intentId: 'nope' }, fake)).error, 'invalid');
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM banker_bookings WHERE ref LIKE 'PAY-%'").get().n, 2, 'only the one paid order added lines');
+});
+
+test('Typed card: the card form needs a pk_test_ key AND the test secret key, and its page may load only Stripe', () => {
+  const k = { s: process.env.BOOK_ALL_STRIPE_TEST_KEY, p: process.env.BOOK_ALL_STRIPE_PUBLISHABLE_KEY };
+  process.env.BOOK_ALL_STRIPE_PUBLISHABLE_KEY = 'pk_test_abc123';
+  delete process.env.BOOK_ALL_STRIPE_TEST_KEY; assert.equal(TBA.publishableKey(), '');
+  process.env.BOOK_ALL_STRIPE_TEST_KEY = 'sk_test_x'; assert.equal(TBA.publishableKey(), 'pk_test_abc123');
+  for (const bad of ['pk_live_abc123', 'sk_test_abc', '']) { process.env.BOOK_ALL_STRIPE_PUBLISHABLE_KEY = bad; assert.equal(TBA.publishableKey(), '', bad); }
+  for (const [n, v] of [['BOOK_ALL_STRIPE_TEST_KEY', k.s], ['BOOK_ALL_STRIPE_PUBLISHABLE_KEY', k.p]]) { if (v === undefined) delete process.env[n]; else process.env[n] = v; }
+  const csp = TBA.stripeCsp("script-src 'self' a; frame-src 'self'; connect-src 'self' b");
+  assert.match(csp, /script-src 'self' https:\/\/js\.stripe\.com a/); assert.match(csp, /frame-src 'self' https:\/\/js\.stripe\.com https:\/\/hooks\.stripe\.com/); assert.match(csp, /connect-src 'self' https:\/\/api\.stripe\.com b/);
+  const js = TBA.clientScript(false, {});
+  assert.doesNotThrow(() => new Function(js.replace(/^<script>/, '').replace(/<\/script>$/, '')), 'the page script is valid JavaScript');
+});
