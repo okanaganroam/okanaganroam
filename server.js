@@ -86849,7 +86849,7 @@ const server = http.createServer(async (req, res) => {
       let body = null;
       try { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 4096) throw new Error('big'); } body = JSON.parse(raw); } catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
       const offers = new Map(bookAllOffers.list().map((o) => [o.venue_id, o]));
-      const q = tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date);
+      const q = body && body.demo === true && adminSessionValid(req) ? tripBookAll.demoQuote(Number(body.guests), body.date) : tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date);
       q.payment = tripBookAll.testKey() ? 'test' : 'practice';
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
       if (pathname.endsWith('/checkout')) { if (q.payment !== 'test') return sendJSON(res, 503, { ok: false, error: 'no_test_key' }); return sendJSON(res, 200, await tripBookAll.checkout(db, q, { orderId: body && body.id, date: body && body.date, scenario: body && body.scenario, failStop: Number.isInteger(body && body.failStop) ? body.failStop : -1 }, tripBookAll.stripeCaller())); }
@@ -86973,7 +86973,8 @@ const server = http.createServer(async (req, res) => {
         const chatMode = v4Mode && tripChatEnabledFor(query) ? (isTripChatEnabled() && String(query.chat || '') !== '1' ? 'on' : 'preview') : null;
         const html = renderTripPlannerV3Page({ preview: tripPlannerV3Mode() === 'preview', noindex: tripHasQuery, stays: staysMode, ...(staysMode && viator.enabled() ? { viator: true } : {}), ...(v4Mode ? { v4: v4Mode } : {}), ...(chatMode ? { chat: chatMode } : {}) });
         // Book All (2026-12-01, trip-book-all.js): hidden; TRIP_BOOK_ALL=on, or a signed-in admin with ?bookAll=1. Practice only.
-        const bookAllHtml = v4Mode && tripBookAll.enabledFor(query, adminSessionValid(req)) ? tripBookAll.clientScript(false) : '';
+        const bookAllAdmin = adminSessionValid(req);
+        const bookAllHtml = v4Mode && tripBookAll.enabledFor(query, bookAllAdmin) ? tripBookAll.clientScript(false, { demo: bookAllAdmin && String(query.bookAllDemo || '') === '1' }) : '';
         // "See live prices" (2026-11-20): only this page, only with stays on and Stay22 set up, may frame Stay22's map.
         if (staysMode && placesToStay.affiliateConfig().provider === 'stay22') res.setHeader('Content-Security-Policy', TRIP_STAYS_CSP);
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
