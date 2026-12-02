@@ -20,6 +20,8 @@ function ensure(db) {
 );`);
   // Blocked dates (2026-12-01): JSON list of [from, to] date ranges (inclusive). Added to older tables too.
   if (!db.prepare('PRAGMA table_info(book_all_offers)').all().some((c) => c.name === 'blocked')) db.exec("ALTER TABLE book_all_offers ADD COLUMN blocked TEXT NOT NULL DEFAULT '[]'");
+  // Free cancellation window (2026-12-01): hours before the visit day a guest can still cancel for a full refund.
+  if (!db.prepare('PRAGMA table_info(book_all_offers)').all().some((c) => c.name === 'cancel_hours')) db.exec('ALTER TABLE book_all_offers ADD COLUMN cancel_hours INTEGER NOT NULL DEFAULT 48');
 }
 
 // "Dec 24, 2026-12-25 to 2027-01-02" style text -> [[from, to], ...] or null if any part isn't a real date.
@@ -49,6 +51,7 @@ function openOn(offer, day) {
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // The posted form -> { ok, offer } or { ok: false, error }. Rows with no name are skipped (empty spare rows).
+const CANCEL_HOURS = [0, 24, 48, 72, 168];
 function validate(form) {
   const items = [];
   for (let i = 0; i < MAX_ITEMS; i += 1) {
@@ -70,7 +73,8 @@ function validate(form) {
   if (form.terms !== 'on') return { ok: false, error: 'terms' };
   const blocked = parseBlocked(form.blocked);
   if (!blocked) return { ok: false, error: 'blocked' };
-  return { ok: true, offer: { items, blocked, wise: form.wise === 'on', paused: form.paused === 'on' } };
+  const cancelHours = CANCEL_HOURS.includes(Number(form.cancel_hours)) ? Number(form.cancel_hours) : 48;
+  return { ok: true, offer: { items, blocked, cancelHours, wise: form.wise === 'on', paused: form.paused === 'on' } };
 }
 
 function createOffers(db) {
@@ -79,11 +83,11 @@ function createOffers(db) {
   function save(venueId, form) {
     const v = validate(form || {});
     if (!v.ok) return v;
-    db.prepare(`INSERT INTO book_all_offers (venue_id, items, terms_version, terms_accepted_at, wise_request, paused, blocked) VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?, ?, ?)
+    db.prepare(`INSERT INTO book_all_offers (venue_id, items, terms_version, terms_accepted_at, wise_request, paused, blocked, cancel_hours) VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?, ?, ?, ?)
       ON CONFLICT(venue_id) DO UPDATE SET items = excluded.items, terms_version = excluded.terms_version,
       terms_accepted_at = COALESCE(CASE WHEN book_all_offers.terms_version = excluded.terms_version THEN book_all_offers.terms_accepted_at END, CURRENT_TIMESTAMP),
-      wise_request = MAX(book_all_offers.wise_request, excluded.wise_request), paused = excluded.paused, blocked = excluded.blocked, updated_at = CURRENT_TIMESTAMP`)
-      .run(venueId, JSON.stringify(v.offer.items), TERMS_VERSION, v.offer.wise ? 1 : 0, v.offer.paused ? 1 : 0, JSON.stringify(v.offer.blocked));
+      wise_request = MAX(book_all_offers.wise_request, excluded.wise_request), paused = excluded.paused, blocked = excluded.blocked, cancel_hours = excluded.cancel_hours, updated_at = CURRENT_TIMESTAMP`)
+      .run(venueId, JSON.stringify(v.offer.items), TERMS_VERSION, v.offer.wise ? 1 : 0, v.offer.paused ? 1 : 0, JSON.stringify(v.offer.blocked), v.offer.cancelHours);
     return { ok: true, offer: get(venueId) };
   }
   return { get, save, list: () => db.prepare('SELECT * FROM book_all_offers ORDER BY updated_at DESC').all().map((r) => ({ ...r, items: JSON.parse(r.items || '[]'), blocked: JSON.parse(r.blocked || '[]') })) };
@@ -91,6 +95,9 @@ function createOffers(db) {
 
 // ---- The page (English and French, short, phone first) ----
 const T = {
+  cancel: ['Free cancellation', 'Annulation gratuite'],
+  cancelHelp: ['Guests who cancel before this get a full refund. After it, no refund.', 'Les visiteurs qui annulent avant ce délai sont remboursés en entier. Après, aucun remboursement.'],
+  cancelOpts: [['Not refundable', 'Up to 24 hours before', 'Up to 48 hours before', 'Up to 72 hours before', 'Up to 7 days before'], ['Non remboursable', 'Jusqu’à 24 heures avant', 'Jusqu’à 48 heures avant', 'Jusqu’à 72 heures avant', 'Jusqu’à 7 jours avant']],
   title: ['Get bookings', 'Recevoir des réservations'],
   intro: ['Visitors who plan a trip on our site can book you in the same checkout. You get the booking by email, and we pay you weekly after each visit.', 'Les visiteurs qui planifient un voyage sur notre site peuvent vous réserver dans le même paiement. Vous recevez la réservation par courriel, et nous vous payons chaque semaine après chaque visite.'],
   what: ['What visitors can book', 'Ce que les visiteurs peuvent réserver'],
@@ -155,6 +162,7 @@ ${notice === 'saved' ? `<p class="note">${escapeHtml(L('saved'))}</p>` : err ? `
 <p>${escapeHtml(L('intro'))}</p>
 <form method="post" action="${escapeHtml(action)}">
 <div class="card"><h2>${escapeHtml(L('what'))}</h2><p class="mute">${escapeHtml(L('whatHelp'))}</p>${Array.from({ length: rows }, (_, i) => row(i)).join('')}</div>
+<div class="card"><h2>${escapeHtml(L('cancel'))}</h2><p class="mute">${escapeHtml(L('cancelHelp'))}</p><select name="cancel_hours" aria-label="${escapeHtml(L('cancel'))}">${CANCEL_HOURS.map((h, k) => { const cur = Number(form ? form.cancel_hours : (offer && offer.cancel_hours != null ? offer.cancel_hours : 48)); return `<option value="${h}"${cur === h ? ' selected' : ''}>${escapeHtml(L('cancelOpts')[k])}</option>`; }).join('')}</select></div>
 <div class="card"><h2>${escapeHtml(L('closed'))}</h2><p class="mute">${escapeHtml(L('closedHelp'))}</p><textarea name="blocked" rows="3" aria-label="${escapeHtml(L('closed'))}">${escapeHtml(form ? form.blocked || '' : blockedText(offer && offer.blocked))}</textarea></div>
 <div class="card"><h2>${escapeHtml(L('terms'))}</h2><ul class="gb-terms">${T.termsList[fr ? 1 : 0].map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
 <label class="gb-check"><input type="checkbox" name="terms"${accepted || (form && form.terms === 'on') ? ' checked' : ''}>${escapeHtml(L('accept'))}</label></div>
@@ -167,4 +175,4 @@ ${offer && offer.wise_request ? `<p class="note">${escapeHtml(L('wiseSent'))}</p
 
 const enabled = () => String(process.env.BOOK_ALL_PORTAL || '').toLowerCase() === 'on';
 
-module.exports = { createOffers, validate, renderPage, enabled, ensure, parseBlocked, openOn, MAX_ITEMS, TERMS_VERSION };
+module.exports = { CANCEL_HOURS, createOffers, validate, renderPage, enabled, ensure, parseBlocked, openOn, MAX_ITEMS, TERMS_VERSION };

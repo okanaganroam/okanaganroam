@@ -1,0 +1,62 @@
+'use strict';
+require('../test-network-guard').install();
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { DatabaseSync } = require('node:sqlite');
+const T = require('../trip-book-all');
+const B = require('../banker');
+
+function fakeStripe(log) {
+  return async (m, path, body, key) => {
+    log.push([path, body && body.amount, key]);
+    if (path === 'payment_intents') return { id: 'pi_1', livemode: false, status: 'requires_capture' };
+    if (path.endsWith('/capture')) return { status: 'succeeded', amount_received: 30000 };
+    if (path === 'refunds') return { id: 're_' + log.length, livemode: false, status: 'succeeded' };
+    return {};
+  };
+}
+const q = { guests: 2, date: '2026-12-20', total: 30000, stops: [
+  { id: 1, name: 'Snow Tours', site: 'okanagan', item: 'Snowshoe', total: 10000, cancelHours: 48 },
+  { id: 2, name: 'Last Minute Spa', site: 'okanagan', item: 'Massage', total: 20000, cancelHours: 168 }] };
+const ID = '11111111-2222-3333-4444-555555555555';
+
+test('Cancel: refunds only stops inside their window, once, and tells the business', async () => {
+  const db = new DatabaseSync(':memory:'); B.ensure(db);
+  const log = [];
+  const r = await T.checkout(db, q, { orderId: ID, date: q.date, scenario: 'approve' }, fakeStripe(log));
+  assert.equal(r.ok, true); assert.match(r.cancelToken, /^[a-f0-9]{48}$/);
+  const now = Date.parse('2026-12-16T12:00:00Z'); // 3.8 days before: Snow Tours (48h) yes, Spa (7 days) no
+  const info = T.cancelInfo(db, r.cancelToken, now);
+  assert.deepEqual(info.stops.map((s) => s.refundable), [true, false]);
+  assert.equal(info.refund, 10000);
+  const sent = [];
+  const out = await T.cancelOrder(db, r.cancelToken, fakeStripe(log), { now, notify: (i, st) => T.sendCancelEmails(db, i, st, async (m) => sent.push(m), () => 'owner@example.com') });
+  assert.equal(out.ok, true); assert.equal(out.amount, 10000); assert.deepEqual(out.kept, ['Last Minute Spa']);
+  const refund = log.find((l) => l[0] === 'refunds');
+  assert.deepEqual(refund, ['refunds', '10000', `${ID}-refund-0`]);
+  assert.equal(db.prepare("SELECT status FROM banker_bookings WHERE ref = ?").get(`PAY-${ID}-0`).status, 'refunded');
+  assert.equal(db.prepare("SELECT status FROM banker_bookings WHERE ref = ?").get(`PAY-${ID}-1`).status, 'confirmed');
+  assert.equal(sent.length, 1); assert.match(sent[0].subject, /^\[TEST\] Cancelled: Snowshoe/); assert.notEqual(sent[0].to, 'owner@example.com', 'test inbox until live');
+  const again = await T.cancelOrder(db, r.cancelToken, fakeStripe(log), { now });
+  assert.equal(again.ok, false); assert.equal(again.error, 'outside_window');
+  assert.equal(log.filter((l) => l[0] === 'refunds').length, 1, 'no second refund');
+  assert.match(T.cancelPage(T.cancelInfo(db, r.cancelToken, now)), /Cancelled and refunded/);
+});
+
+test('Cancel: bad or unknown links, live-mode refunds and not-refundable stops are refused', async () => {
+  const db = new DatabaseSync(':memory:'); B.ensure(db);
+  assert.equal(T.cancelInfo(db, 'nope'), null);
+  assert.equal((await T.cancelOrder(db, 'a'.repeat(48), fakeStripe([]))).error, 'not_found');
+  assert.match(T.cancelPage(null), /Booking not found/);
+  const r = await T.checkout(db, { ...q, stops: [{ ...q.stops[0], cancelHours: 0 }], total: 10000 }, { orderId: ID, date: q.date }, async (m, p) => (p === 'payment_intents' ? { id: 'pi', livemode: false, status: 'requires_capture' } : { status: 'succeeded', amount_received: 10000 }));
+  assert.equal((await T.cancelOrder(db, r.cancelToken, fakeStripe([]), { now: Date.parse('2026-12-01T00:00:00Z') })).error, 'outside_window');
+  const db2 = new DatabaseSync(':memory:'); B.ensure(db2);
+  const r2 = await T.checkout(db2, q, { orderId: ID, date: q.date }, fakeStripe([]));
+  const live = async () => ({ livemode: true, status: 'succeeded' });
+  assert.equal((await T.cancelOrder(db2, r2.cancelToken, live, { now: Date.parse('2026-12-01T00:00:00Z') })).error, 'refund_failed');
+});
+
+test('Cancel: the guest email carries the link', () => {
+  const e = T.guestEmail({ stops: [{ name: 'A', item: 'B', total: 100 }], guests: 1, date: '2026-12-20', total: 100, code: 'ABC', cancelUrl: 'https://okanaganroam.com/book-all/cancel/x' });
+  assert.match(e.text, /Need to cancel\? Use this link: https:\/\/okanaganroam\.com\/book-all\/cancel\/x/);
+});

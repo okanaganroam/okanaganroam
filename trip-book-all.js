@@ -23,7 +23,7 @@ function quote(offers, venuesById, ids, guests, date) {
     if (!require('./get-bookings').openOn(o, day)) { closed.push(v.name); continue; } // closed or not running that day
     const item = o.items[0];
     if (item.guests < g) continue; // too many people for this one
-    stops.push({ id, name: v.name, site: v.site || 'okanagan', item: item.name, each: item.price_cents, total: item.price_cents * g });
+    stops.push({ id, name: v.name, site: v.site || 'okanagan', item: item.name, each: item.price_cents, total: item.price_cents * g, cancelHours: o.cancel_hours == null ? 48 : o.cancel_hours });
   }
   return { guests: g, date: day, stops, closed, total: stops.reduce((a, s) => a + s.total, 0) };
 }
@@ -84,8 +84,99 @@ async function checkout(db, q, { orderId, date, scenario = 'approve', failStop =
   if (cap.status !== 'succeeded' || cap.amount_received !== q.total) return { ok: false, error: 'capture_failed', charged: cap.amount_received || 0 };
   const ins = db.prepare("INSERT INTO banker_bookings (site, business, method, visit_date, guest_cents, rate_bp, status, practice, ref) VALUES (?, ?, 'direct', ?, ?, 1500, 'confirmed', 1, ?)");
   confirmed.forEach((s, i) => ins.run(s.site, `Test: ${s.name}`, date, s.total, `PAY-${orderId}-${i}`));
-  return { ok: true, code: codeFor(orderId), total: q.total, charged: cap.amount_received, payment: pi.id };
+  const cancelToken = saveOrder(db, { orderId, payment: pi.id, date, guests: q.guests || 1, stops: confirmed });
+  return { ok: true, code: codeFor(orderId), total: q.total, charged: cap.amount_received, payment: pi.id, cancelToken };
 }
+
+// ---- Guest cancellations (2026-12-01) ----
+// Each paid order gets a secret cancel link. Each stop keeps the business's free-cancellation window (hours before the
+// visit day starts, Pacific time). Cancelling refunds every stop still inside its window through Stripe (one refund per
+// stop, idempotent), marks those Banker lines refunded, and tells each business. Stops past their window are kept.
+function ensureOrders(db) {
+  db.exec(`CREATE TABLE IF NOT EXISTS book_all_orders (order_id TEXT PRIMARY KEY, token TEXT NOT NULL UNIQUE, payment_id TEXT NOT NULL, visit_date TEXT NOT NULL,
+    guests INTEGER NOT NULL, stops TEXT NOT NULL, cancelled TEXT NOT NULL DEFAULT '[]', created_at TEXT DEFAULT CURRENT_TIMESTAMP);`);
+}
+function saveOrder(db, { orderId, payment, date, guests, stops }) {
+  ensureOrders(db);
+  const token = crypto.randomBytes(24).toString('hex');
+  db.prepare('INSERT OR IGNORE INTO book_all_orders (order_id, token, payment_id, visit_date, guests, stops) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(orderId, token, payment, date, guests, JSON.stringify(stops.map((s) => ({ id: s.id, name: s.name, site: s.site, item: s.item, total: s.total, cancelHours: s.cancelHours == null ? 48 : s.cancelHours }))));
+  return db.prepare('SELECT token FROM book_all_orders WHERE order_id = ?').get(orderId).token;
+}
+const dayStart = (date) => Date.parse(`${date}T08:00:00Z`); // midnight Pacific (standard time)
+function cancelInfo(db, token, now = Date.now()) {
+  ensureOrders(db);
+  if (!/^[a-f0-9]{48}$/.test(String(token || ''))) return null;
+  const o = db.prepare('SELECT * FROM book_all_orders WHERE token = ?').get(token);
+  if (!o) return null;
+  const done = new Set(JSON.parse(o.cancelled));
+  const stops = JSON.parse(o.stops).map((s, i) => {
+    const until = dayStart(o.visit_date) - s.cancelHours * 3600e3;
+    return { ...s, i, cancelled: done.has(i), until: new Date(until).toISOString(), refundable: !done.has(i) && s.cancelHours > 0 && now <= until };
+  });
+  return { orderId: o.order_id, code: codeFor(o.order_id), date: o.visit_date, guests: o.guests, payment: o.payment_id, stops, refund: stops.filter((s) => s.refundable).reduce((a, s) => a + s.total, 0) };
+}
+async function cancelOrder(db, token, stripe, { now = Date.now(), notify } = {}) {
+  const info = cancelInfo(db, token, now);
+  if (!info) return { ok: false, error: 'not_found' };
+  const todo = info.stops.filter((s) => s.refundable);
+  if (!todo.length) return { ok: false, error: info.stops.every((s) => s.cancelled) ? 'already' : 'outside_window', info };
+  const refunded = [];
+  for (const s of todo) {
+    try {
+      const r = await stripe('POST', 'refunds', { payment_intent: info.payment, amount: String(s.total), 'metadata[book_all_order]': info.orderId, 'metadata[stop]': String(s.i) }, `${info.orderId}-refund-${s.i}`);
+      if (r.livemode !== false || !['succeeded', 'pending'].includes(r.status)) continue;
+    } catch (e) { continue; }
+    const row = db.prepare('SELECT cancelled FROM book_all_orders WHERE order_id = ?').get(info.orderId);
+    const list = JSON.parse(row.cancelled); if (!list.includes(s.i)) list.push(s.i);
+    db.prepare('UPDATE book_all_orders SET cancelled = ? WHERE order_id = ?').run(JSON.stringify(list), info.orderId);
+    db.prepare("UPDATE banker_bookings SET status = 'refunded' WHERE ref = ? AND status IN ('confirmed', 'visited')").run(`PAY-${info.orderId}-${s.i}`);
+    refunded.push(s);
+  }
+  if (!refunded.length) return { ok: false, error: 'refund_failed', info };
+  if (notify) { try { await notify(info, refunded); } catch (e) { /* the refund stands even if an email fails */ } }
+  return { ok: true, refunded: refunded.map((s) => s.name), amount: refunded.reduce((a, s) => a + s.total, 0), kept: info.stops.filter((s) => !s.refundable && !s.cancelled).map((s) => s.name) };
+}
+function cancelledEmail(info, stop) {
+  return { subject: `Cancelled: ${stop.item} on ${niceDate(info.date)} (${info.code})`,
+    text: [`Hi ${stop.name} team,`, ``, `The guest cancelled this Book All booking inside your free-cancellation window, so we refunded them in full:`, ``,
+      `- What: ${stop.item}`, `- When: ${niceDate(info.date)}`, `- Guests: ${info.guests}`, `- Refunded: ${dollars(stop.total)}`, `- Booking code: ${info.code}`, ``,
+      `Nothing is owed either way. The spot is free again.`, ``, `Thanks,`, `Dayton, Okanagan Roam`].join('\n') };
+}
+// Tell each business about its cancelled stop (test inbox only until BOOK_ALL_LIVE). Logged once per stop.
+async function sendCancelEmails(db, info, stops, send, businessTo) {
+  ensureEmailLog(db);
+  if (!send) return 0;
+  let sent = 0;
+  for (const s of stops) {
+    const role = `cancel-${s.i}`;
+    if (db.prepare('SELECT 1 FROM book_all_emails WHERE order_id = ? AND role = ?').get(info.orderId, role)) continue;
+    const e = cancelledEmail(info, s); const intended = businessTo(s) || null; const to = emailLive() ? intended : testInbox();
+    if (!to || !validEmail(to)) { db.prepare('INSERT OR IGNORE INTO book_all_emails (order_id, role, intended, sent_to, subject, status) VALUES (?, ?, ?, ?, ?, ?)').run(info.orderId, role, intended, '', e.subject, 'no_address'); continue; }
+    const subject = emailLive() ? e.subject : `[TEST] ${e.subject}`;
+    const text = emailLive() ? e.text : `TEST: this would have gone to ${intended || '(no address on file)'}.\n\n${e.text}`;
+    let status = 'sent';
+    try { await send({ to, subject, text, replyTo: 'info@okanaganroam.com' }); sent += 1; } catch (err) { status = 'failed'; }
+    db.prepare('INSERT OR IGNORE INTO book_all_emails (order_id, role, intended, sent_to, subject, status) VALUES (?, ?, ?, ?, ?, ?)').run(info.orderId, role, intended, to, subject, status);
+  }
+  return sent;
+}
+function cancelPage(info, { result, base = '' } = {}) {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const when = (iso) => new Date(iso).toLocaleString('en-CA', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Vancouver' });
+  let body;
+  if (!info) body = '<h1>Booking not found</h1><p>This cancel link isn’t valid. Write to info@okanaganroam.com with your booking code.</p>';
+  else {
+    const rows = info.stops.map((s) => `<li><b>${esc(s.name)}</b>: ${esc(s.item)}, ${dollars(s.total)}<br><small>${s.cancelled ? 'Cancelled and refunded' : s.refundable ? `Free to cancel until ${esc(when(s.until))}` : s.cancelHours === 0 ? 'Not refundable' : 'Past the free-cancellation time'}</small></li>`).join('');
+    const msg = result ? (result.ok ? `<p class="ok">Cancelled. ${dollars(result.amount)} is on its way back to your card (usually 5–10 days).${result.kept.length ? ` Still booked: ${esc(result.kept.join(', '))}.` : ''}</p>`
+      : `<p class="no">${result.error === 'already' ? 'This booking is already cancelled.' : result.error === 'outside_window' ? 'It’s past the free-cancellation time for every stop, so nothing can be refunded here. Write to info@okanaganroam.com if something went wrong.' : 'We couldn’t cancel right now. Nothing changed. Please try again or write to info@okanaganroam.com.'}</p>`) : '';
+    const btn = info.refund > 0 && !(result && result.ok) ? `<form method="post"><button>Cancel and refund ${dollars(info.refund)}</button></form><p><small>Stops past their free-cancellation time stay booked.</small></p>` : '';
+    body = `<h1>Your ${esc(niceDate(info.date))} trip</h1><p>Booking code ${esc(info.code)} · ${info.guests} ${info.guests === 1 ? 'person' : 'people'}</p>${msg}<ul>${rows}</ul>${btn}`;
+  }
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Cancel booking</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;color:#1f2a24}ul{padding-left:18px}li{margin:10px 0}button{font:inherit;padding:12px 18px;border:0;border-radius:10px;background:#b4452f;color:#fff;width:100%}.ok{background:#e6f4ea;padding:10px;border-radius:8px}.no{background:#fdecea;padding:10px;border-radius:8px}small{color:#5b6b62}</style></head><body>${body}</body></html>`;
+}
+
 const codeFor = (orderId) => crypto.createHash('sha256').update(orderId).digest('hex').slice(0, 6).toUpperCase();
 
 
@@ -106,6 +197,7 @@ function guestEmail(order) {
   const lines = order.stops.map((s) => `- ${s.name}: ${s.item}, ${order.guests} ${order.guests === 1 ? 'person' : 'people'}, ${dollars(s.total)}`);
   return { subject: `You’re booked: your ${niceDate(order.date)} trip (${order.code})`,
     text: [`Hi,`, ``, `You’re booked for ${niceDate(order.date)}. Here’s everything in one place:`, ``, ...lines, ``, `Total paid: ${dollars(order.total)}`, `Booking code: ${order.code}`, ``,
+      ...(order.cancelUrl ? [`Need to cancel? Use this link: ${order.cancelUrl}`, `Each stop’s own free-cancellation time applies; inside it you get a full refund.`, ``] : []),
       `Need to change something? Reply to this email or write to info@okanaganroam.com with your booking code.`, ``, `Enjoy your day,`, `Okanagan Roam`].join('\n') };
 }
 function businessEmail(order, stop) {
@@ -176,4 +268,4 @@ function demoQuote(guests, date) {
   const stops = [{ id: -1, name: 'Demo: Lakeside Tasting', site: 'okanagan', item: 'Wine tasting', each: 2500, total: 2500 * g }, { id: -2, name: 'Demo: Valley Cellar Tour', site: 'okanagan', item: 'Cellar tour', each: 4000, total: 4000 * g }];
   return { guests: g, date: day, stops, closed: [], total: stops.reduce((a, s) => a + s.total, 0), demo: true };
 }
-module.exports = { sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, stripeCaller, testKey, TEST_CARDS };
+module.exports = { cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, stripeCaller, testKey, TEST_CARDS };
