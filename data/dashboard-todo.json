@@ -177,5 +177,12 @@
   "who": "claude",
   "title": "FareHarbor: follow up with Matt about booking access",
   "say": "Get the FareHarbor follow-up to Matt ready for my OK (drafts/book-all/fareharbor-followup-draft.md)."
+ },
+ {
+  "id": "ai-test-2027-01-02",
+  "due": "2027-01-02",
+  "who": "claude",
+  "title": "Re-run the 30 AI test questions (monthly)",
+  "say": "Re-run the 30 AI test questions on Google (same setup as Dec 2, logged out, Canada) and update the Mentioned in AI answers goal. Notes: drafts/seo/ai-baseline-2026-11/."
  }
 ]
