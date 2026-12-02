@@ -41,6 +41,10 @@ const V4_STYLES = `<style>
   .t3-v4 .v4-day { margin: 0 0 18px; }
   .t3-v4 .v4-day-title { margin: 0 0 6px; font-size: 1rem; font-weight: 800; color: var(--ref-navy); }
   .t3-v4 .v4-day-title span { font-weight: 700; color: var(--ref-navy-muted, #56636E); }
+  /* Directions (2026-12-01): the day's stops, in order, in Google Maps; a small link at the end of the day's title line. */
+  .t3-v4 .v4-day-headrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
+  .t3-v4 .v4-day-headrow .v4-day-title, .t3-v4.tw-workspace .v4 .v4-days .v4-day-headrow .v4-day-title { margin: 0; min-width: 0; }
+  .t3-v4 .v4-dir { flex: none; margin-left: auto; padding: 12px 2px; margin-top: -12px; margin-bottom: -12px; font-size: 0.84rem; font-weight: 800; color: var(--ref-navy); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
   .t3-v4 .v4-thin { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: #fff0cc; color: #6b4a12; font-size: 13px; line-height: 1.45; font-weight: 700; }
   .t3-v4 .v4-thin-btn { display: inline-flex; align-items: center; min-height: 44px; margin: 2px 0 2px 4px; padding: 0 12px; border: 1px solid #6b4a12; border-radius: 10px; background: #fffdf8; color: #1b303c; font: 800 13px Nunito, sans-serif; cursor: pointer; }
   .t3-v4 .v4-stops { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 16px; box-shadow: 0 1px 0 rgba(27,43,58,0.06), 0 8px 24px -18px rgba(16,27,36,0.35); overflow: hidden; }
@@ -178,7 +182,8 @@ const V4_CLIENT_SRC = String.raw`
       toBook: 'To book', copied: 'Trip copied. Paste it into your group chat.', copyThis: 'Copy this link: ', shareTitle: 'Our trip', estFor: 'for {n}', est: 'estimate', more: '+{n} more',
       startOver: 'Start over', stay: 'Stay', addBookings: 'Add to bookings', added: 'Added', call: 'Call', contact: 'Contact', byPhone: 'Reserve by phone',
       savedReplaced: 'Saved ✓ Your trip is in My Trip.', notPriced: 'Not priced yet: {names}', freeLabel: 'Free', dogsOk: 'Dogs allowed',
-      tipNoBook: 'Plan confirmed. Share it with your group or save it.' },
+      tipNoBook: 'Plan confirmed. Share it with your group or save it.',
+      directions: 'Directions', dirAria: 'Directions for {day} in Google Maps (opens a new tab)', dirAll: 'the plan', calendar: 'Add to calendar' },
     fr: { yourPlan: 'Votre plan', edit: 'Modifier la demande', tip: 'Touchez un arrêt pour les détails. Remplacez ⇄ ou retirez ✕ ce que vous voulez, puis confirmez.', tipDone: 'Plan confirmé. Rien n’est encore réservé : réservez chaque partie, puis partagez-le avec votre groupe.',
       confirm: 'Confirmer le plan', confirmNote: 'Vous pourrez encore le modifier avec « Modifier le plan ».', picked: 'Nous avons choisi {town}. Nommez une ville dans votre demande pour la changer.', book: 'Tout réserver', share: 'Partager', save: 'Enregistrer', saved: 'Enregistré ✓', editPlan: 'Modifier le plan',
       note: 'Heures suggérées. Vérifiez les horaires avant de partir.', options: 'Plus d’options et notes', day: 'Jour', stops1: '1 arrêt', stopsN: '{n} arrêts', days1: '1 jour', daysN: '{n} jours',
@@ -191,7 +196,8 @@ const V4_CLIENT_SRC = String.raw`
       toBook: 'À réserver', copied: 'Voyage copié. Collez-le dans la discussion de votre groupe.', copyThis: 'Copiez ce lien : ', shareTitle: 'Notre voyage', estFor: 'pour {n}', est: 'estimation', more: '+{n} autres',
       startOver: 'Recommencer', stay: 'Hébergement', addBookings: 'Ajouter aux réservations', added: 'Ajouté', call: 'Appeler', contact: 'Coordonnées', byPhone: 'Réserver par téléphone',
       savedReplaced: 'Enregistré ✓ Votre voyage est dans Mon voyage.', notPriced: 'Prix pas encore indiqué : {names}', freeLabel: 'Gratuit', dogsOk: 'Chiens admis',
-      tipNoBook: 'Plan confirmé. Partagez-le avec votre groupe ou enregistrez-le.' }
+      tipNoBook: 'Plan confirmé. Partagez-le avec votre groupe ou enregistrez-le.',
+      directions: 'Itinéraire', dirAria: 'Itinéraire pour {day} dans Google Maps (nouvel onglet)', dirAll: 'le plan', calendar: 'Ajouter au calendrier' }
   };
   // Round 4 (2026-11-21: "Before you go" repeated "Confirm the preceding stop's timing..." for every stop): the V4 notes keep
   // only what is particular (a place closed that day, a request not included); the plan already says to check hours.
@@ -1206,6 +1212,47 @@ const V4_CLIENT_SRC = String.raw`
     var plan = resultEl.querySelector('.v4'); if (plan) plan.classList.toggle('v4-confirmed', v4.confirmed);
     document.body.style.paddingBottom = bar.offsetHeight ? bar.offsetHeight + 'px' : '';
   }
+  // Directions (2026-12-01, from TREK): one Google Maps link through a day's stops in plan order (the older page's
+  // "Map day"). Only stops with a listing, not removed ones; the same name + address query My Trip's route uses.
+  function v4DayDirHtml(stops, isGone, dayLabel){
+    var q = (stops || []).filter(function(s){ return s && s.venue && !isGone(s); }).map(function(s){ return tripQuery(s.venue); });
+    var u = q.length ? t3MapsUrl(q) : null;
+    return u ? '<a class="v4-dir" ' + hrefAttr(u) + ' target="_blank" rel="noopener" data-v4-dir aria-label="' + esc(vt('dirAria', { day: dayLabel })) + '">' + esc(vt('directions')) + '</a>' : '';
+  }
+  // Add to calendar (2026-12-01, trip-calendar.js): the stops on screen with a real date and a suggested time, one event
+  // each. None on an undated plan, or one whose dates the planner chose by itself (tripDates.assumed).
+  function v4CalEvents(){
+    var fr = lang() === 'fr', p = (fr && typeof t3FrenchPlan === 'function' ? t3FrenchPlan(state.last) : state.last) || {}, rows = (state.last && state.last.schedule) || [], out = [];
+    if (state.last && state.last.tripDates && state.last.tripDates.assumed) return out;
+    var goneEv = typeof chat !== 'undefined' && chat && chat.goneEvents ? chat.goneEvents : {};
+    var iso = function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x || '') ? x : ''; };
+    var add = function(s, key, dayNo, dayDate){
+      var r = null;
+      if (s.venue) r = v4Row(s, key);
+      else if (s.kind === 'event' && s.event && !goneEv[s.event.id]) { for (var i = 0; i < rows.length; i++) { if ((dayNo == null || rows[i].day === dayNo) && rows[i].eventId === s.event.id) { r = rows[i]; break; } } }
+      if (!r || typeof r.startMinutes !== 'number' || r.startMinutes < 0 || r.startMinutes >= 1440) return;
+      var date = iso(dayDate) || iso(r.date);
+      if (!date) return;
+      var v = s.venue, e = s.event || {};
+      out.push({ date: date, start: Math.round(r.startMinutes), end: typeof r.endMinutes === 'number' ? Math.round(r.endMinutes) : null,
+        title: v ? v.name : e.name, location: v ? tripQuery(v) : [e.venueName, e.regionLabel].filter(Boolean).join(', '),
+        url: (v ? v.url : e.url) || '', note: r.bookDeparture || (r.activity && r.activity.suggested) ? (fr ? 'Heure de départ à réserver.' : 'Book a departure time.') : '' });
+    };
+    if ((p.days || []).length) p.days.forEach(function(d){ (d.stops || []).forEach(function(s){ var key = d.day + '-' + s.daypart; if (s.venue && state.removed[key]) return; add(s, key, d.day, d.date); }); });
+    else ((p.outing && p.outing.stops) || (p.itinerary && p.itinerary.stops) || []).forEach(function(s){ if (s.venue && v4.gone[s.venue.id]) return; add(s, null, null, null); });
+    return out;
+  }
+  // A form post (not fetch), so a phone opens the reply in its calendar app; the page stays as it is.
+  function v4Calendar(){
+    var ev = v4CalEvents();
+    if (!ev.length) return;
+    var head = document.getElementById('t3Headline'), f = document.createElement('form'), inp = document.createElement('input');
+    f.method = 'POST'; f.action = '/trip/calendar.ics'; f.style.display = 'none';
+    inp.type = 'hidden'; inp.name = 'trip'; inp.value = JSON.stringify({ title: head ? head.textContent.trim() : '', lang: lang(), events: ev });
+    f.appendChild(inp); document.body.appendChild(f); f.submit();
+    setTimeout(function(){ if (f.parentNode) f.parentNode.removeChild(f); }, 2000);
+    track('trip_calendar', { stop_count: ev.length, day_count: ((state.last && state.last.days) || []).length });
+  }
   function v4Render(focus){
     // (2026-11-24) The later-arrival entry is worded from the stops on screen before anything reads it (v4LateEntry).
     try { v4LateEntry(); } catch (e) { /* the server's wording stands */ }
@@ -1250,7 +1297,9 @@ const V4_CLIENT_SRC = String.raw`
         // Someone arrives later (2026-11-23): each day says who it is planned for ("for 2", "for all 3").
         var laD = v4LateEntry(), laDay = laD && ((fr && laD.daysFr) || laD.days) ? ((fr && laD.daysFr) || laD.days)[d.day] : '';
         var label = [date, d.regionLabel, laDay].filter(Boolean).join(' · ');
-        html += '<section class="v4-day" id="t3-day-' + d.day + '" aria-labelledby="v4-day-' + d.day + '">' + (nd > 1 || label ? '<h3 class="v4-day-title" id="v4-day-' + d.day + '">' + (nd > 1 ? esc(vt('day') + ' ' + d.day) : '') + (label ? ' <span>' + (nd > 1 ? '· ' : '') + esc(label) + '</span>' : '') + '</h3>' : '')
+        var dir = v4DayDirHtml(d.stops, function(s){ return !!state.removed[d.day + '-' + s.daypart]; }, nd > 1 ? vt('day') + ' ' + d.day : vt('dirAll'));
+        var titleHtml = nd > 1 || label ? '<h3 class="v4-day-title" id="v4-day-' + d.day + '">' + (nd > 1 ? esc(vt('day') + ' ' + d.day) : '') + (label ? ' <span>' + (nd > 1 ? '· ' : '') + esc(label) + '</span>' : '') + '</h3>' : '';
+        html += '<section class="v4-day" id="t3-day-' + d.day + '" aria-labelledby="v4-day-' + d.day + '">' + (dir ? '<div class="v4-day-headrow">' + titleHtml + dir + '</div>' : titleHtml)
           // (2026-11-24) The one question, under the day it is about, while the arrival time is not known.
           + (laD && laD.askTime && laD.day === d.day ? '<p class="v4-late-ask" data-v4-late-ask>' + esc((fr && laD.askTimeFr) || laD.askTime) + '</p>' : '')
           + (d.driveIn ? '<p class="v4-leg" style="margin:0 0 6px;border-radius:10px;padding-left:12px">' + esc(t3DriveText(d.driveIn, lang())) + '</p>' : '')
@@ -1259,7 +1308,8 @@ const V4_CLIENT_SRC = String.raw`
       });
     } else {
       var list = (p.outing && p.outing.stops) || (p.itinerary && p.itinerary.stops) || [];
-      html += '<section class="v4-day">' + v4ListHtml(list, null, counts) + '</section>';
+      var odir = v4DayDirHtml(list, function(s){ return !!v4.gone[s.venue.id]; }, vt('dirAll'));
+      html += '<section class="v4-day">' + (odir ? '<div class="v4-day-headrow">' + odir + '</div>' : '') + v4ListHtml(list, null, counts) + '</section>';
     }
     html += '</div>' + v4SuggestionsHtml(p, fr) + '<p class="v4-tip" style="margin-top:4px">' + esc(vt('note')) + '</p>';
     // Everything else the planner says (the length, town and pace controls, dates, notes, what wasn't used): one tap away.
@@ -1316,6 +1366,8 @@ const V4_CLIENT_SRC = String.raw`
     if ((b = t.closest('[data-v4-book]'))) { v4OpenSheet(); return; }
     if ((b = t.closest('[data-v4-close]'))) { var dlg = document.getElementById('v4Sheet'); if (dlg) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } return; }
     if ((b = t.closest('[data-v4-share]'))) { v4Share(); return; }
+    if ((b = t.closest('[data-v4-cal]'))) { v4Calendar(); return; }
+    if ((b = t.closest('[data-v4-dir]'))) { track('trip_day_directions', { day: Number(((b.closest('.v4-day') || {}).id || '').replace('t3-day-', '')) || 1 }); return; }
     if ((b = t.closest('[data-v4-replace]'))) {
       var ch = b.getAttribute('data-v4-replace');
       v4.ask = false;
