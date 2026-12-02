@@ -11,7 +11,7 @@ function fakeStripe(log) {
     log.push([path, body && body.amount, key]);
     if (path === 'payment_intents') return { id: 'pi_1', livemode: false, status: 'requires_capture' };
     if (path.endsWith('/capture')) return { status: 'succeeded', amount_received: 30000 };
-    if (path === 'refunds') return { id: 're_' + log.length, livemode: false, status: 'succeeded' };
+    if (path === 'refunds') return { id: 're_' + log.length, object: 'refund', status: 'succeeded' }; // real Stripe refunds have no livemode field
     return {};
   };
 }
@@ -52,7 +52,7 @@ test('Cancel: bad or unknown links, live-mode refunds and not-refundable stops a
   assert.equal((await T.cancelOrder(db, r.cancelToken, fakeStripe([]), { now: Date.parse('2026-12-01T00:00:00Z') })).error, 'outside_window');
   const db2 = new DatabaseSync(':memory:'); B.ensure(db2);
   const r2 = await T.checkout(db2, q, { orderId: ID, date: q.date }, fakeStripe([]));
-  const live = async () => ({ livemode: true, status: 'succeeded' });
+  const live = async () => ({ object: 'error', status: 'failed' });
   assert.equal((await T.cancelOrder(db2, r2.cancelToken, live, { now: Date.parse('2026-12-01T00:00:00Z') })).error, 'refund_failed');
 });
 

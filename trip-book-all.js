@@ -125,7 +125,7 @@ async function cancelOrder(db, token, stripe, { now = Date.now(), notify } = {})
   for (const s of todo) {
     try {
       const r = await stripe('POST', 'refunds', { payment_intent: info.payment, amount: String(s.total), 'metadata[book_all_order]': info.orderId, 'metadata[stop]': String(s.i) }, `${info.orderId}-refund-${s.i}`);
-      if (r.livemode !== false || !['succeeded', 'pending'].includes(r.status)) continue;
+      if (r.object !== 'refund' || !/^re_/.test(String(r.id)) || !['succeeded', 'pending'].includes(r.status)) continue; // refund objects carry no livemode; test-only is enforced by the sk_test_ key
     } catch (e) { continue; }
     const row = db.prepare('SELECT cancelled FROM book_all_orders WHERE order_id = ?').get(info.orderId);
     const list = JSON.parse(row.cancelled); if (!list.includes(s.i)) list.push(s.i);
