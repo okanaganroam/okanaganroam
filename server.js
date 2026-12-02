@@ -75537,7 +75537,7 @@ const BOOK_ALL_HELP_LINE = {
   en: '<p><strong>New: Book All (optional).</strong> If you choose to join, visitors can book you in the same checkout as the rest of their trip. You pay a commission only on bookings we send you: 15% when we take the payment, or 10% when it goes through your own booking system. Not joining changes nothing.</p>',
   fr: '<p><strong>Nouveau : Tout réserver (facultatif).</strong> Si vous choisissez d’y participer, les visiteurs peuvent vous réserver dans le même paiement que le reste de leur voyage. Vous payez une commission seulement sur les réservations que nous vous envoyons : 15 % quand nous encaissons le paiement, ou 10 % quand il passe par votre propre système de réservation. Ne pas participer ne change rien.</p>',
 };
-function withBookAllHelp(topics, live = /^(1|on|true|yes)$/i.test(String(process.env.BOOK_ALL_LIVE || '').trim())) {
+function withBookAllHelp(topics, live = String(process.env.BOOK_ALL_LIVE || '').trim().toLowerCase() === 'on') {
   if (!live) return topics;
   return topics.map((t) => (['tour-book-direct', 'tour-free', 'indoor-cost'].includes(t.id) ? { ...t, a: t.a + BOOK_ALL_HELP_LINE.en, aFr: (t.aFr || '') + BOOK_ALL_HELP_LINE.fr } : t));
 }

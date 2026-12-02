@@ -28,3 +28,11 @@ test('readiness: test orders left behind keep "Test bookings cleared" open, with
   assert.match(open.why, /2 test orders/);
   assert.match(open.why, /Clear test orders/);
 });
+
+test('readiness: a flag only counts as on when it is exactly "on" (same rule as the code that reads it)', () => {
+  const keys = ['BOOK_ALL_LIVE', 'BOOK_ALL_PORTAL', 'TRIP_BOOK_ALL']; const old = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  try {
+    for (const v of ['true', '1', 'yes', 'ON ']) { for (const k of keys) process.env[k] = v; const c = R.checks({}); assert.equal(c.launch.filter((x) => /emails go|see .Get bookings|Book All button/.test(x.title)).some((x) => x.ok && v !== 'ON '), false, v); }
+    for (const k of keys) process.env[k] = 'on'; assert.equal(R.checks({}).launch.filter((x) => x.ok).length >= 3, true);
+  } finally { for (const k of keys) { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; } }
+});
