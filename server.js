@@ -89221,6 +89221,8 @@ function startDigestTimer() {
   const t = setInterval(() => {
     digestTick().catch((e) => console.error('[digest]', e.message)); healthAlertTick().catch((e) => console.error('[health]', e.message));
     weekendAuto.tick().catch((e) => console.error('[weekend-auto]', e.message)); // only with WEEKEND_EMAIL_AUTO=on
+    // Day-before reminders to businesses with a Book All booking (2026-12-02): from 9 AM Pacific, once per stop; test inbox until BOOK_ALL_LIVE=on.
+    if (okanaganHourNow() >= 9) tripBookAll.sendReminders(db, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), { langFor: (st, email) => ownerEmailLang(email) }).catch((e) => console.error('[book-all-reminder]', e.message));
     // Complete & Verified reminders (2026-11-09): from 10 AM Okanagan time, only with BADGE_REMINDERS=1.
     if (badgeRemindersOn() && okanaganHourNow() >= 10) badgeReminderTick().then((r) => { if (r.sent) console.log(`[badge-reminder] sent ${r.sent}`); }).catch((e) => console.error('[badge-reminder]', e.message));
   }, 15 * 60 * 1000);

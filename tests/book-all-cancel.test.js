@@ -126,3 +126,24 @@ test('Book All business emails read in French for a French business', () => {
   assert.match(nb.subject, /^Nouvelle réservation/); assert.match(nb.text, /Votre part \(après notre 15 %\) : 85\u00a0\$/);
   assert.match(T.businessEmail({ date: '2026-12-18', guests: 2, code: 'ABC123' }, { name: 'Café', item: 'x', total: 10000 }).subject, /^New booking/);
 });
+
+test('Reminders: one email per still-booked stop the day before, once, in the business language', async () => {
+  const db = new DatabaseSync(':memory:'); B.ensure(db);
+  const r = await T.checkout(db, q, { orderId: ID, date: q.date, scenario: 'approve' }, fakeStripe([]));
+  assert.equal(r.ok, true);
+  assert.equal(T.tomorrowPacific(Date.parse('2026-12-19T20:00:00Z')), '2026-12-20');
+  const sent = [];
+  const send = async (m) => { sent.push(m); };
+  const early = Date.parse('2026-12-18T20:00:00Z');
+  assert.equal(await T.sendReminders(db, send, () => 'owner@example.com', { now: early }), 0, 'not the day before');
+  const day = Date.parse('2026-12-19T20:00:00Z');
+  assert.equal(await T.sendReminders(db, send, () => 'owner@example.com', { now: day, langFor: (s) => (s.name === 'Snow Tours' ? 'fr' : 'en') }), 2);
+  assert.ok(sent.every((m) => /^\[TEST\] /.test(m.subject) && m.to !== 'owner@example.com'));
+  assert.ok(sent.some((m) => /^\[TEST\] Demain : Snowshoe, 2 personnes/.test(m.subject)) && sent.some((m) => /^\[TEST\] Tomorrow: Massage, 2 guests/.test(m.subject)));
+  assert.equal(await T.sendReminders(db, send, () => 'owner@example.com', { now: day }), 0, 'never twice');
+  // a cancelled stop gets no reminder
+  const db2 = new DatabaseSync(':memory:'); B.ensure(db2);
+  const r2 = await T.checkout(db2, q, { orderId: ID, date: q.date, scenario: 'approve' }, fakeStripe([]));
+  await T.cancelOrder(db2, r2.cancelToken, fakeStripe([]), { now: Date.parse('2026-12-16T12:00:00Z') });
+  assert.equal(await T.sendReminders(db2, async (m) => sent.push(m), () => 'owner@example.com', { now: day }), 1, 'only the stop still booked');
+});
