@@ -85,13 +85,15 @@ test('French guests get a French confirmation and cancel page', async () => {
   const page = T.cancelPage(info);
   assert.match(page, /<html lang="fr">/);
   assert.match(page, /Annulation gratuite jusqu’à la fin du 17 décembre/);
-  assert.match(page, /Annuler et rembourser \$100/);
-  assert.match(T.cancelPage(info, { result: { ok: true, amount: 10000, kept: ['Last Minute Spa'] } }), /Annulé\. \$100 vous sera remboursé.*Toujours réservé : Last Minute Spa/);
+  assert.match(page, /Annuler et rembourser 100\s\$/);
+  assert.match(T.cancelPage(info, { result: { ok: true, amount: 10000, kept: ['Last Minute Spa'] } }), /Annulé\. 100\s\$ vous sera remboursé.*Toujours réservé : Last Minute Spa/);
   assert.match(T.cancelPage(null, { lang: 'fr' }), /Réservation introuvable/);
   const e = T.guestEmail({ lang: 'fr', stops: q.stops, guests: 2, date: '2026-12-20', total: 30000, code: 'ABC', cancelUrl: 'https://okanaganroam.com/book-all/cancel/x' });
   assert.match(e.subject, /^C’est réservé : votre sortie du dimanche 20 décembre 2026 \(ABC\)/);
-  assert.match(e.text, /2 personnes, \$100 \(annulation gratuite jusqu’à 2 jours avant\)/);
+  assert.match(e.text, /2 personnes, 100\s\$ \(annulation gratuite jusqu’à 2 jours avant\)/);
   assert.match(e.text, /Besoin d’annuler\? Utilisez ce lien : https:\/\/okanaganroam\.com\/book-all\/cancel\/x/);
   assert.match(T.guestEmail({ stops: q.stops, guests: 2, date: '2026-12-20', total: 1, code: 'A' }).subject, /^You’re booked: your Sunday, December 20, 2026 trip/);
   assert.match(T.clientScript(true), /lang:'fr'/);
+  assert.match(e.text, /Total payé : 300\s\$/);
+  assert.match(T.guestEmail({ stops: q.stops, guests: 2, date: '2026-12-20', total: 1350, code: 'A' }).text, /Total paid: \$13\.50/);
 });
