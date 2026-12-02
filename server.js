@@ -86885,7 +86885,7 @@ const server = http.createServer(async (req, res) => {
     // business's free-cancellation window and tells each business. The secret link is the guest's key; noindex.
     if (/^\/book-all\/cancel\/[a-f0-9]{48}$/.test(pathname) && (method === 'GET' || method === 'POST')) {
       const token = pathname.split('/').pop();
-      const head = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' };
+      const head = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin' }; // not no-referrer: that makes the browser send Origin: null and the cancel form is refused
       if (method === 'GET') { const info = tripBookAll.cancelInfo(db, token); res.writeHead(info ? 200 : 404, head); return res.end(tripBookAll.cancelPage(info)); }
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
       if (!tripBookAll.testKey()) { res.writeHead(503, head); return res.end(tripBookAll.cancelPage(tripBookAll.cancelInfo(db, token), { result: { ok: false, error: 'refund_failed' } })); }

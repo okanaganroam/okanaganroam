@@ -60,3 +60,8 @@ test('Cancel: the guest email carries the link', () => {
   const e = T.guestEmail({ stops: [{ name: 'A', item: 'B', total: 100 }], guests: 1, date: '2026-12-20', total: 100, code: 'ABC', cancelUrl: 'https://okanaganroam.com/book-all/cancel/x' });
   assert.match(e.text, /Need to cancel\? Use this link: https:\/\/okanaganroam\.com\/book-all\/cancel\/x/);
 });
+
+test('Cancel page: deadline shows the last full day', () => {
+  const html = T.cancelPage({ code: 'X', date: '2026-12-20', guests: 2, refund: 100, stops: [{ name: 'A', item: 'B', total: 100, refundable: true, until: '2026-12-18T08:00:00.000Z' }] });
+  assert.match(html, /Free to cancel until the end of December 17/);
+});
