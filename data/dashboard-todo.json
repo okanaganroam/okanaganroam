@@ -184,5 +184,12 @@
   "who": "claude",
   "title": "Re-run the 30 AI test questions (monthly)",
   "say": "Re-run the 30 AI test questions on Google (same setup as Dec 2, logged out, Canada) and update the Mentioned in AI answers goal. Notes: drafts/seo/ai-baseline-2026-11/."
+ },
+ {
+  "id": "seo-dec15-read",
+  "due": "2026-12-15",
+  "who": "claude",
+  "title": "SEO read: judge batch 1, then venue pages, #1187 and Whistler",
+  "say": "Do the Dec 15 SEO read: pull Search Console for both sites, judge batch 1 (25 combo guides noindexed Dec 1), decide on PR #1187, bring the first venue batch (drafts/seo-step1-2026-12-01/venue-batch2-candidates.csv) and check Whistler's combo guides. Update data/seo-plan.json."
  }
 ]
