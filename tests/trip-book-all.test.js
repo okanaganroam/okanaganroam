@@ -110,3 +110,13 @@ test('Stripe test checkout: a bad key is not shown to the guest as a declined ca
   const r = await TBA.checkout(db, { stops: [{ name: 'A', site: 'okanagan', total: 100 }], total: 100 }, { orderId: '11111111-2222-4333-8444-000000000009', date: '2027-06-26' }, broken);
   assert.deepEqual([r.ok, r.error, r.charged], [false, 'payment_setup', 0]);
 });
+
+test('admin demo: two labelled demo stops; ignored for everyone else', async () => {
+  const d = TBA.demoQuote(3, '2027-06-26');
+  assert.deepEqual(d.stops.map((s) => s.name), ['Demo: Lakeside Tasting', 'Demo: Valley Cellar Tour']);
+  assert.equal(d.total, 19500);
+  process.env.TRIP_BOOK_ALL = 'on';
+  const q = await post('/api/trip/book-all/quote', { ids: [], guests: 2, demo: true }).then((r) => r.json());
+  assert.equal(q.stops.length, 0, 'not signed in as admin: no demo stops');
+  delete process.env.TRIP_BOOK_ALL;
+});
