@@ -19392,6 +19392,23 @@ function advisoryNoticeHtml(note, tr = (s) => s) {
 </aside>`;
 }
 
+// ---------- Holiday-week line (2026-12-02) ----------
+// The hours engine only knows a place is "open on holidays" when its owner said so, so over Christmas week a restaurant's
+// ordinary weekly hours can say "Open now" on a day it is shut. From Dec 23 to Jan 2 a food & drink page with no notice of
+// its own gets one plain line: hours may differ, check first. It is the page's own clock (opts.now), changes no hours and
+// no stored data, and a place whose owner marked "Open on holidays" is left alone.
+const HOLIDAY_WEEK_NOTE = 'Holiday hours may differ from the usual week. Call or check the business before you go.';
+const HOLIDAY_WEEK_NOTE_FR = 'Les horaires des f\u00eates peuvent diff\u00e9rer de ceux de la semaine habituelle. Appelez ou v\u00e9rifiez aupr\u00e8s de l\u2019\u00e9tablissement avant d\u2019y aller.';
+function holidayWeekOn(now = new Date()) {
+  const md = String(todayLocal(now) || '').slice(5);
+  return /^\d{2}-\d{2}$/.test(md) && (md >= '12-23' || md <= '01-02');
+}
+function holidayWeekNoteFor(venue, now = new Date()) {
+  if (!venue || venue.redirect_to || !FOOD_DRINK_TYPES.includes(venue.type) || !holidayWeekOn(now)) return undefined;
+  try { if (venueHoursExtras(venue.id).holidays) return undefined; } catch (e) { /* no extras table: still show it */ }
+  return HOLIDAY_WEEK_NOTE;
+}
+
 // ---------- French advisories (2026-10-19, round 7) ----------
 // An advisory added through POST /admin/collection-membership carries its French wording in collection_items.note_fr.
 // English visible text -> French visible text for every advisory that has one (the URL is dropped from both, as on the
@@ -51156,7 +51173,9 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
   // Pub test 8 (2026-11-10): on the page's own clock (opts.now), like its happy hour, specials and nights, so a closure
   // notice shown ahead of time ("Closed Dec 25–26, reopens Dec 27.") sits near the top on the days it applies.
   const venueAdvisoryNote = venue.redirect_to ? undefined : getAdvisoryNotes(opts.now || new Date()).get(venue.id);
-  let venueAdvisoryHtml = venueAdvisoryNote !== undefined ? `\n  ${fr ? advisoryNoticeHtml(venueAdvisoryNote, frAdvisoryText).replace(/Check before you go/g, '\u00c0 v\u00e9rifier avant d\u2019y aller').replace('Official source: ', 'Source officielle : ').replace('Official source', 'Source officielle') : advisoryNoticeHtml(venueAdvisoryNote)}` : '';
+  // Holiday week (2026-12-02): a notice only, never an advisory: it must not hide Open now or the happy hour line.
+  const holidayWeekNote = venueAdvisoryNote === undefined ? holidayWeekNoteFor(venue, opts.now || new Date()) : undefined;
+  let venueAdvisoryHtml = venueAdvisoryNote !== undefined ? `\n  ${fr ? advisoryNoticeHtml(venueAdvisoryNote, frAdvisoryText).replace(/Check before you go/g, '\u00c0 v\u00e9rifier avant d\u2019y aller').replace('Official source: ', 'Source officielle : ').replace('Official source', 'Source officielle') : advisoryNoticeHtml(venueAdvisoryNote)}` : (holidayWeekNote !== undefined ? `\n  ${fr ? advisoryNoticeHtml(holidayWeekNote, () => HOLIDAY_WEEK_NOTE_FR).replace(/Check before you go/g, '\u00c0 v\u00e9rifier avant d\u2019y aller') : advisoryNoticeHtml(holidayWeekNote)}` : '');
   // Tour test 15 (Whistler, 2026-11-18; Dave): an opening day that depends on snow reads the same in the notice as in the
   // hours: "Closed for the season. Reopens mid-December (snow permitting)." (it said "Reopens December 15.").
   if ((venue.type === 'tour' || venue.type === 'outdoor') && venueAdvisoryHtml && tourSnowOpenSafe(venue.id)) {
@@ -89289,7 +89308,7 @@ if (require.main === module) {
 // Sprint 1 brief actually calls for (routes, slugs, JSON-LD, sitemap,
 // database reads), not a blanket re-export of the whole module.
 module.exports = {
-  sunsetDinnerStart,
+  sunsetDinnerStart, holidayWeekOn, holidayWeekNoteFor,
   // Travel agent chat (2026-11-22), for tests/trip-chat-api.test.js.
   parseTripChatBody, tripChatStops, tripChatHasBadge, tripChatAccessOf, tripChatLinkClaims, tripChatHandoff, setTripChatReader, runTripChatTurn, runTripPlanRequest, tripChatEnabledFor,
   tripChatSafeRun,
