@@ -133,7 +133,7 @@ function yearCsv(t) {
 // blank for them, so the Banker flags them and refuses to approve until each has one. Practice lines never block.
 function missingPayoutEmails(readyRows, emailFor) {
   const names = new Set();
-  for (const b of readyRows) if (!b.practice && !b.remote && !String(emailFor(b.business) || '').trim()) names.add(b.business);
+  for (const b of readyRows) if (!b.practice && !String(emailFor(b.business) || '').trim()) names.add(b.business);
   return [...names].sort((a, b) => a.localeCompare(b));
 }
 
