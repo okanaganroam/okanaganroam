@@ -72,7 +72,7 @@ function stripeCaller(fetchImpl = fetch) {
 }
 const TEST_CARDS = { approve: 'pm_card_visa', decline: 'pm_card_chargeDeclined' };
 
-async function checkout(db, q, { orderId, date, scenario = 'approve', failStop = -1 }, stripe) {
+async function checkout(db, q, { orderId, date, scenario = 'approve', failStop = -1, lang = 'en' }, stripe) {
   if (!/^[a-f0-9-]{36}$/i.test(String(orderId || '')) || !/^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) || !TEST_CARDS[scenario]) return { ok: false, error: 'invalid' };
   if (!q.stops.length) return { ok: false, error: 'nothing' };
   const prior = db.prepare('SELECT ref, status FROM banker_bookings WHERE ref LIKE ?').all(`PAY-${orderId}-%`);
@@ -94,7 +94,7 @@ async function checkout(db, q, { orderId, date, scenario = 'approve', failStop =
   if (cap.status !== 'succeeded' || cap.amount_received !== q.total) return { ok: false, error: 'capture_failed', charged: cap.amount_received || 0 };
   const ins = db.prepare("INSERT INTO banker_bookings (site, business, method, visit_date, guest_cents, rate_bp, status, practice, ref) VALUES (?, ?, 'direct', ?, ?, 1500, 'confirmed', 1, ?)");
   confirmed.forEach((s, i) => ins.run(s.site, `Test: ${s.name}`, date, s.total, `PAY-${orderId}-${i}`));
-  const cancelToken = saveOrder(db, { orderId, payment: pi.id, date, guests: q.guests || 1, stops: confirmed });
+  const cancelToken = saveOrder(db, { orderId, payment: pi.id, date, guests: q.guests || 1, stops: confirmed, lang });
   return { ok: true, code: codeFor(orderId), total: q.total, charged: cap.amount_received, payment: pi.id, cancelToken };
 }
 
@@ -105,12 +105,14 @@ async function checkout(db, q, { orderId, date, scenario = 'approve', failStop =
 function ensureOrders(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS book_all_orders (order_id TEXT PRIMARY KEY, token TEXT NOT NULL UNIQUE, payment_id TEXT NOT NULL, visit_date TEXT NOT NULL,
     guests INTEGER NOT NULL, stops TEXT NOT NULL, cancelled TEXT NOT NULL DEFAULT '[]', created_at TEXT DEFAULT CURRENT_TIMESTAMP);`);
+  // The guest's language (2026-12-01), so the cancel page and emails match the page they booked on.
+  if (!db.prepare('PRAGMA table_info(book_all_orders)').all().some((c) => c.name === 'lang')) db.exec("ALTER TABLE book_all_orders ADD COLUMN lang TEXT NOT NULL DEFAULT 'en'");
 }
-function saveOrder(db, { orderId, payment, date, guests, stops }) {
+function saveOrder(db, { orderId, payment, date, guests, stops, lang = 'en' }) {
   ensureOrders(db);
   const token = crypto.randomBytes(24).toString('hex');
-  db.prepare('INSERT OR IGNORE INTO book_all_orders (order_id, token, payment_id, visit_date, guests, stops) VALUES (?, ?, ?, ?, ?, ?)')
-    .run(orderId, token, payment, date, guests, JSON.stringify(stops.map((s) => ({ id: s.id, name: s.name, site: s.site, item: s.item, total: s.total, cancelHours: s.cancelHours == null ? 48 : s.cancelHours }))));
+  db.prepare('INSERT OR IGNORE INTO book_all_orders (order_id, token, payment_id, visit_date, guests, lang, stops) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .run(orderId, token, payment, date, guests, lang === 'fr' ? 'fr' : 'en', JSON.stringify(stops.map((s) => ({ id: s.id, name: s.name, site: s.site, item: s.item, total: s.total, cancelHours: s.cancelHours == null ? 48 : s.cancelHours }))));
   return db.prepare('SELECT token FROM book_all_orders WHERE order_id = ?').get(orderId).token;
 }
 const dayStart = (date) => Date.parse(`${date}T08:00:00Z`); // midnight Pacific (standard time)
@@ -124,7 +126,7 @@ function cancelInfo(db, token, now = Date.now()) {
     const until = dayStart(o.visit_date) - s.cancelHours * 3600e3;
     return { ...s, i, cancelled: done.has(i), until: new Date(until).toISOString(), refundable: !done.has(i) && s.cancelHours > 0 && now <= until };
   });
-  return { orderId: o.order_id, code: codeFor(o.order_id), date: o.visit_date, guests: o.guests, payment: o.payment_id, stops, refund: stops.filter((s) => s.refundable).reduce((a, s) => a + s.total, 0) };
+  return { orderId: o.order_id, lang: o.lang === 'fr' ? 'fr' : 'en', code: codeFor(o.order_id), date: o.visit_date, guests: o.guests, payment: o.payment_id, stops, refund: stops.filter((s) => s.refundable).reduce((a, s) => a + s.total, 0) };
 }
 async function cancelOrder(db, token, stripe, { now = Date.now(), notify } = {}) {
   const info = cancelInfo(db, token, now);
@@ -171,20 +173,34 @@ async function sendCancelEmails(db, info, stops, send, businessTo) {
   }
   return sent;
 }
-function cancelPage(info, { result, base = '' } = {}) {
+const CANCEL_TEXT = {
+  en: { notFoundH: 'Booking not found', notFound: 'This cancel link isn’t valid. Write to info@okanaganroam.com with your booking code.', trip: (d) => `Your ${d} trip`, code: 'Booking code',
+    ppl: (n) => `${n} ${n === 1 ? 'person' : 'people'}`, done: 'Cancelled and refunded', until: (d) => `Free to cancel until the end of ${d}`, noRefund: 'Not refundable', past: 'Past the free-cancellation time',
+    ok: (a) => `Cancelled. ${a} is on its way back to your card (usually 5–10 days).`, kept: (n) => ` Still booked: ${n}.`, already: 'This booking is already cancelled.',
+    outside: 'It’s past the free-cancellation time for every stop, so nothing can be refunded here. Write to info@okanaganroam.com if something went wrong.',
+    failed: 'We couldn’t cancel right now. Nothing changed. Please try again or write to info@okanaganroam.com.', btn: (a) => `Cancel and refund ${a}`, stay: 'Stops past their free-cancellation time stay booked.', title: 'Cancel booking', locale: 'en-CA' },
+  fr: { notFoundH: 'Réservation introuvable', notFound: 'Ce lien d’annulation n’est pas valide. Écrivez à info@okanaganroam.com avec votre code de réservation.', trip: (d) => `Votre sortie du ${d}`, code: 'Code de réservation',
+    ppl: (n) => `${n} personne${n > 1 ? 's' : ''}`, done: 'Annulé et remboursé', until: (d) => `Annulation gratuite jusqu’à la fin du ${d}`, noRefund: 'Non remboursable', past: 'Le délai d’annulation gratuite est passé',
+    ok: (a) => `Annulé. ${a} vous sera remboursé sur votre carte (en général 5 à 10 jours).`, kept: (n) => ` Toujours réservé : ${n}.`, already: 'Cette réservation est déjà annulée.',
+    outside: 'Le délai d’annulation gratuite est passé pour chaque arrêt, donc rien ne peut être remboursé ici. Écrivez à info@okanaganroam.com en cas de problème.',
+    failed: 'Nous n’avons pas pu annuler pour le moment. Rien n’a changé. Réessayez ou écrivez à info@okanaganroam.com.', btn: (a) => `Annuler et rembourser ${a}`, stay: 'Les arrêts dont le délai est passé restent réservés.', title: 'Annuler la réservation', locale: 'fr-CA' },
+};
+function cancelPage(info, { result, lang } = {}) {
+  const L = CANCEL_TEXT[(info && info.lang) || lang] || CANCEL_TEXT.en;
+  const fr = L === CANCEL_TEXT.fr;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // The window closes at midnight Pacific, so show the last full day (no time-zone maths on the server).
-  const when = (iso) => { const d = new Date(Date.parse(iso) - 864e5); return `the end of ${d.toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'UTC' })}`; };
+  const when = (iso) => new Date(Date.parse(iso) - 864e5).toLocaleDateString(L.locale, { month: 'long', day: 'numeric', timeZone: 'UTC' });
   let body;
-  if (!info) body = '<h1>Booking not found</h1><p>This cancel link isn’t valid. Write to info@okanaganroam.com with your booking code.</p>';
+  if (!info) body = `<h1>${L.notFoundH}</h1><p>${L.notFound}</p>`;
   else {
-    const rows = info.stops.map((s) => `<li><b>${esc(s.name)}</b>: ${esc(s.item)}, ${dollars(s.total)}<br><small>${s.cancelled ? 'Cancelled and refunded' : s.refundable ? `Free to cancel until ${esc(when(s.until))}` : s.cancelHours === 0 ? 'Not refundable' : 'Past the free-cancellation time'}</small></li>`).join('');
-    const msg = result ? (result.ok ? `<p class="ok">Cancelled. ${dollars(result.amount)} is on its way back to your card (usually 5–10 days).${result.kept.length ? ` Still booked: ${esc(result.kept.join(', '))}.` : ''}</p>`
-      : `<p class="no">${result.error === 'already' ? 'This booking is already cancelled.' : result.error === 'outside_window' ? 'It’s past the free-cancellation time for every stop, so nothing can be refunded here. Write to info@okanaganroam.com if something went wrong.' : 'We couldn’t cancel right now. Nothing changed. Please try again or write to info@okanaganroam.com.'}</p>`) : '';
-    const btn = info.refund > 0 && !(result && result.ok) ? `<form method="post"><button>Cancel and refund ${dollars(info.refund)}</button></form><p><small>Stops past their free-cancellation time stay booked.</small></p>` : '';
-    body = `<h1>Your ${esc(niceDate(info.date))} trip</h1><p>Booking code ${esc(info.code)} · ${info.guests} ${info.guests === 1 ? 'person' : 'people'}</p>${msg}<ul>${rows}</ul>${btn}`;
+    const rows = info.stops.map((s) => `<li><b>${esc(s.name)}</b>: ${esc(s.item)}, ${dollars(s.total)}<br><small>${s.cancelled ? L.done : s.refundable ? esc(L.until(when(s.until))) : s.cancelHours === 0 ? L.noRefund : L.past}</small></li>`).join('');
+    const msg = result ? (result.ok ? `<p class="ok">${esc(L.ok(dollars(result.amount)))}${result.kept.length ? esc(L.kept(result.kept.join(', '))) : ''}</p>`
+      : `<p class="no">${result.error === 'already' ? L.already : result.error === 'outside_window' ? L.outside : L.failed}</p>`) : '';
+    const btn = info.refund > 0 && !(result && result.ok) ? `<form method="post"><button>${esc(L.btn(dollars(info.refund)))}</button></form><p><small>${L.stay}</small></p>` : '';
+    body = `<h1>${esc(L.trip(niceDate(info.date, fr)))}</h1><p>${L.code} ${esc(info.code)} · ${L.ppl(info.guests)}</p>${msg}<ul>${rows}</ul>${btn}`;
   }
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Cancel booking</title>
+  return `<!doctype html><html lang="${fr ? 'fr' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${L.title}</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;color:#1f2a24}ul{padding-left:18px}li{margin:10px 0}button{font:inherit;padding:12px 18px;border:0;border-radius:10px;background:#b4452f;color:#fff;width:100%}.ok{background:#e6f4ea;padding:10px;border-radius:8px}.no{background:#fdecea;padding:10px;border-radius:8px}small{color:#5b6b62}</style></head><body>${body}</body></html>`;
 }
 
@@ -199,15 +215,24 @@ const emailLive = () => String(process.env.BOOK_ALL_LIVE || '').toLowerCase() ==
 const testInbox = () => String(process.env.BOOK_ALL_EMAIL_TEST_TO || 'info@okanaganroam.com').trim();
 const validEmail = (e) => /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i.test(String(e || '').trim());
 const dollars = (c) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
-const niceDate = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const niceDate = (d, fr = false) => new Date(d + 'T12:00:00Z').toLocaleDateString(fr ? 'fr-CA' : 'en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 function ensureEmailLog(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS book_all_emails (order_id TEXT NOT NULL, role TEXT NOT NULL, intended TEXT, sent_to TEXT NOT NULL, subject TEXT NOT NULL,
     status TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (order_id, role));`);
 }
 function guestEmail(order) {
-  const lines = order.stops.map((s) => `- ${s.name}: ${s.item}, ${order.guests} ${order.guests === 1 ? 'person' : 'people'}, ${dollars(s.total)} (${policyLine(s.cancelHours).toLowerCase()})`);
-  return { subject: `You’re booked: your ${niceDate(order.date)} trip (${order.code})`,
-    text: [`Hi,`, ``, `You’re booked for ${niceDate(order.date)}. Here’s everything in one place:`, ``, ...lines, ``, `Total paid: ${dollars(order.total)}`, `Booking code: ${order.code}`, ``,
+  const fr = order.lang === 'fr';
+  const ppl = (n) => (fr ? `${n} personne${n > 1 ? 's' : ''}` : `${n} ${n === 1 ? 'person' : 'people'}`);
+  const lines = order.stops.map((s) => `- ${s.name}: ${s.item}, ${ppl(order.guests)}, ${dollars(s.total)} (${policyLine(s.cancelHours, fr).toLowerCase()})`);
+  const day = niceDate(order.date, fr);
+  if (fr) {
+    return { subject: `C’est réservé : votre sortie du ${day} (${order.code})`,
+      text: [`Bonjour,`, ``, `C’est réservé pour le ${day}. Voici tout au même endroit :`, ``, ...lines, ``, `Total payé : ${dollars(order.total)}`, `Code de réservation : ${order.code}`, ``,
+        ...(order.cancelUrl ? [`Besoin d’annuler? Utilisez ce lien : ${order.cancelUrl}`, `Le délai d’annulation gratuite de chaque arrêt s’applique; avant ce délai, vous êtes remboursé en entier.`, ``] : []),
+        `Un changement? Répondez à ce courriel ou écrivez à info@okanaganroam.com avec votre code de réservation.`, ``, `Bonne journée,`, `Okanagan Roam`].join('\n') };
+  }
+  return { subject: `You’re booked: your ${day} trip (${order.code})`,
+    text: [`Hi,`, ``, `You’re booked for ${day}. Here’s everything in one place:`, ``, ...lines, ``, `Total paid: ${dollars(order.total)}`, `Booking code: ${order.code}`, ``,
       ...(order.cancelUrl ? [`Need to cancel? Use this link: ${order.cancelUrl}`, `Each stop’s own free-cancellation time applies; inside it you get a full refund.`, ``] : []),
       `Need to change something? Reply to this email or write to info@okanaganroam.com with your booking code.`, ``, `Enjoy your day,`, `Okanagan Roam`].join('\n') };
 }
@@ -257,7 +282,7 @@ function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
     document.getElementById('baGuests').onchange=function(e){guests=Number(e.target.value);res=null;refresh(true)};
     document.getElementById('baDay').onchange=function(e){day=e.target.value;res=null;refresh(true)};document.getElementById('baEmail').oninput=function(e){email=e.target.value};
     var go=document.getElementById('baGo');if(go)go.onclick=function(){book(q.payment==='test'?'approve':null)};Array.prototype.forEach.call(document.querySelectorAll('#baCard .ba-alt'),function(b){b.onclick=function(){book(b.getAttribute('data-s'))}})}
-  function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({lang:'${fr ? 'fr' : 'en'}'},b))}).then(function(r){return r.json()})}
   function refresh(force){var list=ids();var key=list.join(',')+'|'+guests+'|'+day;if(!list.length&&!DEMO){card(null);return}if(key===last&&!force&&document.getElementById('baCard'))return;last=key;
     post(API+'quote',{ids:list,guests:guests,date:day,demo:DEMO}).then(card).catch(function(){})}
   function book(mode){if(busy)return;busy=true;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=true});
