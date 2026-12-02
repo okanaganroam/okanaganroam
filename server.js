@@ -86843,14 +86843,16 @@ const server = http.createServer(async (req, res) => {
     // events for an event request). Behind TRIP_PLANNER_V2: with the flag off
     // the route does not exist and the request falls through as before.
     // Book All in Build My Trip (2026-12-01): price the bookable stops, and a practice booking into the Banker. Hidden like the card.
-    if ((pathname === '/api/trip/book-all/quote' || pathname === '/api/trip/book-all/book') && method === 'POST') {
+    if ((pathname === '/api/trip/book-all/quote' || pathname === '/api/trip/book-all/book' || pathname === '/api/trip/book-all/checkout') && method === 'POST') {
       if (!tripBookAll.enabledFor({ bookAll: '1' }, adminSessionValid(req)) && !tripBookAll.enabledFor({}, false)) return sendJSON(res, 404, { error: 'Not found.' });
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
       let body = null;
       try { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 4096) throw new Error('big'); } body = JSON.parse(raw); } catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
       const offers = new Map(bookAllOffers.list().map((o) => [o.venue_id, o]));
       const q = tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date);
+      q.payment = tripBookAll.testKey() ? 'test' : 'practice';
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
+      if (pathname.endsWith('/checkout')) { if (q.payment !== 'test') return sendJSON(res, 503, { ok: false, error: 'no_test_key' }); return sendJSON(res, 200, await tripBookAll.checkout(db, q, { orderId: body && body.id, date: body && body.date, scenario: body && body.scenario, failStop: Number.isInteger(body && body.failStop) ? body.failStop : -1 }, tripBookAll.stripeCaller())); }
       return sendJSON(res, 200, tripBookAll.bookPractice(db, q, body && body.id, body && body.date));
     }
     if (pathname === '/api/trip/plan' && method === 'POST' && tripPlanApiEnabled()) {

@@ -65,3 +65,48 @@ test('route: hidden when off; when on, quote + practice booking into the Banker,
   assert.equal(other.status, 403);
   delete process.env.TRIP_BOOK_ALL; delete process.env.BOOK_ALL_PORTAL;
 });
+
+test('Stripe test checkout: hold, confirm all, charge once; any failure cancels the hold ($0); live keys refused', async () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(':memory:'); require('../banker').ensure(db);
+  const calls = []; const intents = new Map();
+  const fake = async (method, path, params, idem) => {
+    calls.push(`${method} ${path.replace(/pi_\w+/, 'pi')}`);
+    if (path === 'payment_intents') {
+      if (params.payment_method === 'pm_card_chargeDeclined') throw Object.assign(new Error('declined'), { code: 'card_declined' });
+      const pi = { id: 'pi_' + intents.size, livemode: false, status: 'requires_capture', amount: Number(params.amount) }; intents.set(pi.id, pi); return pi;
+    }
+    const [, id, act] = path.split('/'); const pi = intents.get(id);
+    if (act === 'cancel') { pi.status = 'canceled'; return pi; }
+    if (act === 'capture') { pi.status = 'succeeded'; pi.amount_received = pi.amount; return pi; }
+    throw new Error('unexpected ' + path);
+  };
+  const q = { stops: [{ name: 'A', site: 'okanagan', total: 5000 }, { name: 'B', site: 'okanagan', total: 8000 }], total: 13000 };
+  const o = (n) => `11111111-2222-4333-8444-${String(n).padStart(12, '0')}`;
+  const ok = await TBA.checkout(db, q, { orderId: o(1), date: '2027-06-26' }, fake);
+  assert.deepEqual([ok.ok, ok.charged], [true, 13000]);
+  assert.deepEqual(calls, ['POST payment_intents', 'POST payment_intents/pi/capture'], 'hold, then one capture');
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM banker_bookings WHERE ref LIKE 'PAY-%'").get().n, 2);
+  calls.length = 0;
+  const again = await TBA.checkout(db, q, { orderId: o(1), date: '2027-06-26' }, fake);
+  assert.equal(again.repeat, true); assert.equal(calls.length, 0, 'a repeat tap never charges again');
+  const dec = await TBA.checkout(db, q, { orderId: o(2), date: '2027-06-26', scenario: 'decline' }, fake);
+  assert.deepEqual([dec.ok, dec.error, dec.charged], [false, 'card_declined', 0]);
+  calls.length = 0;
+  const stop = await TBA.checkout(db, q, { orderId: o(3), date: '2027-06-26', failStop: 1 }, fake);
+  assert.deepEqual([stop.ok, stop.failed, stop.released, stop.charged], [false, 'B', ['A'], 0]);
+  assert.deepEqual(calls, ['POST payment_intents', 'POST payment_intents/pi/cancel'], 'the hold is cancelled, never captured');
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM banker_bookings WHERE ref LIKE 'PAY-%'").get().n, 2, 'failed orders add no lines');
+  for (const k of ['sk_live_abc', 'rk_live_abc', 'nonsense', '']) { process.env.BOOK_ALL_STRIPE_TEST_KEY = k; assert.equal(TBA.testKey(), '', k); }
+  process.env.BOOK_ALL_STRIPE_TEST_KEY = 'sk_test_x'; assert.equal(TBA.testKey(), 'sk_test_x');
+  delete process.env.BOOK_ALL_STRIPE_TEST_KEY;
+  assert.equal((await TBA.checkout(db, q, { orderId: 'bad', date: '2027-06-26' }, fake)).error, 'invalid');
+});
+
+test('Stripe test checkout: a bad key is not shown to the guest as a declined card', async () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(':memory:'); require('../banker').ensure(db);
+  const broken = async () => { throw Object.assign(new Error('Invalid API Key provided'), { code: 401 }); };
+  const r = await TBA.checkout(db, { stops: [{ name: 'A', site: 'okanagan', total: 100 }], total: 100 }, { orderId: '11111111-2222-4333-8444-000000000009', date: '2027-06-26' }, broken);
+  assert.deepEqual([r.ok, r.error, r.charged], [false, 'payment_setup', 0]);
+});
