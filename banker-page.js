@@ -27,6 +27,7 @@ const NOTICES = {
   practice_added: ['Practice bookings added. Nothing here is real money.', false], practice_cleared: ['Practice bookings cleared.', false],
   approved: ['Batch approved. Now send each payment in Wise, then tap “Mark as sent”.', false], nothing_ready: ['Nothing is ready to pay yet.', true],
   sent: ['Marked as sent.', false], not_found: ['That batch was already sent or is gone.', true],
+  wr_unreachable: ['Whistler Roam couldn’t be reached, so nothing changed there. Try again in a minute.', true],
   refunded: ['Marked as refunded. Refund the guest in Stripe if you haven’t yet.', false], chargeback: ['Marked as a chargeback. Answer it in Stripe with the booking details.', false], no_refund: ['That booking can’t be refunded (already refunded or cancelled).', true],
 };
 
@@ -60,22 +61,30 @@ ${t.owedBack ? `<div class="tile"><p class="t">Owed back by businesses</p><p cla
 
   const payRows = ready.map((x) => `<tr><td>${esc(x.business)} <span class="bk-tag">${esc(SITE[x.site] || x.site)}</span></td><td class="n">${num(x.count)}</td><td class="n">${esc(money(x.guest))}</td><td class="n">${esc(money(x.commission))}</td><td class="n"><b>${esc(money(x.pay))}</b></td></tr>`).join('');
   const wrReady = B.remoteReady(rows, now).reduce((a, r) => a + B.split(r).business, 0);
-  const wrNote = remote ? (remote.error ? `<p class="bk-note bad">Whistler Roam: ${esc(remote.error)}</p>` : `<p class="empty">Whistler Roam bookings are shown below (tagged Whistler)${wrReady ? `; ${esc(money(wrReady))} is ready to pay there. Whistler payouts are approved from Whistler’s own list (coming next)` : ''}.</p>`) : '';
+  const wrNote = remote && remote.error ? `<p class="bk-note bad">Whistler Roam: ${esc(remote.error)}</p>` : '';
+  const wrLines = B.batchLines(B.remoteReady(rows, now));
+  const wrBatches = payouts.filter((p) => p.remote).map((p) => { const lines = rows.filter((r) => r.payout_id === p.id); const total = lines.reduce((a, r) => a + B.split(r).business, 0);
+    return `<tr><td>Week of ${esc(p.week_of)}${p.practice ? ' <span class="bk-tag">practice</span>' : ''}</td><td class="n"><b>${esc(money(total))}</b></td><td>${p.status === 'sent' ? `<span class="bk-dim">Sent ${esc(String(p.sent_at || '').slice(0, 10))}</span>` : post('wr/sent', 'Mark as sent', `<input type="hidden" name="id" value="${p.remote_id}">`, 'bk-btn2', 'Did you send every Whistler payment in this batch in Wise?')}</td></tr>`; }).join('');
+  const wrSection = remote && !remote.error ? `<h2 class="sec" id="wrpay">Whistler Roam payouts</h2><div class="card">
+    ${wrLines.length ? `<div class="tw"><table><tr><th>Business</th><th class="n">Bookings</th><th class="n">Send them</th></tr>${wrLines.map((x) => `<tr><td>${esc(x.business)}</td><td class="n">${num(x.count)}</td><td class="n"><b>${esc(money(x.pay))}</b></td></tr>`).join('')}</table></div>
+    <div class="bk-row">${post('wr/approve', `Approve Whistler’s batch (${money(wrReady)})`, '', '', 'Approve Whistler’s batch? You will still send each payment in Wise yourself.')}</div>` : '<p class="empty">Nothing ready on Whistler. A booking becomes ready the day after the visit.</p>'}
+    ${wrBatches ? `<div class="tw"><table><tr><th>Batch</th><th class="n">Total</th><th></th></tr>${wrBatches}</table></div>` : ''}</div>` : '';
   const pay = `<h2 class="sec" id="pay">This week’s payouts</h2><div class="card">${wrNote}
     ${ready.length ? `<p class="empty">One Wise transfer per business. Approving puts these into a batch; it does not send money.</p>
     <div class="tw"><table><tr><th>Business</th><th class="n">Bookings</th><th class="n">Guests paid</th><th class="n">Our cut</th><th class="n">Send them</th></tr>${payRows}</table></div>
     <div class="bk-row">${post('approve', `Approve this batch (${money(t.ready)})`, '', '', 'Approve this batch? You will still send each payment in Wise yourself.')}</div>`
     : '<p class="empty">Nothing ready. A booking becomes ready the day after the visit.</p>'}</div>`;
 
-  const batchRows = payouts.map((p) => {
+  const localPayouts = payouts.filter((p) => !p.remote);
+  const batchRows = localPayouts.map((p) => {
     const lines = rows.filter((r) => r.payout_id === p.id);
     const total = lines.reduce((a, r) => a + B.split(r).business, 0);
     const action = p.status === 'approved' ? post('sent', 'Mark as sent', `<input type="hidden" name="id" value="${p.id}">`, 'bk-btn2', 'Did you send every payment in this batch in Wise?') : `<span class="bk-dim">Sent ${esc(String(p.sent_at || '').slice(0, 10))}</span>`;
     return `<tr><td>Week of ${esc(p.week_of)}${p.practice ? ' <span class="bk-tag">practice</span>' : ''}</td><td class="n">${num(new Set(lines.map((r) => r.business)).size)}</td><td class="n"><b>${esc(money(total))}</b></td><td>${p.status === 'sent' ? 'Sent' : 'Approved, not sent'}</td><td>${action}</td></tr>`;
   }).join('');
-  const batches = `<h2 class="sec">Batches</h2><div class="card">${payouts.length ? `<div class="tw"><table><tr><th>Batch</th><th class="n">Businesses</th><th class="n">Total</th><th>Status</th><th></th></tr>${batchRows}</table></div>` : '<p class="empty">No batches yet.</p>'}</div>`;
+  const batches = `<h2 class="sec">Batches</h2><div class="card">${localPayouts.length ? `<div class="tw"><table><tr><th>Batch</th><th class="n">Businesses</th><th class="n">Total</th><th>Status</th><th></th></tr>${batchRows}</table></div>` : '<p class="empty">No batches yet.</p>'}</div>`;
 
-  const lineRows = rows.map((r) => { const s = B.split(r); return `<tr><td style="white-space:nowrap">${esc(r.visit_date)}</td><td>${esc(r.business)} <span class="bk-tag">${esc(SITE[r.site] || r.site)}</span></td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(STATUS[r.status] || r.status)}</td><td class="n">${esc(money(r.guest_cents))}</td><td class="n">${esc(money(s.commission))}</td><td class="n bk-dim">${s.card ? esc(money(s.card)) : '–'}</td><td class="n">${s.weTakePayment ? esc(money(s.business)) : `<span class="bk-dim">they owe us ${esc(money(s.owedToUs))}</span>`}</td><td>${s.live && s.weTakePayment && !r.remote ? `<div class="bk-acts">${post('refund', 'Refund', `<input type="hidden" name="id" value="${r.id}"><input type="hidden" name="kind" value="refunded">`, 'bk-btn2', 'Mark this booking as refunded? Refund the guest in Stripe too.')}${post('refund', 'Chargeback', `<input type="hidden" name="id" value="${r.id}"><input type="hidden" name="kind" value="chargeback">`, 'bk-btn2', 'Mark this booking as a chargeback?')}</div>` : ''}</td></tr>`; }).join('');
+  const lineRows = rows.map((r) => { const s = B.split(r); return `<tr><td style="white-space:nowrap">${esc(r.visit_date)}</td><td>${esc(r.business)} <span class="bk-tag">${esc(SITE[r.site] || r.site)}</span></td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(STATUS[r.status] || r.status)}</td><td class="n">${esc(money(r.guest_cents))}</td><td class="n">${esc(money(s.commission))}</td><td class="n bk-dim">${s.card ? esc(money(s.card)) : '–'}</td><td class="n">${s.weTakePayment ? esc(money(s.business)) : `<span class="bk-dim">they owe us ${esc(money(s.owedToUs))}</span>`}</td><td>${s.live && s.weTakePayment ? `<div class="bk-acts">${post(r.remote ? 'wr/refund' : 'refund', 'Refund', `<input type="hidden" name="id" value="${r.remote ? r.remote_id : r.id}"><input type="hidden" name="kind" value="refunded">`, 'bk-btn2', 'Mark this booking as refunded? Refund the guest in Stripe too.')}${post(r.remote ? 'wr/refund' : 'refund', 'Chargeback', `<input type="hidden" name="id" value="${r.remote ? r.remote_id : r.id}"><input type="hidden" name="kind" value="chargeback">`, 'bk-btn2', 'Mark this booking as a chargeback?')}</div>` : ''}</td></tr>`; }).join('');
   const all = `<h2 class="sec">Every booking <small>${num(rows.length)}</small></h2><div class="card">${rows.length ? `<div class="tw"><table><tr><th>Visit</th><th>Business</th><th>How</th><th>Status</th><th class="n">Guest paid</th><th class="n">Our cut</th><th class="n">Card fee</th><th class="n">Business gets</th><th></th></tr>${lineRows}</table></div>` : '<p class="empty">Nothing yet.</p>'}</div>`;
 
   const month = new Date(now).toISOString().slice(0, 7);
@@ -87,7 +96,7 @@ ${t.owedBack ? `<div class="tile"><p class="t">Owed back by businesses</p><p cla
   const year = Number(month.slice(0, 4)); const y = B.yearSummary(rows, payouts, year, { practice: practiceOnly });
   const yr = [['Bookings', String(y.bookings)], ['Guests paid us', money(y.guestPaid)], ['Refunded or charged back', money(y.refunded)], ['Our commission', money(y.commission)], ['Card fees', money(y.cardFees)], ['Chargeback fees', money(y.disputeFees)], ['We kept (commission minus fees)', money(y.kept)], ['Paid out to businesses', money(y.paidToBusinesses)], ['Owed by businesses on their own systems', money(y.owedByResellers)]];
   const yearBox = `<h2 class="sec">${year} for your accountant${practiceOnly ? ' <small>practice numbers</small>' : ''}</h2><div class="card"><div class="tw"><table>${yr.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n"><b>${esc(v)}</b></td></tr>`).join('')}</table></div><div class="bk-row"><a class="bk-btn2" href="/admin/dashboard/banker/year.csv?y=${year}${practiceOnly ? '&practice=1' : ''}">Download as a spreadsheet (CSV)</a></div></div>`;
-  const body = `${CSS}${n ? `<p class="bk-note${n[1] ? ' bad' : ''}">${esc(n[0])}</p>` : ''}${banner}${tiles}${how}${pay}${batches}${all}${statements}${yearBox}`;
+  const body = `${CSS}${n ? `<p class="bk-note${n[1] ? ' bad' : ''}">${esc(n[0])}</p>` : ''}${banner}${tiles}${how}${pay}${wrSection}${batches}${all}${statements}${yearBox}`;
   return layout({
     active: 'banker', title: 'Banker', ask: 'Who do we owe, and what did we earn?',
     tells: 'The money side of Book All on both sites: guest money we hold, our commission, and what each business is owed after its visits.',

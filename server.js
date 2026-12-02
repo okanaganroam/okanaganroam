@@ -23,13 +23,27 @@ const commissionsPage = require('./commissions-page');
 const commissionEarnings = commissionsPage.createEarnings(db);
 const banker = require('./banker').createBanker(db);
 // Whistler Roam's Book All lines for the Banker (read only, admin token), like the Commissions page reads its numbers.
+// One Banker action on Whistler (approve, sent, refund, clear) -> the page's notice word.
+async function whistlerBookAllAction(action, body) {
+  const wToken = (process.env.WHISTLER_ADMIN_TOKEN || '').trim();
+  if (!wToken) return 'wr_unreachable';
+  try {
+    const r = await fetch(`${process.env.WHISTLER_BASE_URL || 'https://whistlerroam.com'}/api/admin/book-all/${action}`, { method: 'POST', headers: { Authorization: `Bearer ${wToken}`, 'Content-Type': 'application/json', 'User-Agent': 'okanaganroam-dashboard' }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(8000) });
+    if (r.status !== 200) return 'wr_unreachable';
+    const j = await r.json();
+    if (action === 'approve') return j.batch ? 'approved' : 'nothing_ready';
+    if (action === 'sent') return j.ok ? 'sent' : 'not_found';
+    if (action === 'refund') return j.ok ? (body.kind === 'chargeback' ? 'chargeback' : 'refunded') : 'no_refund';
+    return 'practice_cleared';
+  } catch (e) { return 'wr_unreachable'; }
+}
 async function whistlerBookAllLines() {
-  const remote = { error: null, rows: [] };
+  const remote = { error: null, rows: [], payouts: [] };
   const wToken = (process.env.WHISTLER_ADMIN_TOKEN || '').trim();
   if (!wToken) { remote.error = 'not connected yet: add WHISTLER_ADMIN_TOKEN to this site.'; return remote; }
   try {
     const r = await fetch(`${process.env.WHISTLER_BASE_URL || 'https://whistlerroam.com'}/api/admin/book-all/lines`, { headers: { Authorization: `Bearer ${wToken}`, 'User-Agent': 'okanaganroam-dashboard' }, signal: AbortSignal.timeout(8000) });
-    if (r.status === 200) remote.rows = (await r.json()).rows || [];
+    if (r.status === 200) { const j = await r.json(); remote.rows = j.rows || []; remote.payouts = j.payouts || []; }
     else remote.error = r.status === 404 ? 'doesn’t have the Book All update yet.' : `answered ${r.status}.`;
   } catch (e) { remote.error = 'couldn’t be reached right now.'; }
   return remote;
@@ -88091,7 +88105,7 @@ const server = http.createServer(async (req, res) => {
       if (!ENRICHMENT_ADMIN_TOKEN) return res.end(ownerSimplePage('Banker', '<h1>Banker</h1><p>The admin key is not set up on this server.</p>'));
       if (!signedIn) return res.end(renderAdminReviewLoginPage());
       const remote = await whistlerBookAllLines();
-      return res.end(bankerPage.renderBankerPage({ rows: require('./banker').withRemote(banker.list(), remote.rows), payouts: banker.payouts(), remote, notice: String(query.notice || '').slice(0, 40) }));
+      return res.end(bankerPage.renderBankerPage({ rows: require('./banker').withRemote(banker.list(), remote.rows), payouts: banker.payouts().concat(require('./banker').remotePayouts(remote.payouts)), remote, notice: String(query.notice || '').slice(0, 40) }));
     }
     // Banker statement (one business, one month) and the year CSV for the accountant. Admin only, read only.
     if ((pathname === '/admin/dashboard/banker/statement' || pathname === '/admin/dashboard/banker/year.csv') && method === 'GET') {
@@ -88108,6 +88122,17 @@ const server = http.createServer(async (req, res) => {
       const rows = site === 'whistler' ? require('./banker').withRemote([], (await whistlerBookAllLines()).rows) : banker.list();
       return res.end(bankerPage.renderStatement(require('./banker').statement(rows, banker.payouts(), site, String(query.business || '').slice(0, 120), month)));
     }
+    // Whistler Roam's payouts and refunds from this page: passed to Whistler with the admin token (it keeps its own lines).
+    if (/^\/admin\/dashboard\/banker\/wr\/(approve|sent|refund)$/.test(pathname) && method === 'POST') {
+      if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      let form = null;
+      try { form = await commissionsPage.readForm(req); } catch (e) { form = null; }
+      const action = pathname.split('/').pop();
+      const notice = await whistlerBookAllAction(action, action === 'approve' ? {} : { id: Number(form && form.id), kind: form && form.kind });
+      res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
     if (/^\/admin\/dashboard\/banker\/(practice|clear|approve|sent|refund)$/.test(pathname) && method === 'POST') {
       if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
@@ -88116,7 +88141,7 @@ const server = http.createServer(async (req, res) => {
       const action = pathname.split('/').pop();
       let notice;
       if (action === 'practice') { if (banker.hasReal()) notice = 'not_found'; else { banker.clearPractice(); banker.addPractice(); notice = 'practice_added'; } }
-      else if (action === 'clear') { banker.clearPractice(); notice = 'practice_cleared'; }
+      else if (action === 'clear') { banker.clearPractice(); await whistlerBookAllAction('clear', {}); notice = 'practice_cleared'; }
       else if (action === 'approve') notice = banker.approveBatch() ? 'approved' : 'nothing_ready';
       else if (action === 'refund') notice = form && banker.markRefund(form.id, form.kind) ? form.kind : 'no_refund';
       else notice = form && banker.markSent(form.id) ? 'sent' : 'not_found';
