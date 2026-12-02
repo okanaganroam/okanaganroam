@@ -33,3 +33,34 @@ If anything looks wrong, turn `TRIP_BOOK_ALL` off first (visitors stop seeing it
 ## Still outside our control
 
 Xola, Consumer Protection BC, FareHarbor replies; Stripe ID approval. Partner outreach emails stay drafts until setup is done.
+
+## Run sheet (the day we go live)
+
+Do these in order, on both sites, one at a time. Claude runs the checks; Dayton is needed only for the two marked **you**. If a check fails, stop and use the rollback line.
+
+**0. Morning of: before any change**
+- Dashboard "Ready to launch Book All?" card: every "Before launch" row ticked (licence, accountant, Stripe payouts, Stripe live cards-only, a business joined, Banker clean, Whistler connected).
+- Claude opens both sites' `/healthz` and the Banker page; "Every booking" shows 0 and the test-orders button has nothing left.
+
+**1. Real card entry code change (Claude, PR you merge)**
+- Today the code refuses anything but test keys on purpose: `testKey()` needs `sk_test_`/`rk_test_`, `publishableKey()` needs `pk_test_`, and checkout cancels any hold where `livemode` isn't false. The PR makes live keys work only when `BOOK_ALL_LIVE=on` and flips the "test keys only" rules to "live keys only" in that case, with tests for both.
+- Check after merge and deploy: both sites still build (Railway SUCCESS), `/trip` loads, nothing visible changed (Book All still hidden).
+
+**2. Live keys (you)**
+- In Railway, on both sites, add `BOOK_ALL_STRIPE_LIVE_KEY` (restricted live key) and `BOOK_ALL_STRIPE_PUBLISHABLE_KEY` (live `pk_live_…`). You paste them yourself; Claude never reads them.
+- Check: the dashboard "Real-money checkout" row ticks.
+
+**3. Flags (Claude, Railway tool), each exactly `on`, in this order**
+1. `BOOK_ALL_PORTAL=on`. Check: a business portal shows "Get bookings".
+2. `BOOK_ALL_LIVE=on`. Check: the test-orders button now refuses; a statement/booking email no longer carries [TEST].
+3. `TRIP_BOOK_ALL=on`. Check: the Book All card shows in Build My Trip on both sites.
+
+**4. First real booking (Claude clicks, you hold the card)**
+- One small booking on each site with your own card. Check: confirmation email arrives with the cancel link; the business email goes to the real business (or a business you control); Stripe shows the payment captured.
+- Cancel one from the email link. Check: refund shows in Stripe, Banker line says Refunded, "Cancelled this month" counts it, the business gets the Cancelled email.
+
+**5. Watch**
+- Banker for the first week; reminders go out at 9 AM Pacific the day before each visit.
+- Monday: approve batch, Wise file, send, mark as sent.
+
+**Rollback:** set `TRIP_BOOK_ALL` to anything but `on` (visitors stop seeing Book All). Leave the other flags. Refund any stray real booking from Stripe and tell the business.
