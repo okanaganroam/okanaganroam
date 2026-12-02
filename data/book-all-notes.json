@@ -3,6 +3,21 @@
  "log": [
   {
    "date": "2026-12-01",
+   "title": "Real Stripe test payments work on the live site",
+   "body": "On the admin test page (okanaganroam.com/admin/book-all-test) I ran three Stripe test cards: a normal card was charged $130 exactly once; a declined card charged nothing; when a stop couldn’t confirm, the $130 hold was cancelled and the guest paid $0. Stripe’s test dashboard and the Banker both match. Test money only; Book All is still hidden from visitors."
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Businesses can block days",
+   "body": "Get bookings now has “Days you can’t take bookings” (holidays, private events, full days). The Book All card has a date picker and leaves out any business that’s closed that day."
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Banker: refunds, statements, year summary",
+   "body": "Refund and Chargeback buttons on each booking (a chargeback includes Stripe’s $15 fee); “Owed back by businesses” when a guest is refunded after the business was paid; a monthly statement per business; and a year summary for your accountant with a spreadsheet download."
+  },
+  {
+   "date": "2026-12-01",
    "title": "“Get bookings” portal screen built (hidden)",
    "body": "The screen where a business with no booking system joins Book All: what visitors can book (name, price, length, max guests, days, start times), the deal in four lines (15%, paid weekly after visits, their own cancellation policy, pause any time) with one tick to agree, and a secure Wise request for payouts. We never ask for bank numbers on our site. It stays hidden until launch (switch: BOOK_ALL_PORTAL)."
   },
@@ -172,6 +187,10 @@
   {
    "word": "Payout batch",
    "means": "Each week, everything we owe businesses for visits that already happened, in one list. You approve it, send each payment in Wise, then mark it sent."
+  },
+  {
+   "word": "Hold (manual capture)",
+   "means": "Stripe reserves the money on the guest’s card without taking it. We only take it (capture) once every stop confirms; otherwise we cancel the hold and the guest pays $0."
   }
  ],
  "files": [
@@ -210,6 +229,10 @@
   {
    "name": "Email to Xola + partner pilot emails",
    "where": "drafts/book-all/xola-integrations-email.md, drafts/book-all/outreach-checkfront-xola/"
+  },
+  {
+   "name": "Live test page (admin only)",
+   "where": "okanaganroam.com/admin/book-all-test"
   }
  ]
 }
