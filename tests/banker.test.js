@@ -57,3 +57,27 @@ test('Banker: the page says practice, and never offers to send money', () => {
   assert.match(html, /never moves money/);
   assert.equal(B.mondayOf('2026-12-10'), '2026-12-07');
 });
+
+test('Banker: refunds, chargebacks, owed back, statement and year summary', () => {
+  const db = new DatabaseSync(':memory:');
+  const bk = B.createBanker(db);
+  bk.addPractice(NOW);
+  const id = bk.approveBatch(NOW); bk.markSent(id);
+  const lake = bk.list().find((r) => r.business === 'Practice: Lakeside Wine Tours' && r.guest_cents === 36000);
+  assert.equal(bk.markRefund(lake.id, 'refunded'), true);
+  assert.equal(bk.markRefund(lake.id, 'refunded'), false, 'not twice');
+  assert.equal(bk.markRefund(lake.id, 'nonsense'), false);
+  assert.equal(bk.totals(NOW).owedBack, 36000 - 5400, 'we paid them, then refunded: they owe it back');
+  const cb = B.split({ method: 'direct', guest_cents: 10000, rate_bp: 1500, status: 'chargeback' });
+  assert.deepEqual([cb.commission, cb.business, cb.dispute, cb.keep], [0, 0, 1500, -(320 + 1500)]);
+  const st = bk.statement('okanagan', 'Practice: Lakeside Wine Tours', NOW.toISOString().slice(0, 7));
+  assert.ok(st.lines.length >= 1);
+  const y = bk.year(2026, { practice: true });
+  assert.ok(y.bookings === 8 && y.refunded >= 36000 + 11000 && y.paidToBusinesses > 0);
+  assert.equal(bk.year(2026).bookings, 0, 'practice lines stay out of the real year');
+  const csv = B.yearCsv(y);
+  assert.match(csv, /^What,Amount \(CAD\)\nBookings,8\n/);
+  const html = require('../banker-page').renderBankerPage({ rows: bk.list(), payouts: bk.payouts(), now: NOW });
+  assert.match(html, /Owed back by businesses/); assert.match(html, /Monthly statements/); assert.match(html, /for your accountant/); assert.match(html, />Chargeback</);
+  assert.match(require('../banker-page').renderStatement(st), /Your share/);
+});
