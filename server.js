@@ -52,6 +52,8 @@ const bankerPage = require('./banker-page');
 const getBookings = require('./get-bookings'); // Book All portal screen, hidden until BOOK_ALL_PORTAL=on
 const bookAllOffers = getBookings.createOffers(db);
 const tripBookAll = require('./trip-book-all'); // Book All card in Build My Trip, hidden (TRIP_BOOK_ALL)
+const tripCalendar = require('./trip-calendar'); // Build My Trip: "Add to calendar" (.ics of the plan on screen)
+const TRIP_CALENDAR_SITE = { origin: 'https://okanaganroam.com', brand: require('./trip-site').brand, file: 'okanagan-trip' };
 require('./banker').ensure(db); // the practice Book All lines land in the Banker
 const siteEventCounter = siteEvents.createCounter(db);
 const portalActivity = require('./portal-activity');
@@ -86911,6 +86913,23 @@ const server = http.createServer(async (req, res) => {
       if (pathname.endsWith('/checkout')) { if (q.payment !== 'test') return sendJSON(res, 503, { ok: false, error: 'no_test_key' }); return sendJSON(res, 200, await emailAfter(await tripBookAll.checkout(db, q, { orderId: body && body.id, date: body && body.date, scenario: body && body.scenario, failStop: Number.isInteger(body && body.failStop) ? body.failStop : -1 }, tripBookAll.stripeCaller()))); }
       return sendJSON(res, 200, await emailAfter(tripBookAll.bookPractice(db, q, body && body.id, body && body.date)));
     }
+    // Build My Trip "Add to calendar" (2026-12-01, trip-calendar.js): the Share window posts the plan's stops (a form field,
+    // so phones open the reply in their calendar app) and gets one .ics file back. Nothing is stored; noindex.
+    if (pathname === '/trip/calendar.ics' && method === 'POST') {
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      let input = null;
+      try {
+        let raw = '';
+        for await (const c of req) { raw += c; if (raw.length > 32768) throw new Error('big'); }
+        const field = new URLSearchParams(raw).get('trip');
+        input = JSON.parse(field || 'null');
+      } catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
+      const out = tripCalendar.buildTripIcs(input, TRIP_CALENDAR_SITE);
+      if (!out.count) return sendJSON(res, 400, { error: 'No dated stops.' });
+      res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `attachment; filename="${tripCalendar.icsFileName(input && input.title, TRIP_CALENDAR_SITE.file)}"`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      return res.end(out.ics);
+    }
+    if (pathname === '/trip/calendar.ics') { res.writeHead(302, { Location: '/trip', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' }); return res.end(); }
     if (pathname === '/api/trip/plan' && method === 'POST' && tripPlanApiEnabled()) {
       let body;
       try {
