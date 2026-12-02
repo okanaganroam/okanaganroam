@@ -17674,8 +17674,10 @@ test('Seasonal mood tiles: "/" honours OKR_TODAY_OVERRIDE (test-only), never in 
       assert.match(winter.text, /<a class="photo" href="\/tours">/);
       assert.match(winter.text, /<a class="photo" href="\/indoor">/);
       assert.doesNotMatch(winter.text, /<a class="photo" href="\/beaches">|<a class="photo" href="\/golf">/);
-      // Only the two swapped cards differ between the seasons.
-      const strip = (h) => h.replace(/<a class="photo" href="\/(?:beaches|golf|tours|indoor)">[\s\S]*?<\/a>/g, '').replace(/\n\s*<a class="discover-heading-link home-see-all mood-season-link"[^>]*>(?:<span[^>]*>[^<]*<\/span>)+<\/a>/, '');
+      // Only the two swapped cards differ between the seasons -- and, December to March, which photo files are shown
+      // (seasonal-photos.js swaps each listed summer photo for its winter copy; the markup is the same).
+      const photos = (h) => h.replace(/\/images\/[^"\s,)]+?\.(?:jpe?g|webp|png)(?:\?v=[a-z0-9]+)?/g, 'IMG');
+      const strip = (h) => photos(h).replace(/<a class="photo" href="\/(?:beaches|golf|tours|indoor)">[\s\S]*?<\/a>/g, '').replace(/\n\s*<a class="discover-heading-link home-see-all mood-season-link"[^>]*>(?:<span[^>]*>[^<]*<\/span>)+<\/a>/, '');
       assert.equal(strip(winter.text), strip(summer.text));
     });
     process.env.OKR_TODAY_OVERRIDE = '2027-02-30';
