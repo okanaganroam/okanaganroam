@@ -129,6 +129,14 @@ function yearCsv(t) {
     `Commission owed by businesses on their own systems,${d(t.owedByResellers)}`].join('\n') + '\n';
 }
 
+// Real (not practice) businesses in this week's batch that we have no payout email for. The Wise file's recipientEmail would be
+// blank for them, so the Banker flags them and refuses to approve until each has one. Practice lines never block.
+function missingPayoutEmails(readyRows, emailFor) {
+  const names = new Set();
+  for (const b of readyRows) if (!b.practice && !b.remote && !String(emailFor(b.business) || '').trim()) names.add(b.business);
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
+
 // Wise batch file for one approved batch: one row per business, in Wise's batch-payment column names.
 // No bank numbers here: each business is matched to a recipient you already saved in Wise (by name, email if known).
 function wiseBatchCsv(rows, payout, emails = {}) {
@@ -236,9 +244,11 @@ function createBanker(db) {
   const hasReal = () => !!db.prepare('SELECT 1 FROM banker_bookings WHERE practice = 0 LIMIT 1').get();
 
   // Approve this week's batch: every ready line goes into one batch. Returns the batch id, or 0 if nothing was ready.
-  function approveBatch(now = new Date()) {
+  // emailFor (optional): business name -> payout email. With it, a batch with a real business missing an email is refused (-1).
+  function approveBatch(now = new Date(), emailFor = null) {
     const ready = readyToPay(list(), now);
     if (!ready.length) return 0;
+    if (emailFor && missingPayoutEmails(ready, emailFor).length) return -1;
     const practice = ready.every((b) => b.practice) ? 1 : 0;
     const id = Number(db.prepare('INSERT INTO banker_payouts (week_of, status, practice) VALUES (?, ?, ?)').run(mondayOf(today(now)), 'approved', practice).lastInsertRowid);
     const set = db.prepare('UPDATE banker_bookings SET payout_id = ? WHERE id = ? AND payout_id IS NULL');
@@ -288,4 +298,4 @@ function withRemote(local, remoteRows) {
 }
 // Whistler's payout batches, with the same negative ids its lines point to.
 const remotePayouts = (list) => (list || []).map((p) => ({ ...p, id: -Math.abs(Number(p.id) || 0), remote_id: Number(p.id), remote: true }));
-module.exports = { statementEmail, statementTargets, sendStatements, ensureStatementLog, wiseBatchCsv, remotePayouts, withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
+module.exports = { missingPayoutEmails, statementEmail, statementTargets, sendStatements, ensureStatementLog, wiseBatchCsv, remotePayouts, withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
