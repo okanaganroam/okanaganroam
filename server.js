@@ -86843,13 +86843,15 @@ const server = http.createServer(async (req, res) => {
     // events for an event request). Behind TRIP_PLANNER_V2: with the flag off
     // the route does not exist and the request falls through as before.
     // Book All in Build My Trip (2026-12-01): price the bookable stops, and a practice booking into the Banker. Hidden like the card.
-    if ((pathname === '/api/trip/book-all/quote' || pathname === '/api/trip/book-all/book' || pathname === '/api/trip/book-all/checkout') && method === 'POST') {
-      if (!tripBookAll.enabledFor({ bookAll: '1' }, adminSessionValid(req)) && !tripBookAll.enabledFor({}, false)) return sendJSON(res, 404, { error: 'Not found.' });
+    if (/^\/(api\/trip|admin)\/book-all\/(quote|book|checkout)$/.test(pathname) && method === 'POST') {
+      const adminPath = pathname.startsWith('/admin/');
+      if (adminPath && !adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again.' });
+      if (!adminPath && !tripBookAll.enabledFor({ bookAll: '1' }, adminSessionValid(req)) && !tripBookAll.enabledFor({}, false)) return sendJSON(res, 404, { error: 'Not found.' });
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
       let body = null;
       try { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 4096) throw new Error('big'); } body = JSON.parse(raw); } catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
       const offers = new Map(bookAllOffers.list().map((o) => [o.venue_id, o]));
-      const q = body && body.demo === true && adminSessionValid(req) ? tripBookAll.demoQuote(Number(body.guests), body.date) : tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date);
+      const q = body && body.demo === true && (adminPath || adminSessionValid(req)) ? tripBookAll.demoQuote(Number(body.guests), body.date) : tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date);
       q.payment = tripBookAll.testKey() ? 'test' : 'practice';
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
       if (pathname.endsWith('/checkout')) { if (q.payment !== 'test') return sendJSON(res, 503, { ok: false, error: 'no_test_key' }); return sendJSON(res, 200, await tripBookAll.checkout(db, q, { orderId: body && body.id, date: body && body.date, scenario: body && body.scenario, failStop: Number.isInteger(body && body.failStop) ? body.failStop : -1 }, tripBookAll.stripeCaller())); }
@@ -88057,6 +88059,15 @@ const server = http.createServer(async (req, res) => {
       if (!requireAdminToken(req, res)) return;
       res.setHeader('Cache-Control', 'no-store');
       return sendJSON(res, 200, commissions.siteReport(db, 'okanagan'));
+    }
+    // Book All test page (2026-12-01): the real Build My Trip with the Book All card and two demo stops, for testing the
+    // Stripe test checkout on the live site. Under /admin so the admin sign-in (Path=/admin) reaches it. Admin only.
+    if ((pathname === '/admin/book-all-test' || pathname === '/admin/book-all-test/') && (method === 'GET' || method === 'HEAD')) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      if (method === 'HEAD') return res.end();
+      if (!ENRICHMENT_ADMIN_TOKEN || !adminSessionValid(req)) return res.end(renderAdminReviewLoginPage());
+      const html = renderTripPlannerV3Page({ preview: true, noindex: true, stays: 'preview', v4: 'preview' });
+      return res.end(html.replace('</body>', () => tripBookAll.clientScript(false, { demo: true, api: '/admin/book-all/' }) + '</body>'));
     }
     // Banker (2026-12-01, banker.js): the money side of Book All. Practice lines only until real bookings exist; never moves money.
     if ((pathname === '/admin/dashboard/banker' || pathname === '/admin/dashboard/banker/') && (method === 'GET' || method === 'HEAD')) {
