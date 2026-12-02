@@ -65,3 +65,14 @@ test('Cancel page: deadline shows the last full day', () => {
   const html = T.cancelPage({ code: 'X', date: '2026-12-20', guests: 2, refund: 100, stops: [{ name: 'A', item: 'B', total: 100, refundable: true, until: '2026-12-18T08:00:00.000Z' }] });
   assert.match(html, /Free to cancel until the end of December 17/);
 });
+
+test('Cancel policy is shown before paying and in the confirmation (EN + FR)', () => {
+  assert.equal(T.policyLine(0), 'Not refundable');
+  assert.equal(T.policyLine(24), 'Free to cancel until 1 day before');
+  assert.equal(T.policyLine(168, true), 'Annulation gratuite jusqu’à 7 jours avant');
+  const q = T.quote(new Map([[5, { items: [{ name: 'Tour', price_cents: 1000, guests: 8, days: ['sun'], times: 'any time' }], terms_accepted_at: 'x', paused: 0, blocked: [], cancel_hours: 72 }]]), (id) => ({ id, name: 'Tours Co' }), [5], 2, '2026-12-20');
+  assert.equal(q.stops[0].policy, 'Free to cancel until 3 days before');
+  assert.match(T.clientScript(false), /esc\(s\.policy\)/);
+  assert.match(T.clientScript(true), /esc\(s\.policyFr\)/);
+  assert.match(T.guestEmail({ stops: q.stops, guests: 2, date: '2026-12-20', total: 2000, code: 'X' }).text, /\$20 \(free to cancel until 3 days before\)/);
+});

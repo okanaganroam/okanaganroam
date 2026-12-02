@@ -10,6 +10,15 @@ const crypto = require('node:crypto');
 const enabledFor = (query, isAdmin) => String(process.env.TRIP_BOOK_ALL || '').toLowerCase() === 'on' || (String((query && query.bookAll) || '') === '1' && !!isAdmin);
 
 // The stops in a plan that can be booked: one offer line each (the first thing the business sells).
+// The cancellation rule in plain words, shown before paying and in the confirmation (2026-12-01).
+function policyLine(hours, fr = false) {
+  const h = hours == null ? 48 : Number(hours);
+  if (!h) return fr ? 'Non remboursable' : 'Not refundable';
+  const d = Math.round(h / 24);
+  return fr ? `Annulation gratuite jusqu’à ${d} jour${d > 1 ? 's' : ''} avant` : `Free to cancel until ${d} day${d > 1 ? 's' : ''} before`;
+}
+const withPolicy = (s) => ({ ...s, policy: policyLine(s.cancelHours), policyFr: policyLine(s.cancelHours, true) });
+
 function quote(offers, venuesById, ids, guests, date) {
   const g = Number.isInteger(guests) && guests >= 1 && guests <= 12 ? guests : 2;
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? String(date) : new Date(Date.now() + 864e5).toISOString().slice(0, 10);
@@ -24,6 +33,7 @@ function quote(offers, venuesById, ids, guests, date) {
     const item = o.items[0];
     if (item.guests < g) continue; // too many people for this one
     stops.push({ id, name: v.name, site: v.site || 'okanagan', item: item.name, each: item.price_cents, total: item.price_cents * g, cancelHours: o.cancel_hours == null ? 48 : o.cancel_hours });
+    stops[stops.length - 1] = withPolicy(stops[stops.length - 1]);
   }
   return { guests: g, date: day, stops, closed, total: stops.reduce((a, s) => a + s.total, 0) };
 }
@@ -195,7 +205,7 @@ function ensureEmailLog(db) {
     status TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (order_id, role));`);
 }
 function guestEmail(order) {
-  const lines = order.stops.map((s) => `- ${s.name}: ${s.item}, ${order.guests} ${order.guests === 1 ? 'person' : 'people'}, ${dollars(s.total)}`);
+  const lines = order.stops.map((s) => `- ${s.name}: ${s.item}, ${order.guests} ${order.guests === 1 ? 'person' : 'people'}, ${dollars(s.total)} (${policyLine(s.cancelHours).toLowerCase()})`);
   return { subject: `You’re booked: your ${niceDate(order.date)} trip (${order.code})`,
     text: [`Hi,`, ``, `You’re booked for ${niceDate(order.date)}. Here’s everything in one place:`, ``, ...lines, ``, `Total paid: ${dollars(order.total)}`, `Booking code: ${order.code}`, ``,
       ...(order.cancelUrl ? [`Need to cancel? Use this link: ${order.cancelUrl}`, `Each stop’s own free-cancellation time applies; inside it you get a full refund.`, ``] : []),
@@ -241,7 +251,7 @@ function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
   function ids(){return Array.prototype.map.call(el.querySelectorAll('.v4-days [data-venue-id]'),function(n){return Number(n.getAttribute('data-venue-id'))}).filter(function(n,i,a){return n&&a.indexOf(n)===i})}
   function card(q){var c=document.getElementById('baCard');if(!q||(!q.stops.length&&!(q.closed||[]).length)){if(c)c.remove();return}
     if(!c){c=document.createElement('section');c.id='baCard';c.className='ba-card';var days=el.querySelector('.v4-days');if(!days)return;days.parentNode.insertBefore(c,days.nextSibling)}
-    c.innerHTML='<h3>'+esc(T.h)+'</h3><p>'+esc(T.p)+'</p><ul>'+q.stops.map(function(s){return '<li><b>'+esc(s.name)+'</b><span>'+esc(s.item)+'</span><em>'+money(s.total)+'</em></li>'}).join('')+'</ul>'
+    c.innerHTML='<h3>'+esc(T.h)+'</h3><p>'+esc(T.p)+'</p><ul>'+q.stops.map(function(s){return '<li><b>'+esc(s.name)+'</b><span>'+esc(s.item)+'</span><em>'+money(s.total)+'</em>'+(s.policy?'<small>'+esc(s.${fr ? 'policyFr' : 'policy'})+'</small>':'')+'</li>'}).join('')+'</ul>'
       +((q.closed||[]).length?'<p class="ba-closed">'+esc(T.closed)+' '+esc(q.closed.join(', '))+'</p>':'')+'<label>'+esc(T.day)+' <input type="date" id="baDay" value="'+esc(q.date)+'"></label><label>'+esc(T.email)+' <input type="email" id="baEmail" autocomplete="email" inputmode="email" value="'+esc(email)+'" placeholder="you@example.com"></label><label>'+esc(T.for)+' <select id="baGuests">'+[1,2,3,4,5,6,7,8].map(function(n){return '<option'+(n===q.guests?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label>'
       +(q.stops.length?'<button type="button" id="baGo">'+esc(q.payment==='test'?T.pay:T.btn)+' · '+money(q.total)+'</button>'+(q.payment==='test'?'<button type="button" class="ba-alt" data-s="decline">'+esc(T.tryDecline)+'</button><button type="button" class="ba-alt" data-s="stop">'+esc(T.tryStop)+'</button>':''):'')+'<p class="ba-test">'+esc(q.payment==='test'?T.testPay:T.test)+'</p><div id="baOut" aria-live="polite">'+(res?res:'')+'</div>';
     document.getElementById('baGuests').onchange=function(e){guests=Number(e.target.value);res=null;refresh(true)};
@@ -257,7 +267,7 @@ function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
       :'<p class="ba-bad"><b>'+esc(T.nothing)+'</b> '+esc(r.error==='card_declined'?T.declined:r.error==='stop_failed'?(r.failed+' '+T.couldnt):T.wrong)+' '+esc(T.zero)+'</p>';document.getElementById('baOut').innerHTML=res})
       .catch(function(){}).then(function(){busy=false;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=false})})}
   new MutationObserver(function(){refresh(false)}).observe(el,{childList:true,subtree:true});refresh(false);
-  var st=document.createElement('style');st.textContent='.ba-card{background:#fffdf8;border:2px solid #1b303c;border-radius:16px;padding:14px 16px;margin:14px 0}.ba-card h3{margin:0 0 4px;font-size:1.15rem}.ba-card p{margin:0 0 8px}.ba-card ul{list-style:none;margin:0 0 10px;padding:0}.ba-card li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-bottom:1px solid #e4dfd2}.ba-card li span{grid-column:1;color:#5d6b70;font-size:.9rem}.ba-card li em{grid-row:1/3;grid-column:2;font-style:normal;font-weight:800;align-self:center}.ba-card label{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}.ba-card select{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-alt{width:100%;min-height:44px;margin-top:8px;border:1px solid #e4dfd2;border-radius:12px;background:none;color:#1b303c;font:800 .95rem system-ui,sans-serif;cursor:pointer}#baGo{width:100%;min-height:52px;border:0;border-radius:12px;background:#1b303c;color:#fff;font:800 1.05rem system-ui,sans-serif;cursor:pointer}#baGo:disabled{opacity:.6}.ba-card input[type=email]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2;flex:1;min-width:0}.ba-card input[type=date]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-closed{color:#a8460f;font-size:.9rem}.ba-test{color:#5d6b70;font-size:.85rem;margin:8px 0 0}.ba-ok{background:#e1f3e8;color:#1a7a4c;border-radius:10px;padding:10px 12px;margin:10px 0 0}.ba-bad{background:#fbeadd;color:#a8460f;border-radius:10px;padding:10px 12px;margin:10px 0 0}';document.head.appendChild(st);
+  var st=document.createElement('style');st.textContent='.ba-card{background:#fffdf8;border:2px solid #1b303c;border-radius:16px;padding:14px 16px;margin:14px 0}.ba-card h3{margin:0 0 4px;font-size:1.15rem}.ba-card p{margin:0 0 8px}.ba-card ul{list-style:none;margin:0 0 10px;padding:0}.ba-card li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-bottom:1px solid #e4dfd2}.ba-card li span{grid-column:1;color:#5d6b70;font-size:.9rem}.ba-card li small{grid-column:1;color:#2f6b4f;font-size:.82rem}.ba-card li em{grid-row:1/4;grid-column:2;font-style:normal;font-weight:800;align-self:center}.ba-card label{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}.ba-card select{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-alt{width:100%;min-height:44px;margin-top:8px;border:1px solid #e4dfd2;border-radius:12px;background:none;color:#1b303c;font:800 .95rem system-ui,sans-serif;cursor:pointer}#baGo{width:100%;min-height:52px;border:0;border-radius:12px;background:#1b303c;color:#fff;font:800 1.05rem system-ui,sans-serif;cursor:pointer}#baGo:disabled{opacity:.6}.ba-card input[type=email]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2;flex:1;min-width:0}.ba-card input[type=date]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-closed{color:#a8460f;font-size:.9rem}.ba-test{color:#5d6b70;font-size:.85rem;margin:8px 0 0}.ba-ok{background:#e1f3e8;color:#1a7a4c;border-radius:10px;padding:10px 12px;margin:10px 0 0}.ba-bad{background:#fbeadd;color:#a8460f;border-radius:10px;padding:10px 12px;margin:10px 0 0}';document.head.appendChild(st);
 })();</script>`;
 }
 
@@ -266,7 +276,7 @@ function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
 function demoQuote(guests, date) {
   const g = Number.isInteger(guests) && guests >= 1 && guests <= 12 ? guests : 2;
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? String(date) : new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-  const stops = [{ id: -1, name: 'Demo: Lakeside Tasting', site: 'okanagan', item: 'Wine tasting', each: 2500, total: 2500 * g }, { id: -2, name: 'Demo: Valley Cellar Tour', site: 'okanagan', item: 'Cellar tour', each: 4000, total: 4000 * g }];
+  const stops = [{ id: -1, name: 'Demo: Lakeside Tasting', site: 'okanagan', item: 'Wine tasting', each: 2500, total: 2500 * g }, { id: -2, name: 'Demo: Valley Cellar Tour', site: 'okanagan', item: 'Cellar tour', each: 4000, total: 4000 * g }].map((s) => withPolicy({ ...s, cancelHours: 48 }));
   return { guests: g, date: day, stops, closed: [], total: stops.reduce((a, s) => a + s.total, 0), demo: true };
 }
-module.exports = { cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, stripeCaller, testKey, TEST_CARDS };
+module.exports = { policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, stripeCaller, testKey, TEST_CARDS };
