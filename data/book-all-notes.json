@@ -3,6 +3,16 @@
  "log": [
   {
    "date": "2026-12-01",
+   "title": "Xola test app submitted, Xola emailed",
+   "body": "Made a Xola test (sandbox) developer account and registered our app, \"Okanagan Roam Book All\": private, and it only asks for \"Create and modify bookings as a distribution channel\" (Xola’s reseller permission, so bookings are tagged to us). It’s under review. Emailed integrations@xola.com asking them to approve it, set up a test business for us to book into, and confirm how commission is tracked. Next: once they reply, run a real test booking (hold, confirm, release)."
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Checkfront and Xola connection started",
+   "body": "Built the part of Book All that books straight into a business’s own Checkfront or Xola, in the private test version only. It books every stop or none (if one fails, the others are cancelled) and never double-books on a repeat tap. It runs in practice mode until the test accounts work. Partner emails stay as drafts until this is set up (2 pilot emails went out first: Escape! Whistler and Swiws)."
+  },
+  {
+   "date": "2026-12-01",
    "title": "Commission set: 15% and 10%",
    "body": "15% when we take the guest’s payment (Direct and Request to book), because card fees (about 3%) and chargebacks come out of our cut. 10% when the booking goes into the business’s own FareHarbor, Checkfront or Xola and they take the payment, so the 10% is ours clean. Viator and Expedia charge 20–30%, so both rates save the business money. The partner offer is updated."
   },
@@ -111,6 +121,14 @@
   {
    "word": "Travel services (BC)",
    "means": "BC's legal term: transportation, accommodation, or another service combined with them. Selling those to the public needs a Consumer Protection BC licence."
+  },
+  {
+   "word": "Sandbox",
+   "means": "A business’s or company’s practice copy of its system. Bookings made there are fake, so we can test safely."
+  },
+  {
+   "word": "App approval",
+   "means": "Booking systems like Xola review a partner’s app before its key works. Ours is under review."
   }
  ],
  "files": [
@@ -145,6 +163,10 @@
   {
    "name": "Stripe + Wise setup guide",
    "where": "drafts/wise and stripe set up.pdf"
+  },
+  {
+   "name": "Email to Xola + partner pilot emails",
+   "where": "drafts/book-all/xola-integrations-email.md, drafts/book-all/outreach-checkfront-xola/"
   }
  ]
 }
