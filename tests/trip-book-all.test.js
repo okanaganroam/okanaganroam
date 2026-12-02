@@ -126,3 +126,29 @@ test('admin test page and admin booking calls refuse anyone not signed in', asyn
   assert.doesNotMatch(page, /baCard/);
   for (const p of ['quote', 'book', 'checkout']) assert.equal((await post(`/admin/book-all/${p}`, { demo: true, ids: [] })).status, 401, p);
 });
+
+test('booking emails: before launch everything goes to the test inbox, marked [TEST]; once per order; live goes to the real people', async () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(':memory:');
+  const order = { id: '11111111-2222-4333-8444-000000000020', code: 'ABC123', date: '2027-06-26', guests: 2, total: 13000, email: 'guest@example.test',
+    stops: [{ id: 5, name: 'Lakeside', item: 'Tasting', total: 5000 }, { id: -1, name: 'Demo: Cellar', item: 'Tour', total: 8000 }] };
+  const sent = []; const send = async (m) => { sent.push(m); };
+  const bizTo = (s) => (s.id === 5 ? 'owner@lakeside.test' : null);
+  delete process.env.BOOK_ALL_LIVE; delete process.env.BOOK_ALL_EMAIL_TEST_TO;
+  const r = await TBA.sendBookingEmails(db, order, send, bizTo);
+  assert.equal(r.sent, 3);
+  assert.ok(sent.every((m) => m.to === 'info@okanaganroam.com' && m.subject.startsWith('[TEST] ')), 'test inbox only');
+  assert.match(sent[0].text, /would have gone to guest@example\.test/);
+  assert.match(sent[0].text, /Total paid: \$130/);
+  assert.match(sent[1].text, /would have gone to owner@lakeside\.test/);
+  assert.match(sent[1].text, /Your share \(after our 15%\): \$42\.50/);
+  assert.match(sent[2].text, /no address on file/);
+  await TBA.sendBookingEmails(db, order, send, bizTo);
+  assert.equal(sent.length, 3, 'a repeat never sends again');
+  process.env.BOOK_ALL_LIVE = 'on';
+  const live = []; await TBA.sendBookingEmails(db, { ...order, id: '11111111-2222-4333-8444-000000000021' }, async (m) => live.push(m), bizTo);
+  assert.deepEqual(live.map((m) => m.to), ['guest@example.test', 'owner@lakeside.test'], 'live: the real guest and business; no address = not sent');
+  assert.ok(live.every((m) => !m.subject.startsWith('[TEST]')));
+  delete process.env.BOOK_ALL_LIVE;
+  assert.equal(TBA.validEmail('a@b.co'), true); assert.equal(TBA.validEmail('nope'), false);
+});

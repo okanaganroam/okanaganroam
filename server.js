@@ -86854,8 +86854,10 @@ const server = http.createServer(async (req, res) => {
       const q = body && body.demo === true && (adminPath || adminSessionValid(req)) ? tripBookAll.demoQuote(Number(body.guests), body.date) : tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date);
       q.payment = tripBookAll.testKey() ? 'test' : 'practice';
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
-      if (pathname.endsWith('/checkout')) { if (q.payment !== 'test') return sendJSON(res, 503, { ok: false, error: 'no_test_key' }); return sendJSON(res, 200, await tripBookAll.checkout(db, q, { orderId: body && body.id, date: body && body.date, scenario: body && body.scenario, failStop: Number.isInteger(body && body.failStop) ? body.failStop : -1 }, tripBookAll.stripeCaller())); }
-      return sendJSON(res, 200, tripBookAll.bookPractice(db, q, body && body.id, body && body.date));
+      const guestEmailAddr = body && tripBookAll.validEmail(body.email) ? String(body.email).trim() : null;
+      const emailAfter = async (r) => { if (r && r.ok && !r.repeat) { try { const e = await tripBookAll.sendBookingEmails(db, { id: body.id, code: r.code, date: body.date, guests: q.guests, stops: q.stops, total: q.total, email: guestEmailAddr }, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null)); r.emailed = e.sent > 0; } catch (err) { console.error('Book All email', err.message); } } return r; };
+      if (pathname.endsWith('/checkout')) { if (q.payment !== 'test') return sendJSON(res, 503, { ok: false, error: 'no_test_key' }); return sendJSON(res, 200, await emailAfter(await tripBookAll.checkout(db, q, { orderId: body && body.id, date: body && body.date, scenario: body && body.scenario, failStop: Number.isInteger(body && body.failStop) ? body.failStop : -1 }, tripBookAll.stripeCaller()))); }
+      return sendJSON(res, 200, await emailAfter(tripBookAll.bookPractice(db, q, body && body.id, body && body.date)));
     }
     if (pathname === '/api/trip/plan' && method === 'POST' && tripPlanApiEnabled()) {
       let body;
