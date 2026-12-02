@@ -11,10 +11,11 @@ test('Ready to launch: ticks follow the checklist, the settings and the data', (
   assert.equal(c.readyBefore + c.readyLaunch, 0, 'nothing ready yet');
   process.env.BOOK_ALL_STRIPE_TEST_KEY = 'sk_test_x';
   c = R.checks({ done: new Map([['rules.licence', '2026-12-10']]), counts: { partners: 2, practiceLines: 0 }, whistler: { error: null } });
-  assert.deepEqual(c.before.map((x) => x.ok), [true, false, false, true, true, true, true]);
+  assert.deepEqual(c.before.map((x) => x.ok), [true, false, false, true, true, true, true, true]);
   process.env.BOOK_ALL_STRIPE_LIVE_KEY = 'sk_test_not_live'; assert.equal(R.checks({}).launch[0].ok, false, 'a test key is not a live key');
   process.env.BOOK_ALL_LIVE = 'on'; assert.equal(R.checks({}).launch[1].ok, true);
   const html = R.cardHtml({ counts: { partners: 0, practiceLines: 3 }, whistler: null });
+  assert.match(html, /Guests can cancel and get refunded/);
   assert.match(html, /Ready to launch Book All\?/); assert.match(html, /3 practice\/test lines still in the Banker/); assert.match(html, /<em>You<\/em>/);
   keys.forEach((k) => { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; });
 });
