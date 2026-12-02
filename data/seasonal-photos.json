@@ -9,32 +9,6 @@
     {
      "pairs": [
       [
-       "/images/okanagan-valley-sunset-hero.webp",
-       "/images/okanagan-valley-sunset-hero-winter.jpg"
-      ]
-     ],
-     "source": "/images/hiking/venues/knox-mountain-park-20261016-winter-final.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/okanagan-valley-sunset-hero-mobile-800.jpg",
-       "/images/okanagan-valley-sunset-hero-mobile-winter-800.jpg"
-      ],
-      [
-       "/images/okanagan-valley-sunset-hero-mobile-w800.jpg",
-       "/images/okanagan-valley-sunset-hero-mobile-winter-w800.jpg"
-      ],
-      [
-       "/images/okanagan-valley-sunset-hero-mobile.webp",
-       "/images/okanagan-valley-sunset-hero-mobile-winter.jpg"
-      ]
-     ],
-     "source": "/images/hiking/venues/knox-mountain-park-20261016-winter-final.jpg"
-    },
-    {
-     "pairs": [
-      [
        "/images/mood/eat-w320.jpg",
        "/images/mood/eat-winter-w320.jpg"
       ],
