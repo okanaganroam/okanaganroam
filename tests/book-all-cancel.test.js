@@ -147,3 +147,24 @@ test('Reminders: one email per still-booked stop the day before, once, in the bu
   await T.cancelOrder(db2, r2.cancelToken, fakeStripe([]), { now: Date.parse('2026-12-16T12:00:00Z') });
   assert.equal(await T.sendReminders(db2, async (m) => sent.push(m), () => 'owner@example.com', { now: day }), 1, 'only the stop still booked');
 });
+
+test('Reminders: the guest gets one the day before (with the cancel link while a stop is refundable), then the email is wiped', async () => {
+  const db = new DatabaseSync(':memory:'); B.ensure(db);
+  const r = await T.checkout(db, q, { orderId: ID, date: q.date, scenario: 'approve', lang: 'fr' }, fakeStripe([]));
+  await T.sendBookingEmails(db, { id: ID, code: r.code, date: q.date, guests: 2, stops: q.stops, total: q.total, email: 'guest@example.com', lang: 'fr' }, async () => {}, () => null);
+  assert.equal(db.prepare('SELECT email FROM book_all_orders WHERE order_id = ?').get(ID).email, 'guest@example.com');
+  const sent = [];
+  const day = Date.parse('2026-12-17T20:00:00Z'); // visit 12-20 is not tomorrow
+  assert.equal(await T.sendReminders(db, async (m) => sent.push(m), () => null, { now: day, cancelBase: 'https://x.test' }), 0);
+  const eve = Date.parse('2026-12-19T20:00:00Z');
+  await T.sendReminders(db, async (m) => sent.push(m), () => null, { now: eve, cancelBase: 'https://x.test', langFor: () => 'en' });
+  const g = sent.find((m) => /C’est demain/.test(m.subject));
+  assert.ok(g, 'French guest gets a French reminder'); assert.match(g.text, /would have gone to guest@example\.com/); assert.doesNotMatch(g.text, /book-all\/cancel/, 'both stops are past their free-cancel time the day before');
+  const n = sent.length;
+  await T.sendReminders(db, async (m) => sent.push(m), () => null, { now: eve, cancelBase: 'https://x.test' });
+  assert.equal(sent.length, n, 'never twice');
+  const en = T.guestReminderEmail({ lang: 'en', date: q.date, code: 'ABC123', guests: 2, stops: [{ name: 'Snow Tours', item: 'Snowshoe', refundable: true }] }, 'https://x.test/book-all/cancel/t');
+  assert.match(en.subject, /^Tomorrow: your /); assert.match(en.text, /https:\/\/x\.test\/book-all\/cancel\/t/);
+  await T.sendReminders(db, async () => {}, () => null, { now: Date.parse('2026-12-22T20:00:00Z') });
+  assert.equal(db.prepare('SELECT email FROM book_all_orders WHERE order_id = ?').get(ID).email, null, 'wiped after the visit');
+});

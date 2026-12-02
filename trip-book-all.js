@@ -145,6 +145,8 @@ function ensureOrders(db) {
     guests INTEGER NOT NULL, stops TEXT NOT NULL, cancelled TEXT NOT NULL DEFAULT '[]', created_at TEXT DEFAULT CURRENT_TIMESTAMP);`);
   // The guest's language (2026-12-01), so the cancel page and emails match the page they booked on.
   if (!db.prepare('PRAGMA table_info(book_all_orders)').all().some((c) => c.name === 'lang')) db.exec("ALTER TABLE book_all_orders ADD COLUMN lang TEXT NOT NULL DEFAULT 'en'");
+  // The guest's email, kept only to send the day-before reminder; it's wiped once the visit day has passed (2026-12-02).
+  if (!db.prepare('PRAGMA table_info(book_all_orders)').all().some((c) => c.name === 'email')) db.exec('ALTER TABLE book_all_orders ADD COLUMN email TEXT');
 }
 function saveOrder(db, { orderId, payment, date, guests, stops, lang = 'en' }) {
   ensureOrders(db);
@@ -306,16 +308,38 @@ function reminderEmail(info, stop, lang = 'en') {
     text: [`Hi ${stop.name} team,`, ``, `A quick reminder: you have a Book All booking tomorrow.`, ``, `- What: ${stop.item}`, `- When: ${niceDate(info.date)}`, `- Guests: ${info.guests}`,
       `- Booking code: ${info.code}`, ``, `If anything has changed on your side, reply to this email right away.`, ``, `Thanks,`, `Dayton, ${info.siteName || 'Okanagan Roam'}`].join('\n') };
 }
+function guestReminderEmail(info, cancelUrl, siteName = 'Okanagan Roam', contact = 'info@okanaganroam.com') {
+  const fr = info.lang === 'fr';
+  const ppl = (n) => (fr ? `${n} personne${n > 1 ? 's' : ''}` : `${n} ${n === 1 ? 'person' : 'people'}`);
+  const lines = info.stops.filter((s) => !s.cancelled).map((s) => `- ${s.name}: ${s.item}, ${ppl(info.guests)}`);
+  const canCancel = cancelUrl && info.stops.some((s) => s.refundable);
+  if (fr) {
+    return { subject: `C’est demain : votre sortie du ${niceDate(info.date, true)} (${info.code})`,
+      text: [`Bonjour,`, ``, `Un petit rappel : votre sortie, c’est demain, le ${niceDate(info.date, true)}.`, ``, ...lines, ``, `Code de réservation : ${info.code}`, ``,
+        ...(canCancel ? [`Besoin d’annuler? Les arrêts encore dans leur délai d’annulation gratuite sont remboursés en entier : ${cancelUrl}`, ``] : []),
+        `Un changement ou une question? Répondez à ce courriel ou écrivez à ${contact} avec votre code de réservation.`, ``, `Bonne journée,`, siteName].join('\n') };
+  }
+  return { subject: `Tomorrow: your ${niceDate(info.date)} trip (${info.code})`,
+    text: [`Hi,`, ``, `A quick reminder: your trip is tomorrow, ${niceDate(info.date)}.`, ``, ...lines, ``, `Booking code: ${info.code}`, ``,
+      ...(canCancel ? [`Need to cancel? Stops still inside their free-cancellation time are refunded in full: ${cancelUrl}`, ``] : []),
+      `Need to change something or have a question? Reply to this email or write to ${contact} with your booking code.`, ``, `Enjoy your day,`, siteName].join('\n') };
+}
 // "Tomorrow" in Pacific time (the same standard-time midnight the cancel window uses).
 const tomorrowPacific = (now = Date.now()) => new Date(now - 8 * 3600e3 + 86400e3).toISOString().slice(0, 10);
-async function sendReminders(db, send, businessTo, { now = Date.now(), langFor = () => 'en', siteName = 'Okanagan Roam' } = {}) {
+async function sendReminders(db, send, businessTo, { now = Date.now(), langFor = () => 'en', siteName = 'Okanagan Roam', cancelBase = '', contact = 'info@okanaganroam.com' } = {}) {
   ensureOrders(db); ensureEmailLog(db);
   if (!send) return 0;
   let sent = 0;
-  for (const o of db.prepare('SELECT token FROM book_all_orders WHERE visit_date = ?').all(tomorrowPacific(now))) {
+  db.prepare('UPDATE book_all_orders SET email = NULL WHERE email IS NOT NULL AND visit_date < ?').run(new Date(now - 8 * 3600e3).toISOString().slice(0, 10));
+  for (const o of db.prepare('SELECT token, email FROM book_all_orders WHERE visit_date = ?').all(tomorrowPacific(now))) {
     const info = cancelInfo(db, o.token, now);
     if (!info) continue;
     info.siteName = siteName;
+    if (o.email && info.stops.some((s) => !s.cancelled) && !db.prepare('SELECT 1 FROM book_all_emails WHERE order_id = ? AND role = ?').get(info.orderId, 'remind-guest')) {
+      const e = guestReminderEmail(info, cancelBase ? `${cancelBase}/book-all/cancel/${o.token}` : '', siteName, contact); const to = emailLive() ? o.email : testInbox();
+      const subject = emailLive() ? e.subject : `[TEST] ${e.subject}`; const text = emailLive() ? e.text : `TEST: this would have gone to ${o.email}.\n\n${e.text}`;
+      try { await send({ to, subject, text, replyTo: contact }); sent += 1; db.prepare('INSERT OR IGNORE INTO book_all_emails (order_id, role, intended, sent_to, subject, status) VALUES (?, ?, ?, ?, ?, ?)').run(info.orderId, 'remind-guest', o.email, to, subject, 'sent'); } catch (err) { /* retried next check */ }
+    }
     for (const s of info.stops) {
       const role = `remind-${s.i}`;
       if (s.cancelled || db.prepare('SELECT 1 FROM book_all_emails WHERE order_id = ? AND role = ?').get(info.orderId, role)) continue;
@@ -333,6 +357,8 @@ async function sendReminders(db, send, businessTo, { now = Date.now(), langFor =
 // send({ to, subject, text, replyTo }) is the site's email sender. businessTo(stop) gives a business's address or null.
 async function sendBookingEmails(db, order, send, businessTo, langFor = () => 'en') {
   ensureEmailLog(db);
+  ensureOrders(db);
+  if (order.email && validEmail(order.email)) db.prepare('UPDATE book_all_orders SET email = ? WHERE order_id = ?').run(String(order.email).trim(), order.id);
   if (!send) return { sent: 0, skipped: 'no_email_service' };
   const live = emailLive(); const inbox = testInbox();
   const jobs = [{ role: 'guest', intended: order.email || null, ...guestEmail(order) }]
@@ -415,4 +441,4 @@ function clearTestRecords(db) {
   }
   return { ok: true, deleted };
 }
-module.exports = { reminderEmail, sendReminders, tomorrowPacific, clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, createIntent, completeCheckout, publishableKey, stripeCsp, stripeCaller, testKey, TEST_CARDS };
+module.exports = { guestReminderEmail, reminderEmail, sendReminders, tomorrowPacific, clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, createIntent, completeCheckout, publishableKey, stripeCsp, stripeCaller, testKey, TEST_CARDS };
