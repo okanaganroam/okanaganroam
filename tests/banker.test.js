@@ -108,3 +108,19 @@ test('Banker: Whistler lines show everywhere you read numbers, but never join ou
   assert.match(require('../banker-page').renderBankerPage({ rows: bk.list(), payouts: [], now: NOW, remote: { error: 'not connected yet: add WHISTLER_ADMIN_TOKEN to this site.', rows: [] } }), /Whistler Roam: not connected yet/);
   assert.equal(B.yearSummary(rows, [], 2026, { practice: true }).bookings, 9);
 });
+
+test('Banker: Wise batch file has one row per business, no bank numbers, safe cells', () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const B = require('../banker');
+  const b = B.createBanker(new DatabaseSync(':memory:'));
+  b.addPractice(new Date('2026-12-10T12:00:00Z'));
+  const id = b.approveBatch(new Date('2026-12-10T12:00:00Z'));
+  const p = b.payouts().find((x) => x.id === id);
+  const csv = B.wiseBatchCsv(b.list(), p, { 'Practice: Lakeside Wine Tours': 'pay@example.com' });
+  const lines = csv.trim().split('\n');
+  assert.equal(lines[0], 'name,recipientEmail,paymentReference,receiverType,amountCurrency,amount,sourceCurrency,targetCurrency');
+  assert.match(csv, /Practice: Lakeside Wine Tours,pay@example.com,Book All week of 2026-12-07,BUSINESS,CAD,459\.\d\d,CAD,CAD/);
+  assert.doesNotMatch(csv, /Checkfront|Xola/, 'businesses on their own systems are not paid by us');
+  assert.doesNotMatch(csv, /account|routing|iban|transit/i);
+  assert.match(B.wiseBatchCsv([{ ...b.list()[0], business: '=HACK()', payout_id: id, status: 'visited' }], p), /"'=HACK\(\)"/);
+});

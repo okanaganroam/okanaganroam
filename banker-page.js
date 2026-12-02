@@ -79,7 +79,7 @@ ${t.owedBack ? `<div class="tile"><p class="t">Owed back by businesses</p><p cla
   const batchRows = localPayouts.map((p) => {
     const lines = rows.filter((r) => r.payout_id === p.id);
     const total = lines.reduce((a, r) => a + B.split(r).business, 0);
-    const action = p.status === 'approved' ? post('sent', 'Mark as sent', `<input type="hidden" name="id" value="${p.id}">`, 'bk-btn2', 'Did you send every payment in this batch in Wise?') : `<span class="bk-dim">Sent ${esc(String(p.sent_at || '').slice(0, 10))}</span>`;
+    const action = p.status === 'approved' ? `<a class="bk-btn2" href="/admin/dashboard/banker/wise.csv?id=${p.id}" download>Wise file</a> ` + post('sent', 'Mark as sent', `<input type="hidden" name="id" value="${p.id}">`, 'bk-btn2', 'Did you send every payment in this batch in Wise?') : `<span class="bk-dim">Sent ${esc(String(p.sent_at || '').slice(0, 10))}</span>`;
     return `<tr><td>Week of ${esc(p.week_of)}${p.practice ? ' <span class="bk-tag">practice</span>' : ''}</td><td class="n">${num(new Set(lines.map((r) => r.business)).size)}</td><td class="n"><b>${esc(money(total))}</b></td><td>${p.status === 'sent' ? 'Sent' : 'Approved, not sent'}</td><td>${action}</td></tr>`;
   }).join('');
   const batches = `<h2 class="sec">Batches</h2><div class="card">${localPayouts.length ? `<div class="tw"><table><tr><th>Batch</th><th class="n">Businesses</th><th class="n">Total</th><th>Status</th><th></th></tr>${batchRows}</table></div>` : '<p class="empty">No batches yet.</p>'}</div>`;

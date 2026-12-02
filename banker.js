@@ -128,6 +128,16 @@ function yearCsv(t) {
     `Commission owed by businesses on their own systems,${d(t.owedByResellers)}`].join('\n') + '\n';
 }
 
+// Wise batch file for one approved batch: one row per business, in Wise's batch-payment column names.
+// No bank numbers here: each business is matched to a recipient you already saved in Wise (by name, email if known).
+function wiseBatchCsv(rows, payout, emails = {}) {
+  const q = (v) => { const t = String(v == null ? '' : v).replace(/[\r\n]+/g, ' '); return /^[=+\-@]/.test(t) ? `"'${t.replace(/"/g, '""')}"` : (/[",]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t); };
+  const lines = batchLines(rows.filter((r) => r.payout_id === payout.id)).filter((l) => l.pay > 0);
+  const out = ['name,recipientEmail,paymentReference,receiverType,amountCurrency,amount,sourceCurrency,targetCurrency'];
+  for (const l of lines) out.push([q(l.business), q(emails[l.business] || ''), q(`Book All week of ${payout.week_of}`.slice(0, 35)), 'BUSINESS', 'CAD', (l.pay / 100).toFixed(2), 'CAD', 'CAD'].join(','));
+  return out.join('\n') + '\n';
+}
+
 function createBanker(db) {
   ensure(db);
   const list = () => db.prepare('SELECT * FROM banker_bookings ORDER BY visit_date DESC, id DESC').all();
@@ -187,4 +197,4 @@ function withRemote(local, remoteRows) {
 }
 // Whistler's payout batches, with the same negative ids its lines point to.
 const remotePayouts = (list) => (list || []).map((p) => ({ ...p, id: -Math.abs(Number(p.id) || 0), remote_id: Number(p.id), remote: true }));
-module.exports = { remotePayouts, withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
+module.exports = { wiseBatchCsv, remotePayouts, withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
