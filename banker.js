@@ -183,6 +183,8 @@ function createBanker(db) {
 
 // Whistler Roam's lines from its /api/admin/book-all/lines feed, marked remote with ids that can't clash with ours.
 function withRemote(local, remoteRows) {
-  return local.concat((remoteRows || []).map((r) => ({ ...r, id: -Math.abs(Number(r.id) || 0), remote: true, site: 'whistler', payout_id: r.payout_id ? -Math.abs(r.payout_id) : null })));
+  return local.concat((remoteRows || []).map((r) => ({ ...r, id: -Math.abs(Number(r.id) || 0), remote_id: Number(r.id), remote: true, site: 'whistler', payout_id: r.payout_id ? -Math.abs(r.payout_id) : null })));
 }
-module.exports = { withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
+// Whistler's payout batches, with the same negative ids its lines point to.
+const remotePayouts = (list) => (list || []).map((p) => ({ ...p, id: -Math.abs(Number(p.id) || 0), remote_id: Number(p.id), remote: true }));
+module.exports = { remotePayouts, withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };

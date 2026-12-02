@@ -96,9 +96,15 @@ test('Banker: Whistler lines show everywhere you read numbers, but never join ou
   assert.ok(t.held >= 20000, 'Whistler guest money counts as held');
   const html = require('../banker-page').renderBankerPage({ rows, payouts: bk.payouts(), now: NOW, remote: { error: null, rows: wr } });
   assert.match(html, /Practice: Peak Zipline <span class="bk-tag">Whistler<\/span>/);
-  assert.match(html, /is ready to pay there/);
+  assert.match(html, /Whistler Roam payouts/);
+  assert.match(html, /action="\/admin\/dashboard\/banker\/wr\/approve"/);
   const wrRow = html.split('<tr>').find((r) => r.includes('Peak Zipline') && r.includes('We take payment'));
-  assert.doesNotMatch(wrRow, /Refund/, 'no refund button on a Whistler line');
+  assert.match(wrRow, /action="\/admin\/dashboard\/banker\/wr\/refund"/, 'a Whistler refund goes to Whistler');
+  assert.match(wrRow, /name="id" value="3"/, 'with Whistler’s own id');
+  const wrPay = B.remotePayouts([{ id: 7, week_of: '2026-11-30', status: 'approved', practice: 1 }]);
+  const html2 = require('../banker-page').renderBankerPage({ rows: B.withRemote(bk.list(), [{ ...wr[0], payout_id: 7 }]), payouts: bk.payouts().concat(wrPay), now: NOW, remote: { error: null, rows: wr } });
+  assert.match(html2, /action="\/admin\/dashboard\/banker\/wr\/sent"[\s\S]*?name="id" value="7"/, 'mark a Whistler batch sent with its own id');
+  assert.doesNotMatch(html2.split('<h2 class="sec">Batches</h2>')[1].split('</div>')[0], /2026-11-30/, 'Whistler batches are not listed with ours');
   assert.match(require('../banker-page').renderBankerPage({ rows: bk.list(), payouts: [], now: NOW, remote: { error: 'not connected yet: add WHISTLER_ADMIN_TOKEN to this site.', rows: [] } }), /Whistler Roam: not connected yet/);
   assert.equal(B.yearSummary(rows, [], 2026, { practice: true }).bookings, 9);
 });
