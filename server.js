@@ -88049,7 +88049,19 @@ const server = http.createServer(async (req, res) => {
       if (!signedIn) return res.end(renderAdminReviewLoginPage());
       return res.end(bankerPage.renderBankerPage({ rows: banker.list(), payouts: banker.payouts(), notice: String(query.notice || '').slice(0, 40) }));
     }
-    if (/^\/admin\/dashboard\/banker\/(practice|clear|approve|sent)$/.test(pathname) && method === 'POST') {
+    // Banker statement (one business, one month) and the year CSV for the accountant. Admin only, read only.
+    if ((pathname === '/admin/dashboard/banker/statement' || pathname === '/admin/dashboard/banker/year.csv') && method === 'GET') {
+      if (!ENRICHMENT_ADMIN_TOKEN || !adminSessionValid(req)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); return res.end(renderAdminReviewLoginPage()); }
+      if (pathname.endsWith('.csv')) {
+        const y = /^20\d\d$/.test(String(query.y || '')) ? Number(query.y) : new Date().getUTCFullYear();
+        res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="book-all-${y}.csv"`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+        return res.end(require('./banker').yearCsv(banker.year(y, { practice: query.practice === '1' })));
+      }
+      const month = /^20\d\d-(0[1-9]|1[0-2])$/.test(String(query.month || '')) ? String(query.month) : new Date().toISOString().slice(0, 7);
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      return res.end(bankerPage.renderStatement(banker.statement(String(query.site || '').slice(0, 20), String(query.business || '').slice(0, 120), month)));
+    }
+    if (/^\/admin\/dashboard\/banker\/(practice|clear|approve|sent|refund)$/.test(pathname) && method === 'POST') {
       if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
       let form = null;
@@ -88059,6 +88071,7 @@ const server = http.createServer(async (req, res) => {
       if (action === 'practice') { if (banker.hasReal()) notice = 'not_found'; else { banker.clearPractice(); banker.addPractice(); notice = 'practice_added'; } }
       else if (action === 'clear') { banker.clearPractice(); notice = 'practice_cleared'; }
       else if (action === 'approve') notice = banker.approveBatch() ? 'approved' : 'nothing_ready';
+      else if (action === 'refund') notice = form && banker.markRefund(form.id, form.kind) ? form.kind : 'no_refund';
       else notice = form && banker.markSent(form.id) ? 'sent' : 'not_found';
       res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });
       return res.end();

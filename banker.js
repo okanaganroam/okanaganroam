@@ -12,7 +12,8 @@
 
 const RATES = { direct: 1500, request: 1500, reseller: 1000 }; // basis points
 const METHODS = Object.keys(RATES);
-const STATUSES = ['confirmed', 'visited', 'refunded', 'cancelled'];
+const STATUSES = ['confirmed', 'visited', 'refunded', 'chargeback', 'cancelled'];
+const DISPUTE_FEE = 1500; // Stripe's chargeback fee, CAD cents (lost even if we win it back; refunded if we win)
 const SITES = ['okanagan', 'whistler'];
 const CARD_PCT_BP = 290; const CARD_FIXED = 30; // Stripe estimate, CAD cents
 
@@ -47,11 +48,14 @@ function split(b) {
   const commission = Math.round((b.guest_cents * b.rate_bp) / 10000);
   const weTakePayment = b.method !== 'reseller';
   const card = weTakePayment ? Math.round((b.guest_cents * CARD_PCT_BP) / 10000) + CARD_FIXED : 0;
-  const live = !['refunded', 'cancelled'].includes(b.status);
+  const live = !['refunded', 'chargeback', 'cancelled'].includes(b.status);
+  const lostCard = weTakePayment && ['refunded', 'chargeback'].includes(b.status) ? card : 0; // a refund still cost us the card fee
+  const dispute = weTakePayment && b.status === 'chargeback' ? DISPUTE_FEE : 0;
   return {
     commission: live ? commission : 0,
-    card: weTakePayment && b.status !== 'cancelled' ? card : 0, // a refund still cost us the card fee
-    keep: live ? commission - card : -card * (b.status === 'refunded' ? 1 : 0),
+    card: weTakePayment && b.status !== 'cancelled' ? card : 0,
+    dispute,
+    keep: live ? commission - card : -(lostCard + dispute),
     business: weTakePayment && live ? b.guest_cents - commission : 0, // what we owe the business
     owedToUs: !weTakePayment && live ? commission : 0, // what a reseller business owes us
     weTakePayment, live,
@@ -66,7 +70,7 @@ const readyToPay = (rows, now) => rows.filter((b) => split(b).weTakePayment && s
 
 function totals(rows, payouts, now = new Date()) {
   const month = today(now).slice(0, 7);
-  const t = { held: 0, monthCommission: 0, monthKeep: 0, ready: 0, readyCount: 0, owedToUs: 0, sentOut: 0, approvedNotSent: 0 };
+  const t = { held: 0, monthCommission: 0, monthKeep: 0, ready: 0, readyCount: 0, owedToUs: 0, sentOut: 0, approvedNotSent: 0, owedBack: 0 };
   const paidStatus = Object.fromEntries(payouts.map((p) => [p.id, p.status]));
   for (const b of rows) {
     const s = split(b);
@@ -75,6 +79,7 @@ function totals(rows, payouts, now = new Date()) {
     t.owedToUs += s.owedToUs;
     if (b.payout_id && paidStatus[b.payout_id] === 'sent') t.sentOut += s.business;
     if (b.payout_id && paidStatus[b.payout_id] === 'approved') t.approvedNotSent += s.business;
+    if (!s.live && s.weTakePayment && b.payout_id && paidStatus[b.payout_id] === 'sent') t.owedBack += b.guest_cents - Math.round((b.guest_cents * b.rate_bp) / 10000); // we paid them, then refunded the guest
   }
   for (const b of readyToPay(rows, now)) { t.ready += split(b).business; t.readyCount += 1; }
   return t;
@@ -85,6 +90,40 @@ function batchLines(rows) {
   const by = new Map();
   for (const b of rows) { const k = `${b.site}|${b.business}`; const x = by.get(k) || { site: b.site, business: b.business, count: 0, guest: 0, commission: 0, pay: 0 }; const s = split(b); x.count += 1; x.guest += b.guest_cents; x.commission += s.commission; x.pay += s.business; by.set(k, x); }
   return [...by.values()].sort((a, b) => b.pay - a.pay);
+}
+
+
+// One business's month: every visit that month, with the money for each line and the totals (for its statement email).
+function statement(rows, payouts, site, business, month) {
+  const sent = Object.fromEntries(payouts.map((p) => [p.id, p]));
+  const lines = rows.filter((b) => b.site === site && b.business === business && b.visit_date.slice(0, 7) === month)
+    .sort((a, b) => a.visit_date.localeCompare(b.visit_date))
+    .map((b) => { const s = split(b); const p = b.payout_id && sent[b.payout_id]; return { ...b, ...s, paid: p ? (p.status === 'sent' ? `Sent ${String(p.sent_at || '').slice(0, 10)}` : 'In this week’s batch') : (s.weTakePayment && s.live ? 'Not paid yet' : '') }; });
+  const sum = (k) => lines.reduce((a, l) => a + (l[k] || 0), 0);
+  return { site, business, month, lines, guest: lines.filter((l) => l.live).reduce((a, l) => a + l.guest_cents, 0), commission: sum('commission'), business_cents: sum('business'), owedToUs: sum('owedToUs') };
+}
+
+// A calendar year for the accountant: money in, money out, what we kept. Practice lines are left out unless asked.
+function yearSummary(rows, payouts, year, { practice = false } = {}) {
+  const sent = new Set(payouts.filter((p) => p.status === 'sent').map((p) => p.id));
+  const t = { year, bookings: 0, guestPaid: 0, refunded: 0, commission: 0, cardFees: 0, disputeFees: 0, kept: 0, paidToBusinesses: 0, owedByResellers: 0 };
+  for (const b of rows) {
+    if (b.visit_date.slice(0, 4) !== String(year) || (!practice && b.practice)) continue;
+    const s = split(b);
+    t.bookings += 1;
+    if (s.weTakePayment && b.status !== 'cancelled') t.guestPaid += b.guest_cents;
+    if (['refunded', 'chargeback'].includes(b.status) && s.weTakePayment) t.refunded += b.guest_cents;
+    t.commission += s.commission; t.cardFees += s.card; t.disputeFees += s.dispute; t.kept += s.keep;
+    if (b.payout_id && sent.has(b.payout_id)) t.paidToBusinesses += s.business;
+    t.owedByResellers += s.owedToUs;
+  }
+  return t;
+}
+function yearCsv(t) {
+  const d = (c) => (c / 100).toFixed(2);
+  return ['What,Amount (CAD)', `Bookings,${t.bookings}`, `Guests paid us,${d(t.guestPaid)}`, `Refunded or charged back,${d(t.refunded)}`, `Our commission,${d(t.commission)}`,
+    `Card fees,${d(t.cardFees)}`, `Chargeback fees,${d(t.disputeFees)}`, `We kept (commission minus fees),${d(t.kept)}`, `Paid out to businesses,${d(t.paidToBusinesses)}`,
+    `Commission owed by businesses on their own systems,${d(t.owedByResellers)}`].join('\n') + '\n';
 }
 
 function createBanker(db) {
@@ -126,12 +165,18 @@ function createBanker(db) {
     rows.forEach((r, i) => ins.run(r[0], r[1], r[2], r[3], r[4], RATES[r[2]], r[5], `PRACTICE-${i + 1}`));
     return rows.length;
   }
+  // A refund or a chargeback on one booking (only a live one). If the business was already paid, it shows as owed back.
+  function markRefund(id, kind) {
+    const n = Number(id);
+    if (!Number.isInteger(n) || n <= 0 || !['refunded', 'chargeback'].includes(kind)) return false;
+    return db.prepare("UPDATE banker_bookings SET status = ? WHERE id = ? AND status IN ('confirmed', 'visited')").run(kind, n).changes > 0;
+  }
   function clearPractice() {
     const n = db.prepare('DELETE FROM banker_bookings WHERE practice = 1').run().changes;
     db.prepare('DELETE FROM banker_payouts WHERE practice = 1').run();
     return n;
   }
-  return { list, payouts, hasReal, approveBatch, markSent, addPractice, clearPractice, totals: (now) => totals(list(), payouts(), now), ready: (now) => batchLines(readyToPay(list(), now)) };
+  return { list, payouts, hasReal, approveBatch, markSent, markRefund, addPractice, clearPractice, statement: (site, business, month) => statement(list(), payouts(), site, business, month), year: (y, o) => yearSummary(list(), payouts(), y, o), totals: (now) => totals(list(), payouts(), now), ready: (now) => batchLines(readyToPay(list(), now)) };
 }
 
-module.exports = { createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, RATES, METHODS, STATUSES, SITES };
+module.exports = { createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };

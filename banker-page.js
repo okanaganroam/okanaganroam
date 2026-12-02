@@ -8,7 +8,9 @@ const B = require('./banker');
 const money = (c) => `${c < 0 ? '−' : ''}CA$${(Math.abs(Math.round(c)) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const SITE = { okanagan: 'Okanagan', whistler: 'Whistler' };
 const METHOD = { direct: 'We take payment', request: 'Request to book', reseller: 'Their booking system' };
-const STATUS = { confirmed: 'Booked (visit coming up)', visited: 'Visited', refunded: 'Refunded', cancelled: 'Cancelled' };
+const STATUS = { confirmed: 'Booked (visit coming up)', visited: 'Visited', refunded: 'Refunded', chargeback: 'Chargeback', cancelled: 'Cancelled' };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monthName = (m) => `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
 
 const CSS = `<style>
 .bk-note{font-weight:800;padding:10px 14px;border-radius:12px;background:var(--good-soft);color:var(--good)}.bk-note.bad{background:var(--warn-soft);color:var(--warn)}
@@ -17,6 +19,7 @@ const CSS = `<style>
 .bk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .bk-row form{display:inline}.bk-btn2{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:800 .9rem Nunito,system-ui,sans-serif;cursor:pointer}
 .card table td.n,.card table th.n{text-align:right;white-space:nowrap}.bk-dim{color:var(--mute)}
+.bk-acts{display:flex;gap:6px;flex-wrap:wrap}.bk-acts .bk-btn2{padding:6px 10px;font-size:.8rem;min-height:36px}
 .bk-tag{font-size:.75rem;font-weight:800;border-radius:99px;padding:2px 8px;background:var(--line);color:var(--mute);white-space:nowrap}
 </style>`;
 
@@ -24,6 +27,7 @@ const NOTICES = {
   practice_added: ['Practice bookings added. Nothing here is real money.', false], practice_cleared: ['Practice bookings cleared.', false],
   approved: ['Batch approved. Now send each payment in Wise, then tap “Mark as sent”.', false], nothing_ready: ['Nothing is ready to pay yet.', true],
   sent: ['Marked as sent.', false], not_found: ['That batch was already sent or is gone.', true],
+  refunded: ['Marked as refunded. Refund the guest in Stripe if you haven’t yet.', false], chargeback: ['Marked as a chargeback. Answer it in Stripe with the booking details.', false], no_refund: ['That booking can’t be refunded (already refunded or cancelled).', true],
 };
 
 function post(action, label, extra = '', cls = '', confirmText = '') {
@@ -44,6 +48,7 @@ function renderBankerPage({ rows, payouts, notice = '', now = new Date() }) {
     <div class="tile"><p class="t">Guest money we’re holding</p><p class="big">${esc(money(t.held))}</p><p class="why">Paid by guests, not yet sent to the businesses. It isn’t ours.</p></div>
     <div class="tile"><p class="t">Our commission this month</p><p class="big">${esc(money(t.monthCommission))}</p><p class="why">About ${esc(money(t.monthKeep))} after card fees.</p></div>
     <a class="tile" href="#pay"><p class="t">Ready to pay this week</p><p class="big">${esc(money(t.ready))}</p><p class="why">${num(t.readyCount)} booking${t.readyCount === 1 ? '' : 's'} where the visit has happened.</p></a>
+${t.owedBack ? `<div class="tile"><p class="t">Owed back by businesses</p><p class="big">${esc(money(t.owedBack))}</p><p class="why">We paid them, then the guest got their money back. Take it off their next payout.</p></div>` : ''}
     <div class="tile"><p class="t">Owed to us</p><p class="big">${esc(money(t.owedToUs))}</p><p class="why">Commission from businesses that took the payment themselves (FareHarbor, Checkfront, Xola).</p></div></div>`;
 
   const how = `<div class="card"><h3>How the money moves <small>for every booking where we take the payment</small></h3>
@@ -68,10 +73,19 @@ function renderBankerPage({ rows, payouts, notice = '', now = new Date() }) {
   }).join('');
   const batches = `<h2 class="sec">Batches</h2><div class="card">${payouts.length ? `<div class="tw"><table><tr><th>Batch</th><th class="n">Businesses</th><th class="n">Total</th><th>Status</th><th></th></tr>${batchRows}</table></div>` : '<p class="empty">No batches yet.</p>'}</div>`;
 
-  const lineRows = rows.map((r) => { const s = B.split(r); return `<tr><td style="white-space:nowrap">${esc(r.visit_date)}</td><td>${esc(r.business)} <span class="bk-tag">${esc(SITE[r.site] || r.site)}</span></td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(STATUS[r.status] || r.status)}</td><td class="n">${esc(money(r.guest_cents))}</td><td class="n">${esc(money(s.commission))}</td><td class="n bk-dim">${s.card ? esc(money(s.card)) : '–'}</td><td class="n">${s.weTakePayment ? esc(money(s.business)) : `<span class="bk-dim">they owe us ${esc(money(s.owedToUs))}</span>`}</td></tr>`; }).join('');
-  const all = `<h2 class="sec">Every booking <small>${num(rows.length)}</small></h2><div class="card">${rows.length ? `<div class="tw"><table><tr><th>Visit</th><th>Business</th><th>How</th><th>Status</th><th class="n">Guest paid</th><th class="n">Our cut</th><th class="n">Card fee</th><th class="n">Business gets</th></tr>${lineRows}</table></div>` : '<p class="empty">Nothing yet.</p>'}</div>`;
+  const lineRows = rows.map((r) => { const s = B.split(r); return `<tr><td style="white-space:nowrap">${esc(r.visit_date)}</td><td>${esc(r.business)} <span class="bk-tag">${esc(SITE[r.site] || r.site)}</span></td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(STATUS[r.status] || r.status)}</td><td class="n">${esc(money(r.guest_cents))}</td><td class="n">${esc(money(s.commission))}</td><td class="n bk-dim">${s.card ? esc(money(s.card)) : '–'}</td><td class="n">${s.weTakePayment ? esc(money(s.business)) : `<span class="bk-dim">they owe us ${esc(money(s.owedToUs))}</span>`}</td><td>${s.live && s.weTakePayment ? `<div class="bk-acts">${post('refund', 'Refund', `<input type="hidden" name="id" value="${r.id}"><input type="hidden" name="kind" value="refunded">`, 'bk-btn2', 'Mark this booking as refunded? Refund the guest in Stripe too.')}${post('refund', 'Chargeback', `<input type="hidden" name="id" value="${r.id}"><input type="hidden" name="kind" value="chargeback">`, 'bk-btn2', 'Mark this booking as a chargeback?')}</div>` : ''}</td></tr>`; }).join('');
+  const all = `<h2 class="sec">Every booking <small>${num(rows.length)}</small></h2><div class="card">${rows.length ? `<div class="tw"><table><tr><th>Visit</th><th>Business</th><th>How</th><th>Status</th><th class="n">Guest paid</th><th class="n">Our cut</th><th class="n">Card fee</th><th class="n">Business gets</th><th></th></tr>${lineRows}</table></div>` : '<p class="empty">Nothing yet.</p>'}</div>`;
 
-  const body = `${CSS}${n ? `<p class="bk-note${n[1] ? ' bad' : ''}">${esc(n[0])}</p>` : ''}${banner}${tiles}${how}${pay}${batches}${all}`;
+  const month = new Date(now).toISOString().slice(0, 7);
+  const months = [...new Set(rows.map((r) => r.visit_date.slice(0, 7)))].sort().reverse().slice(0, 6);
+  const bizKeys = [...new Map(rows.filter((r) => r.method !== 'reseller').map((r) => [`${r.site}|${r.business}`, r])).values()];
+  const stmtRows = months.map((m) => { const list = bizKeys.filter((r) => rows.some((x) => x.site === r.site && x.business === r.business && x.visit_date.slice(0, 7) === m));
+    return list.length ? `<tr><td style="white-space:nowrap"><b>${esc(monthName(m))}</b></td><td>${list.map((r) => `<a href="/admin/dashboard/banker/statement?site=${encodeURIComponent(r.site)}&business=${encodeURIComponent(r.business)}&month=${m}">${esc(r.business)}</a>`).join('<br>')}</td></tr>` : ''; }).join('');
+  const statements = `<h2 class="sec">Monthly statements <small>one per business, for its records</small></h2><div class="card">${stmtRows ? `<p class="empty">Open one to see what we’ll email that business: every visit, our cut, and what we paid. Nothing is emailed yet.</p><div class="tw"><table><tr><th>Month</th><th>Business</th></tr>${stmtRows}</table></div>` : '<p class="empty">No statements yet.</p>'}</div>`;
+  const year = Number(month.slice(0, 4)); const y = B.yearSummary(rows, payouts, year, { practice: practiceOnly });
+  const yr = [['Bookings', String(y.bookings)], ['Guests paid us', money(y.guestPaid)], ['Refunded or charged back', money(y.refunded)], ['Our commission', money(y.commission)], ['Card fees', money(y.cardFees)], ['Chargeback fees', money(y.disputeFees)], ['We kept (commission minus fees)', money(y.kept)], ['Paid out to businesses', money(y.paidToBusinesses)], ['Owed by businesses on their own systems', money(y.owedByResellers)]];
+  const yearBox = `<h2 class="sec">${year} for your accountant${practiceOnly ? ' <small>practice numbers</small>' : ''}</h2><div class="card"><div class="tw"><table>${yr.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n"><b>${esc(v)}</b></td></tr>`).join('')}</table></div><div class="bk-row"><a class="bk-btn2" href="/admin/dashboard/banker/year.csv?y=${year}${practiceOnly ? '&practice=1' : ''}">Download as a spreadsheet (CSV)</a></div></div>`;
+  const body = `${CSS}${n ? `<p class="bk-note${n[1] ? ' bad' : ''}">${esc(n[0])}</p>` : ''}${banner}${tiles}${how}${pay}${batches}${all}${statements}${yearBox}`;
   return layout({
     active: 'banker', title: 'Banker', ask: 'Who do we owe, and what did we earn?',
     tells: 'The money side of Book All on both sites: guest money we hold, our commission, and what each business is owed after its visits.',
@@ -80,4 +94,15 @@ function renderBankerPage({ rows, payouts, notice = '', now = new Date() }) {
   });
 }
 
-module.exports = { renderBankerPage, NOTICES };
+// One business's monthly statement, as the email body would read. Printable.
+function renderStatement(st) {
+  const rowsHtml = st.lines.map((l) => `<tr><td>${esc(l.visit_date)}</td><td>${esc(STATUS[l.status] || l.status)}</td><td class="n">${esc(money(l.live ? l.guest_cents : 0))}</td><td class="n">${esc(money(l.commission))}</td><td class="n"><b>${esc(money(l.business))}</b></td><td>${esc(l.paid || '')}</td></tr>`).join('');
+  const body = `${CSS}<div class="card"><h3>${esc(st.business)} <small>${esc(monthName(st.month))}</small></h3>
+    <p class="empty">Hi ${esc(st.business)} team, here are your Book All bookings for ${esc(monthName(st.month))}.</p>
+    <div class="tw"><table><tr><th>Visit</th><th>Status</th><th class="n">Guest paid</th><th class="n">Our 15%</th><th class="n">Your share</th><th>Paid</th></tr>${rowsHtml}
+    <tr><td colspan="2"><b>Total</b></td><td class="n"><b>${esc(money(st.guest))}</b></td><td class="n"><b>${esc(money(st.commission))}</b></td><td class="n"><b>${esc(money(st.business_cents))}</b></td><td></td></tr></table></div>
+    <p class="empty">Questions? Reply to this email. Dayton, Okanagan Roam</p><div class="bk-row"><a class="bk-btn2" href="/admin/dashboard/banker">← Back to Banker</a></div></div>`;
+  return layout({ active: 'banker', title: 'Statement', ask: `${st.business}, ${monthName(st.month)}`, tells: 'What this business would get by email for the month.', use: 'Check it before statements are switched on. Nothing is emailed from here.', body });
+}
+
+module.exports = { renderBankerPage, renderStatement, NOTICES };
