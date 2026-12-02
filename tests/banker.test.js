@@ -184,3 +184,23 @@ test('Banker: statements go out in the language each business uses', async () =>
   await B.sendStatements(db, b.list(), b.payouts(), '2026-12', { send: async (m) => sent.push(m), addressFor: () => 'owner@example.com', langFor: (t) => (/Lakeside/.test(t.business) ? 'fr' : 'en'), testTo: 'test@example.com' });
   assert.ok(sent.some((m) => /relevé Book All/.test(m.subject)) && sent.some((m) => /Book All statement/.test(m.subject)));
 });
+
+test('Banker: a real business with no payout email blocks approval and is named; practice lines never block', () => {
+  const db = new DatabaseSync(':memory:'); const bk = B.createBanker(db);
+  const ins = db.prepare("INSERT INTO banker_bookings (site, business, method, visit_date, guest_cents, rate_bp, status, practice, ref) VALUES ('okanagan', ?, 'direct', '2026-12-01', 10000, 1500, 'confirmed', ?, ?)");
+  ins.run('Test: Demo Cellar', 1, 'PAY-p-0');
+  assert.deepEqual(B.missingPayoutEmails(bk.list(), () => ''), [], 'practice lines never block');
+  ins.run('Lakeside Winery', 0, 'PAY-a-0'); ins.run('Valley Tours', 0, 'PAY-b-0');
+  const emails = { 'Lakeside Winery': 'owner@lakeside.example' };
+  assert.deepEqual(B.missingPayoutEmails(bk.list(), (n) => emails[n]), ['Valley Tours']);
+  const html = renderBankerPage({ rows: bk.list(), payouts: [], now: NOW, emails });
+  assert.match(html, /No payout email on file for this business:<\/b> Valley Tours/);
+  assert.doesNotMatch(html, /Approve this batch \(/);
+  assert.equal(bk.approveBatch(NOW, (n) => emails[n]), -1, 'refused, and nothing was batched');
+  assert.equal(bk.payouts().length, 0);
+  emails['Valley Tours'] = 'hi@valley.example';
+  assert.match(renderBankerPage({ rows: bk.list(), payouts: [], now: NOW, emails }), /Approve this batch \(/);
+  const id = bk.approveBatch(NOW, (n) => emails[n]); assert.ok(id > 0);
+  const csv = B.wiseBatchCsv(bk.list(), bk.payouts().find((p) => p.id === id), emails);
+  assert.match(csv, /Lakeside Winery,owner@lakeside\.example,/); assert.match(csv, /Valley Tours,hi@valley\.example,/);
+});

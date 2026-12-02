@@ -27,6 +27,7 @@ const NOTICES = {
   test_records_cleared: ['Test orders and cancel links cleared on both sites.', false], test_records_live: ['Not cleared: Book All is live, so these may be real orders.', true],
   practice_added: ['Practice bookings added. Nothing here is real money.', false], practice_cleared: ['Practice bookings cleared.', false],
   statements_sent: ['Statements emailed (test inbox until Book All is live).', false], statements_none: ['No statements were sent (already sent, or no email service).', true],
+  missing_email: ['Not approved: a business below has no payout email on file. Add one, then approve.', true],
   approved: ['Batch approved. Now send each payment in Wise, then tap “Mark as sent”.', false], nothing_ready: ['Nothing is ready to pay yet.', true],
   sent: ['Marked as sent.', false], not_found: ['That batch was already sent or is gone.', true],
   wr_unreachable: ['Whistler Roam couldn’t be reached, so nothing changed there. Try again in a minute.', true],
@@ -37,9 +38,10 @@ function post(action, label, extra = '', cls = '', confirmText = '') {
   return `<form method="post" action="/admin/dashboard/banker/${action}"${confirmText ? ` onsubmit="return confirm('${esc(confirmText)}')"` : ''}>${extra}<button type="submit"${cls ? ` class="${cls}"` : ''}>${esc(label)}</button></form>`;
 }
 
-function renderBankerPage({ rows, payouts, notice = '', now = new Date(), remote = null }) {
+function renderBankerPage({ rows, payouts, notice = '', now = new Date(), remote = null, emails = {} }) {
   const t = B.totals(rows, payouts, now);
   const ready = B.batchLines(B.readyToPay(rows, now));
+  const missing = B.missingPayoutEmails(B.readyToPay(rows, now), (name) => emails[name]);
   const practiceOnly = rows.length > 0 && rows.every((r) => r.practice);
   const n = NOTICES[notice];
 
@@ -73,9 +75,10 @@ ${t.monthCancelled ? `<div class="tile"><p class="t">Cancelled this month</p><p 
     <div class="bk-row">${post('wr/approve', `Approve Whistler’s batch (${money(wrReady)})`, '', '', 'Approve Whistler’s batch? You will still send each payment in Wise yourself.')}</div>` : '<p class="empty">Nothing ready on Whistler. A booking becomes ready the day after the visit.</p>'}
     ${wrBatches ? `<div class="tw"><table><tr><th>Batch</th><th class="n">Total</th><th></th></tr>${wrBatches}</table></div>` : ''}</div>` : '';
   const pay = `<h2 class="sec" id="pay">This week’s payouts</h2><div class="card">${wrNote}
+    ${missing.length ? `<p class="bk-note bad"><b>No payout email on file for ${missing.length === 1 ? 'this business' : 'these businesses'}:</b> ${missing.map(esc).join(', ')}. The Wise file would have no recipient for ${missing.length === 1 ? 'it' : 'them'}, so the batch can’t be approved yet. Add the business’s email in its owner link, then reload.</p>` : ''}
     ${ready.length ? `<p class="empty">One Wise transfer per business. Approving puts these into a batch; it does not send money.</p>
     <div class="tw"><table><tr><th>Business</th><th class="n">Bookings</th><th class="n">Guests paid</th><th class="n">Our cut</th><th class="n">Send them</th></tr>${payRows}</table></div>
-    <div class="bk-row">${post('approve', `Approve this batch (${money(t.ready)})`, '', '', 'Approve this batch? You will still send each payment in Wise yourself.')}</div>`
+    <div class="bk-row">${missing.length ? '<span class="bk-dim">Approve is off until every business above has an email.</span>' : post('approve', `Approve this batch (${money(t.ready)})`, '', '', 'Approve this batch? You will still send each payment in Wise yourself.')}</div>`
     : '<p class="empty">Nothing ready. A booking becomes ready the day after the visit.</p>'}</div>`;
 
   const localPayouts = payouts.filter((p) => !p.remote);

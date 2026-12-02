@@ -62557,6 +62557,19 @@ function ownerCanRemoveLogin(actor, target) {
 // The language to email an owner login in (2026-10-18): the one recorded on the login (the portal page they last
 // signed in or made it from), else the page their latest update, photo, menu or event came from. -> 'fr' | 'en' |
 // null when nothing is known (the email is then bilingual).
+// Payout email for a Banker business (matched by venue name): the owner-link contact first, then the owner account's email.
+const payoutEmailFor = (name) => {
+  const n = String(name || '').trim(); if (!n) return '';
+  try {
+    const v = db.prepare('SELECT id FROM venues WHERE lower(name) = lower(?) LIMIT 1').get(n); if (!v) return '';
+    const l = db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(v.id);
+    if (l && l.contact_email) return String(l.contact_email).trim();
+    const a = db.prepare('SELECT a.email FROM owner_account_venues x JOIN owner_accounts a ON a.id = x.account_id WHERE x.venue_id = ? LIMIT 1').get(v.id);
+    return a && a.email ? String(a.email).trim() : '';
+  } catch (e) { return ''; }
+};
+const payoutEmailMap = (rows) => Object.fromEntries([...new Set(rows.map((r) => r.business))].map((b) => [b, payoutEmailFor(b)]));
+
 function ownerEmailLang(email) {
   const e = String(email || '').trim().toLowerCase();
   if (!e) return null;
@@ -88194,7 +88207,7 @@ const server = http.createServer(async (req, res) => {
       if (!ENRICHMENT_ADMIN_TOKEN) return res.end(ownerSimplePage('Banker', '<h1>Banker</h1><p>The admin key is not set up on this server.</p>'));
       if (!signedIn) return res.end(renderAdminReviewLoginPage());
       const remote = await whistlerBookAllLines();
-      return res.end(bankerPage.renderBankerPage({ rows: require('./banker').withRemote(banker.list(), remote.rows), payouts: banker.payouts().concat(require('./banker').remotePayouts(remote.payouts)), remote, notice: String(query.notice || '').slice(0, 40) }));
+      return res.end(bankerPage.renderBankerPage({ emails: payoutEmailMap(banker.list()), rows: require('./banker').withRemote(banker.list(), remote.rows), payouts: banker.payouts().concat(require('./banker').remotePayouts(remote.payouts)), remote, notice: String(query.notice || '').slice(0, 40) }));
     }
     // Banker statement (one business, one month) and the year CSV for the accountant. Admin only, read only.
     if ((pathname === '/admin/dashboard/banker/statement' || pathname === '/admin/dashboard/banker/year.csv') && method === 'GET') {
@@ -88217,7 +88230,7 @@ const server = http.createServer(async (req, res) => {
       const p = banker.payouts().find((x) => x.id === Number(query.id));
       if (!p) { res.writeHead(303, { Location: '/admin/dashboard/banker?notice=not_found', 'Cache-Control': 'no-store' }); return res.end(); }
       res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="wise-batch-${p.week_of}.csv"`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
-      return res.end(require('./banker').wiseBatchCsv(banker.list(), p));
+      return res.end(require('./banker').wiseBatchCsv(banker.list(), p, payoutEmailMap(banker.list())));
     }
     // Email this month's statements (2026-12-01). Test inbox only until BOOK_ALL_LIVE=on; once per business and month.
     if (pathname === '/admin/dashboard/banker/statements' && method === 'POST') {
@@ -88267,7 +88280,7 @@ const server = http.createServer(async (req, res) => {
       let notice;
       if (action === 'practice') { if (banker.hasReal()) notice = 'not_found'; else { banker.clearPractice(); banker.addPractice(); notice = 'practice_added'; } }
       else if (action === 'clear') { banker.clearPractice(); await whistlerBookAllAction('clear', {}); notice = 'practice_cleared'; }
-      else if (action === 'approve') notice = banker.approveBatch() ? 'approved' : 'nothing_ready';
+      else if (action === 'approve') { const r = banker.approveBatch(new Date(), payoutEmailFor); notice = r > 0 ? 'approved' : r === -1 ? 'missing_email' : 'nothing_ready'; }
       else if (action === 'refund') notice = form && banker.markRefund(form.id, form.kind) ? form.kind : 'no_refund';
       else notice = form && banker.markSent(form.id) ? 'sent' : 'not_found';
       res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });

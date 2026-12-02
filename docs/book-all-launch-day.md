@@ -26,7 +26,7 @@ If anything looks wrong, turn `TRIP_BOOK_ALL` off first (visitors stop seeing it
 
 ## First week
 
-- Monday: Banker "Ready to pay" -> approve batch -> Wise file -> send in Wise -> Mark as sent.
+- Monday: Banker "Ready to pay" (the page names any business with no payout email on file and won't approve until each has one) -> approve batch -> Wise file -> send in Wise -> Mark as sent.
 - After month end: "Email statements" on the Banker page.
 - Reseller businesses (FareHarbor, Checkfront, Xola) owe 10% monthly; "Owed to us" tile tracks it.
 
