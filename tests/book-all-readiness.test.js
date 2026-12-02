@@ -19,3 +19,12 @@ test('Ready to launch: ticks follow the checklist, the settings and the data', (
   assert.match(html, /Ready to launch Book All\?/); assert.match(html, /3 practice\/test lines still in the Banker/); assert.match(html, /<em>You<\/em>/);
   keys.forEach((k) => { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; });
 });
+
+test('readiness: test orders left behind keep "Test bookings cleared" open, with the button named', () => {
+  const t = (counts) => R.checks({ counts: { partners: 1, ...counts } }).before.find((x) => x.title === 'Test bookings cleared');
+  assert.equal(t({ practiceLines: 0, testOrders: 0 }).ok, true);
+  const open = t({ practiceLines: 0, testOrders: 2 });
+  assert.equal(open.ok, false);
+  assert.match(open.why, /2 test orders/);
+  assert.match(open.why, /Clear test orders/);
+});
