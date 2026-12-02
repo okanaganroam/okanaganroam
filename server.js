@@ -86918,7 +86918,7 @@ const server = http.createServer(async (req, res) => {
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
       if (!tripBookAll.testKey()) { res.writeHead(503, head); return res.end(tripBookAll.cancelPage(tripBookAll.cancelInfo(db, token), { result: { ok: false, error: 'refund_failed' } })); }
       const businessTo = (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null);
-      const result = await tripBookAll.cancelOrder(db, token, tripBookAll.stripeCaller(), { notify: (info, stops) => tripBookAll.sendCancelEmails(db, info, stops, ownerDirectEmail(), businessTo) });
+      const result = await tripBookAll.cancelOrder(db, token, tripBookAll.stripeCaller(), { notify: (info, stops) => tripBookAll.sendCancelEmails(db, info, stops, ownerDirectEmail(), businessTo, (st, email) => ownerEmailLang(email)) });
       res.writeHead(200, head);
       return res.end(tripBookAll.cancelPage(tripBookAll.cancelInfo(db, token), { result }));
     }
@@ -86936,7 +86936,7 @@ const server = http.createServer(async (req, res) => {
       if (q.payment === 'card') q.pk = tripBookAll.publishableKey();
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
       const guestEmailAddr = body && tripBookAll.validEmail(body.email) ? String(body.email).trim() : null;
-      const emailAfter = async (r) => { if (r && r.ok && !r.repeat) { try { const e = await tripBookAll.sendBookingEmails(db, { id: body.id, code: r.code, date: body.date, guests: q.guests, stops: q.stops, total: q.total, email: guestEmailAddr, lang: body && body.lang === 'fr' ? 'fr' : 'en', cancelUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}/book-all/cancel/${r.cancelToken}` : null }, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null)); r.emailed = e.sent > 0; } catch (err) { console.error('Book All email', err.message); } } if (r) delete r.cancelToken; return r; };
+      const emailAfter = async (r) => { if (r && r.ok && !r.repeat) { try { const e = await tripBookAll.sendBookingEmails(db, { id: body.id, code: r.code, date: body.date, guests: q.guests, stops: q.stops, total: q.total, email: guestEmailAddr, lang: body && body.lang === 'fr' ? 'fr' : 'en', cancelUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}/book-all/cancel/${r.cancelToken}` : null }, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), (st, email) => ownerEmailLang(email)); r.emailed = e.sent > 0; } catch (err) { console.error('Book All email', err.message); } } if (r) delete r.cancelToken; return r; };
       if (pathname.endsWith('/intent') || pathname.endsWith('/complete')) {
         if (q.payment !== 'card') return sendJSON(res, 503, { ok: false, error: 'no_card_setup' });
         const out = pathname.endsWith('/intent') ? await tripBookAll.createIntent(db, q, { orderId: body && body.id, date: body && body.date }, tripBookAll.stripeCaller())
@@ -88231,7 +88231,8 @@ const server = http.createServer(async (req, res) => {
         const B = require('./banker');
         const rows = B.withRemote(banker.list(), (await whistlerBookAllLines()).rows);
         const r = await B.sendStatements(db, rows, banker.payouts(), month, { send: ownerDirectEmail(), live: tripBookAll.emailLive(),
-          addressFor: (t) => (db.prepare('SELECT l.contact_email AS e FROM venues v JOIN venue_owner_links l ON l.venue_id = v.id WHERE v.name = ? LIMIT 1').get(t.business) || {}).e || null });
+          addressFor: (t) => (db.prepare('SELECT l.contact_email AS e FROM venues v JOIN venue_owner_links l ON l.venue_id = v.id WHERE v.name = ? LIMIT 1').get(t.business) || {}).e || null ,
+          langFor: (t, email) => ownerEmailLang(email) });
         if (r.sent > 0) notice = 'statements_sent';
       }
       res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });
