@@ -194,10 +194,10 @@ function cancelPage(info, { result, lang } = {}) {
   let body;
   if (!info) body = `<h1>${L.notFoundH}</h1><p>${L.notFound}</p>`;
   else {
-    const rows = info.stops.map((s) => `<li><b>${esc(s.name)}</b>: ${esc(s.item)}, ${dollars(s.total)}<br><small>${s.cancelled ? L.done : s.refundable ? esc(L.until(when(s.until))) : s.cancelHours === 0 ? L.noRefund : L.past}</small></li>`).join('');
-    const msg = result ? (result.ok ? `<p class="ok">${esc(L.ok(dollars(result.amount)))}${result.kept.length ? esc(L.kept(result.kept.join(', '))) : ''}</p>`
+    const rows = info.stops.map((s) => `<li><b>${esc(s.name)}</b>: ${esc(s.item)}, ${dollars(s.total, fr)}<br><small>${s.cancelled ? L.done : s.refundable ? esc(L.until(when(s.until))) : s.cancelHours === 0 ? L.noRefund : L.past}</small></li>`).join('');
+    const msg = result ? (result.ok ? `<p class="ok">${esc(L.ok(dollars(result.amount, fr)))}${result.kept.length ? esc(L.kept(result.kept.join(', '))) : ''}</p>`
       : `<p class="no">${result.error === 'already' ? L.already : result.error === 'outside_window' ? L.outside : L.failed}</p>`) : '';
-    const btn = info.refund > 0 && !(result && result.ok) ? `<form method="post"><button>${esc(L.btn(dollars(info.refund)))}</button></form><p><small>${L.stay}</small></p>` : '';
+    const btn = info.refund > 0 && !(result && result.ok) ? `<form method="post"><button>${esc(L.btn(dollars(info.refund, fr)))}</button></form><p><small>${L.stay}</small></p>` : '';
     body = `<h1>${esc(L.trip(niceDate(info.date, fr)))}</h1><p>${L.code} ${esc(info.code)} · ${L.ppl(info.guests)}</p>${msg}<ul>${rows}</ul>${btn}`;
   }
   return `<!doctype html><html lang="${fr ? 'fr' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${L.title}</title>
@@ -214,7 +214,8 @@ const codeFor = (orderId) => crypto.createHash('sha256').update(orderId).digest(
 const emailLive = () => String(process.env.BOOK_ALL_LIVE || '').toLowerCase() === 'on';
 const testInbox = () => String(process.env.BOOK_ALL_EMAIL_TEST_TO || 'info@okanaganroam.com').trim();
 const validEmail = (e) => /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i.test(String(e || '').trim());
-const dollars = (c) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
+// French Canadian writes money as “50 $” / “12,50 $” (non-breaking space), English as “$50”.
+const dollars = (c, fr = false) => { const n = (c / 100).toFixed(c % 100 ? 2 : 0); return fr ? `${n.replace('.', ',')}\u00a0$` : '$' + n; };
 const niceDate = (d, fr = false) => new Date(d + 'T12:00:00Z').toLocaleDateString(fr ? 'fr-CA' : 'en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 function ensureEmailLog(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS book_all_emails (order_id TEXT NOT NULL, role TEXT NOT NULL, intended TEXT, sent_to TEXT NOT NULL, subject TEXT NOT NULL,
@@ -223,11 +224,11 @@ function ensureEmailLog(db) {
 function guestEmail(order) {
   const fr = order.lang === 'fr';
   const ppl = (n) => (fr ? `${n} personne${n > 1 ? 's' : ''}` : `${n} ${n === 1 ? 'person' : 'people'}`);
-  const lines = order.stops.map((s) => `- ${s.name}: ${s.item}, ${ppl(order.guests)}, ${dollars(s.total)} (${policyLine(s.cancelHours, fr).toLowerCase()})`);
+  const lines = order.stops.map((s) => `- ${s.name}: ${s.item}, ${ppl(order.guests)}, ${dollars(s.total, fr)} (${policyLine(s.cancelHours, fr).toLowerCase()})`);
   const day = niceDate(order.date, fr);
   if (fr) {
     return { subject: `C’est réservé : votre sortie du ${day} (${order.code})`,
-      text: [`Bonjour,`, ``, `C’est réservé pour le ${day}. Voici tout au même endroit :`, ``, ...lines, ``, `Total payé : ${dollars(order.total)}`, `Code de réservation : ${order.code}`, ``,
+      text: [`Bonjour,`, ``, `C’est réservé pour le ${day}. Voici tout au même endroit :`, ``, ...lines, ``, `Total payé : ${dollars(order.total, true)}`, `Code de réservation : ${order.code}`, ``,
         ...(order.cancelUrl ? [`Besoin d’annuler? Utilisez ce lien : ${order.cancelUrl}`, `Le délai d’annulation gratuite de chaque arrêt s’applique; avant ce délai, vous êtes remboursé en entier.`, ``] : []),
         `Un changement? Répondez à ce courriel ou écrivez à info@okanaganroam.com avec votre code de réservation.`, ``, `Bonne journée,`, `Okanagan Roam`].join('\n') };
   }
@@ -271,7 +272,7 @@ function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
     : { h: 'Book All', p: 'These stops can be booked in one checkout:', for: 'for', btn: 'Book All', test: 'Practice mode: nothing is booked or charged.', ok: 'Booked (practice)', email: 'Email for your confirmation', needEmail: 'Add your email so we can send your confirmation.', emailed: 'Confirmation sent.', pay: 'Pay & Book All', testPay: 'Test mode: Stripe test card, no real money.', tryDecline: 'Try it: the card declines', tryStop: 'Try it: a stop can’t confirm', paid: 'Paid and booked (test)', charged: 'charged', nothing: 'Nothing was booked.', declined: 'The card was declined.', couldnt: 'couldn’t confirm, so the hold was cancelled.', wrong: 'Something went wrong.', zero: 'You pay $0.', day: 'Date', closed: 'Not available that day:' };
   return `<script>(function(){
   var T=${JSON.stringify(T)};var DEMO=${demo ? 'true' : 'false'};var API=${JSON.stringify(api)};var el=document.getElementById('t3Result');if(!el)return;var busy=false,last='',guests=2,res=null,email='',day=new Date(Date.now()+864e5).toISOString().slice(0,10);
-  function money(c){return '$'+(c/100).toFixed(c%100?2:0)}
+  function money(c){var n=(c/100).toFixed(c%100?2:0);return ${fr ? "n.replace('.',',')+'\\u00a0$'" : "'$'+n"}}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ids(){return Array.prototype.map.call(el.querySelectorAll('.v4-days [data-venue-id]'),function(n){return Number(n.getAttribute('data-venue-id'))}).filter(function(n,i,a){return n&&a.indexOf(n)===i})}
   function card(q){var c=document.getElementById('baCard');if(!q||(!q.stops.length&&!(q.closed||[]).length)){if(c)c.remove();return}
