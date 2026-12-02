@@ -88164,6 +88164,24 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="wise-batch-${p.week_of}.csv"`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
       return res.end(require('./banker').wiseBatchCsv(banker.list(), p));
     }
+    // Email this month's statements (2026-12-01). Test inbox only until BOOK_ALL_LIVE=on; once per business and month.
+    if (pathname === '/admin/dashboard/banker/statements' && method === 'POST') {
+      if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      let form = null;
+      try { form = await commissionsPage.readForm(req); } catch (e) { form = null; }
+      const month = form && /^20\d\d-(0[1-9]|1[0-2])$/.test(String(form.month || '')) ? String(form.month) : null;
+      let notice = 'statements_none';
+      if (month) {
+        const B = require('./banker');
+        const rows = B.withRemote(banker.list(), (await whistlerBookAllLines()).rows);
+        const r = await B.sendStatements(db, rows, banker.payouts(), month, { send: ownerDirectEmail(), live: tripBookAll.emailLive(),
+          addressFor: (t) => (db.prepare('SELECT l.contact_email AS e FROM venues v JOIN venue_owner_links l ON l.venue_id = v.id WHERE v.name = ? LIMIT 1').get(t.business) || {}).e || null });
+        if (r.sent > 0) notice = 'statements_sent';
+      }
+      res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
     // Whistler Roam's payouts and refunds from this page: passed to Whistler with the admin token (it keeps its own lines).
     if (/^\/admin\/dashboard\/banker\/wr\/(approve|sent|refund)$/.test(pathname) && method === 'POST') {
       if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });

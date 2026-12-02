@@ -138,6 +138,53 @@ function wiseBatchCsv(rows, payout, emails = {}) {
   return out.join('\n') + '\n';
 }
 
+// ---- Monthly statement emails (2026-12-01) ----
+// One email per business per month, built from statement(). Sent only when you tap "Email statements" on the Banker.
+// Until Book All is live (BOOK_ALL_LIVE=on) every one goes to the test inbox marked [TEST]. Logged once per business and
+// month, so a second tap never sends twice. Businesses on their own booking system (reseller) pay us, so they get none.
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const SITE_NAME = { okanagan: 'Okanagan Roam', whistler: 'Whistler Roam' };
+const money = (c) => '$' + (c / 100).toFixed(2);
+const monthLabel = (m) => `${MONTHS_EN[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+const STATUS_TEXT = { confirmed: 'Booked', visited: 'Visited', refunded: 'Refunded', chargeback: 'Chargeback', cancelled: 'Cancelled' };
+function statementEmail(st) {
+  const site = SITE_NAME[st.site] || 'Okanagan Roam';
+  const lines = st.lines.map((l) => `- ${l.visit_date}: ${STATUS_TEXT[l.status] || l.status}, guest paid ${money(l.live ? l.guest_cents : 0)}, our share ${money(l.live ? l.commission : 0)}, your share ${money(l.live ? l.business : 0)}${l.paid ? ` (${l.paid})` : ''}`);
+  return { subject: `Your ${monthLabel(st.month)} Book All statement`,
+    text: [`Hi ${st.business} team,`, ``, `Here are your Book All bookings for ${monthLabel(st.month)}:`, ``, ...lines, ``,
+      `Guests paid: ${money(st.guest)}`, `Our commission: ${money(st.commission)}`, `Your share: ${money(st.business_cents)}`, ``,
+      `Refunded or cancelled bookings are never paid out. Questions? Just reply to this email.`, ``, `Dayton`, site].join('\n') };
+}
+function ensureStatementLog(db) {
+  db.exec(`CREATE TABLE IF NOT EXISTS book_all_statement_emails (site TEXT NOT NULL, business TEXT NOT NULL, month TEXT NOT NULL, intended TEXT, sent_to TEXT, status TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (site, business, month));`);
+}
+// Which businesses get a statement for this month: ones with a visit that month, paid by us. Practice lines only count
+// while Book All isn't live (so you can see how it works), never once it is.
+function statementTargets(rows, month, { live = false } = {}) {
+  const seen = new Map();
+  for (const r of rows) {
+    if (r.visit_date.slice(0, 7) !== month || r.method === 'reseller' || (live && r.practice)) continue;
+    seen.set(`${r.site}|${r.business}`, { site: r.site, business: r.business });
+  }
+  return [...seen.values()];
+}
+async function sendStatements(db, rows, payouts, month, { send, addressFor = () => null, live = false, testTo = 'info@okanaganroam.com' } = {}) {
+  ensureStatementLog(db);
+  const out = { sent: 0, skipped: 0, noAddress: 0, failed: 0 };
+  if (!send) return { ...out, error: 'no_email_service' };
+  for (const t of statementTargets(rows, month, { live })) {
+    if (db.prepare('SELECT 1 FROM book_all_statement_emails WHERE site = ? AND business = ? AND month = ?').get(t.site, t.business, month)) { out.skipped += 1; continue; }
+    const st = statement(rows.filter((r) => !(live && r.practice)), payouts, t.site, t.business, month);
+    const e = statementEmail(st); const intended = addressFor(t) || null; const to = live ? intended : testTo;
+    const log = (sentTo, status) => db.prepare('INSERT OR IGNORE INTO book_all_statement_emails (site, business, month, intended, sent_to, status) VALUES (?, ?, ?, ?, ?, ?)').run(t.site, t.business, month, intended, sentTo, status);
+    if (!to || !/^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i.test(to)) { log('', 'no_address'); out.noAddress += 1; continue; }
+    try { await send({ to, subject: live ? e.subject : `[TEST] ${e.subject}`, text: live ? e.text : `TEST: this would have gone to ${intended || '(no address on file)'}.\n\n${e.text}`, replyTo: 'info@okanaganroam.com' }); log(to, 'sent'); out.sent += 1; }
+    catch (err) { out.failed += 1; } // not logged, so the next tap tries it again
+  }
+  return out;
+}
+
 function createBanker(db) {
   ensure(db);
   const list = () => db.prepare('SELECT * FROM banker_bookings ORDER BY visit_date DESC, id DESC').all();
@@ -197,4 +244,4 @@ function withRemote(local, remoteRows) {
 }
 // Whistler's payout batches, with the same negative ids its lines point to.
 const remotePayouts = (list) => (list || []).map((p) => ({ ...p, id: -Math.abs(Number(p.id) || 0), remote_id: Number(p.id), remote: true }));
-module.exports = { wiseBatchCsv, remotePayouts, withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
+module.exports = { statementEmail, statementTargets, sendStatements, ensureStatementLog, wiseBatchCsv, remotePayouts, withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
