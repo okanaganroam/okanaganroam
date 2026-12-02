@@ -13,6 +13,7 @@ function checks({ done = new Map(), counts = {}, whistler = null } = {}) {
     { ok: step('rules.licence'), who: 'you', title: 'BC licence answer', why: 'Consumer Protection BC says whether we need a travel licence to take payment. Tap Done on the checklist when they answer.' },
     { ok: step('rules.accountant'), who: 'you', title: 'Accountant check', why: 'GST on our commission, and how to hold guest money until businesses are paid.' },
     { ok: step('rules.stripe-settings'), who: 'you', title: 'Stripe account ready for real payouts', why: 'Stripe’s “Payouts paused” task is done (photo ID approved), so real money can reach Wise.' },
+    { ok: step('rules.stripe-live-methods'), who: 'you', title: 'Stripe live mode: cards only', why: 'Klarna, Affirm, Link and the region-only methods are off in Stripe’s live settings, as in test mode. Tap Done on the checklist once that’s done.' },
     { ok: !!env('BOOK_ALL_STRIPE_TEST_KEY'), who: 'done', title: 'Test checkout works', why: 'A Stripe test key is set, and the hold, confirm, charge order was tested with test cards.' },
     { ok: !!env('BOOK_ALL_STRIPE_TEST_KEY'), who: 'done', title: 'Guests can cancel and get refunded', why: 'The confirmation email has a private cancel link. It refunds each stop still inside its business’s free-cancellation time and tells the business. Tested live on both sites; each stop shows its rule before the guest pays.' },
     { ok: (counts.partners || 0) > 0, who: 'businesses', title: 'At least one business has joined', why: `${counts.partners || 0} business${counts.partners === 1 ? '' : 'es'} finished “Get bookings” (agreed and not paused).` },
@@ -24,6 +25,7 @@ function checks({ done = new Map(), counts = {}, whistler = null } = {}) {
     { ok: on('BOOK_ALL_LIVE'), who: 'claude', title: 'Booking emails go to real guests and businesses', why: 'Until then every booking email goes only to info@, marked [TEST].' },
     { ok: on('BOOK_ALL_PORTAL'), who: 'claude', title: 'Businesses can see “Get bookings”', why: 'The portal screen where businesses join is hidden until this is on.' },
     { ok: on('TRIP_BOOK_ALL'), who: 'claude', title: 'Visitors see the Book All button', why: 'The Book All card in Build My Trip is hidden until this is on.' },
+    { ok: step('launch.first-live-booking'), who: 'you', title: 'First real booking and refund checked', why: 'One small real booking on each site, cancelled from the email link, refund seen in Stripe and the Banker. Tap Done on the checklist after.' },
   ];
   return { before, launch, readyBefore: before.filter((c) => c.ok).length, readyLaunch: launch.filter((c) => c.ok).length };
 }
