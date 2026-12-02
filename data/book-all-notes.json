@@ -3,6 +3,21 @@
  "log": [
   {
    "date": "2026-12-01",
+   "title": "Each stop shows its cancellation rule before paying",
+   "body": "On the Book All card each stop now has a small green line like “Free to cancel until 2 days before” or “Not refundable”, and the confirmation email repeats it. Guests know the rule before they pay. Live on both sites (behind the hidden flags)."
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Guests can cancel themselves, and get refunded automatically",
+   "body": "Every confirmation email has a private cancel link. It refunds each stop still inside that business’s free-cancellation time (Stripe test mode for now), marks it Refunded in the Banker, and emails the business. Tested live on Okanagan: a $130 test booking was cancelled and refunded once, the Banker updated, and both “Cancelled” emails arrived. Whistler has it too; its live test waits on Whistler’s Stripe test key."
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Wise file for weekly payouts",
+   "body": "Each approved batch in the Banker has a “Wise file” button. Upload it in Wise > Batch payments to pay every business in one go. It has names and amounts only, never bank numbers."
+  },
+  {
+   "date": "2026-12-01",
    "title": "Real Stripe test payments work on the live site",
    "body": "On the admin test page (okanaganroam.com/admin/book-all-test) I ran three Stripe test cards: a normal card was charged $130 exactly once; a declined card charged nothing; when a stop couldn’t confirm, the $130 hold was cancelled and the guest paid $0. Stripe’s test dashboard and the Banker both match. Test money only; Book All is still hidden from visitors."
   },
@@ -191,6 +206,22 @@
   {
    "word": "Hold (manual capture)",
    "means": "Stripe reserves the money on the guest’s card without taking it. We only take it (capture) once every stop confirms; otherwise we cancel the hold and the guest pays $0."
+  },
+  {
+   "word": "Free-cancellation time",
+   "means": "Each business picks how late a guest can cancel for a full refund: not refundable, or 1, 2, 3 or 7 days before. Default is 2 days. After that, no refund."
+  },
+  {
+   "word": "Cancel link",
+   "means": "A private link in the guest’s confirmation email. Only that guest has it. One tap refunds every stop still inside its free-cancellation time; stops past it stay booked."
+  },
+  {
+   "word": "Refund",
+   "means": "Money going back to the guest’s card (5–10 days). The business gets nothing for a refunded stop and owes nothing. Stripe keeps its card fee, so we lose about 3% on a refunded booking."
+  },
+  {
+   "word": "Wise file",
+   "means": "A spreadsheet the Banker makes for each approved batch. You upload it in Wise to send every business its money at once. Then tap “Mark as sent” in the Banker."
   }
  ],
  "files": [
@@ -233,6 +264,14 @@
   {
    "name": "Live test page (admin only)",
    "where": "okanaganroam.com/admin/book-all-test"
+  },
+  {
+   "name": "Cancel and refund code",
+   "where": "trip-book-all.js (cancelInfo, cancelOrder) on both sites"
+  },
+  {
+   "name": "Wise file code",
+   "where": "banker.js (wiseBatchCsv), Okanagan only (the Banker lives there)"
   }
  ]
 }
