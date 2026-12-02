@@ -67,3 +67,18 @@ test('Get bookings: blocked dates parse, save and close the day', () => {
   assert.equal(G.openOn(offer, '2027-07-07'), false, 'a Wednesday it does not run');
   assert.match(G.renderPage({ venueName: 'T', offer, action: 'a', back: 'b' }), /2027-07-03<\/textarea>/);
 });
+
+test('Get bookings: payout email is checked, required only when nothing else is on file, and kept when left empty later', () => {
+  const db = new DatabaseSync(':memory:'); const o = G.createOffers(db);
+  assert.equal(G.validate({ ...good, payout_email: 'nope' }).error, 'email');
+  assert.equal(G.validate({ ...good, payout_email: ' Me@Shop.Example ' }).offer.payEmail, 'me@shop.example');
+  assert.equal(o.save(1, good, { requireEmail: true }).error, 'email_needed');
+  assert.equal(o.save(1, good, { requireEmail: false }).ok, true, 'optional when an email is already on file');
+  assert.equal(o.get(1).payout_email, null);
+  assert.equal(o.save(1, { ...good, payout_email: 'pay@shop.example' }, { requireEmail: true }).offer.payout_email, 'pay@shop.example');
+  assert.equal(o.save(1, good).offer.payout_email, 'pay@shop.example', 'an empty box later does not erase it');
+  const html = G.renderPage({ venueName: 'X', offer: o.get(1), action: '/a', back: '/b' });
+  assert.match(html, /name="payout_email"[^>]*value="pay@shop\.example"/);
+  assert.match(G.renderPage({ venueName: 'X', offer: null, action: '/a', back: '/b', knownEmail: 'k@x.example' }), /value="k@x\.example"/);
+  assert.match(G.renderPage({ venueName: 'X', offer: null, action: '/a', back: '/b', lang: 'fr' }), /Courriel pour vos paiements/);
+});

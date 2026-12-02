@@ -42,8 +42,11 @@ test('hidden until BOOK_ALL_PORTAL=on, then save, errors and bad links behave', 
   const badHtml = await bad.text();
   assert.match(badHtml, /Type a price like 45/);
   assert.match(badHtml, /value="Tasting"/);
+  // No email on file for this venue, so the payout email is required (plain message, nothing saved).
+  const noMail = await post(`/owner/${t}/bookings`, { name0: 'Tasting', price0: '25', minutes0: '45', guests0: '8', sat0: 'on', times0: '12:00, 14:00', terms: 'on' });
+  assert.equal(noMail.status, 200); assert.match(await noMail.text(), /Add the email we should send your payments to/);
   // A good save goes back with Saved.
-  const ok = await post(`/owner/${t}/bookings`, { name0: 'Tasting', price0: '25', minutes0: '45', guests0: '8', sat0: 'on', times0: '12:00, 14:00', terms: 'on', wise: 'on' });
+  const ok = await post(`/owner/${t}/bookings`, { name0: 'Tasting', price0: '25', minutes0: '45', guests0: '8', sat0: 'on', times0: '12:00, 14:00', terms: 'on', wise: 'on', payout_email: 'pay@shop.example' });
   assert.equal(ok.status, 303);
   const after = await fetch(base + ok.headers.get('location')).then((r) => r.text());
   assert.match(after, /Saved\. Thank you!/);

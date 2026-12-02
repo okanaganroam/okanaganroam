@@ -20,6 +20,8 @@ function ensure(db) {
 );`);
   // Blocked dates (2026-12-01): JSON list of [from, to] date ranges (inclusive). Added to older tables too.
   if (!db.prepare('PRAGMA table_info(book_all_offers)').all().some((c) => c.name === 'blocked')) db.exec("ALTER TABLE book_all_offers ADD COLUMN blocked TEXT NOT NULL DEFAULT '[]'");
+  // Payout email (2026-12-02): where Wise sends this business's payments and secure request. Optional unless nothing else is on file.
+  if (!db.prepare('PRAGMA table_info(book_all_offers)').all().some((c) => c.name === 'payout_email')) db.exec('ALTER TABLE book_all_offers ADD COLUMN payout_email TEXT');
   // Free cancellation window (2026-12-01): hours before the visit day a guest can still cancel for a full refund.
   if (!db.prepare('PRAGMA table_info(book_all_offers)').all().some((c) => c.name === 'cancel_hours')) db.exec('ALTER TABLE book_all_offers ADD COLUMN cancel_hours INTEGER NOT NULL DEFAULT 48');
 }
@@ -74,20 +76,24 @@ function validate(form) {
   const blocked = parseBlocked(form.blocked);
   if (!blocked) return { ok: false, error: 'blocked' };
   const cancelHours = CANCEL_HOURS.includes(Number(form.cancel_hours)) ? Number(form.cancel_hours) : 48;
-  return { ok: true, offer: { items, blocked, cancelHours, wise: form.wise === 'on', paused: form.paused === 'on' } };
+  const payEmail = clean(form.payout_email, 120).toLowerCase();
+  if (payEmail && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(payEmail)) return { ok: false, error: 'email' };
+  return { ok: true, offer: { items, blocked, cancelHours, payEmail, wise: form.wise === 'on', paused: form.paused === 'on' } };
 }
 
 function createOffers(db) {
   ensure(db);
   const get = (venueId) => { const r = db.prepare('SELECT * FROM book_all_offers WHERE venue_id = ?').get(venueId); return r ? { ...r, items: JSON.parse(r.items || '[]'), blocked: JSON.parse(r.blocked || '[]') } : null; };
-  function save(venueId, form) {
+  // opts.requireEmail: true when no other email is on file for this business, so the payout email can't be left empty.
+  function save(venueId, form, opts = {}) {
     const v = validate(form || {});
     if (!v.ok) return v;
-    db.prepare(`INSERT INTO book_all_offers (venue_id, items, terms_version, terms_accepted_at, wise_request, paused, blocked, cancel_hours) VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?, ?, ?, ?)
+    if (opts.requireEmail && !v.offer.payEmail) return { ok: false, error: 'email_needed' };
+    db.prepare(`INSERT INTO book_all_offers (venue_id, items, terms_version, terms_accepted_at, wise_request, paused, blocked, cancel_hours, payout_email) VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?, ?, ?, ?, ?)
       ON CONFLICT(venue_id) DO UPDATE SET items = excluded.items, terms_version = excluded.terms_version,
       terms_accepted_at = COALESCE(CASE WHEN book_all_offers.terms_version = excluded.terms_version THEN book_all_offers.terms_accepted_at END, CURRENT_TIMESTAMP),
-      wise_request = MAX(book_all_offers.wise_request, excluded.wise_request), paused = excluded.paused, blocked = excluded.blocked, cancel_hours = excluded.cancel_hours, updated_at = CURRENT_TIMESTAMP`)
-      .run(venueId, JSON.stringify(v.offer.items), TERMS_VERSION, v.offer.wise ? 1 : 0, v.offer.paused ? 1 : 0, JSON.stringify(v.offer.blocked), v.offer.cancelHours);
+      wise_request = MAX(book_all_offers.wise_request, excluded.wise_request), paused = excluded.paused, blocked = excluded.blocked, cancel_hours = excluded.cancel_hours, payout_email = COALESCE(excluded.payout_email, book_all_offers.payout_email), updated_at = CURRENT_TIMESTAMP`)
+      .run(venueId, JSON.stringify(v.offer.items), TERMS_VERSION, v.offer.wise ? 1 : 0, v.offer.paused ? 1 : 0, JSON.stringify(v.offer.blocked), v.offer.cancelHours, v.offer.payEmail || null);
     return { ok: true, offer: get(venueId) };
   }
   return { get, save, list: () => db.prepare('SELECT * FROM book_all_offers ORDER BY updated_at DESC').all().map((r) => ({ ...r, items: JSON.parse(r.items || '[]'), blocked: JSON.parse(r.blocked || '[]') })) };
@@ -110,6 +116,7 @@ const T = {
   accept: ['I agree to the deal above', 'J’accepte l’entente ci-dessus'],
   pay: ['Getting paid', 'Recevoir vos paiements'],
   payHelp: ['We pay through Wise. We never ask for bank numbers here: tick below and Wise emails you a secure link to add them yourself.', 'Nous payons par Wise. Nous ne demandons jamais vos numéros bancaires ici : cochez ci-dessous et Wise vous enverra un lien sécurisé pour les ajouter vous-même.'],
+  payEmail: ['Email for your payments', 'Courriel pour vos paiements'], payEmailHelp: ['Wise and our weekly statements go here.', 'Wise et nos relevés hebdomadaires y sont envoyés.'],
   wise: ['Send me the secure Wise request', 'Envoyez-moi la demande Wise sécurisée'],
   wiseSent: ['Wise request asked for. Watch for an email from Wise.', 'Demande Wise envoyée. Surveillez un courriel de Wise.'],
   pause: ['Pause bookings for now', 'Suspendre les réservations pour l’instant'],
@@ -118,6 +125,7 @@ const T = {
   save: ['Save', 'Enregistrer'], saved: ['Saved. Thank you!', 'Enregistré. Merci!'], back: ['Back to your page', 'Retour à votre page'],
 };
 const ERR = {
+  email: ['That email doesn’t look right. Check it and save again.', 'Ce courriel ne semble pas valide. Vérifiez-le et enregistrez.'], email_needed: ['Add the email we should send your payments to.', 'Ajoutez le courriel où envoyer vos paiements.'],
   price: ['Type a price like 45 or 45.50.', 'Inscrivez un prix comme 45 ou 45,50.'], minutes: ['Length is in minutes, from 10 to 1440.', 'La durée est en minutes, de 10 à 1440.'],
   guests: ['Max guests is a number from 1 to 500.', 'Le maximum est un nombre de 1 à 500.'], days: ['Pick at least one day.', 'Choisissez au moins un jour.'],
   times: ['Start times look like 10:00, 14:00 (or type “any time”).', 'Les heures ressemblent à 10:00, 14:00 (ou « any time »).'],
@@ -127,7 +135,7 @@ const ERR = {
 const DAY_LABEL = { mon: ['Mon', 'lun'], tue: ['Tue', 'mar'], wed: ['Wed', 'mer'], thu: ['Thu', 'jeu'], fri: ['Fri', 'ven'], sat: ['Sat', 'sam'], sun: ['Sun', 'dim'] };
 const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function renderPage({ venueName, offer, action, back, lang = 'en', notice = '', form = null }) {
+function renderPage({ venueName, offer, action, back, lang = 'en', notice = '', form = null, knownEmail = '' }) {
   const L = (k) => (Array.isArray(T[k]) ? T[k][lang === 'fr' ? 1 : 0] : k);
   const fr = lang === 'fr';
   const items = form ? null : (offer && offer.items) || [];
@@ -168,6 +176,7 @@ ${notice === 'saved' ? `<p class="note">${escapeHtml(L('saved'))}</p>` : err ? `
 <div class="card"><h2>${escapeHtml(L('terms'))}</h2><ul class="gb-terms">${T.termsList[fr ? 1 : 0].map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
 <label class="gb-check"><input type="checkbox" name="terms"${accepted || (form && form.terms === 'on') ? ' checked' : ''}>${escapeHtml(L('accept'))}</label></div>
 <div class="card"><h2>${escapeHtml(L('pay'))}</h2><p class="mute">${escapeHtml(L('payHelp'))}</p>
+<label class="gb-field">${escapeHtml(L('payEmail'))}<input type="email" name="payout_email" maxlength="120" autocomplete="email" value="${escapeHtml(form && form.payout_email != null ? form.payout_email : ((offer && offer.payout_email) || knownEmail || ''))}"></label><p class="mute">${escapeHtml(L('payEmailHelp'))}</p>
 ${offer && offer.wise_request ? `<p class="note">${escapeHtml(L('wiseSent'))}</p>` : `<label class="gb-check"><input type="checkbox" name="wise"${form && form.wise === 'on' ? ' checked' : ''}>${escapeHtml(L('wise'))}</label>`}
 <label class="gb-check"><input type="checkbox" name="paused"${(form ? form.paused === 'on' : offer && offer.paused) ? ' checked' : ''}>${escapeHtml(L('pause'))}</label></div>
 <button type="submit">${escapeHtml(L('save'))}</button></form>

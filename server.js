@@ -62557,7 +62557,7 @@ function ownerCanRemoveLogin(actor, target) {
 // The language to email an owner login in (2026-10-18): the one recorded on the login (the portal page they last
 // signed in or made it from), else the page their latest update, photo, menu or event came from. -> 'fr' | 'en' |
 // null when nothing is known (the email is then bilingual).
-// Payout email for a Banker business (matched by venue name): the owner-link contact first, then the owner account's email.
+// Payout email for a Banker business (matched by venue name): the email they typed in Get bookings, then the owner-link contact, then the owner account's email.
 const payoutEmailFor = (name) => {
   const n = String(name || '').trim(); if (!n) return '';
   try {
@@ -87715,20 +87715,21 @@ const server = http.createServer(async (req, res) => {
         const found = venueForOwnerToken(gbTok[1]);
         const head = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
         if (!found) { res.writeHead(404, head); return res.end(method === 'HEAD' ? '' : 'This link is not valid.'); }
+        const knownPayEmail = (vid) => { try { const l = db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(vid); if (l && String(l.contact_email || '').trim()) return String(l.contact_email).trim(); const a = db.prepare('SELECT a.email FROM owner_account_venues x JOIN owner_accounts a ON a.id = x.account_id WHERE x.venue_id = ? LIMIT 1').get(vid); return a && a.email ? String(a.email).trim() : ''; } catch (e) { return ''; } };
         const action = ownerPath(`${OWNER_LINK_PATH}${gbTok[1]}/bookings`, res.ownerLang);
         const back = ownerPath(`${OWNER_LINK_PATH}${gbTok[1]}`, res.ownerLang);
         if (method === 'POST') {
           if (!isSameOriginSubmission(req)) { res.writeHead(403, head); return res.end('Forbidden.'); }
           let form = null;
           try { form = await commissionsPage.readForm(req, 16384); } catch (e) { form = null; }
-          const r = form ? bookAllOffers.save(found.venue.id, form) : { ok: false, error: 'none' };
+          const r = form ? bookAllOffers.save(found.venue.id, form, { requireEmail: !knownPayEmail(found.venue.id) }) : { ok: false, error: 'none' };
           if (r.ok) { res.writeHead(303, { Location: `${action}?notice=saved`, 'Cache-Control': 'no-store' }); return res.end(); }
           res.writeHead(200, head);
-          return res.end(ownerLinksForRequest(req, getBookings.renderPage({ venueName: found.venue.name, offer: bookAllOffers.get(found.venue.id), action, back, lang: res.ownerLang, notice: r.error, form: form || {} })));
+          return res.end(ownerLinksForRequest(req, getBookings.renderPage({ knownEmail: knownPayEmail(found.venue.id), venueName: found.venue.name, offer: bookAllOffers.get(found.venue.id), action, back, lang: res.ownerLang, notice: r.error, form: form || {} })));
         }
         res.writeHead(200, head);
         if (method === 'HEAD') return res.end();
-        return res.end(ownerLinksForRequest(req, getBookings.renderPage({ venueName: found.venue.name, offer: bookAllOffers.get(found.venue.id), action, back, lang: res.ownerLang, notice: String(query.notice || '').slice(0, 20) })));
+        return res.end(ownerLinksForRequest(req, getBookings.renderPage({ knownEmail: knownPayEmail(found.venue.id), venueName: found.venue.name, offer: bookAllOffers.get(found.venue.id), action, back, lang: res.ownerLang, notice: String(query.notice || '').slice(0, 20) })));
       }
       const ptsTok = /^([A-Za-z0-9_-]+)\/points$/.exec(rest);
       if (ptsTok) return await handleOwnerPoints(req, res, method, venueForOwnerToken(ptsTok[1]));
