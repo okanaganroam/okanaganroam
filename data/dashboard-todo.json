@@ -191,5 +191,12 @@
   "who": "claude",
   "title": "SEO read: judge batch 1, then venue pages, #1187 and Whistler",
   "say": "Do the Dec 15 SEO read: pull Search Console for both sites, judge batch 1 (25 combo guides noindexed Dec 1), decide on PR #1187, bring the first venue batch (drafts/seo-step1-2026-12-01/venue-batch2-candidates.csv) and check Whistler's combo guides. Update data/seo-plan.json."
+ },
+ {
+  "id": "newsletter-bar-2026-12-15",
+  "due": "2026-12-15",
+  "who": "claude",
+  "title": "Build the newsletter bar (turn it on after the Dec 15 SEO read)",
+  "say": "Build the newsletter sign-up bar: a small bar at the bottom of the screen, shown only after the visitor scrolls about 60% down, on guides and event pages only. No pop-up over the content, nothing on the homepage, easy to close and not shown again for 30 days, no layout jump. Keep it off until the Dec 15 SEO read says batch 1 did no harm, then turn it on."
  }
 ]
