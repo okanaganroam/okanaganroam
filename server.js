@@ -78816,6 +78816,7 @@ function rejectOwnerChange(id, reviewer, reason) {
 // owner (or the person who sent the event / venue) when BREVO_API_KEY is set;
 // without it nothing is emailed and owners still see the result in their portal.
 const ADMIN_REVIEW_URL = 'https://okanaganroam.com/admin/review';
+const BOOK_ALL_ORIGIN = 'https://okanaganroam.com';
 const ADMIN_SESSION_COOKIE = 'okr_admin';
 const ADMIN_SESSION_DAYS = 30;
 const ADMIN_LOGIN_RATE_LIMIT = 10;
@@ -86880,6 +86881,19 @@ const server = http.createServer(async (req, res) => {
     // day-by-day plan built only from verified venue data (or What's On
     // events for an event request). Behind TRIP_PLANNER_V2: with the flag off
     // the route does not exist and the request falls through as before.
+    // Guest cancel link (2026-12-01): /book-all/cancel/<secret>. Refunds (Stripe test mode) every stop still inside its
+    // business's free-cancellation window and tells each business. The secret link is the guest's key; noindex.
+    if (/^\/book-all\/cancel\/[a-f0-9]{48}$/.test(pathname) && (method === 'GET' || method === 'POST')) {
+      const token = pathname.split('/').pop();
+      const head = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' };
+      if (method === 'GET') { const info = tripBookAll.cancelInfo(db, token); res.writeHead(info ? 200 : 404, head); return res.end(tripBookAll.cancelPage(info)); }
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      if (!tripBookAll.testKey()) { res.writeHead(503, head); return res.end(tripBookAll.cancelPage(tripBookAll.cancelInfo(db, token), { result: { ok: false, error: 'refund_failed' } })); }
+      const businessTo = (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null);
+      const result = await tripBookAll.cancelOrder(db, token, tripBookAll.stripeCaller(), { notify: (info, stops) => tripBookAll.sendCancelEmails(db, info, stops, ownerDirectEmail(), businessTo) });
+      res.writeHead(200, head);
+      return res.end(tripBookAll.cancelPage(tripBookAll.cancelInfo(db, token), { result }));
+    }
     // Book All in Build My Trip (2026-12-01): price the bookable stops, and a practice booking into the Banker. Hidden like the card.
     if (/^\/(api\/trip|admin)\/book-all\/(quote|book|checkout)$/.test(pathname) && method === 'POST') {
       const adminPath = pathname.startsWith('/admin/');
@@ -86893,7 +86907,7 @@ const server = http.createServer(async (req, res) => {
       q.payment = tripBookAll.testKey() ? 'test' : 'practice';
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
       const guestEmailAddr = body && tripBookAll.validEmail(body.email) ? String(body.email).trim() : null;
-      const emailAfter = async (r) => { if (r && r.ok && !r.repeat) { try { const e = await tripBookAll.sendBookingEmails(db, { id: body.id, code: r.code, date: body.date, guests: q.guests, stops: q.stops, total: q.total, email: guestEmailAddr }, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null)); r.emailed = e.sent > 0; } catch (err) { console.error('Book All email', err.message); } } return r; };
+      const emailAfter = async (r) => { if (r && r.ok && !r.repeat) { try { const e = await tripBookAll.sendBookingEmails(db, { id: body.id, code: r.code, date: body.date, guests: q.guests, stops: q.stops, total: q.total, email: guestEmailAddr, cancelUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}/book-all/cancel/${r.cancelToken}` : null }, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null)); r.emailed = e.sent > 0; } catch (err) { console.error('Book All email', err.message); } } if (r) delete r.cancelToken; return r; };
       if (pathname.endsWith('/checkout')) { if (q.payment !== 'test') return sendJSON(res, 503, { ok: false, error: 'no_test_key' }); return sendJSON(res, 200, await emailAfter(await tripBookAll.checkout(db, q, { orderId: body && body.id, date: body && body.date, scenario: body && body.scenario, failStop: Number.isInteger(body && body.failStop) ? body.failStop : -1 }, tripBookAll.stripeCaller()))); }
       return sendJSON(res, 200, await emailAfter(tripBookAll.bookPractice(db, q, body && body.id, body && body.date)));
     }
