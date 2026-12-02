@@ -57,6 +57,13 @@
   "say": "Start the hours re-check on both sites."
  },
  {
+  "id": "peek-octo-key-2026-12-07",
+  "due": "2026-12-07",
+  "who": "claude",
+  "title": "Peek: check for the OCTO test key reply",
+  "say": "Check the okanaganroam inbox for Peek's reply to my Dec 2 request (ben.smithart@peek.com). If it has the test key, wire it into Book All."
+ },
+ {
   "id": "wellness-dec13",
   "due": "2026-12-13",
   "who": "you",
