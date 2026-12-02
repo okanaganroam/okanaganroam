@@ -1,0 +1,59 @@
+// Book All in Build My Trip (2026-12-01): hidden unless TRIP_BOOK_ALL=on; prices only joined, active businesses;
+// a practice booking lands in the Banker once, however many taps. On a throwaway database (git checkout afterwards).
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const http = require('node:http');
+const DB_FILE = path.join(__dirname, '..', 'okanagan.db');
+for (const s of ['', '-wal', '-shm', '-journal']) { try { fs.unlinkSync(DB_FILE + s); } catch (e) { /* not there */ } }
+process.env.ENRICHMENT_ADMIN_TOKEN = 'trip-book-all-test-token';
+delete process.env.BREVO_API_KEY; delete process.env.TRIP_BOOK_ALL; process.env.TRIP_PLANNER_V3 = 'on';
+const app = require('../server.js');
+const TBA = require('../trip-book-all');
+app.setVenueSubmissionTransport(async () => {});
+if (app.setOwnerEmailTransport) app.setOwnerEmailTransport(async () => {});
+let srv, base;
+test.before(async () => { srv = http.createServer(app.server.listeners('request')[0]); await new Promise((r) => srv.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${srv.address().port}`; });
+test.after(() => srv && srv.close());
+const mk = (n) => app.createVenue({ name: `Book All Fixture ${n}`, slug: `book-all-fixture-${n}-${Date.now()}`, region: 'kelowna', type: 'winery', latitude: 49.9, longitude: -119.4, rating: 4.5, reviews: 9, address: '1 Main St', phone: '250-555-0100', website: 'https://example.com', description: 'Fixture.' });
+const post = (p, b) => fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base }, body: JSON.stringify(b) });
+
+test('quote: only joined, active businesses with room for the party', () => {
+  const offers = new Map([[1, { venue_id: 1, terms_accepted_at: 'x', paused: 0, items: [{ name: 'Tasting', price_cents: 2500, guests: 8 }] }],
+    [2, { venue_id: 2, terms_accepted_at: 'x', paused: 1, items: [{ name: 'X', price_cents: 100, guests: 8 }] }],
+    [3, { venue_id: 3, terms_accepted_at: null, paused: 0, items: [{ name: 'X', price_cents: 100, guests: 8 }] }],
+    [4, { venue_id: 4, terms_accepted_at: 'x', paused: 0, items: [{ name: 'Small', price_cents: 100, guests: 2 }] }]]);
+  const v = (id) => ({ id, name: 'V' + id });
+  const q = TBA.quote(offers, v, [1, 2, 3, 4, 1, 99], 4);
+  assert.deepEqual(q.stops.map((s) => s.id), [1], 'paused, not agreed, too small and unknown are left out; no duplicates');
+  assert.equal(q.total, 10000);
+  assert.equal(TBA.quote(offers, v, [1], 99).guests, 2, 'a silly party size falls back to 2');
+});
+
+test('route: hidden when off; when on, quote + practice booking into the Banker, once', async () => {
+  const a = mk(1); const b = mk(2);
+  const t = app.createOwnerLink(a.id, { reset: true }).url.split('/owner/')[1];
+  assert.equal((await post('/api/trip/book-all/quote', { ids: [a.id], guests: 2 })).status, 404, 'switched off');
+  const page0 = await fetch(`${base}/trip?v=4`).then((r) => r.text());
+  assert.doesNotMatch(page0, /baCard/);
+  process.env.TRIP_BOOK_ALL = 'on'; process.env.BOOK_ALL_PORTAL = 'on';
+  const form = new URLSearchParams({ name0: 'Wine tasting', price0: '30', minutes0: '60', guests0: '8', sat0: 'on', times0: '12:00', terms: 'on' });
+  const saved = await fetch(`${base}/owner/${t}/bookings`, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: base }, body: form.toString() });
+  assert.equal(saved.status, 303);
+  const page = await fetch(`${base}/trip?v=4`).then((r) => r.text());
+  assert.match(page, /baCard/);
+  const q = await post('/api/trip/book-all/quote', { ids: [a.id, b.id], guests: 3 }).then((r) => r.json());
+  assert.deepEqual(q.stops.map((s) => [s.id, s.total]), [[a.id, 9000]], 'only the business that joined');
+  const id = '5b0c6f0e-1111-4222-8333-444455556666';
+  const r1 = await post('/api/trip/book-all/book', { id, ids: [a.id, b.id], guests: 3, date: '2027-06-24' }).then((r) => r.json());
+  assert.equal(r1.ok, true); assert.equal(r1.total, 9000);
+  const r2 = await post('/api/trip/book-all/book', { id, ids: [a.id, b.id], guests: 3, date: '2027-06-24' }).then((r) => r.json());
+  assert.equal(r2.repeat, true); assert.equal(r2.code, r1.code);
+  const banker = await fetch(`${base}/admin/dashboard/banker`).then((r) => r.status);
+  assert.equal(banker, 200);
+  const other = await fetch(base + '/api/trip/book-all/quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' }, body: '{}' });
+  assert.equal(other.status, 403);
+  delete process.env.TRIP_BOOK_ALL; delete process.env.BOOK_ALL_PORTAL;
+});

@@ -25,6 +25,8 @@ const banker = require('./banker').createBanker(db); // Book All money side (pra
 const bankerPage = require('./banker-page');
 const getBookings = require('./get-bookings'); // Book All portal screen, hidden until BOOK_ALL_PORTAL=on
 const bookAllOffers = getBookings.createOffers(db);
+const tripBookAll = require('./trip-book-all'); // Book All card in Build My Trip, hidden (TRIP_BOOK_ALL)
+require('./banker').ensure(db); // the practice Book All lines land in the Banker
 const siteEventCounter = siteEvents.createCounter(db);
 const portalActivity = require('./portal-activity');
 const portalCompleteness = require('./portal-completeness');
@@ -86840,6 +86842,17 @@ const server = http.createServer(async (req, res) => {
     // day-by-day plan built only from verified venue data (or What's On
     // events for an event request). Behind TRIP_PLANNER_V2: with the flag off
     // the route does not exist and the request falls through as before.
+    // Book All in Build My Trip (2026-12-01): price the bookable stops, and a practice booking into the Banker. Hidden like the card.
+    if ((pathname === '/api/trip/book-all/quote' || pathname === '/api/trip/book-all/book') && method === 'POST') {
+      if (!tripBookAll.enabledFor({ bookAll: '1' }, adminSessionValid(req)) && !tripBookAll.enabledFor({}, false)) return sendJSON(res, 404, { error: 'Not found.' });
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      let body = null;
+      try { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 4096) throw new Error('big'); } body = JSON.parse(raw); } catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
+      const offers = new Map(bookAllOffers.list().map((o) => [o.venue_id, o]));
+      const q = tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests));
+      if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
+      return sendJSON(res, 200, tripBookAll.bookPractice(db, q, body && body.id, body && body.date));
+    }
     if (pathname === '/api/trip/plan' && method === 'POST' && tripPlanApiEnabled()) {
       let body;
       try {
@@ -86957,6 +86970,8 @@ const server = http.createServer(async (req, res) => {
         const staysMode = isTripStaysEnabled() ? 'on' : (tripStaysEnabledFor(query) || v4Mode) ? 'preview' : null;
         const chatMode = v4Mode && tripChatEnabledFor(query) ? (isTripChatEnabled() && String(query.chat || '') !== '1' ? 'on' : 'preview') : null;
         const html = renderTripPlannerV3Page({ preview: tripPlannerV3Mode() === 'preview', noindex: tripHasQuery, stays: staysMode, ...(staysMode && viator.enabled() ? { viator: true } : {}), ...(v4Mode ? { v4: v4Mode } : {}), ...(chatMode ? { chat: chatMode } : {}) });
+        // Book All (2026-12-01, trip-book-all.js): hidden; TRIP_BOOK_ALL=on, or a signed-in admin with ?bookAll=1. Practice only.
+        const bookAllHtml = v4Mode && tripBookAll.enabledFor(query, adminSessionValid(req)) ? tripBookAll.clientScript(false) : '';
         // "See live prices" (2026-11-20): only this page, only with stays on and Stay22 set up, may frame Stay22's map.
         if (staysMode && placesToStay.affiliateConfig().provider === 'stay22') res.setHeader('Content-Security-Policy', TRIP_STAYS_CSP);
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -86980,7 +86995,7 @@ const server = http.createServer(async (req, res) => {
           </script>`;
           return res.end(html.replace('</body>', groupChat + pilot + '</body>'));
         }
-        return res.end(groupChat ? html.replace('</body>',groupChat + '</body>') : html);
+        return res.end(groupChat || bookAllHtml ? html.replace('</body>', () => groupChat + bookAllHtml + '</body>') : html);
       }
       let html = renderTripPlannerPage(isTripPlannerV2Enabled());
       if (tripHasQuery && !/<meta name="robots"/.test(html.split('</head>')[0])) html = html.replace(/(<link rel="canonical" href="[^"]*">\n?)/, '<meta name="robots" content="noindex, follow">\n$1');
