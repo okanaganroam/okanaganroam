@@ -62,6 +62,7 @@ const seoGoals = require('./seo-goals');
 const whatsChangedPage = require('./whats-changed-page');
 const dashboardTodo = require('./dashboard-todo');
 const bookAllProgram = require('./book-all-program');
+const bookAllReadiness = require('./book-all-readiness'); // "Ready to launch Book All?" box on the dashboard home
 const { renderErrorsPage } = require('./errors-page');
 const { renderSeoPage } = require('./seo-page');
 const { renderFunnelsPage } = require('./funnels-page');
@@ -87794,7 +87795,15 @@ const server = http.createServer(async (req, res) => {
           const inboxes = Object.fromEntries(sites.map((x) => [x.key, x.data && x.data.inbox]));
           home = whatsChangedPage.homeHtml(await weeklyDigestSites(), { notice, goals: await goalsData(), inboxes, commissions: commissionMonth() });
           // To-do list (2026-11-29): Dayton's dated jobs, first thing on the page.
-          home.body = dashboardTodo.cardHtml(db) + bookAllProgram.cardHtml(db) + home.body;
+          // Ready to launch Book All? (2026-12-01): what's left before real bookings, in plain words.
+          let readiness = '';
+          try {
+            const partners = db.prepare("SELECT COUNT(*) n FROM book_all_offers WHERE terms_accepted_at IS NOT NULL AND paused = 0").get().n;
+            const wr = await whistlerBookAllLines();
+            const practiceLines = db.prepare('SELECT COUNT(*) n FROM banker_bookings WHERE practice = 1').get().n + (wr.rows || []).filter((r) => r.practice).length;
+            readiness = bookAllReadiness.cardHtml({ done: bookAllProgram.doneMap(db), counts: { partners, practiceLines }, whistler: wr });
+          } catch (e) { readiness = ''; } // the box must never break the dashboard
+          home.body = dashboardTodo.cardHtml(db) + bookAllProgram.cardHtml(db) + readiness + home.body;
           // Weekend email list (2026-11-16): the subscriber count, linking to its page.
           const wk = weekendEmail.counts().total;
           home.body += `<div class="card"><h3>Weekend email</h3><p><a href="/admin/weekend-email"><b>${wk.confirmed}</b> confirmed subscriber${wk.confirmed === 1 ? '' : 's'}</a> · ${wk.pending} waiting to confirm · ${wk.unsubscribed} unsubscribed</p></div>`;

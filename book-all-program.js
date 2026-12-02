@@ -91,4 +91,4 @@ function cardHtml(db) {
   return `${CSS}<div class="card bap"><h3>${esc(p.title)}</h3><p class="bap-how">${esc(p.goal)}</p><div class="bap-bar" role="img" aria-label="${pct}% done"><span style="width:${pct}%"></span></div><p class="bap-how">${p.finished} of ${p.all} steps done</p>${phases}${notesHtml()}</div>`;
 }
 
-module.exports = { load, loadNotes, notesHtml, progress, setDone, cardHtml };
+module.exports = { load, loadNotes, notesHtml, progress, setDone, cardHtml, doneMap };
