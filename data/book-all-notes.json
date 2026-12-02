@@ -3,6 +3,16 @@
  "log": [
   {
    "date": "2026-12-01",
+   "title": "Book All practice page works on your phone",
+   "body": "The test version has a new page (your test link, ending in /partners): a Kelowna day with a Checkfront tour and a Xola tour. You tried all three buttons on your phone and they work: Book All books both; if the wine tour declines or is sold out, nothing is booked, the kayak tour is released, and you pay $0. It is practice only, nothing real is booked. When Xola approves our app, the same page switches to their test business."
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Rezdy: sign-up is by request now",
+   "body": "Rezdy no longer has a self sign-up for agents. New agents go through its “Book a demo” form (pick reseller/agent, ask for an agent account and a test key). Optional, when you have a few minutes."
+  },
+  {
+   "date": "2026-12-01",
    "title": "Banker page built (practice mode)",
    "body": "New dashboard page, Banker: guest money we hold, our commission, what each business is owed, and weekly payout batches you approve, send in Wise yourself, then mark as sent. It never moves money. Until real bookings exist, “Add practice bookings” fills it with fake ones so you can learn it."
   },
