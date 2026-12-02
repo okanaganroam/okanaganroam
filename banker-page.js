@@ -24,6 +24,7 @@ const CSS = `<style>
 </style>`;
 
 const NOTICES = {
+  test_records_cleared: ['Test orders and cancel links cleared on both sites.', false], test_records_live: ['Not cleared: Book All is live, so these may be real orders.', true],
   practice_added: ['Practice bookings added. Nothing here is real money.', false], practice_cleared: ['Practice bookings cleared.', false],
   statements_sent: ['Statements emailed (test inbox until Book All is live).', false], statements_none: ['No statements were sent (already sent, or no email service).', true],
   approved: ['Batch approved. Now send each payment in Wise, then tap “Mark as sent”.', false], nothing_ready: ['Nothing is ready to pay yet.', true],
@@ -98,7 +99,8 @@ ${t.monthCancelled ? `<div class="tile"><p class="t">Cancelled this month</p><p 
   const year = Number(month.slice(0, 4)); const y = B.yearSummary(rows, payouts, year, { practice: practiceOnly });
   const yr = [['Bookings', String(y.bookings)], ['Guests paid us', money(y.guestPaid)], ['Refunded or charged back', money(y.refunded)], ['Our commission', money(y.commission)], ['Card fees', money(y.cardFees)], ['Chargeback fees', money(y.disputeFees)], ['We kept (commission minus fees)', money(y.kept)], ['Paid out to businesses', money(y.paidToBusinesses)], ['Owed by businesses on their own systems', money(y.owedByResellers)]];
   const yearBox = `<h2 class="sec">${year} for your accountant${practiceOnly ? ' <small>practice numbers</small>' : ''}</h2><div class="card"><div class="tw"><table>${yr.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n"><b>${esc(v)}</b></td></tr>`).join('')}</table></div><div class="bk-row"><a class="bk-btn2" href="/admin/dashboard/banker/year.csv?y=${year}${practiceOnly ? '&practice=1' : ''}">Download as a spreadsheet (CSV)</a></div></div>`;
-  const body = `${CSS}${n ? `<p class="bk-note${n[1] ? ' bad' : ''}">${esc(n[0])}</p>` : ''}${banner}${tiles}${how}${pay}${wrSection}${batches}${all}${statements}${yearBox}`;
+  const testBox = `<div class="bk-practice"><b>Test orders.</b> Practice bookings and cancel-link tests leave old orders and email logs behind. This removes them on both sites. It refuses once Book All is live.<div class="bk-row">${post('test-records', 'Clear test orders', '', 'bk-btn2', 'Delete every test order, cancel link and email log on both sites?')}</div></div>`;
+  const body = `${CSS}${n ? `<p class="bk-note${n[1] ? ' bad' : ''}">${esc(n[0])}</p>` : ''}${banner}${tiles}${how}${pay}${wrSection}${batches}${all}${statements}${yearBox}${testBox}`;
   return layout({
     active: 'banker', title: 'Banker', ask: 'Who do we owe, and what did we earn?',
     tells: 'The money side of Book All on both sites: guest money we hold, our commission, and what each business is owed after its visits.',

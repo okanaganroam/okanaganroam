@@ -97,3 +97,21 @@ test('French guests get a French confirmation and cancel page', async () => {
   assert.match(e.text, /Total payé : 300\s\$/);
   assert.match(T.guestEmail({ stops: q.stops, guests: 2, date: '2026-12-20', total: 1350, code: 'A' }).text, /Total paid: \$13\.50/);
 });
+
+test('clearTestRecords wipes test orders and logs, and refuses once Book All is live', () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const T = require('../trip-book-all');
+  const db = new DatabaseSync(':memory:');
+  T.ensureOrders(db); T.ensureEmailLog(db);
+  db.prepare("INSERT INTO book_all_orders (order_id, token, payment_id, visit_date, guests, stops) VALUES ('o1','t1','pi_1','2026-12-20',2,'[]')").run();
+  const prev = process.env.BOOK_ALL_LIVE;
+  process.env.BOOK_ALL_LIVE = 'on';
+  assert.equal(T.clearTestRecords(db).ok, false);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM book_all_orders').get().n, 1, 'live: nothing deleted');
+  delete process.env.BOOK_ALL_LIVE;
+  const r = T.clearTestRecords(db);
+  assert.equal(r.ok, true);
+  assert.equal(r.deleted.book_all_orders, 1);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM book_all_orders').get().n, 0);
+  if (prev === undefined) delete process.env.BOOK_ALL_LIVE; else process.env.BOOK_ALL_LIVE = prev;
+});

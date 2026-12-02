@@ -34,6 +34,7 @@ async function whistlerBookAllAction(action, body) {
     if (action === 'approve') return j.batch ? 'approved' : 'nothing_ready';
     if (action === 'sent') return j.ok ? 'sent' : 'not_found';
     if (action === 'refund') return j.ok ? (body.kind === 'chargeback' ? 'chargeback' : 'refunded') : 'no_refund';
+    if (action === 'test-records') return j.ok ? 'test_records_cleared' : 'test_records_live';
     return 'practice_cleared';
   } catch (e) { return 'wr_unreachable'; }
 }
@@ -88198,6 +88199,15 @@ const server = http.createServer(async (req, res) => {
           addressFor: (t) => (db.prepare('SELECT l.contact_email AS e FROM venues v JOIN venue_owner_links l ON l.venue_id = v.id WHERE v.name = ? LIMIT 1').get(t.business) || {}).e || null });
         if (r.sent > 0) notice = 'statements_sent';
       }
+      res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+    // Clears the leftover Book All test orders/logs on both sites (admin only; refused once Book All is live).
+    if (pathname === '/admin/dashboard/banker/test-records' && method === 'POST') {
+      if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      const mine = tripBookAll.clearTestRecords(db);
+      const notice = mine.ok ? await whistlerBookAllAction('test-records', {}) : 'test_records_live';
       res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });
       return res.end();
     }
