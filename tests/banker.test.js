@@ -124,3 +124,32 @@ test('Banker: Wise batch file has one row per business, no bank numbers, safe ce
   assert.doesNotMatch(csv, /account|routing|iban|transit/i);
   assert.match(B.wiseBatchCsv([{ ...b.list()[0], business: '=HACK()', payout_id: id, status: 'visited' }], p), /"'=HACK\(\)"/);
 });
+
+test('Banker: monthly statement emails go to the test inbox, once per business and month, never to resellers', async () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const B = require('../banker');
+  const db = new DatabaseSync(':memory:');
+  const b = B.createBanker(db);
+  const now = new Date('2026-12-10T12:00:00Z');
+  b.addPractice(now);
+  const month = '2026-12';
+  const targets = B.statementTargets(b.list(), month);
+  assert.ok(targets.length >= 3);
+  assert.ok(!targets.some((t) => /Checkfront|Xola/.test(t.business)), 'a business on its own booking system gets no statement');
+  const sent = [];
+  const send = async (m) => { sent.push(m); };
+  const r1 = await B.sendStatements(db, b.list(), b.payouts(), month, { send, addressFor: () => 'owner@example.com', testTo: 'test@example.com' });
+  assert.equal(r1.sent, targets.length);
+  assert.ok(sent.every((m) => m.to === 'test@example.com' && /^\[TEST\] Your December 2026 Book All statement/.test(m.subject) && /would have gone to owner@example\.com/.test(m.text)));
+  assert.match(sent[0].text, /Guests paid: \$/);
+  const r2 = await B.sendStatements(db, b.list(), b.payouts(), month, { send, addressFor: () => 'owner@example.com', testTo: 'test@example.com' });
+  assert.equal(r2.sent, 0); assert.equal(r2.skipped, targets.length); assert.equal(sent.length, targets.length, 'a second tap sends nothing');
+  const db2 = new DatabaseSync(':memory:'); const b2 = B.createBanker(db2); b2.addPractice(now);
+  assert.equal(B.statementTargets(b2.list(), month, { live: true }).length, 0, 'practice lines never get a real statement');
+  let n = 0; const flaky = async () => { n += 1; if (n === 1) throw new Error('down'); };
+  const f1 = await B.sendStatements(db2, b2.list(), b2.payouts(), month, { send: flaky, testTo: 'test@example.com' });
+  assert.equal(f1.failed, 1);
+  const f2 = await B.sendStatements(db2, b2.list(), b2.payouts(), month, { send: flaky, testTo: 'test@example.com' });
+  assert.equal(f2.sent, 1, 'a failed one is retried on the next tap');
+  assert.equal((await B.sendStatements(db2, b2.list(), b2.payouts(), month, { testTo: 'x@example.com' })).error, 'no_email_service');
+});
