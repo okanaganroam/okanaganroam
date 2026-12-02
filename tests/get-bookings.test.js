@@ -1,0 +1,55 @@
+'use strict';
+require('../test-network-guard').install(); // no real network or email from tests
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { DatabaseSync } = require('node:sqlite');
+const G = require('../get-bookings');
+
+const good = { name0: 'Wine tasting for 4', price0: '45', minutes0: '60', guests0: '8', fri0: 'on', sat0: 'on', times0: '12:00, 15:00', terms: 'on' };
+
+test('Get bookings: a good line saves; empty spare lines are skipped', () => {
+  const v = G.validate({ ...good, name1: '', price1: '' });
+  assert.equal(v.ok, true);
+  assert.deepEqual(v.offer.items, [{ name: 'Wine tasting for 4', price_cents: 4500, minutes: 60, guests: 8, days: ['fri', 'sat'], times: '12:00,15:00' }]);
+  assert.equal(G.validate({ ...good, times0: 'Any time' }).offer.items[0].times, 'any time');
+});
+
+test('Get bookings: plain reasons for bad input, and terms are required', () => {
+  assert.equal(G.validate({ ...good, price0: 'free' }).error, 'price');
+  assert.equal(G.validate({ ...good, price0: '0' }).error, 'price');
+  assert.equal(G.validate({ ...good, minutes0: '5' }).error, 'minutes');
+  assert.equal(G.validate({ ...good, guests0: '0' }).error, 'guests');
+  assert.equal(G.validate({ ...good, fri0: '', sat0: '' }).error, 'days');
+  assert.equal(G.validate({ ...good, times0: 'noon' }).error, 'times');
+  assert.equal(G.validate({ terms: 'on' }).error, 'none');
+  assert.equal(G.validate({ ...good, terms: '' }).error, 'terms');
+  assert.equal(G.validate({ ...good, name0: '<script>x' }).offer.items[0].name, 'script x', 'no tags stored');
+});
+
+test('Get bookings: save keeps the first acceptance date and the Wise request', () => {
+  const db = new DatabaseSync(':memory:');
+  const o = G.createOffers(db);
+  assert.equal(o.save(7, { ...good, wise: 'on' }).ok, true);
+  const first = o.get(7);
+  assert.equal(first.terms_version, G.TERMS_VERSION);
+  assert.equal(first.wise_request, 1);
+  db.prepare("UPDATE book_all_offers SET terms_accepted_at = '2026-12-01 10:00:00' WHERE venue_id = 7").run();
+  assert.equal(o.save(7, { ...good, price0: '50', paused: 'on' }).ok, true); // wise not ticked again
+  const second = o.get(7);
+  assert.equal(second.items[0].price_cents, 5000);
+  assert.equal(second.terms_accepted_at, '2026-12-01 10:00:00', 'same terms: first acceptance date kept');
+  assert.equal(second.wise_request, 1, 'a Wise request is never un-asked');
+  assert.equal(second.paused, 1);
+});
+
+test('Get bookings: the page never asks for bank numbers, and is hidden by default', () => {
+  const html = G.renderPage({ venueName: 'Test Winery', offer: null, action: '/owner/x/bookings', back: '/owner/x' });
+  assert.match(html, /secure Wise request/);
+  assert.doesNotMatch(html, /name="(account|transit|institution|routing|iban|bank)/i);
+  assert.match(G.renderPage({ venueName: 'T', offer: null, action: 'a', back: 'b', lang: 'fr' }), /Recevoir des réservations/);
+  assert.match(G.renderPage({ venueName: 'T', offer: null, action: 'a', back: 'b', notice: 'terms', form: { ...good, terms: '' } }), /Tick “I agree”/);
+  const old = process.env.BOOK_ALL_PORTAL; delete process.env.BOOK_ALL_PORTAL;
+  assert.equal(G.enabled(), false);
+  process.env.BOOK_ALL_PORTAL = 'on'; assert.equal(G.enabled(), true);
+  if (old === undefined) delete process.env.BOOK_ALL_PORTAL; else process.env.BOOK_ALL_PORTAL = old;
+});
