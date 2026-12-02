@@ -163,7 +163,8 @@ async function sendCancelEmails(db, info, stops, send, businessTo) {
 }
 function cancelPage(info, { result, base = '' } = {}) {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const when = (iso) => new Date(iso).toLocaleString('en-CA', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Vancouver' });
+  // The window closes at midnight Pacific, so show the last full day (no time-zone maths on the server).
+  const when = (iso) => { const d = new Date(Date.parse(iso) - 864e5); return `the end of ${d.toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'UTC' })}`; };
   let body;
   if (!info) body = '<h1>Booking not found</h1><p>This cancel link isn’t valid. Write to info@okanaganroam.com with your booking code.</p>';
   else {
