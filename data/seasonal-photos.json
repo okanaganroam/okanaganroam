@@ -1,0 +1,1019 @@
+{
+ "_about": "Seasonal photos (2026-12-02): from December 1 to March 31 (Pacific date) the site shows a winter photo in place of each summer photo listed here, everywhere that photo appears (homepage hero, mood tiles, Hidden Gems, town cards, Build My Trip band, hub banners). Each group lists every size of one photo, so a page never mixes a summer and a winter size. The winter files are cropped from photos already on the site (source). Fall photos (September to November) are handled in server.js (FALL_MOOD_IMAGES and friends).",
+ "seasons": [
+  {
+   "name": "winter",
+   "from": "12-01",
+   "to": "03-31",
+   "groups": [
+    {
+     "pairs": [
+      [
+       "/images/okanagan-valley-sunset-hero.webp",
+       "/images/okanagan-valley-sunset-hero-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/knox-mountain-park-20261016-winter-final.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/okanagan-valley-sunset-hero-mobile-800.jpg",
+       "/images/okanagan-valley-sunset-hero-mobile-winter-800.jpg"
+      ],
+      [
+       "/images/okanagan-valley-sunset-hero-mobile-w800.jpg",
+       "/images/okanagan-valley-sunset-hero-mobile-winter-w800.jpg"
+      ],
+      [
+       "/images/okanagan-valley-sunset-hero-mobile.webp",
+       "/images/okanagan-valley-sunset-hero-mobile-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/knox-mountain-park-20261016-winter-final.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/mood/eat-w320.jpg",
+       "/images/mood/eat-winter-w320.jpg"
+      ],
+      [
+       "/images/mood/eat-w480.jpg",
+       "/images/mood/eat-winter-w480.jpg"
+      ],
+      [
+       "/images/mood/eat.webp",
+       "/images/mood/eat-winter.jpg"
+      ]
+     ],
+     "source": "whistlerroam.com/images/mood/eat.webp",
+     "note": "Whistler Roam’s Food & Drink tile photo"
+    },
+    {
+     "pairs": [
+      [
+       "/images/mood/drink-w320.jpg",
+       "/images/mood/drink-winter-w320.jpg"
+      ],
+      [
+       "/images/mood/drink-w480.jpg",
+       "/images/mood/drink-winter-w480.jpg"
+      ],
+      [
+       "/images/mood/drink.webp",
+       "/images/mood/drink-winter.jpg"
+      ]
+     ],
+     "source": "/images/guides/icewine-grapes.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/mood/indoor-w320.jpg",
+       "/images/mood/indoor-winter-w320.jpg"
+      ],
+      [
+       "/images/mood/indoor-w480.jpg",
+       "/images/mood/indoor-winter-w480.jpg"
+      ],
+      [
+       "/images/mood/indoor.jpg",
+       "/images/mood/indoor-winter.jpg"
+      ]
+     ],
+     "source": "whistlerroam.com/images/mood/indoor.jpg",
+     "note": "Whistler Roam’s Indoor tile photo"
+    },
+    {
+     "pairs": [
+      [
+       "/images/mood/explore-w320.jpg",
+       "/images/mood/explore-winter-w320.jpg"
+      ],
+      [
+       "/images/mood/explore-w480.jpg",
+       "/images/mood/explore-winter-w480.jpg"
+      ],
+      [
+       "/images/mood/explore.webp",
+       "/images/mood/explore-winter.jpg"
+      ]
+     ],
+     "source": "/images/outdoors/examples/tour-snowshoe-2610.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/hidden-gems/local-favourites-w320.jpg",
+       "/images/hidden-gems/local-favourites-winter-w320.jpg"
+      ],
+      [
+       "/images/hidden-gems/local-favourites-w480.jpg",
+       "/images/hidden-gems/local-favourites-winter-w480.jpg"
+      ],
+      [
+       "/images/hidden-gems/local-favourites.webp",
+       "/images/hidden-gems/local-favourites-winter.jpg"
+      ]
+     ],
+     "source": "/images/guides/christmas-market-stall.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/hidden-gems/secret-spots-w320.jpg",
+       "/images/hidden-gems/secret-spots-winter-w320.jpg"
+      ],
+      [
+       "/images/hidden-gems/secret-spots-w480.jpg",
+       "/images/hidden-gems/secret-spots-winter-w480.jpg"
+      ],
+      [
+       "/images/hidden-gems/secret-spots.webp",
+       "/images/hidden-gems/secret-spots-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/okanagan-falls-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/trip-cta.webp",
+       "/images/trip-cta-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/johns-family-nature-conservancy-regional-park-20261016-winter-final.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/kelowna-2610-800-w320.jpg",
+       "/images/regions/photos/kelowna-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/kelowna-2610-800-w480.jpg",
+       "/images/regions/photos/kelowna-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/kelowna-2610-800.jpg",
+       "/images/regions/photos/kelowna-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/kelowna-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/kelowna-2610-card-w360.jpg",
+       "/images/regions/photos/kelowna-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/kelowna-2610-card-w480.jpg",
+       "/images/regions/photos/kelowna-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/kelowna-2610-card.jpg",
+       "/images/regions/photos/kelowna-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/kelowna-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/west-kelowna-2610-800-w320.jpg",
+       "/images/regions/photos/west-kelowna-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/west-kelowna-2610-800-w480.jpg",
+       "/images/regions/photos/west-kelowna-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/west-kelowna-2610-800.jpg",
+       "/images/regions/photos/west-kelowna-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/west-kelowna-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/west-kelowna-2610-card-w360.jpg",
+       "/images/regions/photos/west-kelowna-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/west-kelowna-2610-card-w480.jpg",
+       "/images/regions/photos/west-kelowna-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/west-kelowna-2610-card.jpg",
+       "/images/regions/photos/west-kelowna-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/west-kelowna-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/lake-country-2610-800-w320.jpg",
+       "/images/regions/photos/lake-country-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/lake-country-2610-800-w480.jpg",
+       "/images/regions/photos/lake-country-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/lake-country-2610-800.jpg",
+       "/images/regions/photos/lake-country-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/lake-country-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/lake-country-2610-card-w360.jpg",
+       "/images/regions/photos/lake-country-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/lake-country-2610-card-w480.jpg",
+       "/images/regions/photos/lake-country-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/lake-country-2610-card.jpg",
+       "/images/regions/photos/lake-country-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/lake-country-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/penticton-2610-800-w320.jpg",
+       "/images/regions/photos/penticton-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/penticton-2610-800-w480.jpg",
+       "/images/regions/photos/penticton-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/penticton-2610-800.jpg",
+       "/images/regions/photos/penticton-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/penticton-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/penticton-2610-card-w360.jpg",
+       "/images/regions/photos/penticton-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/penticton-2610-card-w480.jpg",
+       "/images/regions/photos/penticton-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/penticton-2610-card.jpg",
+       "/images/regions/photos/penticton-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/penticton-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/naramata-2610-800-w320.jpg",
+       "/images/regions/photos/naramata-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/naramata-2610-800-w480.jpg",
+       "/images/regions/photos/naramata-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/naramata-2610-800.jpg",
+       "/images/regions/photos/naramata-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/naramata.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/naramata-2610-card-w360.jpg",
+       "/images/regions/photos/naramata-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/naramata-2610-card-w480.jpg",
+       "/images/regions/photos/naramata-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/naramata-2610-card.jpg",
+       "/images/regions/photos/naramata-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/naramata.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/vernon-2610-800-w320.jpg",
+       "/images/regions/photos/vernon-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/vernon-2610-800-w480.jpg",
+       "/images/regions/photos/vernon-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/vernon-2610-800.jpg",
+       "/images/regions/photos/vernon-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/vernon-b-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/vernon-2610-card-w360.jpg",
+       "/images/regions/photos/vernon-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/vernon-2610-card-w480.jpg",
+       "/images/regions/photos/vernon-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/vernon-2610-card.jpg",
+       "/images/regions/photos/vernon-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/vernon-b-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/vernon-2610.jpg",
+       "/images/regions/photos/vernon-2610-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/vernon-b-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/peachland-2610-800-w320.jpg",
+       "/images/regions/photos/peachland-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/peachland-2610-800-w480.jpg",
+       "/images/regions/photos/peachland-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/peachland-2610-800.jpg",
+       "/images/regions/photos/peachland-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/peachland-2811.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/peachland-2610-card-w360.jpg",
+       "/images/regions/photos/peachland-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/peachland-2610-card-w480.jpg",
+       "/images/regions/photos/peachland-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/peachland-2610-card.jpg",
+       "/images/regions/photos/peachland-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/peachland-2811.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/okanagan-falls-2610-800-w320.jpg",
+       "/images/regions/photos/okanagan-falls-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/okanagan-falls-2610-800-w480.jpg",
+       "/images/regions/photos/okanagan-falls-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/okanagan-falls-2610-800.jpg",
+       "/images/regions/photos/okanagan-falls-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/okanagan-falls-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/okanagan-falls-2610-card-w360.jpg",
+       "/images/regions/photos/okanagan-falls-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/okanagan-falls-2610-card-w480.jpg",
+       "/images/regions/photos/okanagan-falls-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/okanagan-falls-2610-card.jpg",
+       "/images/regions/photos/okanagan-falls-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/okanagan-falls-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/okanagan-falls-2610.jpg",
+       "/images/regions/photos/okanagan-falls-2610-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/okanagan-falls-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/coldstream-2610-800-w320.jpg",
+       "/images/regions/photos/coldstream-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/coldstream-2610-800-w480.jpg",
+       "/images/regions/photos/coldstream-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/coldstream-2610-800.jpg",
+       "/images/regions/photos/coldstream-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/coldstream-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/coldstream-2610-card-w360.jpg",
+       "/images/regions/photos/coldstream-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/coldstream-2610-card-w480.jpg",
+       "/images/regions/photos/coldstream-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/coldstream-2610-card.jpg",
+       "/images/regions/photos/coldstream-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/coldstream-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/coldstream-2610.jpg",
+       "/images/regions/photos/coldstream-2610-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/coldstream-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/armstrong-2610-800-w320.jpg",
+       "/images/regions/photos/armstrong-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/armstrong-2610-800-w480.jpg",
+       "/images/regions/photos/armstrong-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/armstrong-2610-800.jpg",
+       "/images/regions/photos/armstrong-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/armstrong-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/armstrong-2610-card-w360.jpg",
+       "/images/regions/photos/armstrong-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/armstrong-2610-card-w480.jpg",
+       "/images/regions/photos/armstrong-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/armstrong-2610-card.jpg",
+       "/images/regions/photos/armstrong-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/armstrong-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/armstrong-2610.jpg",
+       "/images/regions/photos/armstrong-2610-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/armstrong-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/summerland-2610-800-w320.jpg",
+       "/images/regions/photos/summerland-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/summerland-2610-800-w480.jpg",
+       "/images/regions/photos/summerland-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/summerland-2610-800.jpg",
+       "/images/regions/photos/summerland-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/summerland-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/summerland-2610-card-w360.jpg",
+       "/images/regions/photos/summerland-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/summerland-2610-card-w480.jpg",
+       "/images/regions/photos/summerland-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/summerland-2610-card.jpg",
+       "/images/regions/photos/summerland-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/summerland-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/enderby-2610-800-w320.jpg",
+       "/images/regions/photos/enderby-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/enderby-2610-800-w480.jpg",
+       "/images/regions/photos/enderby-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/enderby-2610-800.jpg",
+       "/images/regions/photos/enderby-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/enderby-b-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/enderby-2610-card-w360.jpg",
+       "/images/regions/photos/enderby-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/enderby-2610-card-w480.jpg",
+       "/images/regions/photos/enderby-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/enderby-2610-card.jpg",
+       "/images/regions/photos/enderby-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/enderby-b-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/enderby-2610.jpg",
+       "/images/regions/photos/enderby-2610-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/enderby-b-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/osoyoos-2610-800-w320.jpg",
+       "/images/regions/photos/osoyoos-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/osoyoos-2610-800-w480.jpg",
+       "/images/regions/photos/osoyoos-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/osoyoos-2610-800.jpg",
+       "/images/regions/photos/osoyoos-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/osoyoos-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/osoyoos-2610-card-w360.jpg",
+       "/images/regions/photos/osoyoos-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/osoyoos-2610-card-w480.jpg",
+       "/images/regions/photos/osoyoos-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/osoyoos-2610-card.jpg",
+       "/images/regions/photos/osoyoos-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/osoyoos-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/lumby-2610-800-w320.jpg",
+       "/images/regions/photos/lumby-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/lumby-2610-800-w480.jpg",
+       "/images/regions/photos/lumby-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/lumby-2610-800.jpg",
+       "/images/regions/photos/lumby-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/lumby-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/lumby-2610-card-w360.jpg",
+       "/images/regions/photos/lumby-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/lumby-2610-card-w480.jpg",
+       "/images/regions/photos/lumby-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/lumby-2610-card.jpg",
+       "/images/regions/photos/lumby-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/lumby-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/oliver-2610-800-w320.jpg",
+       "/images/regions/photos/oliver-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/oliver-2610-800-w480.jpg",
+       "/images/regions/photos/oliver-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/oliver-2610-800.jpg",
+       "/images/regions/photos/oliver-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/oliver-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/oliver-2610-card-w360.jpg",
+       "/images/regions/photos/oliver-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/oliver-2610-card-w480.jpg",
+       "/images/regions/photos/oliver-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/oliver-2610-card.jpg",
+       "/images/regions/photos/oliver-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/oliver-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/kaleden-2610-800-w320.jpg",
+       "/images/regions/photos/kaleden-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/kaleden-2610-800-w480.jpg",
+       "/images/regions/photos/kaleden-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/kaleden-2610-800.jpg",
+       "/images/regions/photos/kaleden-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/kaleden-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/kaleden-2610-card-w360.jpg",
+       "/images/regions/photos/kaleden-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/kaleden-2610-card-w480.jpg",
+       "/images/regions/photos/kaleden-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/kaleden-2610-card.jpg",
+       "/images/regions/photos/kaleden-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/kaleden-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/apex-2610-800-w320.jpg",
+       "/images/regions/photos/apex-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/apex-2610-800-w480.jpg",
+       "/images/regions/photos/apex-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/apex-2610-800.jpg",
+       "/images/regions/photos/apex-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/apex-village-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/apex-2610-card-w360.jpg",
+       "/images/regions/photos/apex-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/apex-2610-card-w480.jpg",
+       "/images/regions/photos/apex-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/apex-2610-card.jpg",
+       "/images/regions/photos/apex-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/apex-village-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/apex-2610.jpg",
+       "/images/regions/photos/apex-2610-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/apex-village-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/baldy-2610-800-w320.jpg",
+       "/images/regions/photos/baldy-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/baldy-2610-800-w480.jpg",
+       "/images/regions/photos/baldy-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/baldy-2610-800.jpg",
+       "/images/regions/photos/baldy-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/baldy-village-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/baldy-2610-card-w360.jpg",
+       "/images/regions/photos/baldy-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/baldy-2610-card-w480.jpg",
+       "/images/regions/photos/baldy-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/baldy-2610-card.jpg",
+       "/images/regions/photos/baldy-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/baldy-village-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/baldy-2610.jpg",
+       "/images/regions/photos/baldy-2610-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/baldy-village-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/silverstar-2610-800-w320.jpg",
+       "/images/regions/photos/silverstar-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/silverstar-2610-800-w480.jpg",
+       "/images/regions/photos/silverstar-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/silverstar-2610-800.jpg",
+       "/images/regions/photos/silverstar-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/silverstar-village-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/silverstar-2610-card-w360.jpg",
+       "/images/regions/photos/silverstar-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/silverstar-2610-card-w480.jpg",
+       "/images/regions/photos/silverstar-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/silverstar-2610-card.jpg",
+       "/images/regions/photos/silverstar-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/silverstar-village-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/silverstar-2610.jpg",
+       "/images/regions/photos/silverstar-2610-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/silverstar-village-2711.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/food-drink/wineries-1200.jpg",
+       "/images/food-drink/wineries-winter-1200.jpg"
+      ],
+      [
+       "/images/food-drink/wineries-800.jpg",
+       "/images/food-drink/wineries-winter-800.jpg"
+      ],
+      [
+       "/images/food-drink/wineries.jpg",
+       "/images/food-drink/wineries-winter.jpg"
+      ]
+     ],
+     "source": "/images/guides/icewine-grapes.jpg",
+     "alt": [
+      "Vineyard rows above Okanagan Lake in Naramata",
+      "Frozen icewine grapes on the vine in the snow"
+     ],
+     "alt_fr": [
+      "Rangs de vigne au-dessus du lac Okanagan à Naramata",
+      "Des raisins de vin de glace gelés sur la vigne, dans la neige"
+     ]
+    },
+    {
+     "pairs": [
+      [
+       "/images/outdoors/outdoors-1200.jpg",
+       "/images/outdoors/outdoors-winter-1200.jpg"
+      ],
+      [
+       "/images/outdoors/outdoors-800.jpg",
+       "/images/outdoors/outdoors-winter-800.jpg"
+      ],
+      [
+       "/images/outdoors/outdoors.jpg",
+       "/images/outdoors/outdoors-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/myra-canyon-myra-bellevue-provincial-park-20261016-winter-final.jpg",
+     "alt": [
+      "A Kettle Valley Railway trestle crossing a forested canyon near Kelowna",
+      "Snowshoers crossing a Kettle Valley Railway trestle in Myra Canyon in winter"
+     ],
+     "alt_fr": [
+      "Un pont sur chevalets du Kettle Valley Railway au-dessus d’un canyon boisé près de Kelowna",
+      "Des randonneurs en raquettes sur un pont sur chevalets du Kettle Valley Railway dans le canyon Myra, en hiver"
+     ]
+    },
+    {
+     "pairs": [
+      [
+       "/images/hidden-gems-banner/hidden-gems-1200.jpg",
+       "/images/hidden-gems-banner/hidden-gems-winter-1200.jpg"
+      ],
+      [
+       "/images/hidden-gems-banner/hidden-gems-800.jpg",
+       "/images/hidden-gems-banner/hidden-gems-winter-800.jpg"
+      ],
+      [
+       "/images/hidden-gems-banner/hidden-gems.jpg",
+       "/images/hidden-gems-banner/hidden-gems-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/enderby-b-2711.jpg",
+     "alt": [
+      "Hardy Falls tumbling into Deep Creek in a rocky canyon near Peachland",
+      "The Shuswap River winding past snowy banks near Enderby in winter"
+     ],
+     "alt_fr": [
+      "Les chutes Hardy qui tombent dans le ruisseau Deep Creek, dans un canyon rocheux près de Peachland",
+      "La rivière Shuswap entre des berges enneigées près d’Enderby, en hiver"
+     ]
+    },
+    {
+     "pairs": [
+      [
+       "/images/local-favourites/local-favourites-1200.jpg",
+       "/images/local-favourites/local-favourites-winter-1200.jpg"
+      ],
+      [
+       "/images/local-favourites/local-favourites-800.jpg",
+       "/images/local-favourites/local-favourites-winter-800.jpg"
+      ],
+      [
+       "/images/local-favourites/local-favourites.jpg",
+       "/images/local-favourites/local-favourites-winter.jpg"
+      ]
+     ],
+     "source": "/images/guides/christmas-market-stall.jpg",
+     "alt": [
+      "Friends sharing drinks on a deck under string lights at sunset",
+      "A couple browsing ornaments at a Christmas market stall"
+     ],
+     "alt_fr": [
+      "Des amis qui prennent un verre sur une terrasse sous des guirlandes lumineuses au coucher du soleil",
+      "Un couple qui regarde des décorations à un kiosque de marché de Noël"
+     ]
+    },
+    {
+     "pairs": [
+      [
+       "/images/secret-spots/secret-spots-1200.jpg",
+       "/images/secret-spots/secret-spots-winter-1200.jpg"
+      ],
+      [
+       "/images/secret-spots/secret-spots-800.jpg",
+       "/images/secret-spots/secret-spots-winter-800.jpg"
+      ],
+      [
+       "/images/secret-spots/secret-spots.jpg",
+       "/images/secret-spots/secret-spots-winter.jpg"
+      ]
+     ],
+     "source": "/images/regions/winter/coldstream-2711.jpg",
+     "alt": [
+      "A lone bench under a pine on a hilltop overlooking Kelowna and Okanagan Lake at golden hour",
+      "Kalamalka Lake frozen along the shore near Coldstream in winter"
+     ],
+     "alt_fr": [
+      "Un banc sous un pin au sommet d’une colline dominant Kelowna et le lac Okanagan à l’heure dorée",
+      "Le lac Kalamalka gelé le long de la rive près de Coldstream, en hiver"
+     ]
+    },
+    {
+     "pairs": [
+      [
+       "/images/sports/sports-1200.jpg",
+       "/images/sports/sports-winter-1200.jpg"
+      ],
+      [
+       "/images/sports/sports-800.jpg",
+       "/images/sports/sports-winter-800.jpg"
+      ],
+      [
+       "/images/sports/sports.jpg",
+       "/images/sports/sports-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/penticton-outdoor-skating-rink-gyro-park-20261016-winter.jpg",
+     "alt": [
+      "A mountain biker riding a leafy forest trail in autumn",
+      "Skaters on the outdoor rink at Gyro Park in Penticton"
+     ],
+     "alt_fr": [
+      "Un cycliste de montagne sur un sentier forestier en automne",
+      "Des patineurs sur la patinoire extérieure du parc Gyro à Penticton"
+     ]
+    }
+   ]
+  }
+ ]
+}

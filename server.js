@@ -194,6 +194,12 @@ const townPages = require('./town-pages');
 
 const homeSimple = require('./home-simple');
 const twoHours = require('./two-hours');
+// Seasonal photos (seasonal-photos.js, data/seasonal-photos.json): December to March, the winter photo of each listed
+// summer photo, on every page. Dated by homepageNow(), so a test can pin a summer day with OKR_TODAY_OVERRIDE.
+const seasonalPhotos = require('./seasonal-photos').createSeasonalPhotos({ root: __dirname, today: (now) => todayLocal(now) });
+function withSeasonalPhotos(html) {
+  try { return seasonalPhotos.apply(html, homepageNow()); } catch (e) { return html; }
+}
 // Site polish (2026-11-30): one small additive stylesheet, loaded last on every page (spacing, tap targets, focus, crops).
 const sitePolish = (() => { try { const css = String(require('./site-polish').css || '').trim(); return { block: css ? `<style>${css}</style>` : '' }; } catch (e) { return { block: '' }; } })();
 function withSitePolish(html) {
@@ -26481,7 +26487,7 @@ function installSharedStylesheetResponse(res, req = {}) {
       if (req.restCardsJson && (!held || held[0] !== 200) && !res.headersSent) { held = null; realWriteHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); return realEnd('{}'); }
       if (!held) return realEnd(body, ...rest);
       // The waiting cards get the same chip widths as the page they were cut from, so their hash matches (2026-10-18).
-      const m = body != null && typeof body !== 'function' ? (req.restCardsJson ? REST_DATA_RE : REST_TEMPLATE_RE).exec(withChipWidths(String(body))) : null;
+      const m = body != null && typeof body !== 'function' ? (req.restCardsJson ? REST_DATA_RE : REST_TEMPLATE_RE).exec(withChipWidths(withSeasonalPhotos(String(body)))) : null;
       held = null;
       if (!m && req.restCardsJson) { realWriteHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); return realEnd('{}'); }
       if (!m) { realWriteHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); return realEnd('Not found'); }
@@ -26490,7 +26496,7 @@ function installSharedStylesheetResponse(res, req = {}) {
       return realEnd(req.restCardsJson ? m[2] : withVersionedImages(m[2]));
     }
     if (held && body != null && typeof body !== 'function') {
-      try { body = withMainSkipTarget(withRestCardsDeferred(withSharedStylesheets(withSitePolish(roamPolish.apply(withFontFallbacks(withFilterBarReady(withLazyCardPhotos(withChipWidths(String(body)))))))))); } catch (e) { /* the inline page is still correct */ }
+      try { body = withMainSkipTarget(withRestCardsDeferred(withSharedStylesheets(withSitePolish(roamPolish.apply(withFontFallbacks(withFilterBarReady(withLazyCardPhotos(withChipWidths(withSeasonalPhotos(String(body))))))))))); } catch (e) { /* the inline page is still correct */ }
       // Image cache busting (2026-10-19): last, so nothing above sees a query on an image URL, and the waiting cards'
       // hash (withRestCardsDeferred) is of their plain text, as /cards/rest/ computes it.
       try { body = withVersionedImages(body); } catch (e) { /* plain image URLs still work */ }
@@ -89352,6 +89358,8 @@ module.exports = {
   eventCardSrcsetAttrs,
   withFilterBarReady,
   withFontFallbacks,
+  withSeasonalPhotos,
+  seasonalPhotos,
   withSitePolish,
   HOME_CARD_SIZE_FILES,
   LAZY_CARD_EAGER,
