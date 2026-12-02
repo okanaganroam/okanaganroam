@@ -21,6 +21,8 @@ const siteEvents = require('./site-events');
 const commissions = require('./commissions');
 const commissionsPage = require('./commissions-page');
 const commissionEarnings = commissionsPage.createEarnings(db);
+const banker = require('./banker').createBanker(db); // Book All money side (practice lines until real bookings)
+const bankerPage = require('./banker-page');
 const siteEventCounter = siteEvents.createCounter(db);
 const portalActivity = require('./portal-activity');
 const portalCompleteness = require('./portal-completeness');
@@ -88014,6 +88016,29 @@ const server = http.createServer(async (req, res) => {
       if (!requireAdminToken(req, res)) return;
       res.setHeader('Cache-Control', 'no-store');
       return sendJSON(res, 200, commissions.siteReport(db, 'okanagan'));
+    }
+    // Banker (2026-12-01, banker.js): the money side of Book All. Practice lines only until real bookings exist; never moves money.
+    if ((pathname === '/admin/dashboard/banker' || pathname === '/admin/dashboard/banker/') && (method === 'GET' || method === 'HEAD')) {
+      const signedIn = adminSessionValid(req);
+      res.writeHead(ENRICHMENT_ADMIN_TOKEN ? 200 : 503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      if (method === 'HEAD') return res.end();
+      if (!ENRICHMENT_ADMIN_TOKEN) return res.end(ownerSimplePage('Banker', '<h1>Banker</h1><p>The admin key is not set up on this server.</p>'));
+      if (!signedIn) return res.end(renderAdminReviewLoginPage());
+      return res.end(bankerPage.renderBankerPage({ rows: banker.list(), payouts: banker.payouts(), notice: String(query.notice || '').slice(0, 40) }));
+    }
+    if (/^\/admin\/dashboard\/banker\/(practice|clear|approve|sent)$/.test(pathname) && method === 'POST') {
+      if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      let form = null;
+      try { form = await commissionsPage.readForm(req); } catch (e) { form = null; }
+      const action = pathname.split('/').pop();
+      let notice;
+      if (action === 'practice') { if (banker.hasReal()) notice = 'not_found'; else { banker.clearPractice(); banker.addPractice(); notice = 'practice_added'; } }
+      else if (action === 'clear') { banker.clearPractice(); notice = 'practice_cleared'; }
+      else if (action === 'approve') notice = banker.approveBatch() ? 'approved' : 'nothing_ready';
+      else notice = form && banker.markSent(form.id) ? 'sent' : 'not_found';
+      res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });
+      return res.end();
     }
     // The page: /admin/dashboard/commissions (both sites' programs and taps, and the earnings typed in here).
     if ((pathname === '/admin/dashboard/commissions' || pathname === '/admin/dashboard/commissions/') && (method === 'GET' || method === 'HEAD')) {

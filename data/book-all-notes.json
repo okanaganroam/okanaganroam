@@ -3,6 +3,21 @@
  "log": [
   {
    "date": "2026-12-01",
+   "title": "Banker page built (practice mode)",
+   "body": "New dashboard page, Banker: guest money we hold, our commission, what each business is owed, and weekly payout batches you approve, send in Wise yourself, then mark as sent. It never moves money. Until real bookings exist, “Add practice bookings” fills it with fake ones so you can learn it."
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Peek, Zaui, Bookeo, Rezdy checked",
+   "body": "Rezdy has a real reseller program (free agent account, a test environment, one key for every Rezdy business). Zaui lets a business add us as an agent, or we sign up for its free test API. Peek and Zaui both use the same booking standard (OCTO), so one connection covers both. Bookeo is like Checkfront and Xola: a deal with each business, no program to join."
+  },
+  {
+   "date": "2026-12-01",
+   "title": "FareHarbor: waiting on Matt",
+   "body": "Your FareHarbor network sign-up is done (Nov 30). The follow-up should ask for booking access (their API), not just affiliate links, so bookings land straight in each business’s FareHarbor. It’s on your to-do list for Dec 7."
+  },
+  {
+   "date": "2026-12-01",
    "title": "Xola test app submitted, Xola emailed",
    "body": "Made a Xola test (sandbox) developer account and registered our app, \"Okanagan Roam Book All\": private, and it only asks for \"Create and modify bookings as a distribution channel\" (Xola’s reseller permission, so bookings are tagged to us). It’s under review. Emailed integrations@xola.com asking them to approve it, set up a test business for us to book into, and confirm how commission is tracked. Next: once they reply, run a real test booking (hold, confirm, release)."
   },
@@ -129,6 +144,14 @@
   {
    "word": "App approval",
    "means": "Booking systems like Xola review a partner’s app before its key works. Ours is under review."
+  },
+  {
+   "word": "OCTO",
+   "means": "A shared booking standard many tour systems use (Peek, Zaui and others). Build one connection, and it works with every system that speaks it."
+  },
+  {
+   "word": "Payout batch",
+   "means": "Each week, everything we owe businesses for visits that already happened, in one list. You approve it, send each payment in Wise, then mark it sent."
   }
  ],
  "files": [
