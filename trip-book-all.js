@@ -89,12 +89,12 @@ async function checkout(db, q, { orderId, date, scenario = 'approve', failStop =
 const codeFor = (orderId) => crypto.createHash('sha256').update(orderId).digest('hex').slice(0, 6).toUpperCase();
 
 // The script added to /trip when switched on. Plain strings only, so it is safe to inline.
-function clientScript(fr, { demo = false } = {}) {
+function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
   const T = fr
     ? { h: 'Tout réserver', p: 'Ces arrêts se réservent en un seul paiement :', for: 'pour', btn: 'Tout réserver', test: 'Mode essai : rien n’est réservé ni facturé.', ok: 'Réservé (essai)', pay: 'Payer et tout réserver', testPay: 'Mode test : carte de test Stripe, aucun vrai paiement.', tryDecline: 'Essai : la carte est refusée', tryStop: 'Essai : un arrêt ne confirme pas', paid: 'Payé et réservé (test)', charged: 'débité', nothing: 'Rien n’a été réservé.', declined: 'La carte a été refusée.', couldnt: 'n’a pas pu confirmer, la retenue a été annulée.', wrong: 'Un problème est survenu.', zero: 'Vous payez 0 $.', day: 'Date', closed: 'Pas disponible ce jour-là :' }
     : { h: 'Book All', p: 'These stops can be booked in one checkout:', for: 'for', btn: 'Book All', test: 'Practice mode: nothing is booked or charged.', ok: 'Booked (practice)', pay: 'Pay & Book All', testPay: 'Test mode: Stripe test card, no real money.', tryDecline: 'Try it: the card declines', tryStop: 'Try it: a stop can’t confirm', paid: 'Paid and booked (test)', charged: 'charged', nothing: 'Nothing was booked.', declined: 'The card was declined.', couldnt: 'couldn’t confirm, so the hold was cancelled.', wrong: 'Something went wrong.', zero: 'You pay $0.', day: 'Date', closed: 'Not available that day:' };
   return `<script>(function(){
-  var T=${JSON.stringify(T)};var DEMO=${demo ? 'true' : 'false'};var el=document.getElementById('t3Result');if(!el)return;var busy=false,last='',guests=2,res=null,day=new Date(Date.now()+864e5).toISOString().slice(0,10);
+  var T=${JSON.stringify(T)};var DEMO=${demo ? 'true' : 'false'};var API=${JSON.stringify(api)};var el=document.getElementById('t3Result');if(!el)return;var busy=false,last='',guests=2,res=null,day=new Date(Date.now()+864e5).toISOString().slice(0,10);
   function money(c){return '$'+(c/100).toFixed(c%100?2:0)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ids(){return Array.prototype.map.call(el.querySelectorAll('.v4-days [data-venue-id]'),function(n){return Number(n.getAttribute('data-venue-id'))}).filter(function(n,i,a){return n&&a.indexOf(n)===i})}
@@ -108,10 +108,10 @@ function clientScript(fr, { demo = false } = {}) {
     var go=document.getElementById('baGo');if(go)go.onclick=function(){book(q.payment==='test'?'approve':null)};Array.prototype.forEach.call(document.querySelectorAll('#baCard .ba-alt'),function(b){b.onclick=function(){book(b.getAttribute('data-s'))}})}
   function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
   function refresh(force){var list=ids();var key=list.join(',')+'|'+guests+'|'+day;if(!list.length&&!DEMO){card(null);return}if(key===last&&!force&&document.getElementById('baCard'))return;last=key;
-    post('/api/trip/book-all/quote',{ids:list,guests:guests,date:day,demo:DEMO}).then(card).catch(function(){})}
+    post(API+'quote',{ids:list,guests:guests,date:day,demo:DEMO}).then(card).catch(function(){})}
   function book(mode){if(busy)return;busy=true;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=true});
     var id=(crypto.randomUUID&&crypto.randomUUID())||'00000000-0000-4000-8000-'+String(Date.now()).slice(-12);
-    var url=mode?'/api/trip/book-all/checkout':'/api/trip/book-all/book';var body={id:id,ids:ids(),guests:guests,date:day,demo:DEMO};if(mode){body.scenario=mode==='decline'?'decline':'approve';if(mode==='stop')body.failStop=1}
+    var url=mode?API+'checkout':API+'book';var body={id:id,ids:ids(),guests:guests,date:day,demo:DEMO};if(mode){body.scenario=mode==='decline'?'decline':'approve';if(mode==='stop')body.failStop=1}
     post(url,body).then(function(r){res=r.ok?'<p class="ba-ok"><b>'+esc(mode?T.paid:T.ok)+'</b> · '+esc(r.code)+(mode?' · '+esc(T.charged)+' '+money(r.charged):'')+'</p>'
       :'<p class="ba-bad"><b>'+esc(T.nothing)+'</b> '+esc(r.error==='card_declined'?T.declined:r.error==='stop_failed'?(r.failed+' '+T.couldnt):T.wrong)+' '+esc(T.zero)+'</p>';document.getElementById('baOut').innerHTML=res})
       .catch(function(){}).then(function(){busy=false;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=false})})}

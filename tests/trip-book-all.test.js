@@ -120,3 +120,9 @@ test('admin demo: two labelled demo stops; ignored for everyone else', async () 
   assert.equal(q.stops.length, 0, 'not signed in as admin: no demo stops');
   delete process.env.TRIP_BOOK_ALL;
 });
+
+test('admin test page and admin booking calls refuse anyone not signed in', async () => {
+  const page = await fetch(`${base}/admin/book-all-test`).then((r) => r.text());
+  assert.doesNotMatch(page, /baCard/);
+  for (const p of ['quote', 'book', 'checkout']) assert.equal((await post(`/admin/book-all/${p}`, { demo: true, ids: [] })).status, 401, p);
+});
