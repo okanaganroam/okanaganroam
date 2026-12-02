@@ -1,5 +1,5 @@
 {
- "_about": "Seasonal photos (2026-12-02): from December 1 to March 31 (Pacific date) the site shows a winter photo in place of each summer photo listed here, everywhere that photo appears (homepage hero, mood tiles, Hidden Gems, town cards, Build My Trip band, hub banners). Each group lists every size of one photo, so a page never mixes a summer and a winter size. The winter files are cropped from photos already on the site (source). Fall photos (September to November) are handled in server.js (FALL_MOOD_IMAGES and friends).",
+ "_about": "Seasonal photos (2026-12-02): from December 1 to March 31 (Pacific date) the site shows a winter photo in place of each summer photo listed here, everywhere that photo appears (homepage hero, mood tiles, Hidden Gems, town cards, Build My Trip band, hub banners). Each group lists every size of one photo, so a page never mixes a summer and a winter size. The winter files are cropped from photos already on the site or from licensed photos (Adobe Stock, Unsplash); \"source\" names each one. Fall photos (September to November) are handled in server.js (FALL_MOOD_IMAGES and friends).",
  "seasons": [
   {
    "name": "winter",
@@ -118,219 +118,6 @@
       ]
      ],
      "source": "/images/hiking/venues/johns-family-nature-conservancy-regional-park-20261016-winter-final.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/kelowna-2610-800-w320.jpg",
-       "/images/regions/photos/kelowna-2610-800-winter-w320.jpg"
-      ],
-      [
-       "/images/regions/photos/kelowna-2610-800-w480.jpg",
-       "/images/regions/photos/kelowna-2610-800-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/kelowna-2610-800.jpg",
-       "/images/regions/photos/kelowna-2610-800-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/kelowna-2711.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/kelowna-2610-card-w360.jpg",
-       "/images/regions/photos/kelowna-2610-card-winter-w360.jpg"
-      ],
-      [
-       "/images/regions/photos/kelowna-2610-card-w480.jpg",
-       "/images/regions/photos/kelowna-2610-card-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/kelowna-2610-card.jpg",
-       "/images/regions/photos/kelowna-2610-card-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/kelowna-2711.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/west-kelowna-2610-800-w320.jpg",
-       "/images/regions/photos/west-kelowna-2610-800-winter-w320.jpg"
-      ],
-      [
-       "/images/regions/photos/west-kelowna-2610-800-w480.jpg",
-       "/images/regions/photos/west-kelowna-2610-800-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/west-kelowna-2610-800.jpg",
-       "/images/regions/photos/west-kelowna-2610-800-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/west-kelowna-2711.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/west-kelowna-2610-card-w360.jpg",
-       "/images/regions/photos/west-kelowna-2610-card-winter-w360.jpg"
-      ],
-      [
-       "/images/regions/photos/west-kelowna-2610-card-w480.jpg",
-       "/images/regions/photos/west-kelowna-2610-card-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/west-kelowna-2610-card.jpg",
-       "/images/regions/photos/west-kelowna-2610-card-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/west-kelowna-2711.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/lake-country-2610-800-w320.jpg",
-       "/images/regions/photos/lake-country-2610-800-winter-w320.jpg"
-      ],
-      [
-       "/images/regions/photos/lake-country-2610-800-w480.jpg",
-       "/images/regions/photos/lake-country-2610-800-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/lake-country-2610-800.jpg",
-       "/images/regions/photos/lake-country-2610-800-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/lake-country-2711.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/lake-country-2610-card-w360.jpg",
-       "/images/regions/photos/lake-country-2610-card-winter-w360.jpg"
-      ],
-      [
-       "/images/regions/photos/lake-country-2610-card-w480.jpg",
-       "/images/regions/photos/lake-country-2610-card-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/lake-country-2610-card.jpg",
-       "/images/regions/photos/lake-country-2610-card-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/lake-country-2711.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/penticton-2610-800-w320.jpg",
-       "/images/regions/photos/penticton-2610-800-winter-w320.jpg"
-      ],
-      [
-       "/images/regions/photos/penticton-2610-800-w480.jpg",
-       "/images/regions/photos/penticton-2610-800-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/penticton-2610-800.jpg",
-       "/images/regions/photos/penticton-2610-800-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/penticton-2711.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/penticton-2610-card-w360.jpg",
-       "/images/regions/photos/penticton-2610-card-winter-w360.jpg"
-      ],
-      [
-       "/images/regions/photos/penticton-2610-card-w480.jpg",
-       "/images/regions/photos/penticton-2610-card-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/penticton-2610-card.jpg",
-       "/images/regions/photos/penticton-2610-card-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/penticton-2711.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/naramata-2610-800-w320.jpg",
-       "/images/regions/photos/naramata-2610-800-winter-w320.jpg"
-      ],
-      [
-       "/images/regions/photos/naramata-2610-800-w480.jpg",
-       "/images/regions/photos/naramata-2610-800-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/naramata-2610-800.jpg",
-       "/images/regions/photos/naramata-2610-800-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/naramata.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/naramata-2610-card-w360.jpg",
-       "/images/regions/photos/naramata-2610-card-winter-w360.jpg"
-      ],
-      [
-       "/images/regions/photos/naramata-2610-card-w480.jpg",
-       "/images/regions/photos/naramata-2610-card-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/naramata-2610-card.jpg",
-       "/images/regions/photos/naramata-2610-card-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/naramata.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/vernon-2610-800-w320.jpg",
-       "/images/regions/photos/vernon-2610-800-winter-w320.jpg"
-      ],
-      [
-       "/images/regions/photos/vernon-2610-800-w480.jpg",
-       "/images/regions/photos/vernon-2610-800-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/vernon-2610-800.jpg",
-       "/images/regions/photos/vernon-2610-800-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/vernon-b-2711.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/vernon-2610-card-w360.jpg",
-       "/images/regions/photos/vernon-2610-card-winter-w360.jpg"
-      ],
-      [
-       "/images/regions/photos/vernon-2610-card-w480.jpg",
-       "/images/regions/photos/vernon-2610-card-winter-w480.jpg"
-      ],
-      [
-       "/images/regions/photos/vernon-2610-card.jpg",
-       "/images/regions/photos/vernon-2610-card-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/vernon-b-2711.jpg"
-    },
-    {
-     "pairs": [
-      [
-       "/images/regions/photos/vernon-2610.jpg",
-       "/images/regions/photos/vernon-2610-winter.jpg"
-      ]
-     ],
-     "source": "/images/regions/winter/vernon-b-2711.jpg"
     },
     {
      "pairs": [
@@ -986,6 +773,182 @@
       "Un cycliste de montagne sur un sentier forestier en automne",
       "Des patineurs sur la patinoire extérieure du parc Gyro à Penticton"
      ]
+    },
+    {
+     "pairs": [
+      [
+       "/images/hidden-gems/dog-friendly-w320.jpg",
+       "/images/hidden-gems/dog-friendly-winter-w320.jpg"
+      ],
+      [
+       "/images/hidden-gems/dog-friendly-w480.jpg",
+       "/images/hidden-gems/dog-friendly-winter-w480.jpg"
+      ],
+      [
+       "/images/hidden-gems/dog-friendly.webp",
+       "/images/hidden-gems/dog-friendly-winter.jpg"
+      ]
+     ],
+     "source": "Adobe Stock 1879103210",
+     "note": "Adobe Stock 1879103210 (licensed 2026-12-02): a golden retriever running with its owner on a sunny snowy park path"
+    },
+    {
+     "pairs": [
+      [
+       "/images/dog-friendly/dog-friendly-1200.jpg",
+       "/images/dog-friendly/dog-friendly-winter-1200.jpg"
+      ],
+      [
+       "/images/dog-friendly/dog-friendly-800.jpg",
+       "/images/dog-friendly/dog-friendly-winter-800.jpg"
+      ],
+      [
+       "/images/dog-friendly/dog-friendly.jpg",
+       "/images/dog-friendly/dog-friendly-winter.jpg"
+      ]
+     ],
+     "source": "Adobe Stock 1879103210",
+     "alt": [
+      "Three Labradors splashing through the shallows of a lake",
+      "A golden retriever running beside its owner on a sunny, snowy park path"
+     ],
+     "note": "Adobe Stock 1879103210 (licensed 2026-12-02): a golden retriever running with its owner on a sunny snowy park path",
+     "alt_fr": [
+      "Trois labradors qui s’éclaboussent dans l’eau peu profonde d’un lac",
+      "Un golden retriever qui court aux côtés de son maître sur un sentier de parc enneigé et ensoleillé"
+     ]
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/vernon-2610-800-w320.jpg",
+       "/images/regions/photos/vernon-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/vernon-2610-800-w480.jpg",
+       "/images/regions/photos/vernon-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/vernon-2610-800.jpg",
+       "/images/regions/photos/vernon-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/predator-ridge-trails-20261016-winter.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/vernon-2610-card-w360.jpg",
+       "/images/regions/photos/vernon-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/vernon-2610-card-w480.jpg",
+       "/images/regions/photos/vernon-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/vernon-2610-card.jpg",
+       "/images/regions/photos/vernon-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/predator-ridge-trails-20261016-winter.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/vernon-2610.jpg",
+       "/images/regions/photos/vernon-2610-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/predator-ridge-trails-20261016-winter.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/penticton-2610-800-w320.jpg",
+       "/images/regions/photos/penticton-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/penticton-2610-800-w480.jpg",
+       "/images/regions/photos/penticton-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/penticton-2610-800.jpg",
+       "/images/regions/photos/penticton-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/carmi-recreational-trails-20261016-winter-final.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/penticton-2610-card-w360.jpg",
+       "/images/regions/photos/penticton-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/penticton-2610-card-w480.jpg",
+       "/images/regions/photos/penticton-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/penticton-2610-card.jpg",
+       "/images/regions/photos/penticton-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/carmi-recreational-trails-20261016-winter-final.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/penticton-2610.jpg",
+       "/images/regions/photos/penticton-2610-winter.jpg"
+      ]
+     ],
+     "source": "/images/hiking/venues/carmi-recreational-trails-20261016-winter-final.jpg"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/kelowna-2610-800-w320.jpg",
+       "/images/regions/photos/kelowna-2610-800-winter-w320.jpg"
+      ],
+      [
+       "/images/regions/photos/kelowna-2610-800-w480.jpg",
+       "/images/regions/photos/kelowna-2610-800-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/kelowna-2610-800.jpg",
+       "/images/regions/photos/kelowna-2610-800-winter.jpg"
+      ]
+     ],
+     "source": "Unsplash LwLk3CF_J8Q by Marmot Drones, https://unsplash.com/photos/LwLk3CF_J8Q (Unsplash License)",
+     "note": "Unsplash LwLk3CF_J8Q by Marmot Drones (Unsplash License, free commercial use): downtown Kelowna waterfront in winter sun"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/kelowna-2610-card-w360.jpg",
+       "/images/regions/photos/kelowna-2610-card-winter-w360.jpg"
+      ],
+      [
+       "/images/regions/photos/kelowna-2610-card-w480.jpg",
+       "/images/regions/photos/kelowna-2610-card-winter-w480.jpg"
+      ],
+      [
+       "/images/regions/photos/kelowna-2610-card.jpg",
+       "/images/regions/photos/kelowna-2610-card-winter.jpg"
+      ]
+     ],
+     "source": "Unsplash LwLk3CF_J8Q by Marmot Drones, https://unsplash.com/photos/LwLk3CF_J8Q (Unsplash License)",
+     "note": "Unsplash LwLk3CF_J8Q by Marmot Drones (Unsplash License, free commercial use): downtown Kelowna waterfront in winter sun"
+    },
+    {
+     "pairs": [
+      [
+       "/images/regions/photos/kelowna-2610.jpg",
+       "/images/regions/photos/kelowna-2610-winter.jpg"
+      ]
+     ],
+     "source": "Unsplash LwLk3CF_J8Q by Marmot Drones, https://unsplash.com/photos/LwLk3CF_J8Q (Unsplash License)",
+     "note": "Unsplash LwLk3CF_J8Q by Marmot Drones (Unsplash License, free commercial use): downtown Kelowna waterfront in winter sun"
     }
    ]
   }
