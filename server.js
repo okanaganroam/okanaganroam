@@ -75506,6 +75506,17 @@ const OWNER_HELP_TOPICS = [
     a: '<p><strong>Free.</strong> You’ll never be charged, and we never ask for a card. Your listing, photos, menu and events are all free.</p>',
     aFr: '<p><strong>Gratuit.</strong> Vous ne paierez jamais rien, et nous ne demandons jamais de carte. Votre fiche, vos photos, votre menu et vos événements sont tous gratuits.</p>' },
 ];
+// Book All (2026-12-01): once Book All is really on (BOOK_ALL_LIVE=on), the "is it free / commission" answers add one
+// line: being listed stays free; Book All is optional and only costs a commission on bookings we send. Until then the
+// answers are exactly as before.
+const BOOK_ALL_HELP_LINE = {
+  en: '<p><strong>New: Book All (optional).</strong> If you choose to join, visitors can book you in the same checkout as the rest of their trip. You pay a commission only on bookings we send you: 15% when we take the payment, or 10% when it goes through your own booking system. Not joining changes nothing.</p>',
+  fr: '<p><strong>Nouveau : Tout réserver (facultatif).</strong> Si vous choisissez d’y participer, les visiteurs peuvent vous réserver dans le même paiement que le reste de leur voyage. Vous payez une commission seulement sur les réservations que nous vous envoyons : 15 % quand nous encaissons le paiement, ou 10 % quand il passe par votre propre système de réservation. Ne pas participer ne change rien.</p>',
+};
+function withBookAllHelp(topics, live = /^(1|on|true|yes)$/i.test(String(process.env.BOOK_ALL_LIVE || '').trim())) {
+  if (!live) return topics;
+  return topics.map((t) => (['tour-book-direct', 'tour-free', 'indoor-cost'].includes(t.id) ? { ...t, a: t.a + BOOK_ALL_HELP_LINE.en, aFr: (t.aFr || '') + BOOK_ALL_HELP_LINE.fr } : t));
+}
 // Portal error messages the bot recognises on the page -> the topic that explains them (English and French pages).
 // The French portal's messages (2026-10-18) are matched too.
 // Cocktail lounge test 3 (2026-11-14): the weekly specials answer in a lounge's words ("Martini Monday", "$10 classic
@@ -76312,7 +76323,7 @@ function ownerHelpWidgetHtml(page, opts = {}) {
     signedIn: !!opts.signedIn,
     start: opts.start || OWNER_HELP_START[page],
     // A page's own topic with the same id as a general one replaces it (cafés' "How does Set up your page work?").
-    topics: (opts.extraTopics || []).concat(OWNER_HELP_TOPICS.filter((t) => !(opts.extraTopics || []).some((x) => x.id === t.id))).filter((t) => (!t.avgSpendOnly || opts.avgSpend) && (!t.completenessOnly || opts.completeness)).map((t) => ({ id: t.id, q: t.q, qFr: typeof t.qFr === 'string' ? OWNER_SETUP_STRINGS.frSpacing(t.qFr) : t.qFr, keys: t.keys, keysFr: t.keysFr, pages: t.pages, over: t.over || [], noRelated: t.noRelated || [], ...(t.allOf ? { allOf: t.allOf } : {}), ...(t.allOf2 ? { allOf2: t.allOf2 } : {}), ...(Array.isArray(t.needs) && t.needs.length ? { needs: t.needs } : {}), ...(Array.isArray(t.bareOff) && t.bareOff.length ? { bareOff: t.bareOff } : {}), ...(Array.isArray(t.notIf) && t.notIf.length ? { notIf: t.notIf } : {}), ...(t.keepHappy ? { keepHappy: true } : {}),
+    topics: withBookAllHelp((opts.extraTopics || []).concat(OWNER_HELP_TOPICS.filter((t) => !(opts.extraTopics || []).some((x) => x.id === t.id)))).filter((t) => (!t.avgSpendOnly || opts.avgSpend) && (!t.completenessOnly || opts.completeness)).map((t) => ({ id: t.id, q: t.q, qFr: typeof t.qFr === 'string' ? OWNER_SETUP_STRINGS.frSpacing(t.qFr) : t.qFr, keys: t.keys, keysFr: t.keysFr, pages: t.pages, over: t.over || [], noRelated: t.noRelated || [], ...(t.allOf ? { allOf: t.allOf } : {}), ...(t.allOf2 ? { allOf2: t.allOf2 } : {}), ...(Array.isArray(t.needs) && t.needs.length ? { needs: t.needs } : {}), ...(Array.isArray(t.bareOff) && t.bareOff.length ? { bareOff: t.bareOff } : {}), ...(Array.isArray(t.notIf) && t.notIf.length ? { notIf: t.notIf } : {}), ...(t.keepHappy ? { keepHappy: true } : {}),
       a: helpEditHref(inPortal ? ownerHelpPortalWording(ownerHelpAnswer(t.a, 'en', mode), 'en') : ownerHelpAnswer(t.a, 'en', mode), opts.editHref),
       aFr: helpEditHref(frSpacingHtml(inPortal ? ownerHelpPortalWording(ownerHelpAnswer(t.aFr, 'fr', mode), 'fr') : ownerHelpAnswer(t.aFr, 'fr', mode)), opts.editHref) })),
     rules: OWNER_HELP_ERROR_RULES.map(([re, id]) => [re.source, id]),
@@ -89425,7 +89436,7 @@ module.exports = {
   pubInfoLinesHtml, minorsLineText, pubSportsText, kidFriendlyPublic, pubKidsWelcome, badgeTrueSql, patioPublic, badgeOnPublic, ownerNanpPhone, pubHighlights, PUB_KIDS_WELCOME_POLICIES, guardedAmenityRemoveUpdate, undoAmenityRemoval, clearVenuePubInfoCache,
   eventClosureClash,
   SETUP_STEPS, SETUP_PART1, SETUP_PART2, setupState, setupProgress, saveSetupProgress, setupScore, OWNER_SETUP_LINK_INSTANT_FIELDS, OWNER_EXTRA_BADGES, OWNER_EXTRA_BADGE_LABELS, venueOwnerFeatures, activeMenuDraft, avgSpendPublicText, AVG_SPEND_PUBLIC_TEXT,
-  validateAvgSpend, guardedAvgSpendUpdate, currentAvgSpendJson, venueAvgSpend, avgSpendPublic, ownerAvgSpendAmount, OWNER_LINK_INSTANT_FIELDS, OWNER_HELP_TOPICS, OWNER_NONE_WORDS, venueNotOffered, notOfferedBlocked, guardedAmenityCorrectUpdate, OWNER_CUISINES, ownerCuisineSet,
+  withBookAllHelp, BOOK_ALL_HELP_LINE, validateAvgSpend, guardedAvgSpendUpdate, currentAvgSpendJson, venueAvgSpend, avgSpendPublic, ownerAvgSpendAmount, OWNER_LINK_INSTANT_FIELDS, OWNER_HELP_TOPICS, OWNER_NONE_WORDS, venueNotOffered, notOfferedBlocked, guardedAmenityCorrectUpdate, OWNER_CUISINES, ownerCuisineSet,
   validateSpecials, guardedSpecialsUpdate, currentSpecialsJson, venueSpecialsList, specialsTodayFor, specialsShown, specialsStale, venueServesAlcohol,
   specialTimeState, specialsCompact, withTripSpecials, staleVenueSpecials, venueSpecials, venueSpecialsHtml, SPECIALS_STALE_DAYS, SPECIALS_MAX,
   // Verified mark (2026-10-27)
