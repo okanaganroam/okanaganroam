@@ -75,8 +75,8 @@
   "id": "holiday-hours-recheck-2026-12-14",
   "due": "2026-12-14",
   "who": "claude",
-  "title": "Recheck holiday hours for the busiest places",
-  "say": "Recheck the 35 busiest food places that had not posted holiday hours on Dec 2 (list in drafts/holiday-hours-2026-12/findings.md, Kinton first), then build a Dec 24-Jan 1 closure script."
+  "title": "Recheck holiday hours for the busiest places (both sites)",
+  "say": "Recheck the 35 Okanagan and 19 Whistler busy food places that had not posted holiday hours on Dec 2 (lists in drafts/holiday-hours-2026-12/findings.md on each site, Kinton first), then build a Dec 24-Jan 1 closure script."
  },
  {
   "id": "wellness-dec20",
