@@ -4,7 +4,7 @@
 // (partners joined, practice lines left). It only reads; it never switches anything on.
 
 const env = (k) => String(process.env[k] || '').trim();
-const on = (k) => /^(1|on|true|yes)$/i.test(env(k));
+const on = (k) => env(k).toLowerCase() === 'on'; // exactly "on", like the code that reads these flags: "true" or "1" would show a tick while the feature stays off
 
 // done: Map of checklist step -> date (book-all-program.js); counts: { partners, practiceLines, testOrders }; whistler: { error } | null.
 function checks({ done = new Map(), counts = {}, whistler = null } = {}) {
