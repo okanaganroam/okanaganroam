@@ -187,21 +187,27 @@ async function cancelOrder(db, token, stripe, { now = Date.now(), notify } = {})
   if (notify) { try { await notify(info, refunded); } catch (e) { /* the refund stands even if an email fails */ } }
   return { ok: true, refunded: refunded.map((s) => s.name), amount: refunded.reduce((a, s) => a + s.total, 0), kept: info.stops.filter((s) => !s.refundable && !s.cancelled).map((s) => s.name) };
 }
-function cancelledEmail(info, stop) {
+function cancelledEmail(info, stop, lang = 'en') {
+  if (lang === 'fr') {
+    return { subject: `Annulé : ${stop.item} le ${niceDate(info.date, true)} (${info.code})`,
+      text: [`Bonjour l’équipe de ${stop.name},`, ``, `Le visiteur a annulé cette réservation Book All à l’intérieur de votre délai d’annulation gratuite, et nous l’avons remboursé en entier :`, ``,
+        `- Quoi : ${stop.item}`, `- Quand : ${niceDate(info.date, true)}`, `- Personnes : ${info.guests}`, `- Remboursé : ${dollars(stop.total, true)}`, `- Code de réservation : ${info.code}`, ``,
+        `Rien n’est dû de part et d’autre. La place est de nouveau libre.`, ``, `Merci,`, `Dayton, Okanagan Roam`].join('\n') };
+  }
   return { subject: `Cancelled: ${stop.item} on ${niceDate(info.date)} (${info.code})`,
     text: [`Hi ${stop.name} team,`, ``, `The guest cancelled this Book All booking inside your free-cancellation window, so we refunded them in full:`, ``,
       `- What: ${stop.item}`, `- When: ${niceDate(info.date)}`, `- Guests: ${info.guests}`, `- Refunded: ${dollars(stop.total)}`, `- Booking code: ${info.code}`, ``,
       `Nothing is owed either way. The spot is free again.`, ``, `Thanks,`, `Dayton, Okanagan Roam`].join('\n') };
 }
 // Tell each business about its cancelled stop (test inbox only until BOOK_ALL_LIVE). Logged once per stop.
-async function sendCancelEmails(db, info, stops, send, businessTo) {
+async function sendCancelEmails(db, info, stops, send, businessTo, langFor = () => 'en') {
   ensureEmailLog(db);
   if (!send) return 0;
   let sent = 0;
   for (const s of stops) {
     const role = `cancel-${s.i}`;
     if (db.prepare('SELECT 1 FROM book_all_emails WHERE order_id = ? AND role = ?').get(info.orderId, role)) continue;
-    const e = cancelledEmail(info, s); const intended = businessTo(s) || null; const to = emailLive() ? intended : testInbox();
+    const intended = businessTo(s) || null; const e = cancelledEmail(info, s, langFor(s, intended) === 'fr' ? 'fr' : 'en'); const to = emailLive() ? intended : testInbox();
     if (!to || !validEmail(to)) { db.prepare('INSERT OR IGNORE INTO book_all_emails (order_id, role, intended, sent_to, subject, status) VALUES (?, ?, ?, ?, ?, ?)').run(info.orderId, role, intended, '', e.subject, 'no_address'); continue; }
     const subject = emailLive() ? e.subject : `[TEST] ${e.subject}`;
     const text = emailLive() ? e.text : `TEST: this would have gone to ${intended || '(no address on file)'}.\n\n${e.text}`;
@@ -275,20 +281,26 @@ function guestEmail(order) {
       ...(order.cancelUrl ? [`Need to cancel? Use this link: ${order.cancelUrl}`, `Each stop’s own free-cancellation time applies; inside it you get a full refund.`, ``] : []),
       `Need to change something? Reply to this email or write to info@okanaganroam.com with your booking code.`, ``, `Enjoy your day,`, `Okanagan Roam`].join('\n') };
 }
-function businessEmail(order, stop) {
+function businessEmail(order, stop, lang = 'en') {
   const share = stop.total - Math.round(stop.total * 0.15);
+  if (lang === 'fr') {
+    return { subject: `Nouvelle réservation : ${stop.item} le ${niceDate(order.date, true)} (${order.code})`,
+      text: [`Bonjour l’équipe de ${stop.name},`, ``, `Vous avez une nouvelle réservation Book All :`, ``, `- Quoi : ${stop.item}`, `- Quand : ${niceDate(order.date, true)}`, `- Personnes : ${order.guests}`,
+        `- Le visiteur a payé : ${dollars(stop.total, true)}`, `- Votre part (après notre 15 %) : ${dollars(share, true)}, versée dans le paiement hebdomadaire après la visite`, `- Code de réservation : ${order.code}`, ``,
+        `Si vous ne pouvez pas accepter cette réservation, répondez à ce courriel tout de suite.`, ``, `Merci,`, `Dayton, Okanagan Roam`].join('\n') };
+  }
   return { subject: `New booking: ${stop.item} on ${niceDate(order.date)} (${order.code})`,
     text: [`Hi ${stop.name} team,`, ``, `You have a new Book All booking:`, ``, `- What: ${stop.item}`, `- When: ${niceDate(order.date)}`, `- Guests: ${order.guests}`,
       `- The guest paid: ${dollars(stop.total)}`, `- Your share (after our 15%): ${dollars(share)}, paid in the weekly payout after the visit`, `- Booking code: ${order.code}`, ``,
       `If you can’t take this booking, reply to this email right away.`, ``, `Thanks,`, `Dayton, Okanagan Roam`].join('\n') };
 }
 // send({ to, subject, text, replyTo }) is the site's email sender. businessTo(stop) gives a business's address or null.
-async function sendBookingEmails(db, order, send, businessTo) {
+async function sendBookingEmails(db, order, send, businessTo, langFor = () => 'en') {
   ensureEmailLog(db);
   if (!send) return { sent: 0, skipped: 'no_email_service' };
   const live = emailLive(); const inbox = testInbox();
   const jobs = [{ role: 'guest', intended: order.email || null, ...guestEmail(order) }]
-    .concat(order.stops.map((s, i) => ({ role: `business-${i}`, intended: businessTo(s) || null, ...businessEmail(order, s) })));
+    .concat(order.stops.map((s, i) => { const intended = businessTo(s) || null; return { role: `business-${i}`, intended, ...businessEmail(order, s, langFor(s, intended) === 'fr' ? 'fr' : 'en') }; }));
   let sent = 0;
   for (const j of jobs) {
     if (db.prepare('SELECT 1 FROM book_all_emails WHERE order_id = ? AND role = ?').get(order.id, j.role)) continue; // already sent

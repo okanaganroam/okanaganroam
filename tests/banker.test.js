@@ -146,7 +146,7 @@ test('Banker: monthly statement emails go to the test inbox, once per business a
   const r1 = await B.sendStatements(db, b.list(), b.payouts(), month, { send, addressFor: () => 'owner@example.com', testTo: 'test@example.com' });
   assert.equal(r1.sent, targets.length);
   assert.ok(sent.every((m) => m.to === 'test@example.com' && /^\[TEST\] Your December 2026 Book All statement/.test(m.subject) && /would have gone to owner@example\.com/.test(m.text)));
-  assert.match(sent[0].text, /Guests paid: \$/);
+  assert.match(sent[0].text, /Guests paid \(refunds not counted\): \$/);
   const r2 = await B.sendStatements(db, b.list(), b.payouts(), month, { send, addressFor: () => 'owner@example.com', testTo: 'test@example.com' });
   assert.equal(r2.sent, 0); assert.equal(r2.skipped, targets.length); assert.equal(sent.length, targets.length, 'a second tap sends nothing');
   const db2 = new DatabaseSync(':memory:'); const b2 = B.createBanker(db2); b2.addPractice(now);
@@ -157,4 +157,30 @@ test('Banker: monthly statement emails go to the test inbox, once per business a
   const f2 = await B.sendStatements(db2, b2.list(), b2.payouts(), month, { send: flaky, testTo: 'test@example.com' });
   assert.equal(f2.sent, 1, 'a failed one is retried on the next tap');
   assert.equal((await B.sendStatements(db2, b2.list(), b2.payouts(), month, { testTo: 'x@example.com' })).error, 'no_email_service');
+});
+
+test('Banker: statement email names each line, explains refunds, and reads in French for French businesses', () => {
+  const B = require('../banker');
+  const mk = (over) => ({ site: 'okanagan', business: 'Lakeside Tasting', method: 'direct', visit_date: '2026-12-18', guest_cents: 10000, rate_bp: 1500, status: 'confirmed', payout_id: null, practice: 0, ref: null, ...over });
+  const rows = [mk({}), mk({ visit_date: '2026-12-19', status: 'refunded', guest_cents: 5000 }), mk({ visit_date: '2026-12-20', status: 'chargeback' })];
+  const st = B.statement(rows, [], 'okanagan', 'Lakeside Tasting', '2026-12');
+  const en = B.statementEmail({ ...st, lines: st.lines.map((l, i) => (i === 0 ? { ...l, item: 'Wine tasting', guests: 2, code: 'ABC123' } : l)) }).text;
+  assert.match(en, /- December 18, Wine tasting, 2 guests \(ABC123\): Booked\. Guest paid \$100\.00, our 15% \$15\.00, your share \$85\.00\. Paid after the visit\./);
+  assert.match(en, /- December 19: Cancelled or refunded to the guest\. Nothing owed either way\./);
+  assert.match(en, /- December 20: The guest’s bank took the payment back/);
+  assert.match(en, /Already sent to you: \$0\.00/); assert.match(en, /Still to be paid: \$85\.00/);
+  assert.match(en, /Our commission covers the card fees and refunds/);
+  const fr = B.statementEmail(st, 'fr');
+  assert.equal(fr.subject, 'Votre relevé Book All de décembre 2026');
+  assert.match(fr.text, /Bonjour l’équipe de Lakeside Tasting,/); assert.match(fr.text, /18 décembre/); assert.match(fr.text, /100,00\u00a0\$/); assert.match(fr.text, /Reste à payer/);
+  assert.doesNotMatch(fr.text, /Guest paid|Booked/);
+});
+
+test('Banker: statements go out in the language each business uses', async () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const B = require('../banker');
+  const db = new DatabaseSync(':memory:'); const b = B.createBanker(db); b.addPractice(new Date('2026-12-10T12:00:00Z'));
+  const sent = [];
+  await B.sendStatements(db, b.list(), b.payouts(), '2026-12', { send: async (m) => sent.push(m), addressFor: () => 'owner@example.com', langFor: (t) => (/Lakeside/.test(t.business) ? 'fr' : 'en'), testTo: 'test@example.com' });
+  assert.ok(sent.some((m) => /relevé Book All/.test(m.subject)) && sent.some((m) => /Book All statement/.test(m.subject)));
 });

@@ -101,7 +101,7 @@ function statement(rows, payouts, site, business, month) {
   const sent = Object.fromEntries(payouts.map((p) => [p.id, p]));
   const lines = rows.filter((b) => b.site === site && b.business === business && b.visit_date.slice(0, 7) === month)
     .sort((a, b) => a.visit_date.localeCompare(b.visit_date))
-    .map((b) => { const s = split(b); const p = b.payout_id && sent[b.payout_id]; return { ...b, ...s, paid: p ? (p.status === 'sent' ? `Sent ${String(p.sent_at || '').slice(0, 10)}` : 'In this week’s batch') : (s.weTakePayment && s.live ? 'Not paid yet' : '') }; });
+    .map((b) => { const s = split(b); const p = b.payout_id && sent[b.payout_id]; return { ...b, ...s, paid: p ? (p.status === 'sent' ? `Sent ${String(p.sent_at || '').slice(0, 10)}` : 'In this week’s batch') : (s.weTakePayment && s.live ? 'Paid after the visit' : '') }; });
   const sum = (k) => lines.reduce((a, l) => a + (l[k] || 0), 0);
   return { site, business, month, lines, guest: lines.filter((l) => l.live).reduce((a, l) => a + l.guest_cents, 0), commission: sum('commission'), business_cents: sum('business'), owedToUs: sum('owedToUs') };
 }
@@ -144,17 +144,60 @@ function wiseBatchCsv(rows, payout, emails = {}) {
 // Until Book All is live (BOOK_ALL_LIVE=on) every one goes to the test inbox marked [TEST]. Logged once per business and
 // month, so a second tap never sends twice. Businesses on their own booking system (reseller) pay us, so they get none.
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const SITE_NAME = { okanagan: 'Okanagan Roam', whistler: 'Whistler Roam' };
-const money = (c) => '$' + (c / 100).toFixed(2);
-const monthLabel = (m) => `${MONTHS_EN[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+const money = (c, fr = false) => { const n = (c / 100).toFixed(2); return fr ? `${n.replace('.', ',')} $` : '$' + n; };
+const monthLabel = (m, fr = false) => `${(fr ? MONTHS_FR : MONTHS_EN)[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+const dayLabel = (d, fr = false) => { const n = Number(d.slice(8, 10)); const m = (fr ? MONTHS_FR : MONTHS_EN)[Number(d.slice(5, 7)) - 1]; return fr ? `${n} ${m}` : `${m} ${n}`; };
 const STATUS_TEXT = { confirmed: 'Booked', visited: 'Visited', refunded: 'Refunded', chargeback: 'Chargeback', cancelled: 'Cancelled' };
-function statementEmail(st) {
+// The booking code a guest sees is a hash of the order id; the ledger's ref is "PAY-<order id>-<stop number>" (trip-book-all.js).
+const codeFromRef = (ref) => { const m = /^(?:PAY|TRIP)-(.+)-(\d+)$/.exec(String(ref || '')); return m ? { orderId: m[1], i: Number(m[2]), code: require('node:crypto').createHash('sha256').update(m[1]).digest('hex').slice(0, 6).toUpperCase() } : null; };
+// Adds what each line was (item, guests, booking code) from the saved order, so a business can match a line to its own books.
+function describeLines(db, st) {
+  let get = null;
+  try { get = db.prepare('SELECT stops, guests FROM book_all_orders WHERE order_id = ?'); } catch (e) { get = null; }
+  return { ...st, lines: st.lines.map((l) => {
+    const r = codeFromRef(l.ref); if (!r) return l;
+    let item = null; let guests = null;
+    try { const o = get && get.get(r.orderId); if (o) { const stop = JSON.parse(o.stops)[r.i]; item = stop && stop.item; guests = o.guests; } } catch (e) { /* the line still prints, just without the item */ }
+    return { ...l, code: r.code, item, guests };
+  }) };
+}
+const STMT = {
+  en: { hi: (n) => `Hi ${n} team,`, intro: (m) => `Here are your Book All bookings for ${m}:`, subject: (m) => `Your ${m} Book All statement`,
+    booked: (g, c, y, pct) => `Booked. Guest paid ${g}, our ${pct}% ${c}, your share ${y}.`, refunded: 'Cancelled or refunded to the guest. Nothing owed either way.',
+    chargeback: 'The guest’s bank took the payment back (a chargeback). Nothing is owed to you.',
+    paid: { sent: (d) => `Sent to you ${d}.`, batch: 'In this week’s payout.', later: 'Paid after the visit.' },
+    guests: (n) => `${n} ${n === 1 ? 'guest' : 'guests'}`,
+    totals: (g, c, y) => [`Guests paid (refunds not counted): ${g}`, `Our commission: ${c}`, `Your share: ${y}`], sent: (v) => `Already sent to you: ${v}`, left: (v) => `Still to be paid: ${v}`,
+    outro: 'Our commission covers the card fees and refunds, so you pay nothing else. Refunded or cancelled bookings are never paid out. Questions? Just reply to this email.', sign: 'Dayton' },
+  fr: { hi: (n) => `Bonjour l’équipe de ${n},`, intro: (m) => `Voici vos réservations Book All pour ${m} :`, subject: (m) => `Votre relevé Book All de ${m}`,
+    booked: (g, c, y, pct) => `Réservé. Le visiteur a payé ${g}, notre commission de ${pct} % : ${c}, votre part : ${y}.`, refunded: 'Annulé ou remboursé au visiteur. Rien n’est dû de part et d’autre.',
+    chargeback: 'La banque du visiteur a repris le paiement (une contestation). Rien ne vous est dû.',
+    paid: { sent: (d) => `Envoyé le ${d}.`, batch: 'Dans le paiement de cette semaine.', later: 'Payé après la visite.' },
+    guests: (n) => `${n} ${n > 1 ? 'personnes' : 'personne'}`,
+    totals: (g, c, y) => [`Payé par les visiteurs (remboursements exclus) : ${g}`, `Notre commission : ${c}`, `Votre part : ${y}`], sent: (v) => `Déjà envoyé : ${v}`, left: (v) => `Reste à payer : ${v}`,
+    outro: 'Notre commission couvre les frais de carte et les remboursements, donc vous ne payez rien d’autre. Les réservations remboursées ou annulées ne sont jamais versées. Une question? Répondez simplement à ce courriel.', sign: 'Dayton' },
+};
+function statementEmail(st, lang = 'en') {
+  const fr = lang === 'fr'; const T = STMT[fr ? 'fr' : 'en']; const m = (c) => money(c, fr);
   const site = SITE_NAME[st.site] || 'Okanagan Roam';
-  const lines = st.lines.map((l) => `- ${l.visit_date}: ${STATUS_TEXT[l.status] || l.status}, guest paid ${money(l.live ? l.guest_cents : 0)}, our share ${money(l.live ? l.commission : 0)}, your share ${money(l.live ? l.business : 0)}${l.paid ? ` (${l.paid})` : ''}`);
-  return { subject: `Your ${monthLabel(st.month)} Book All statement`,
-    text: [`Hi ${st.business} team,`, ``, `Here are your Book All bookings for ${monthLabel(st.month)}:`, ``, ...lines, ``,
-      `Guests paid: ${money(st.guest)}`, `Our commission: ${money(st.commission)}`, `Your share: ${money(st.business_cents)}`, ``,
-      `Refunded or cancelled bookings are never paid out. Questions? Just reply to this email.`, ``, `Dayton`, site].join('\n') };
+  const lines = st.lines.map((l) => {
+    const what = [dayLabel(l.visit_date, fr), l.item, l.guests ? T.guests(l.guests) : null].filter(Boolean).join(', ') + (l.code ? ` (${l.code})` : '');
+    let note;
+    if (l.status === 'chargeback') note = T.chargeback;
+    else if (!l.live) note = T.refunded;
+    else {
+      const p = String(l.paid || '');
+      note = `${T.booked(m(l.guest_cents), m(l.commission), m(l.business), Math.round((l.rate_bp || 1500) / 100))} ${p.startsWith('Sent') ? T.paid.sent(p.slice(5)) : p.startsWith('In this') ? T.paid.batch : T.paid.later}`;
+    }
+    return `- ${what}: ${note}`;
+  });
+  const sentBack = st.lines.filter((l) => l.live && String(l.paid || '').startsWith('Sent')).reduce((a, l) => a + l.business, 0);
+  return { subject: T.subject(monthLabel(st.month, fr)),
+    text: [T.hi(st.business), ``, T.intro(monthLabel(st.month, fr)), ``, ...lines, ``,
+      ...T.totals(m(st.guest), m(st.commission), m(st.business_cents)), T.sent(m(sentBack)), T.left(m(st.business_cents - sentBack)), ``,
+      T.outro, ``, T.sign, site].join('\n') };
 }
 function ensureStatementLog(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS book_all_statement_emails (site TEXT NOT NULL, business TEXT NOT NULL, month TEXT NOT NULL, intended TEXT, sent_to TEXT, status TEXT NOT NULL,
@@ -170,14 +213,14 @@ function statementTargets(rows, month, { live = false } = {}) {
   }
   return [...seen.values()];
 }
-async function sendStatements(db, rows, payouts, month, { send, addressFor = () => null, live = false, testTo = 'info@okanaganroam.com' } = {}) {
+async function sendStatements(db, rows, payouts, month, { send, addressFor = () => null, langFor = () => 'en', live = false, testTo = 'info@okanaganroam.com' } = {}) {
   ensureStatementLog(db);
   const out = { sent: 0, skipped: 0, noAddress: 0, failed: 0 };
   if (!send) return { ...out, error: 'no_email_service' };
   for (const t of statementTargets(rows, month, { live })) {
     if (db.prepare('SELECT 1 FROM book_all_statement_emails WHERE site = ? AND business = ? AND month = ?').get(t.site, t.business, month)) { out.skipped += 1; continue; }
     const st = statement(rows.filter((r) => !(live && r.practice)), payouts, t.site, t.business, month);
-    const e = statementEmail(st); const intended = addressFor(t) || null; const to = live ? intended : testTo;
+    const intended = addressFor(t) || null; const e = statementEmail(describeLines(db, st), langFor(t, intended) === 'fr' ? 'fr' : 'en'); const to = live ? intended : testTo;
     const log = (sentTo, status) => db.prepare('INSERT OR IGNORE INTO book_all_statement_emails (site, business, month, intended, sent_to, status) VALUES (?, ?, ?, ?, ?, ?)').run(t.site, t.business, month, intended, sentTo, status);
     if (!to || !/^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i.test(to)) { log('', 'no_address'); out.noAddress += 1; continue; }
     try { await send({ to, subject: live ? e.subject : `[TEST] ${e.subject}`, text: live ? e.text : `TEST: this would have gone to ${intended || '(no address on file)'}.\n\n${e.text}`, replyTo: 'info@okanaganroam.com' }); log(to, 'sent'); out.sent += 1; }

@@ -115,3 +115,14 @@ test('clearTestRecords wipes test orders and logs, and refuses once Book All is 
   assert.equal(db.prepare('SELECT COUNT(*) n FROM book_all_orders').get().n, 0);
   if (prev === undefined) delete process.env.BOOK_ALL_LIVE; else process.env.BOOK_ALL_LIVE = prev;
 });
+
+test('Book All business emails read in French for a French business', () => {
+  const T = require('../trip-book-all');
+  const fr = T.cancelledEmail({ date: '2026-12-18', guests: 2, code: 'ABC123' }, { name: 'Café', item: 'Dégustation', total: 10000 }, 'fr');
+  assert.match(fr.subject, /^Annulé : Dégustation le vendredi 18 décembre 2026 \(ABC123\)$/); assert.match(fr.text, /La place est de nouveau libre/);
+  const en = T.cancelledEmail({ date: '2026-12-18', guests: 2, code: 'ABC123' }, { name: 'Café', item: 'Tasting', total: 10000 });
+  assert.match(en.subject, /^Cancelled: Tasting/);
+  const nb = T.businessEmail({ date: '2026-12-18', guests: 2, code: 'ABC123' }, { name: 'Café', item: 'Dégustation', total: 10000 }, 'fr');
+  assert.match(nb.subject, /^Nouvelle réservation/); assert.match(nb.text, /Votre part \(après notre 15 %\) : 85\u00a0\$/);
+  assert.match(T.businessEmail({ date: '2026-12-18', guests: 2, code: 'ABC123' }, { name: 'Café', item: 'x', total: 10000 }).subject, /^New booking/);
+});
