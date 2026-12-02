@@ -21,7 +21,19 @@ const siteEvents = require('./site-events');
 const commissions = require('./commissions');
 const commissionsPage = require('./commissions-page');
 const commissionEarnings = commissionsPage.createEarnings(db);
-const banker = require('./banker').createBanker(db); // Book All money side (practice lines until real bookings)
+const banker = require('./banker').createBanker(db);
+// Whistler Roam's Book All lines for the Banker (read only, admin token), like the Commissions page reads its numbers.
+async function whistlerBookAllLines() {
+  const remote = { error: null, rows: [] };
+  const wToken = (process.env.WHISTLER_ADMIN_TOKEN || '').trim();
+  if (!wToken) { remote.error = 'not connected yet: add WHISTLER_ADMIN_TOKEN to this site.'; return remote; }
+  try {
+    const r = await fetch(`${process.env.WHISTLER_BASE_URL || 'https://whistlerroam.com'}/api/admin/book-all/lines`, { headers: { Authorization: `Bearer ${wToken}`, 'User-Agent': 'okanaganroam-dashboard' }, signal: AbortSignal.timeout(8000) });
+    if (r.status === 200) remote.rows = (await r.json()).rows || [];
+    else remote.error = r.status === 404 ? 'doesn’t have the Book All update yet.' : `answered ${r.status}.`;
+  } catch (e) { remote.error = 'couldn’t be reached right now.'; }
+  return remote;
+} // Book All money side (practice lines until real bookings)
 const bankerPage = require('./banker-page');
 const getBookings = require('./get-bookings'); // Book All portal screen, hidden until BOOK_ALL_PORTAL=on
 const bookAllOffers = getBookings.createOffers(db);
@@ -88078,7 +88090,8 @@ const server = http.createServer(async (req, res) => {
       if (method === 'HEAD') return res.end();
       if (!ENRICHMENT_ADMIN_TOKEN) return res.end(ownerSimplePage('Banker', '<h1>Banker</h1><p>The admin key is not set up on this server.</p>'));
       if (!signedIn) return res.end(renderAdminReviewLoginPage());
-      return res.end(bankerPage.renderBankerPage({ rows: banker.list(), payouts: banker.payouts(), notice: String(query.notice || '').slice(0, 40) }));
+      const remote = await whistlerBookAllLines();
+      return res.end(bankerPage.renderBankerPage({ rows: require('./banker').withRemote(banker.list(), remote.rows), payouts: banker.payouts(), remote, notice: String(query.notice || '').slice(0, 40) }));
     }
     // Banker statement (one business, one month) and the year CSV for the accountant. Admin only, read only.
     if ((pathname === '/admin/dashboard/banker/statement' || pathname === '/admin/dashboard/banker/year.csv') && method === 'GET') {
@@ -88086,11 +88099,14 @@ const server = http.createServer(async (req, res) => {
       if (pathname.endsWith('.csv')) {
         const y = /^20\d\d$/.test(String(query.y || '')) ? Number(query.y) : new Date().getUTCFullYear();
         res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="book-all-${y}.csv"`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
-        return res.end(require('./banker').yearCsv(banker.year(y, { practice: query.practice === '1' })));
+        const B = require('./banker');
+        return res.end(B.yearCsv(B.yearSummary(B.withRemote(banker.list(), (await whistlerBookAllLines()).rows), banker.payouts(), y, { practice: query.practice === '1' })));
       }
       const month = /^20\d\d-(0[1-9]|1[0-2])$/.test(String(query.month || '')) ? String(query.month) : new Date().toISOString().slice(0, 7);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
-      return res.end(bankerPage.renderStatement(banker.statement(String(query.site || '').slice(0, 20), String(query.business || '').slice(0, 120), month)));
+      const site = String(query.site || '').slice(0, 20);
+      const rows = site === 'whistler' ? require('./banker').withRemote([], (await whistlerBookAllLines()).rows) : banker.list();
+      return res.end(bankerPage.renderStatement(require('./banker').statement(rows, banker.payouts(), site, String(query.business || '').slice(0, 120), month)));
     }
     if (/^\/admin\/dashboard\/banker\/(practice|clear|approve|sent|refund)$/.test(pathname) && method === 'POST') {
       if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });

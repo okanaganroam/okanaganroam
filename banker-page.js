@@ -34,7 +34,7 @@ function post(action, label, extra = '', cls = '', confirmText = '') {
   return `<form method="post" action="/admin/dashboard/banker/${action}"${confirmText ? ` onsubmit="return confirm('${esc(confirmText)}')"` : ''}>${extra}<button type="submit"${cls ? ` class="${cls}"` : ''}>${esc(label)}</button></form>`;
 }
 
-function renderBankerPage({ rows, payouts, notice = '', now = new Date() }) {
+function renderBankerPage({ rows, payouts, notice = '', now = new Date(), remote = null }) {
   const t = B.totals(rows, payouts, now);
   const ready = B.batchLines(B.readyToPay(rows, now));
   const practiceOnly = rows.length > 0 && rows.every((r) => r.practice);
@@ -59,7 +59,9 @@ ${t.owedBack ? `<div class="tile"><p class="t">Owed back by businesses</p><p cla
     <p class="empty">Businesses on FareHarbor, Checkfront or Xola take the guest’s payment themselves. We never hold that money; they pay us 10% once a month (the “Owed to us” tile).</p></div>`;
 
   const payRows = ready.map((x) => `<tr><td>${esc(x.business)} <span class="bk-tag">${esc(SITE[x.site] || x.site)}</span></td><td class="n">${num(x.count)}</td><td class="n">${esc(money(x.guest))}</td><td class="n">${esc(money(x.commission))}</td><td class="n"><b>${esc(money(x.pay))}</b></td></tr>`).join('');
-  const pay = `<h2 class="sec" id="pay">This week’s payouts</h2><div class="card">
+  const wrReady = B.remoteReady(rows, now).reduce((a, r) => a + B.split(r).business, 0);
+  const wrNote = remote ? (remote.error ? `<p class="bk-note bad">Whistler Roam: ${esc(remote.error)}</p>` : `<p class="empty">Whistler Roam bookings are shown below (tagged Whistler)${wrReady ? `; ${esc(money(wrReady))} is ready to pay there. Whistler payouts are approved from Whistler’s own list (coming next)` : ''}.</p>`) : '';
+  const pay = `<h2 class="sec" id="pay">This week’s payouts</h2><div class="card">${wrNote}
     ${ready.length ? `<p class="empty">One Wise transfer per business. Approving puts these into a batch; it does not send money.</p>
     <div class="tw"><table><tr><th>Business</th><th class="n">Bookings</th><th class="n">Guests paid</th><th class="n">Our cut</th><th class="n">Send them</th></tr>${payRows}</table></div>
     <div class="bk-row">${post('approve', `Approve this batch (${money(t.ready)})`, '', '', 'Approve this batch? You will still send each payment in Wise yourself.')}</div>`
@@ -73,7 +75,7 @@ ${t.owedBack ? `<div class="tile"><p class="t">Owed back by businesses</p><p cla
   }).join('');
   const batches = `<h2 class="sec">Batches</h2><div class="card">${payouts.length ? `<div class="tw"><table><tr><th>Batch</th><th class="n">Businesses</th><th class="n">Total</th><th>Status</th><th></th></tr>${batchRows}</table></div>` : '<p class="empty">No batches yet.</p>'}</div>`;
 
-  const lineRows = rows.map((r) => { const s = B.split(r); return `<tr><td style="white-space:nowrap">${esc(r.visit_date)}</td><td>${esc(r.business)} <span class="bk-tag">${esc(SITE[r.site] || r.site)}</span></td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(STATUS[r.status] || r.status)}</td><td class="n">${esc(money(r.guest_cents))}</td><td class="n">${esc(money(s.commission))}</td><td class="n bk-dim">${s.card ? esc(money(s.card)) : '–'}</td><td class="n">${s.weTakePayment ? esc(money(s.business)) : `<span class="bk-dim">they owe us ${esc(money(s.owedToUs))}</span>`}</td><td>${s.live && s.weTakePayment ? `<div class="bk-acts">${post('refund', 'Refund', `<input type="hidden" name="id" value="${r.id}"><input type="hidden" name="kind" value="refunded">`, 'bk-btn2', 'Mark this booking as refunded? Refund the guest in Stripe too.')}${post('refund', 'Chargeback', `<input type="hidden" name="id" value="${r.id}"><input type="hidden" name="kind" value="chargeback">`, 'bk-btn2', 'Mark this booking as a chargeback?')}</div>` : ''}</td></tr>`; }).join('');
+  const lineRows = rows.map((r) => { const s = B.split(r); return `<tr><td style="white-space:nowrap">${esc(r.visit_date)}</td><td>${esc(r.business)} <span class="bk-tag">${esc(SITE[r.site] || r.site)}</span></td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(STATUS[r.status] || r.status)}</td><td class="n">${esc(money(r.guest_cents))}</td><td class="n">${esc(money(s.commission))}</td><td class="n bk-dim">${s.card ? esc(money(s.card)) : '–'}</td><td class="n">${s.weTakePayment ? esc(money(s.business)) : `<span class="bk-dim">they owe us ${esc(money(s.owedToUs))}</span>`}</td><td>${s.live && s.weTakePayment && !r.remote ? `<div class="bk-acts">${post('refund', 'Refund', `<input type="hidden" name="id" value="${r.id}"><input type="hidden" name="kind" value="refunded">`, 'bk-btn2', 'Mark this booking as refunded? Refund the guest in Stripe too.')}${post('refund', 'Chargeback', `<input type="hidden" name="id" value="${r.id}"><input type="hidden" name="kind" value="chargeback">`, 'bk-btn2', 'Mark this booking as a chargeback?')}</div>` : ''}</td></tr>`; }).join('');
   const all = `<h2 class="sec">Every booking <small>${num(rows.length)}</small></h2><div class="card">${rows.length ? `<div class="tw"><table><tr><th>Visit</th><th>Business</th><th>How</th><th>Status</th><th class="n">Guest paid</th><th class="n">Our cut</th><th class="n">Card fee</th><th class="n">Business gets</th><th></th></tr>${lineRows}</table></div>` : '<p class="empty">Nothing yet.</p>'}</div>`;
 
   const month = new Date(now).toISOString().slice(0, 7);

@@ -81,3 +81,24 @@ test('Banker: refunds, chargebacks, owed back, statement and year summary', () =
   assert.match(html, /Owed back by businesses/); assert.match(html, /Monthly statements/); assert.match(html, /for your accountant/); assert.match(html, />Chargeback</);
   assert.match(require('../banker-page').renderStatement(st), /Your share/);
 });
+
+test('Banker: Whistler lines show everywhere you read numbers, but never join our batches or get refund buttons', () => {
+  const db = new DatabaseSync(':memory:');
+  const bk = B.createBanker(db);
+  bk.addPractice(NOW);
+  const wr = [{ id: 3, site: 'whistler', business: 'Practice: Peak Zipline', method: 'direct', visit_date: '2026-12-05', guest_cents: 20000, rate_bp: 1500, status: 'visited', payout_id: null, practice: 1, ref: 'x' }];
+  const rows = B.withRemote(bk.list(), wr);
+  const w = rows.find((r) => r.remote);
+  assert.deepEqual([w.id, w.site], [-3, 'whistler']);
+  assert.ok(!B.readyToPay(rows, NOW).some((r) => r.remote), 'never in our batch');
+  assert.equal(B.remoteReady(rows, NOW).length, 1);
+  const t = B.totals(rows, bk.payouts(), NOW);
+  assert.ok(t.held >= 20000, 'Whistler guest money counts as held');
+  const html = require('../banker-page').renderBankerPage({ rows, payouts: bk.payouts(), now: NOW, remote: { error: null, rows: wr } });
+  assert.match(html, /Practice: Peak Zipline <span class="bk-tag">Whistler<\/span>/);
+  assert.match(html, /is ready to pay there/);
+  const wrRow = html.split('<tr>').find((r) => r.includes('Peak Zipline') && r.includes('We take payment'));
+  assert.doesNotMatch(wrRow, /Refund/, 'no refund button on a Whistler line');
+  assert.match(require('../banker-page').renderBankerPage({ rows: bk.list(), payouts: [], now: NOW, remote: { error: 'not connected yet: add WHISTLER_ADMIN_TOKEN to this site.', rows: [] } }), /Whistler Roam: not connected yet/);
+  assert.equal(B.yearSummary(rows, [], 2026, { practice: true }).bookings, 9);
+});

@@ -66,7 +66,9 @@ const today = (now = new Date()) => now.toISOString().slice(0, 10);
 const mondayOf = (day) => { const d = new Date(day + 'T12:00:00Z'); const w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w); return d.toISOString().slice(0, 10); };
 
 // Ready to pay: we took the payment, the visit has happened, it wasn't refunded, and it isn't in a batch yet.
-const readyToPay = (rows, now) => rows.filter((b) => split(b).weTakePayment && split(b).live && b.visit_date < today(now) && !b.payout_id);
+// Whistler Roam's lines (remote) are shown but paid out from their own site, so they never join this site's batches.
+const readyToPay = (rows, now) => rows.filter((b) => !b.remote && split(b).weTakePayment && split(b).live && b.visit_date < today(now) && !b.payout_id);
+const remoteReady = (rows, now) => rows.filter((b) => b.remote && split(b).weTakePayment && split(b).live && b.visit_date < today(now) && !b.payout_id);
 
 function totals(rows, payouts, now = new Date()) {
   const month = today(now).slice(0, 7);
@@ -179,4 +181,8 @@ function createBanker(db) {
   return { list, payouts, hasReal, approveBatch, markSent, markRefund, addPractice, clearPractice, statement: (site, business, month) => statement(list(), payouts(), site, business, month), year: (y, o) => yearSummary(list(), payouts(), y, o), totals: (now) => totals(list(), payouts(), now), ready: (now) => batchLines(readyToPay(list(), now)) };
 }
 
-module.exports = { createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
+// Whistler Roam's lines from its /api/admin/book-all/lines feed, marked remote with ids that can't clash with ours.
+function withRemote(local, remoteRows) {
+  return local.concat((remoteRows || []).map((r) => ({ ...r, id: -Math.abs(Number(r.id) || 0), remote: true, site: 'whistler', payout_id: r.payout_id ? -Math.abs(r.payout_id) : null })));
+}
+module.exports = { withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
