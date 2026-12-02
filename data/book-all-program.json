@@ -60,6 +60,7 @@
    "title": "6. Pilot, then everyone",
    "items": [
     {"id": "pilot-partners", "who": "you", "site": "ok", "title": "Sign 3 to 5 Okanagan pilot businesses", "how": "Agreement accepted and products in the portal."},
+    {"id": "portal-wording", "who": "claude", "site": "both", "title": "Change the portal Help answers that say “we never take a commission”", "how": "Today the business portal Help says we never take a booking fee or a commission. That stays true for every business that doesn’t join Book All. Before go-live, reword it so partners see their real rate (15% or 10%) and everyone else still sees “free, no commission”."},
     {"id": "go-live-ok", "who": "you", "site": "ok", "title": "Switch Okanagan pilot to real payments", "how": "Only after the Phase 1 answers are in."},
     {"id": "first-payout", "who": "you", "site": "both", "title": "Approve the first real weekly payout in Banker"},
     {"id": "all-ok", "who": "claude", "site": "ok", "title": "Open Book All to every signed Okanagan business"},

@@ -1,0 +1,83 @@
+'use strict';
+// Owner dashboard: Banker (2026-12-01). See banker.js for the money rules. Plain words first: this page is for someone
+// who has never run payouts before. Admin only (signed-in, same-site POST), noindex like every dashboard page.
+const { layout } = require('./dashboard-layout');
+const { esc, num } = require('./dashboard-page');
+const B = require('./banker');
+
+const money = (c) => `${c < 0 ? '−' : ''}CA$${(Math.abs(Math.round(c)) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const SITE = { okanagan: 'Okanagan', whistler: 'Whistler' };
+const METHOD = { direct: 'We take payment', request: 'Request to book', reseller: 'Their booking system' };
+const STATUS = { confirmed: 'Booked (visit coming up)', visited: 'Visited', refunded: 'Refunded', cancelled: 'Cancelled' };
+
+const CSS = `<style>
+.bk-note{font-weight:800;padding:10px 14px;border-radius:12px;background:var(--good-soft);color:var(--good)}.bk-note.bad{background:var(--warn-soft);color:var(--warn)}
+.bk-practice{border:2px dashed var(--warn);background:var(--warn-soft);border-radius:14px;padding:12px 16px;margin:0 0 14px}.bk-practice b{color:var(--warn)}
+.bk-steps{margin:6px 0 0;padding-left:20px}.bk-steps li{margin:4px 0}
+.bk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.bk-row form{display:inline}.bk-btn2{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:800 .9rem Nunito,system-ui,sans-serif;cursor:pointer}
+.card table td.n,.card table th.n{text-align:right;white-space:nowrap}.bk-dim{color:var(--mute)}
+.bk-tag{font-size:.75rem;font-weight:800;border-radius:99px;padding:2px 8px;background:var(--line);color:var(--mute);white-space:nowrap}
+</style>`;
+
+const NOTICES = {
+  practice_added: ['Practice bookings added. Nothing here is real money.', false], practice_cleared: ['Practice bookings cleared.', false],
+  approved: ['Batch approved. Now send each payment in Wise, then tap “Mark as sent”.', false], nothing_ready: ['Nothing is ready to pay yet.', true],
+  sent: ['Marked as sent.', false], not_found: ['That batch was already sent or is gone.', true],
+};
+
+function post(action, label, extra = '', cls = '', confirmText = '') {
+  return `<form method="post" action="/admin/dashboard/banker/${action}"${confirmText ? ` onsubmit="return confirm('${esc(confirmText)}')"` : ''}>${extra}<button type="submit"${cls ? ` class="${cls}"` : ''}>${esc(label)}</button></form>`;
+}
+
+function renderBankerPage({ rows, payouts, notice = '', now = new Date() }) {
+  const t = B.totals(rows, payouts, now);
+  const ready = B.batchLines(B.readyToPay(rows, now));
+  const practiceOnly = rows.length > 0 && rows.every((r) => r.practice);
+  const n = NOTICES[notice];
+
+  const banner = !rows.length
+    ? `<div class="bk-practice"><b>No bookings yet.</b> Real bookings start only after the BC licence answer and the pilot. Until then, add practice bookings to learn how this page works. They are clearly fake and you can clear them any time.<div class="bk-row">${post('practice', 'Add practice bookings')}</div></div>`
+    : practiceOnly ? `<div class="bk-practice"><b>Practice mode.</b> Every booking below is fake. No money has moved or will move.<div class="bk-row">${post('clear', 'Clear practice bookings', '', 'bk-btn2', 'Remove every practice booking and batch?')}</div></div>` : '';
+
+  const tiles = `<div class="tiles">
+    <div class="tile"><p class="t">Guest money we’re holding</p><p class="big">${esc(money(t.held))}</p><p class="why">Paid by guests, not yet sent to the businesses. It isn’t ours.</p></div>
+    <div class="tile"><p class="t">Our commission this month</p><p class="big">${esc(money(t.monthCommission))}</p><p class="why">About ${esc(money(t.monthKeep))} after card fees.</p></div>
+    <a class="tile" href="#pay"><p class="t">Ready to pay this week</p><p class="big">${esc(money(t.ready))}</p><p class="why">${num(t.readyCount)} booking${t.readyCount === 1 ? '' : 's'} where the visit has happened.</p></a>
+    <div class="tile"><p class="t">Owed to us</p><p class="big">${esc(money(t.owedToUs))}</p><p class="why">Commission from businesses that took the payment themselves (FareHarbor, Checkfront, Xola).</p></div></div>`;
+
+  const how = `<div class="card"><h3>How the money moves <small>for every booking where we take the payment</small></h3>
+    <ol class="bk-steps"><li><b>Guest pays us</b> by card. The money lands in Stripe, then our Wise holding balance.</li>
+    <li><b>We keep our commission</b> (15%), minus the card fee (about 2.9% + 30¢).</li>
+    <li><b>After the visit</b>, the business’s share goes into this week’s batch below.</li>
+    <li><b>You approve the batch</b>, send each business its payment in Wise, then tap <b>Mark as sent</b>.</li></ol>
+    <p class="empty">Businesses on FareHarbor, Checkfront or Xola take the guest’s payment themselves. We never hold that money; they pay us 10% once a month (the “Owed to us” tile).</p></div>`;
+
+  const payRows = ready.map((x) => `<tr><td>${esc(x.business)} <span class="bk-tag">${esc(SITE[x.site] || x.site)}</span></td><td class="n">${num(x.count)}</td><td class="n">${esc(money(x.guest))}</td><td class="n">${esc(money(x.commission))}</td><td class="n"><b>${esc(money(x.pay))}</b></td></tr>`).join('');
+  const pay = `<h2 class="sec" id="pay">This week’s payouts</h2><div class="card">
+    ${ready.length ? `<p class="empty">One Wise transfer per business. Approving puts these into a batch; it does not send money.</p>
+    <div class="tw"><table><tr><th>Business</th><th class="n">Bookings</th><th class="n">Guests paid</th><th class="n">Our cut</th><th class="n">Send them</th></tr>${payRows}</table></div>
+    <div class="bk-row">${post('approve', `Approve this batch (${money(t.ready)})`, '', '', 'Approve this batch? You will still send each payment in Wise yourself.')}</div>`
+    : '<p class="empty">Nothing ready. A booking becomes ready the day after the visit.</p>'}</div>`;
+
+  const batchRows = payouts.map((p) => {
+    const lines = rows.filter((r) => r.payout_id === p.id);
+    const total = lines.reduce((a, r) => a + B.split(r).business, 0);
+    const action = p.status === 'approved' ? post('sent', 'Mark as sent', `<input type="hidden" name="id" value="${p.id}">`, 'bk-btn2', 'Did you send every payment in this batch in Wise?') : `<span class="bk-dim">Sent ${esc(String(p.sent_at || '').slice(0, 10))}</span>`;
+    return `<tr><td>Week of ${esc(p.week_of)}${p.practice ? ' <span class="bk-tag">practice</span>' : ''}</td><td class="n">${num(new Set(lines.map((r) => r.business)).size)}</td><td class="n"><b>${esc(money(total))}</b></td><td>${p.status === 'sent' ? 'Sent' : 'Approved, not sent'}</td><td>${action}</td></tr>`;
+  }).join('');
+  const batches = `<h2 class="sec">Batches</h2><div class="card">${payouts.length ? `<div class="tw"><table><tr><th>Batch</th><th class="n">Businesses</th><th class="n">Total</th><th>Status</th><th></th></tr>${batchRows}</table></div>` : '<p class="empty">No batches yet.</p>'}</div>`;
+
+  const lineRows = rows.map((r) => { const s = B.split(r); return `<tr><td style="white-space:nowrap">${esc(r.visit_date)}</td><td>${esc(r.business)} <span class="bk-tag">${esc(SITE[r.site] || r.site)}</span></td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(STATUS[r.status] || r.status)}</td><td class="n">${esc(money(r.guest_cents))}</td><td class="n">${esc(money(s.commission))}</td><td class="n bk-dim">${s.card ? esc(money(s.card)) : '–'}</td><td class="n">${s.weTakePayment ? esc(money(s.business)) : `<span class="bk-dim">they owe us ${esc(money(s.owedToUs))}</span>`}</td></tr>`; }).join('');
+  const all = `<h2 class="sec">Every booking <small>${num(rows.length)}</small></h2><div class="card">${rows.length ? `<div class="tw"><table><tr><th>Visit</th><th>Business</th><th>How</th><th>Status</th><th class="n">Guest paid</th><th class="n">Our cut</th><th class="n">Card fee</th><th class="n">Business gets</th></tr>${lineRows}</table></div>` : '<p class="empty">Nothing yet.</p>'}</div>`;
+
+  const body = `${CSS}${n ? `<p class="bk-note${n[1] ? ' bad' : ''}">${esc(n[0])}</p>` : ''}${banner}${tiles}${how}${pay}${batches}${all}`;
+  return layout({
+    active: 'banker', title: 'Banker', ask: 'Who do we owe, and what did we earn?',
+    tells: 'The money side of Book All on both sites: guest money we hold, our commission, and what each business is owed after its visits.',
+    use: 'Once a week, approve the batch, send each business its payment in Wise, then mark the batch as sent. This page never moves money by itself.',
+    body,
+  });
+}
+
+module.exports = { renderBankerPage, NOTICES };
