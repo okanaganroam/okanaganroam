@@ -4,7 +4,7 @@ Everything below is off today. Nothing real reaches guests or businesses until t
 
 ## Before any flag (blockers, in /admin/dashboard "Book All" checklist)
 
-0. **Real card entry (built, test mode only).** Guests type a card into Stripe's Payment Element; we hold it, then capture after the businesses confirm. Tested end to end on both sites with Stripe test cards, including cancel-and-refund (Dec 2). Still to do before launch: (a) add the live key and approve the code change that lets checkout use it, and (b) in Stripe's **live** mode, turn off Klarna, Affirm, Link and the other extra payment methods in Settings → Payment methods, as we did in test mode, so guests only see cards (and Apple Pay). Steps 1 and 4 below depend on this.
+0. **Real card entry (built, test mode only).** Guests type a card into Stripe's Payment Element; we hold it, then capture after the businesses confirm. Tested end to end on both sites with Stripe test cards, including cancel-and-refund (Dec 2). Still to do before launch: (a) add the live key (the code that uses it is built and sits switched off until `BOOK_ALL_LIVE=on`), and (b) in Stripe's **live** mode, turn off Klarna, Affirm, Link and the other extra payment methods in Settings → Payment methods, as we did in test mode, so guests only see cards (and Apple Pay). Steps 1 and 4 below depend on this.
 1. **BC licence answer** from Consumer Protection BC. Tap Done on the dashboard item.
 2. **Accountant check** (GST on our commission, how guest money is held). Tap Done.
 3. **Stripe ready for real payouts**: photo ID approved, "Payouts paused" task gone. Tap Done.
@@ -16,7 +16,7 @@ Everything below is off today. Nothing real reaches guests or businesses until t
 
 | # | Change | Check right after |
 |---|--------|-------------------|
-| 1 | Switch the real card entry to the live key (item 0 above), add `BOOK_ALL_STRIPE_LIVE_KEY` (Dayton pastes it into Railway himself), and approve the code change that lets checkout use it | Dashboard "Real-money checkout" ticks. No real charge yet: the card is still hidden |
+| 1 | Add `BOOK_ALL_STRIPE_LIVE_KEY` and the live `pk_live_` `BOOK_ALL_STRIPE_PUBLISHABLE_KEY` (Dayton pastes them into Railway himself; the code that uses them is already merged and only active once step 3 flips `BOOK_ALL_LIVE`) | Dashboard "Real-money checkout" ticks. No real charge yet: the card is still hidden |
 | 2 | `BOOK_ALL_PORTAL=on` | A business sees "Get bookings" in the portal and can finish it (there is no admin approval step: agreeing to the terms is what makes it count) |
 | 3 | `BOOK_ALL_LIVE=on` | Booking/cancel/statement emails now go to real addresses, no [TEST] prefix. Send nothing yet. Clear-test-orders now refuses |
 | 4 | `TRIP_BOOK_ALL=on` | The Book All card shows in Build My Trip. Do one real small booking with your own card, confirm email, then cancel it from the email link and confirm the refund in Stripe |
@@ -42,12 +42,12 @@ Do these in order, on both sites, one at a time. Claude runs the checks; Dayton 
 - Dashboard "Ready to launch Book All?" card: every "Before launch" row ticked (licence, accountant, Stripe payouts, Stripe live cards-only, a business joined, Banker clean, Whistler connected).
 - Claude opens both sites' `/healthz` and the Banker page; "Every booking" shows 0 and the test-orders button has nothing left.
 
-**1. Real card entry code change (Claude, PR you merge)**
-- Today the code refuses anything but test keys on purpose: `testKey()` needs `sk_test_`/`rk_test_`, `publishableKey()` needs `pk_test_`, and checkout cancels any hold where `livemode` isn't false. The PR makes live keys work only when `BOOK_ALL_LIVE=on` and flips the "test keys only" rules to "live keys only" in that case, with tests for both.
-- Check after merge and deploy: both sites still build (Railway SUCCESS), `/trip` loads, nothing visible changed (Book All still hidden).
+**1. Real card entry code (already merged, switched off)**
+- Live keys work only when `BOOK_ALL_LIVE=on`. Until then only test keys are accepted. Once it is on, only live keys (`sk_live_`/`rk_live_` secret, `pk_live_` publishable) are accepted, Stripe must report a live payment, Stripe's test cards are refused, and Banker lines are real (not practice). Admin demo stops stay practice lines.
+- Check: both sites' `/healthz` are fine and nothing visible changed.
 
 **2. Live keys (you)**
-- In Railway, on both sites, add `BOOK_ALL_STRIPE_LIVE_KEY` (restricted live key) and `BOOK_ALL_STRIPE_PUBLISHABLE_KEY` (live `pk_live_…`). You paste them yourself; Claude never reads them.
+- In Railway, on both sites, add (replacing the `pk_test_` publishable key with the live one) `BOOK_ALL_STRIPE_LIVE_KEY` (restricted live key) and `BOOK_ALL_STRIPE_PUBLISHABLE_KEY` (live `pk_live_…`). You paste them yourself; Claude never reads them.
 - Check: the dashboard "Real-money checkout" row ticks.
 
 **3. Flags (Claude, Railway tool), each exactly `on`, in this order**

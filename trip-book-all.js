@@ -57,11 +57,19 @@ function bookPractice(db, q, orderId, date) {
 // The order: 1 hold the guest's card for the total (manual capture), 2 confirm every stop, 3 charge once.
 // If any stop fails, the hold is cancelled: the guest pays $0 and no stop is kept. Idempotency keys come from the order
 // id, so a repeat tap never charges twice. Every Stripe call goes through `stripe(method, path, params, key)`.
-const testKey = () => { const k = String(process.env.BOOK_ALL_STRIPE_TEST_KEY || '').trim(); return /^(sk|rk)_test_/.test(k) ? k : ''; };
+// Test keys only until BOOK_ALL_LIVE is exactly 'on'. Then ONLY the live key is accepted (a test key is ignored) and Stripe must
+// report livemode true. Either way a key of the wrong kind is refused, so a mix-up can never move real money by accident.
+const liveMode = () => process.env.BOOK_ALL_LIVE === 'on';
+const stripeKey = () => {
+  const live = liveMode();
+  const k = String(process.env[live ? 'BOOK_ALL_STRIPE_LIVE_KEY' : 'BOOK_ALL_STRIPE_TEST_KEY'] || '').trim();
+  return (live ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/).test(k) ? k : '';
+};
+const testKey = stripeKey; // older name, still used by server.js
 function stripeCaller(fetchImpl = fetch) {
   return async (method, path, params, idem) => {
-    const key = testKey();
-    if (!key) throw Object.assign(new Error('Stripe test key not set'), { code: 'no_key' });
+    const key = stripeKey();
+    if (!key) throw Object.assign(new Error('Stripe key not set'), { code: 'no_key' });
     const headers = { Authorization: `Bearer ${key}` };
     if (idem) headers['Idempotency-Key'] = idem;
     const r = await fetchImpl(`https://api.stripe.com/v1/${path}`, { method, headers, body: params ? new URLSearchParams(params) : undefined, signal: AbortSignal.timeout(20000) });
@@ -73,7 +81,7 @@ function stripeCaller(fetchImpl = fetch) {
 const TEST_CARDS = { approve: 'pm_card_visa', decline: 'pm_card_chargeDeclined' };
 // Real card entry (2026-12-02). The guest types a card into Stripe's own Payment Element (the card number never touches our
 // server). Test mode only for now: needs the test secret key AND a pk_test_ publishable key (public, safe in the page).
-const publishableKey = () => { const k = String(process.env.BOOK_ALL_STRIPE_PUBLISHABLE_KEY || '').trim(); return testKey() && /^pk_test_[A-Za-z0-9]+$/.test(k) ? k : ''; };
+const publishableKey = () => { const k = String(process.env.BOOK_ALL_STRIPE_PUBLISHABLE_KEY || '').trim(); return stripeKey() && (liveMode() ? /^pk_live_[A-Za-z0-9]+$/ : /^pk_test_[A-Za-z0-9]+$/).test(k) ? k : ''; };
 // The page that shows the card form may load Stripe.js and talk to Stripe, nothing else new.
 const stripeCsp = (csp) => String(csp).replace("script-src 'self'", "script-src 'self' https://js.stripe.com").replace("frame-src 'self'", "frame-src 'self' https://js.stripe.com https://hooks.stripe.com").replace("connect-src 'self'", "connect-src 'self' https://api.stripe.com");
 
@@ -82,7 +90,7 @@ const alreadyPaid = (db, q, orderId) => { const prior = db.prepare('SELECT ref, 
 
 // Test-card path (the admin demo buttons): holds Stripe's built-in test card, then finishes like a typed card.
 async function checkout(db, q, { orderId, date, scenario = 'approve', failStop = -1, lang = 'en' }, stripe) {
-  if (!validOrder(orderId, date) || !TEST_CARDS[scenario]) return { ok: false, error: 'invalid' };
+  if (!validOrder(orderId, date) || !TEST_CARDS[scenario] || liveMode()) return { ok: false, error: 'invalid' }; // Stripe's test cards never run against a live key
   if (!q.stops.length) return { ok: false, error: 'nothing' };
   const prior = alreadyPaid(db, q, orderId); if (prior) return prior;
   let pi;
@@ -120,7 +128,7 @@ async function completeCheckout(db, q, { orderId, date, intentId, failStop = -1,
 }
 
 async function finishCheckout(db, q, { orderId, date, failStop = -1, lang = 'en' }, stripe, pi) {
-  if (pi.livemode !== false || pi.status !== 'requires_capture') { await stripe('POST', `payment_intents/${pi.id}/cancel`, null, `${orderId}-cancel`).catch(() => {}); return { ok: false, error: 'hold_failed', charged: 0 }; }
+  if (pi.livemode !== liveMode() || pi.status !== 'requires_capture') { await stripe('POST', `payment_intents/${pi.id}/cancel`, null, `${orderId}-cancel`).catch(() => {}); return { ok: false, error: 'hold_failed', charged: 0 }; }
   // Confirm each stop. Today a stop "confirms" when the business is still open that day (the practice check); the real
   // business confirmation plugs in here. failStop lets the test page show a stop failing.
   const confirmed = [];
@@ -130,8 +138,10 @@ async function finishCheckout(db, q, { orderId, date, failStop = -1, lang = 'en'
   }
   const cap = await stripe('POST', `payment_intents/${pi.id}/capture`, null, `${orderId}-capture`);
   if (cap.status !== 'succeeded' || cap.amount_received !== q.total) return { ok: false, error: 'capture_failed', charged: cap.amount_received || 0 };
-  const ins = db.prepare("INSERT INTO banker_bookings (site, business, method, visit_date, guest_cents, rate_bp, status, practice, ref) VALUES (?, ?, 'direct', ?, ?, 1500, 'confirmed', 1, ?)");
-  confirmed.forEach((s, i) => ins.run(s.site, `Test: ${s.name}`, date, s.total, `PAY-${orderId}-${i}`));
+  // Real booking lines (practice 0) only when live AND not the admin demo stops; everything else stays a practice line.
+  const real = liveMode() && !q.demo;
+  const ins = db.prepare("INSERT INTO banker_bookings (site, business, method, visit_date, guest_cents, rate_bp, status, practice, ref) VALUES (?, ?, 'direct', ?, ?, 1500, 'confirmed', ?, ?)");
+  confirmed.forEach((s, i) => ins.run(s.site, real ? s.name : `Test: ${s.name}`, date, s.total, real ? 0 : 1, `PAY-${orderId}-${i}`));
   const cancelToken = saveOrder(db, { orderId, payment: pi.id, date, guests: q.guests || 1, stops: confirmed, lang });
   return { ok: true, code: codeFor(orderId), total: q.total, charged: cap.amount_received, payment: pi.id, cancelToken };
 }
@@ -177,7 +187,7 @@ async function cancelOrder(db, token, stripe, { now = Date.now(), notify } = {})
   for (const s of todo) {
     try {
       const r = await stripe('POST', 'refunds', { payment_intent: info.payment, amount: String(s.total), 'metadata[book_all_order]': info.orderId, 'metadata[stop]': String(s.i) }, `${info.orderId}-refund-${s.i}`);
-      if (r.object !== 'refund' || !/^re_/.test(String(r.id)) || !['succeeded', 'pending'].includes(r.status)) continue; // refund objects carry no livemode; test-only is enforced by the sk_test_ key
+      if (r.object !== 'refund' || !/^re_/.test(String(r.id)) || !['succeeded', 'pending'].includes(r.status)) continue; // refund objects carry no livemode; the mode is enforced by the key (sk_test_ before launch, sk_live_ after)
     } catch (e) { continue; }
     const row = db.prepare('SELECT cancelled FROM book_all_orders WHERE order_id = ?').get(info.orderId);
     const list = JSON.parse(row.cancelled); if (!list.includes(s.i)) list.push(s.i);
@@ -441,4 +451,4 @@ function clearTestRecords(db) {
   }
   return { ok: true, deleted };
 }
-module.exports = { guestReminderEmail, reminderEmail, sendReminders, tomorrowPacific, clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, createIntent, completeCheckout, publishableKey, stripeCsp, stripeCaller, testKey, TEST_CARDS };
+module.exports = { stripeKey, liveMode, guestReminderEmail, reminderEmail, sendReminders, tomorrowPacific, clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, createIntent, completeCheckout, publishableKey, stripeCsp, stripeCaller, testKey, TEST_CARDS };
