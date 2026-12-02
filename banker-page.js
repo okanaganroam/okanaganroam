@@ -51,6 +51,7 @@ function renderBankerPage({ rows, payouts, notice = '', now = new Date(), remote
     <div class="tile"><p class="t">Our commission this month</p><p class="big">${esc(money(t.monthCommission))}</p><p class="why">About ${esc(money(t.monthKeep))} after card fees.</p></div>
     <a class="tile" href="#pay"><p class="t">Ready to pay this week</p><p class="big">${esc(money(t.ready))}</p><p class="why">${num(t.readyCount)} booking${t.readyCount === 1 ? '' : 's'} where the visit has happened.</p></a>
 ${t.owedBack ? `<div class="tile"><p class="t">Owed back by businesses</p><p class="big">${esc(money(t.owedBack))}</p><p class="why">We paid them, then the guest got their money back. Take it off their next payout.</p></div>` : ''}
+${t.monthCancelled ? `<div class="tile"><p class="t">Cancelled this month</p><p class="big">${num(t.monthCancelled)}</p><p class="why">${esc(money(t.monthCancelledCents))} went back to guests. We don’t take commission on these.</p></div>` : ''}
     <div class="tile"><p class="t">Owed to us</p><p class="big">${esc(money(t.owedToUs))}</p><p class="why">Commission from businesses that took the payment themselves (FareHarbor, Checkfront, Xola).</p></div></div>`;
 
   const how = `<div class="card"><h3>How the money moves <small>for every booking where we take the payment</small></h3>

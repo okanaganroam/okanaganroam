@@ -147,6 +147,7 @@ function renderPage({ venueName, offer, action, back, lang = 'en', notice = '', 
 <style>:root{--ink:#1b303c;--mute:#5d6b70;--line:#e4dfd2;--bg:#f5f2ea;--card:#fffdf8;--good:#1a7a4c;--goods:#e1f3e8;--warn:#a8460f;--warns:#fbeadd}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:18px 16px 48px}
 h1{font-size:1.5rem;margin:6px 0}h2{font-size:1.1rem;margin:0 0 6px}.mute{color:var(--mute);font-size:.92rem;margin:0 0 10px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+select{font:inherit;font-weight:600;padding:10px;border:1px solid var(--line);border-radius:9px;width:100%;min-height:44px;background:#fff}
 textarea{font:inherit;font-weight:600;padding:9px 10px;border:1px solid var(--line);border-radius:9px;width:100%;min-height:88px;background:#fff}
 label{display:flex;flex-direction:column;gap:3px;font-weight:700;font-size:.85rem;margin:6px 0}input:not([type=checkbox]){font:inherit;font-weight:600;padding:9px 10px;border:1px solid var(--line);border-radius:9px;min-height:44px;background:#fff;width:100%}
 .gb-item{border:1px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:10px 0}.gb-item legend{font-weight:800;color:var(--mute);padding:0 4px}
