@@ -18,6 +18,32 @@ function ensure(db) {
   paused INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );`);
+  // Blocked dates (2026-12-01): JSON list of [from, to] date ranges (inclusive). Added to older tables too.
+  if (!db.prepare('PRAGMA table_info(book_all_offers)').all().some((c) => c.name === 'blocked')) db.exec("ALTER TABLE book_all_offers ADD COLUMN blocked TEXT NOT NULL DEFAULT '[]'");
+}
+
+// "Dec 24, 2026-12-25 to 2027-01-02" style text -> [[from, to], ...] or null if any part isn't a real date.
+const realDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(d + 'T12:00:00Z').toISOString().slice(0, 10) === d;
+function parseBlocked(text) {
+  const parts = String(text || '').split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
+  if (parts.length > 60) return null;
+  const out = [];
+  for (const p of parts) {
+    const m = /^(\d{4}-\d{2}-\d{2})(?:\s*(?:to|\.\.|–|-)\s*(\d{4}-\d{2}-\d{2}))?$/.exec(p);
+    if (!m || !realDay(m[1]) || (m[2] && !realDay(m[2]))) return null;
+    const to = m[2] || m[1];
+    if (to < m[1] || (Date.parse(to) - Date.parse(m[1])) / 864e5 > 366) return null;
+    out.push([m[1], to]);
+  }
+  return out;
+}
+const blockedText = (ranges) => (ranges || []).map(([a, b]) => (a === b ? a : `${a} to ${b}`)).join('\n');
+// Can a visitor book this offer on this day? Not paused, agreed, the day is one it runs, and not blocked.
+function openOn(offer, day) {
+  if (!offer || offer.paused || !offer.terms_accepted_at || !realDay(day)) return false;
+  if ((offer.blocked || []).some(([a, b]) => day >= a && day <= b)) return false;
+  const dow = DAYS[(new Date(day + 'T12:00:00Z').getUTCDay() + 6) % 7];
+  return (offer.items || []).some((i) => i.days.includes(dow));
 }
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -42,23 +68,25 @@ function validate(form) {
   }
   if (!items.length) return { ok: false, error: 'none' };
   if (form.terms !== 'on') return { ok: false, error: 'terms' };
-  return { ok: true, offer: { items, wise: form.wise === 'on', paused: form.paused === 'on' } };
+  const blocked = parseBlocked(form.blocked);
+  if (!blocked) return { ok: false, error: 'blocked' };
+  return { ok: true, offer: { items, blocked, wise: form.wise === 'on', paused: form.paused === 'on' } };
 }
 
 function createOffers(db) {
   ensure(db);
-  const get = (venueId) => { const r = db.prepare('SELECT * FROM book_all_offers WHERE venue_id = ?').get(venueId); return r ? { ...r, items: JSON.parse(r.items || '[]') } : null; };
+  const get = (venueId) => { const r = db.prepare('SELECT * FROM book_all_offers WHERE venue_id = ?').get(venueId); return r ? { ...r, items: JSON.parse(r.items || '[]'), blocked: JSON.parse(r.blocked || '[]') } : null; };
   function save(venueId, form) {
     const v = validate(form || {});
     if (!v.ok) return v;
-    db.prepare(`INSERT INTO book_all_offers (venue_id, items, terms_version, terms_accepted_at, wise_request, paused) VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?, ?)
+    db.prepare(`INSERT INTO book_all_offers (venue_id, items, terms_version, terms_accepted_at, wise_request, paused, blocked) VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?, ?, ?)
       ON CONFLICT(venue_id) DO UPDATE SET items = excluded.items, terms_version = excluded.terms_version,
       terms_accepted_at = COALESCE(CASE WHEN book_all_offers.terms_version = excluded.terms_version THEN book_all_offers.terms_accepted_at END, CURRENT_TIMESTAMP),
-      wise_request = MAX(book_all_offers.wise_request, excluded.wise_request), paused = excluded.paused, updated_at = CURRENT_TIMESTAMP`)
-      .run(venueId, JSON.stringify(v.offer.items), TERMS_VERSION, v.offer.wise ? 1 : 0, v.offer.paused ? 1 : 0);
+      wise_request = MAX(book_all_offers.wise_request, excluded.wise_request), paused = excluded.paused, blocked = excluded.blocked, updated_at = CURRENT_TIMESTAMP`)
+      .run(venueId, JSON.stringify(v.offer.items), TERMS_VERSION, v.offer.wise ? 1 : 0, v.offer.paused ? 1 : 0, JSON.stringify(v.offer.blocked));
     return { ok: true, offer: get(venueId) };
   }
-  return { get, save, list: () => db.prepare('SELECT * FROM book_all_offers ORDER BY updated_at DESC').all().map((r) => ({ ...r, items: JSON.parse(r.items || '[]') })) };
+  return { get, save, list: () => db.prepare('SELECT * FROM book_all_offers ORDER BY updated_at DESC').all().map((r) => ({ ...r, items: JSON.parse(r.items || '[]'), blocked: JSON.parse(r.blocked || '[]') })) };
 }
 
 // ---- The page (English and French, short, phone first) ----
@@ -78,12 +106,15 @@ const T = {
   wise: ['Send me the secure Wise request', 'Envoyez-moi la demande Wise sécurisée'],
   wiseSent: ['Wise request asked for. Watch for an email from Wise.', 'Demande Wise envoyée. Surveillez un courriel de Wise.'],
   pause: ['Pause bookings for now', 'Suspendre les réservations pour l’instant'],
+  closed: ['Days you can’t take bookings', 'Jours sans réservations'],
+  closedHelp: ['Holidays, private events or full days. One per line, like 2026-12-25, or a range like 2026-12-24 to 2027-01-02.', 'Congés, événements privés ou jours complets. Un par ligne, comme 2026-12-25, ou une période comme 2026-12-24 to 2027-01-02.'],
   save: ['Save', 'Enregistrer'], saved: ['Saved. Thank you!', 'Enregistré. Merci!'], back: ['Back to your page', 'Retour à votre page'],
 };
 const ERR = {
   price: ['Type a price like 45 or 45.50.', 'Inscrivez un prix comme 45 ou 45,50.'], minutes: ['Length is in minutes, from 10 to 1440.', 'La durée est en minutes, de 10 à 1440.'],
   guests: ['Max guests is a number from 1 to 500.', 'Le maximum est un nombre de 1 à 500.'], days: ['Pick at least one day.', 'Choisissez au moins un jour.'],
   times: ['Start times look like 10:00, 14:00 (or type “any time”).', 'Les heures ressemblent à 10:00, 14:00 (ou « any time »).'],
+  blocked: ['Write closed days like 2026-12-25, or 2026-12-24 to 2027-01-02 (up to a year each).', 'Écrivez les jours comme 2026-12-25, ou 2026-12-24 to 2027-01-02 (un an maximum).'],
   none: ['Add at least one thing visitors can book.', 'Ajoutez au moins une chose à réserver.'], terms: ['Tick “I agree” to turn on bookings.', 'Cochez « J’accepte » pour activer les réservations.'],
 };
 const DAY_LABEL = { mon: ['Mon', 'lun'], tue: ['Tue', 'mar'], wed: ['Wed', 'mer'], thu: ['Thu', 'jeu'], fri: ['Fri', 'ven'], sat: ['Sat', 'sam'], sun: ['Sun', 'dim'] };
@@ -109,6 +140,7 @@ function renderPage({ venueName, offer, action, back, lang = 'en', notice = '', 
 <style>:root{--ink:#1b303c;--mute:#5d6b70;--line:#e4dfd2;--bg:#f5f2ea;--card:#fffdf8;--good:#1a7a4c;--goods:#e1f3e8;--warn:#a8460f;--warns:#fbeadd}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:18px 16px 48px}
 h1{font-size:1.5rem;margin:6px 0}h2{font-size:1.1rem;margin:0 0 6px}.mute{color:var(--mute);font-size:.92rem;margin:0 0 10px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+textarea{font:inherit;font-weight:600;padding:9px 10px;border:1px solid var(--line);border-radius:9px;width:100%;min-height:88px;background:#fff}
 label{display:flex;flex-direction:column;gap:3px;font-weight:700;font-size:.85rem;margin:6px 0}input:not([type=checkbox]){font:inherit;font-weight:600;padding:9px 10px;border:1px solid var(--line);border-radius:9px;min-height:44px;background:#fff;width:100%}
 .gb-item{border:1px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:10px 0}.gb-item legend{font-weight:800;color:var(--mute);padding:0 4px}
 .gb-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gb-days{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
@@ -123,6 +155,7 @@ ${notice === 'saved' ? `<p class="note">${escapeHtml(L('saved'))}</p>` : err ? `
 <p>${escapeHtml(L('intro'))}</p>
 <form method="post" action="${escapeHtml(action)}">
 <div class="card"><h2>${escapeHtml(L('what'))}</h2><p class="mute">${escapeHtml(L('whatHelp'))}</p>${Array.from({ length: rows }, (_, i) => row(i)).join('')}</div>
+<div class="card"><h2>${escapeHtml(L('closed'))}</h2><p class="mute">${escapeHtml(L('closedHelp'))}</p><textarea name="blocked" rows="3" aria-label="${escapeHtml(L('closed'))}">${escapeHtml(form ? form.blocked || '' : blockedText(offer && offer.blocked))}</textarea></div>
 <div class="card"><h2>${escapeHtml(L('terms'))}</h2><ul class="gb-terms">${T.termsList[fr ? 1 : 0].map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
 <label class="gb-check"><input type="checkbox" name="terms"${accepted || (form && form.terms === 'on') ? ' checked' : ''}>${escapeHtml(L('accept'))}</label></div>
 <div class="card"><h2>${escapeHtml(L('pay'))}</h2><p class="mute">${escapeHtml(L('payHelp'))}</p>
@@ -134,4 +167,4 @@ ${offer && offer.wise_request ? `<p class="note">${escapeHtml(L('wiseSent'))}</p
 
 const enabled = () => String(process.env.BOOK_ALL_PORTAL || '').toLowerCase() === 'on';
 
-module.exports = { createOffers, validate, renderPage, enabled, ensure, MAX_ITEMS, TERMS_VERSION };
+module.exports = { createOffers, validate, renderPage, enabled, ensure, parseBlocked, openOn, MAX_ITEMS, TERMS_VERSION };

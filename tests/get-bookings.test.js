@@ -53,3 +53,17 @@ test('Get bookings: the page never asks for bank numbers, and is hidden by defau
   process.env.BOOK_ALL_PORTAL = 'on'; assert.equal(G.enabled(), true);
   if (old === undefined) delete process.env.BOOK_ALL_PORTAL; else process.env.BOOK_ALL_PORTAL = old;
 });
+
+test('Get bookings: blocked dates parse, save and close the day', () => {
+  assert.deepEqual(G.parseBlocked('2026-12-25\n2026-12-24 to 2027-01-02, 2027-02-14..2027-02-15'), [['2026-12-25', '2026-12-25'], ['2026-12-24', '2027-01-02'], ['2027-02-14', '2027-02-15']]);
+  for (const bad of ['2026-02-30', 'Christmas', '2027-01-05 to 2027-01-01', '2026-01-01 to 2027-06-01']) assert.equal(G.parseBlocked(bad), null, bad);
+  assert.equal(G.validate({ ...good, blocked: 'next week' }).error, 'blocked');
+  const db = new DatabaseSync(':memory:'); const o = G.createOffers(db);
+  o.save(9, { ...good, blocked: '2027-07-03' });
+  const offer = o.get(9);
+  assert.deepEqual(offer.blocked, [['2027-07-03', '2027-07-03']]);
+  assert.equal(G.openOn(offer, '2027-07-03'), false, 'blocked Saturday');
+  assert.equal(G.openOn(offer, '2027-07-10'), true, 'open Saturday');
+  assert.equal(G.openOn(offer, '2027-07-07'), false, 'a Wednesday it does not run');
+  assert.match(G.renderPage({ venueName: 'T', offer, action: 'a', back: 'b' }), /2027-07-03<\/textarea>/);
+});

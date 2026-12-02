@@ -86849,7 +86849,7 @@ const server = http.createServer(async (req, res) => {
       let body = null;
       try { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 4096) throw new Error('big'); } body = JSON.parse(raw); } catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
       const offers = new Map(bookAllOffers.list().map((o) => [o.venue_id, o]));
-      const q = tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests));
+      const q = tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date);
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
       return sendJSON(res, 200, tripBookAll.bookPractice(db, q, body && body.id, body && body.date));
     }
