@@ -276,7 +276,7 @@ const CSP_POLICY = [
   "font-src 'self' data: https://fonts.gstatic.com",
   // Round 12 (2026-10-20): the map tile hosts are named too (already covered by https:) now that /map preconnects to them.
   "img-src 'self' data: blob: https: https://*.tile.openstreetmap.org",
-  "connect-src 'self' data: blob: https://formsubmit.co https://api.open-meteo.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google.com https://*.google.ca https://*.g.doubleclick.net https://*.clarity.ms https://c.bing.com https://cloudflareinsights.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://api.mapbox.com https://places.googleapis.com",
+  "connect-src 'self' data: blob: https://formsubmit.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google.com https://*.google.ca https://*.g.doubleclick.net https://*.clarity.ms https://c.bing.com https://cloudflareinsights.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://api.mapbox.com https://places.googleapis.com",
   "worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
   "frame-src 'self'",
   "media-src 'self' blob: data:",

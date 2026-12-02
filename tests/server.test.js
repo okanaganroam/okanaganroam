@@ -27865,7 +27865,7 @@ test('SEO security headers (2026-10-18): HSTS, nosniff, referrer, framing, permi
 
 test('SEO CSP report-only (2026-10-18): lists the real outside sources and reports to /csp-report, which only logs', async () => {
   const csp = app.CSP_REPORT_ONLY;
-  for (const src of ['https://cdnjs.cloudflare.com', 'https://cdn.jsdelivr.net', 'https://www.googletagmanager.com', 'https://*.clarity.ms', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://formsubmit.co', 'https://api.open-meteo.com', 'https://*.google-analytics.com', 'https://tessdata.projectnaptha.com', "'wasm-unsafe-eval'", 'blob:', "connect-src 'self' data: blob:"]) {
+  for (const src of ['https://cdnjs.cloudflare.com', 'https://cdn.jsdelivr.net', 'https://www.googletagmanager.com', 'https://*.clarity.ms', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://formsubmit.co', 'https://*.google-analytics.com', 'https://tessdata.projectnaptha.com', "'wasm-unsafe-eval'", 'blob:', "connect-src 'self' data: blob:"]) {
     assert.ok(csp.includes(src), src);
   }
   assert.match(csp, /img-src [^;]*https:/, 'OSM tiles and listing photos');
