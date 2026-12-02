@@ -305,4 +305,13 @@ function demoQuote(guests, date) {
   const stops = [{ id: -1, name: 'Demo: Lakeside Tasting', site: 'okanagan', item: 'Wine tasting', each: 2500, total: 2500 * g }, { id: -2, name: 'Demo: Valley Cellar Tour', site: 'okanagan', item: 'Cellar tour', each: 4000, total: 4000 * g }].map((s) => withPolicy({ ...s, cancelHours: 48 }));
   return { guests: g, date: day, stops, closed: [], total: stops.reduce((a, s) => a + s.total, 0), demo: true };
 }
-module.exports = { policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, stripeCaller, testKey, TEST_CARDS };
+// Clears the test orders, cancel links and email logs left by practice runs. Refuses once Book All is live, when every order is real.
+function clearTestRecords(db) {
+  if (emailLive()) return { ok: false, error: 'live' };
+  const deleted = {};
+  for (const t of ['book_all_orders', 'book_all_emails', 'book_all_statement_emails']) {
+    try { deleted[t] = db.prepare(`DELETE FROM ${t}`).run().changes; } catch (e) { deleted[t] = 0; }
+  }
+  return { ok: true, deleted };
+}
+module.exports = { clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, stripeCaller, testKey, TEST_CARDS };
