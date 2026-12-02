@@ -23,6 +23,8 @@ const commissionsPage = require('./commissions-page');
 const commissionEarnings = commissionsPage.createEarnings(db);
 const banker = require('./banker').createBanker(db); // Book All money side (practice lines until real bookings)
 const bankerPage = require('./banker-page');
+const getBookings = require('./get-bookings'); // Book All portal screen, hidden until BOOK_ALL_PORTAL=on
+const bookAllOffers = getBookings.createOffers(db);
 const siteEventCounter = siteEvents.createCounter(db);
 const portalActivity = require('./portal-activity');
 const portalCompleteness = require('./portal-completeness');
@@ -87567,6 +87569,27 @@ const server = http.createServer(async (req, res) => {
       }
       const setupProg = /^([A-Za-z0-9_-]+)\/setup\/progress$/.exec(rest);
       if (setupProg) return await handleOwnerSetupProgress(req, res, method, venueForOwnerToken(setupProg[1]));
+      // Book All "Get bookings" (2026-12-01, get-bookings.js): hidden until launch (BOOK_ALL_PORTAL=on).
+      const gbTok = getBookings.enabled() ? /^([A-Za-z0-9_-]+)\/bookings$/.exec(rest) : null;
+      if (gbTok && (method === 'GET' || method === 'HEAD' || method === 'POST')) {
+        const found = venueForOwnerToken(gbTok[1]);
+        const head = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
+        if (!found) { res.writeHead(404, head); return res.end(method === 'HEAD' ? '' : 'This link is not valid.'); }
+        const action = ownerPath(`${OWNER_LINK_PATH}${gbTok[1]}/bookings`, res.ownerLang);
+        const back = ownerPath(`${OWNER_LINK_PATH}${gbTok[1]}`, res.ownerLang);
+        if (method === 'POST') {
+          if (!isSameOriginSubmission(req)) { res.writeHead(403, head); return res.end('Forbidden.'); }
+          let form = null;
+          try { form = await commissionsPage.readForm(req, 16384); } catch (e) { form = null; }
+          const r = form ? bookAllOffers.save(found.venue.id, form) : { ok: false, error: 'none' };
+          if (r.ok) { res.writeHead(303, { Location: `${action}?notice=saved`, 'Cache-Control': 'no-store' }); return res.end(); }
+          res.writeHead(200, head);
+          return res.end(ownerLinksForRequest(req, getBookings.renderPage({ venueName: found.venue.name, offer: bookAllOffers.get(found.venue.id), action, back, lang: res.ownerLang, notice: r.error, form: form || {} })));
+        }
+        res.writeHead(200, head);
+        if (method === 'HEAD') return res.end();
+        return res.end(ownerLinksForRequest(req, getBookings.renderPage({ venueName: found.venue.name, offer: bookAllOffers.get(found.venue.id), action, back, lang: res.ownerLang, notice: String(query.notice || '').slice(0, 20) })));
+      }
       const ptsTok = /^([A-Za-z0-9_-]+)\/points$/.exec(rest);
       if (ptsTok) return await handleOwnerPoints(req, res, method, venueForOwnerToken(ptsTok[1]));
       const setupMatch = /^([A-Za-z0-9_-]+)\/setup$/.exec(rest);

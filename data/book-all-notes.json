@@ -3,6 +3,16 @@
  "log": [
   {
    "date": "2026-12-01",
+   "title": "“Get bookings” portal screen built (hidden)",
+   "body": "The screen where a business with no booking system joins Book All: what visitors can book (name, price, length, max guests, days, start times), the deal in four lines (15%, paid weekly after visits, their own cancellation policy, pause any time) with one tick to agree, and a secure Wise request for payouts. We never ask for bank numbers on our site. It stays hidden until launch (switch: BOOK_ALL_PORTAL)."
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Peek and Zaui connection built (OCTO)",
+   "body": "One connection for the shared OCTO booking standard covers Peek and Zaui (12 businesses). Tested against a fake OCTO server: hold, confirm, release, and a repeat tap never books twice. Real testing needs Zaui’s free test sign-up or a Peek test key."
+  },
+  {
+   "date": "2026-12-01",
    "title": "Book All practice page works on your phone",
    "body": "The test version has a new page (your test link, ending in /partners): a Kelowna day with a Checkfront tour and a Xola tour. You tried all three buttons on your phone and they work: Book All books both; if the wine tour declines or is sold out, nothing is booked, the kayak tour is released, and you pay $0. It is practice only, nothing real is booked. When Xola approves our app, the same page switches to their test business."
   },
