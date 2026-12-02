@@ -6,7 +6,7 @@
 const env = (k) => String(process.env[k] || '').trim();
 const on = (k) => /^(1|on|true|yes)$/i.test(env(k));
 
-// done: Map of checklist step -> date (book-all-program.js); counts: { partners, practiceLines }; whistler: { error } | null.
+// done: Map of checklist step -> date (book-all-program.js); counts: { partners, practiceLines, testOrders }; whistler: { error } | null.
 function checks({ done = new Map(), counts = {}, whistler = null } = {}) {
   const step = (k) => done.has(k);
   const before = [
@@ -17,7 +17,7 @@ function checks({ done = new Map(), counts = {}, whistler = null } = {}) {
     { ok: !!env('BOOK_ALL_STRIPE_TEST_KEY'), who: 'done', title: 'Guests can cancel and get refunded', why: 'The confirmation email has a private cancel link. It refunds each stop still inside its business’s free-cancellation time and tells the business. Tested live on both sites; each stop shows its rule before the guest pays.' },
     { ok: (counts.partners || 0) > 0, who: 'businesses', title: 'At least one business has joined', why: `${counts.partners || 0} business${counts.partners === 1 ? '' : 'es'} finished “Get bookings” (agreed and not paused).` },
     { ok: !whistler || !whistler.error, who: 'claude', title: 'Whistler Roam connected', why: whistler && whistler.error ? `Whistler Roam ${whistler.error}` : 'The Banker can read and run Whistler’s bookings.' },
-    { ok: (counts.practiceLines || 0) === 0, who: 'you', title: 'Test bookings cleared', why: (counts.practiceLines || 0) ? `${counts.practiceLines} practice/test line${counts.practiceLines === 1 ? '' : 's'} still in the Banker. Tap “Clear practice bookings” there before launch.` : 'No practice or test lines left in the Banker.' },
+    { ok: (counts.practiceLines || 0) === 0 && (counts.testOrders || 0) === 0, who: 'you', title: 'Test bookings cleared', why: (counts.practiceLines || 0) ? `${counts.practiceLines} practice/test line${counts.practiceLines === 1 ? '' : 's'} still in the Banker. Tap “Clear practice bookings” there before launch.` : (counts.testOrders || 0) ? `${counts.testOrders} test order${counts.testOrders === 1 ? '' : 's'} (cancel links and email logs) still saved here. Tap “Clear test orders” on the Banker page before launch; it stops working once Book All is live.` : 'No practice or test lines or orders left here.' },
   ];
   const launch = [
     { ok: /^(sk|rk)_live_/.test(env('BOOK_ALL_STRIPE_LIVE_KEY')), who: 'claude', title: 'Real-money checkout', why: 'Today the checkout only accepts Stripe test keys. At launch Claude switches it to your live key (a small code change you approve).' },

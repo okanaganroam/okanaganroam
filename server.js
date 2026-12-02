@@ -87859,8 +87859,9 @@ const server = http.createServer(async (req, res) => {
           try {
             const partners = db.prepare("SELECT COUNT(*) n FROM book_all_offers WHERE terms_accepted_at IS NOT NULL AND paused = 0").get().n;
             const wr = await whistlerBookAllLines();
+            let testOrders = 0; try { testOrders = db.prepare('SELECT COUNT(*) n FROM book_all_orders').get().n; } catch (e) { testOrders = 0; }
             const practiceLines = db.prepare('SELECT COUNT(*) n FROM banker_bookings WHERE practice = 1').get().n + (wr.rows || []).filter((r) => r.practice).length;
-            readiness = bookAllReadiness.cardHtml({ done: bookAllProgram.doneMap(db), counts: { partners, practiceLines }, whistler: wr });
+            readiness = bookAllReadiness.cardHtml({ done: bookAllProgram.doneMap(db), counts: { partners, practiceLines, testOrders }, whistler: wr });
           } catch (e) { readiness = ''; } // the box must never break the dashboard
           home.body = dashboardTodo.cardHtml(db) + bookAllProgram.cardHtml(db) + readiness + home.body;
           // Weekend email list (2026-11-16): the subscriber count, linking to its page.
