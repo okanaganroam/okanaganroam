@@ -39,6 +39,12 @@ const MARKERS = [
   ['server.js', '/api/admin/book-all/venues', 'the pilot lookup', 'ok'],
   ['banker-page.js', 'wrMissing', 'Whistler\'s Approve button is off while an email is missing', 'ok'],
   ['docs/book-all-launch-day.md', 'Run sheet', 'the launch-day run sheet', 'ok'],
+  ['door.js', 'AND used + ? <= ?', 'a ticket can only be let in once (guarded update)'],
+  ['door.js', 'if (s.cancelled) return', 'a cancelled ticket is never let in'],
+  ['door.js', 's.venueId !== venueId', 'only the venue that sells a ticket can let it in'],
+  ['door.js', 'Path=/t; HttpOnly', 'the door phone cookie is only sent to ticket pages'],
+  ['qr.js', 'rsRemainder', 'the QR maker is in place'],
+  ['server.js', 'bookAllDoor.admit(', 'the ticket page and door list let guests in'],
 ];
 
 function detectSite(root) { return fs.existsSync(path.join(root, 'banker-page.js')) ? 'ok' : 'wr'; }

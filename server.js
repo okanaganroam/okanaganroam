@@ -54,6 +54,7 @@ const getBookings = require('./get-bookings'); // Book All portal screen, hidden
 const bookAllOffers = getBookings.createOffers(db);
 const bookAllTicketsLib = require('./tickets'); // Book All event tickets (Phase A), same hidden portal
 const bookAllTickets = bookAllTicketsLib.createTickets(db);
+const bookAllDoor = require('./door'); // Book All tickets Phase C: QR ticket page + organizer door check
 const tripBookAll = require('./trip-book-all'); // Book All card in Build My Trip, hidden (TRIP_BOOK_ALL)
 const tripCalendar = require('./trip-calendar'); // Build My Trip: "Add to calendar" (.ics of the plan on screen)
 const TRIP_CALENDAR_SITE = { origin: 'https://okanaganroam.com', brand: require('./trip-site').brand, file: 'okanagan-trip' };
@@ -86997,6 +86998,22 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, head);
       return res.end(tripBookAll.cancelPage(tripBookAll.cancelInfo(db, token), { result }));
     }
+    // Ticket page (2026-12-03, door.js): /t/<door code>. The guest sees a QR of this link; the venue's door phone (set up from
+    // "Door check" in the portal) sees "Let N in" instead, and each seat can be let in once.
+    if (/^\/t\/[a-f0-9]{32}$/.test(pathname) && (method === 'GET' || method === 'HEAD' || method === 'POST')) {
+      const code = pathname.slice(3);
+      const head = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin' };
+      const doorVenue = bookAllDoor.phoneVenue(db, readCookie(req, bookAllDoor.COOKIE));
+      let result = null;
+      if (method === 'POST') {
+        if (!isSameOriginSubmission(req) || doorVenue == null) { res.writeHead(403, head); return res.end('Forbidden.'); }
+        let form = null; try { form = await commissionsPage.readForm(req, 1024); } catch (e) { form = null; }
+        result = bookAllDoor.admit(db, { code, ticketId: form && form.ticket, qty: form && form.qty, venueId: doorVenue });
+      }
+      const info = bookAllDoor.ticketInfo(db, code);
+      res.writeHead(info ? 200 : 404, head);
+      return res.end(method === 'HEAD' ? '' : bookAllDoor.ticketPage(info, { url: `${BOOK_ALL_ORIGIN}/t/${code}`, doorVenue, result }));
+    }
     // Book All in Build My Trip (2026-12-01): price the bookable stops, and a practice booking into the Banker. Hidden like the card.
     if (/^\/(api\/trip|admin)\/book-all\/(quote|book|checkout|intent|complete)$/.test(pathname) && method === 'POST') {
       const adminPath = pathname.startsWith('/admin/');
@@ -87023,7 +87040,7 @@ const server = http.createServer(async (req, res) => {
       if (q.payment === 'card') q.pk = tripBookAll.publishableKey();
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
       const guestEmailAddr = body && tripBookAll.validEmail(body.email) ? String(body.email).trim() : null;
-      const emailAfter = async (r) => { if (r && r.ok && !r.repeat) { try { const e = await tripBookAll.sendBookingEmails(db, { id: body.id, code: r.code, date: body.date, guests: q.guests, stops: q.stops, total: q.total, email: guestEmailAddr, lang: body && body.lang === 'fr' ? 'fr' : 'en', cancelUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}/book-all/cancel/${r.cancelToken}` : null }, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), (st, email) => ownerEmailLang(email)); r.emailed = e.sent > 0; } catch (err) { console.error('Book All email', err.message); } } if (r) delete r.cancelToken; return r; };
+      const emailAfter = async (r) => { if (r && r.ok && !r.repeat) { try { const e = await tripBookAll.sendBookingEmails(db, { id: body.id, code: r.code, date: body.date, guests: q.guests, stops: q.stops, total: q.total, email: guestEmailAddr, lang: body && body.lang === 'fr' ? 'fr' : 'en', cancelUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}/book-all/cancel/${r.cancelToken}` : null, ticketUrl: r.cancelToken && q.stops.some((st) => st.ticketId) ? `${BOOK_ALL_ORIGIN}/t/${bookAllDoor.doorCode(r.cancelToken)}` : null }, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), (st, email) => ownerEmailLang(email)); r.emailed = e.sent > 0; } catch (err) { console.error('Book All email', err.message); } } if (r) delete r.cancelToken; return r; };
       if (pathname.endsWith('/intent') || pathname.endsWith('/complete')) {
         if (q.payment !== 'card') return sendJSON(res, 503, { ok: false, error: 'no_card_setup' });
         const out = pathname.endsWith('/intent') ? await tripBookAll.createIntent(db, q, { orderId: body && body.id, date: body && body.date }, tripBookAll.stripeCaller())
@@ -87785,6 +87802,28 @@ const server = http.createServer(async (req, res) => {
       if (setupProg) return await handleOwnerSetupProgress(req, res, method, venueForOwnerToken(setupProg[1]));
       // Book All "Get bookings" (2026-12-01, get-bookings.js): hidden until launch (BOOK_ALL_PORTAL=on).
       // Event tickets (2026-12-02, tickets.js): add, take off sale, or cancel an event and refund everyone. Same hidden portal.
+      // Door check (2026-12-03, door.js): the organizer's list for one event, with "Let N in". Opening it makes this phone
+      // the venue's door phone, so scanning a guest's QR with the camera opens the same "Let in" button.
+      const gdTok = getBookings.enabled() ? /^([A-Za-z0-9_-]+)\/bookings\/door\/(\d{1,9})$/.exec(rest) : null;
+      if (gdTok && (method === 'GET' || method === 'HEAD' || method === 'POST')) {
+        const found = venueForOwnerToken(gdTok[1]);
+        const head = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
+        const t = found ? bookAllTickets.get(gdTok[2]) : null;
+        if (!found || !t || t.venue_id !== found.venue.id) { res.writeHead(404, head); return res.end(method === 'HEAD' ? '' : 'This link is not valid.'); }
+        const action = ownerPath(`${OWNER_LINK_PATH}${gdTok[1]}/bookings/door/${t.id}`, res.ownerLang);
+        let notice = null;
+        if (method === 'POST') {
+          if (!isSameOriginSubmission(req)) { res.writeHead(403, head); return res.end('Forbidden.'); }
+          let form = null; try { form = await commissionsPage.readForm(req, 1024); } catch (e) { form = null; }
+          form = form || {};
+          notice = Number(form.ticket) === t.id ? bookAllDoor.admit(db, { code: form.code, ticketId: t.id, qty: form.qty, venueId: found.venue.id }) : { ok: false, error: 'not_found' };
+        }
+        const secure = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https' || /(okanagan|whistler)roam\.com$/.test(String(req.headers.host || ''));
+        const phone = bookAllDoor.rememberPhone(db, found.venue.id, readCookie(req, bookAllDoor.COOKIE));
+        res.writeHead(200, { ...head, 'Set-Cookie': bookAllDoor.cookieHeader(phone, secure) });
+        if (method === 'HEAD') return res.end();
+        return res.end(bookAllDoor.doorPage({ ticket: t, rows: bookAllDoor.doorList(db, t.id), action, back: `${ownerPath(`${OWNER_LINK_PATH}${gdTok[1]}/bookings`, res.ownerLang)}#tickets`, lang: res.ownerLang, q: String(query.q || '').slice(0, 12), notice }));
+      }
       const gtTok = getBookings.enabled() ? /^([A-Za-z0-9_-]+)\/bookings\/tickets(?:\/(remove|cancel))?$/.exec(rest) : null;
       if (gtTok && method === 'POST') {
         const found = venueForOwnerToken(gtTok[1]);
