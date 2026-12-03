@@ -6,7 +6,7 @@ Everything below is off today. Nothing real reaches guests or businesses until t
 
 0. **Real card entry (built, test mode only).** Guests type a card into Stripe's Payment Element; we hold it, then capture after the businesses confirm. Tested end to end on both sites with Stripe test cards, including cancel-and-refund (Dec 2). Still to do before launch: (a) add the live key (the code that uses it is built and sits switched off until `BOOK_ALL_LIVE=on`), and (b) in Stripe's **live** mode, turn off Klarna, Affirm, Link and the other extra payment methods in Settings → Payment methods, as we did in test mode, so guests only see cards (and Apple Pay). Steps 1 and 4 below depend on this.
 1. **BC licence answer** from Consumer Protection BC. Tap Done on the dashboard item.
-2. **Accountant check** (GST on our commission, how guest money is held). Tap Done.
+2. **Accountant check** (GST on our commission, how guest money is held, and whether GST/PST is owed on event ticket admission and who collects it). Tap Done.
 3. **Stripe ready for real payouts**: photo ID approved, "Payouts paused" task gone. Tap Done.
 4. **At least one business joined** (Get bookings finished, not paused).
 5. **Banker clean**: "Clear practice bookings" and "Clear test orders" (Banker page, both sites). The test-orders button refuses once BOOK_ALL_LIVE is on, so do it first.
