@@ -43,6 +43,14 @@ Each phase ships behind the existing flags and the test inbox, and each is its o
 - A QR code in the confirmation email and on the guest's cancel page. A simple "mark as used" page for the organizer (phone first, no app), so a ticket can't be used twice.
 - Per-ticket names only if the organizer asks for them.
 
+**Phase C design (proposed, not built):**
+- **No new paid service, no new package.** The QR is drawn on our own server as a small image (a QR generator written in plain code, about 150 lines, tested against known codes), served at `/tickets/<code>.png`. Email clients block inline data images, so the email links to it.
+- **The code in the QR is the booking's existing secret code plus the ticket line**, not a guessable number. Scanning it opens nothing for the public; only the organizer's door page understands it.
+- **Door page:** the organizer's own portal link gets a "Door check" button per event. It shows a big camera-free search box (type the last 4 of the booking code or guest name) and a list of bookings with seats; each has one big "Mark as used" button. Phones' own camera apps can open the QR link, which lands on the same page with that booking highlighted. Already-used shows red "Used at 7:42 pm" so a second scan is refused.
+- **Once only:** a `book_all_ticket_checkins` table (order_id, ticket_id, qty_used, used_at); marking is a single guarded insert so two phones at the door can't both succeed. Partial groups allowed (3 of 4 arrived).
+- **Cancelled or refunded bookings show "Cancelled, do not admit".** Practice bookings show "Practice" and are never counted.
+- **EN/FR, both sites, behind the same flags.**
+
 ### Phase D: more event types
 - Several ticket types (adult, child, member), and run-of-show events (a play with eight dates, one ticket per date).
 - Organizer who is not the venue (a promoter booking a winery's room): organizer joins on their own, the venue is just a place.
