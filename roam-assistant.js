@@ -14,7 +14,7 @@
 // tools/list, tools/call; notifications get 202.
 
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const DAILY_CAPS = { approve_review_item: 40, add_closure_notice: 10, suggest_fix: 150 };
+const DAILY_CAPS = { approve_review_item: 40, add_closure_notice: 10, suggest_fix: 150, make_post: 60 };
 const RATE_PER_MINUTE = 120;
 const MAX_BODY = 64 * 1024;
 
@@ -140,6 +140,9 @@ const TOOLS = [
 function createAssistant(deps) {
   const { db } = deps;
   ensureTables(db);
+  // Extra tool sets (the post maker, 2026-12-03) plug in as { TOOLS, tools }.
+  const extras = Array.isArray(deps.extras) ? deps.extras : [];
+  const ALL_TOOLS = [...TOOLS, ...extras.flatMap((x) => x.TOOLS)];
   const hits = new Map(); // minute bucket -> count (one caller, so one bucket is enough)
 
   const log = (tool, args, ok, summary) => {
@@ -274,6 +277,8 @@ function createAssistant(deps) {
     },
   };
 
+  for (const x of extras) Object.assign(tools, x.tools);
+
   async function callTool(name, args) {
     const fn = tools[name];
     if (!fn) return { error: `Unknown tool: ${name}` };
@@ -312,10 +317,10 @@ function createAssistant(deps) {
         });
       }
       case 'ping': return isNotification ? null : reply({});
-      case 'tools/list': return reply({ tools: TOOLS });
+      case 'tools/list': return reply({ tools: ALL_TOOLS });
       case 'tools/call': {
         const p = msg.params || {};
-        if (!TOOLS.some((t) => t.name === p.name)) return fail(-32602, `Unknown tool: ${p.name}`);
+        if (!ALL_TOOLS.some((t) => t.name === p.name)) return fail(-32602, `Unknown tool: ${p.name}`);
         const out = await callTool(p.name, p.arguments);
         return reply({ content: [{ type: 'text', text: JSON.stringify(out.result, null, 1) }], structuredContent: out.result, isError: !!out.isError });
       }
@@ -375,7 +380,7 @@ function createAssistant(deps) {
     return { status: 200, body: { ok: true, emailed: 'not_told' } };
   }
 
-  return { handle, rpc, tools, openSuggestions, decideSuggestion, TOOLS, DAILY_CAPS };
+  return { handle, rpc, tools, openSuggestions, decideSuggestion, TOOLS: ALL_TOOLS, DAILY_CAPS };
 }
 
 module.exports = { createAssistant, TOOLS, DAILY_CAPS };

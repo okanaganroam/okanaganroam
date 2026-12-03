@@ -62,7 +62,7 @@ test('MCP handshake, tool list, notifications', async () => {
   r = await post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
   j = await r.json();
   const names = j.result.tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ['add_closure_notice', 'approve_review_item', 'get_listing', 'list_events', 'list_suggestions', 'review_queue', 'search_listings', 'site_info', 'suggest_fix']);
+  assert.deepEqual(names, ['add_closure_notice', 'approve_review_item', 'get_listing', 'get_post', 'list_events', 'list_suggestions', 'make_post', 'review_queue', 'search_listings', 'site_info', 'suggest_fix']);
   assert.ok(!names.some((x) => /delete|reject|remove|hours|price/.test(x)), 'no destructive or hours/price tools');
   r = await post({ jsonrpc: '2.0', id: 3, method: 'nope/what' });
   j = await r.json();

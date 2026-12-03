@@ -83901,6 +83901,12 @@ function handleHealthz(req, res) {
   res.writeHead(ok ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
   return res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ ok, status: ok ? 'ready' : serverStopping ? 'stopping' : 'starting' }));
 }
+// Post maker (2026-12-03): slides from listings' own photos, served at /assistant-posts/<token>/<n>; see assistant-posts.js.
+const assistantPosts = require('./assistant-posts').createPostMaker({
+  db, siteName: 'Okanagan Roam', origin: 'https://okanaganroam.com',
+  regionLabel: (r) => REGION_LABELS[r] || r, venueListingUrl, galleryPhotos: (v) => venueGalleryPhotos(v),
+  ownPhotoRe: EDITORS_PICK_OWN_PHOTO_RE, todayLocal: () => todayLocal(),
+});
 // Roam assistant connection (2026-12-03, Dayton): Grok Bot's limited key. Off unless ROAM_ASSISTANT_TOKEN is set.
 const roamAssistant = require('./roam-assistant').createAssistant({
   db, siteName: 'Okanagan Roam', origin: 'https://okanaganroam.com',
@@ -83911,6 +83917,7 @@ const roamAssistant = require('./roam-assistant').createAssistant({
     visitor_photos_tips: listVisitorContributions('pending').length, event_changes: listOwnerEventChanges('pending').length + listEventChecks().length }),
   adminReviewAction: (kind, id, action, body) => adminReviewAction(kind, id, action, body),
   guardedClosureUpdate: (id, input, meta) => guardedClosureUpdate(id, input, meta),
+  extras: [assistantPosts],
 });
 
 const server = http.createServer(async (req, res) => {
@@ -83920,6 +83927,13 @@ const server = http.createServer(async (req, res) => {
   if ((req.method === 'GET' || req.method === 'HEAD') && String(req.url).split('?')[0] === '/healthz') return handleHealthz(req, res);
   if (req.method === 'POST' && String(req.url).split('?')[0] === CSP_REPORT_PATH) return handleCspReport(req, res);
   // Roam assistant connection (2026-12-03): MCP for Grok Bot with its own key; see roam-assistant.js.
+  if ((req.method === 'GET' || req.method === 'HEAD') && String(req.url).startsWith('/assistant-posts/')) {
+    try { if (assistantPosts.handlePublic(req, res, String(req.url).split('?')[0], req.method)) return; } catch (err) {
+      console.error('assistant posts:', err && err.message);
+      if (!res.headersSent) { res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('Error.'); }
+      return;
+    }
+  }
   if (String(req.url).split('?')[0] === '/mcp/assistant') {
     try { await roamAssistant.handle(req, res, '/mcp/assistant', req.method); } catch (err) {
       console.error('roam assistant:', err && err.message);
@@ -89417,7 +89431,7 @@ if (require.main === module) {
 // Sprint 1 brief actually calls for (routes, slugs, JSON-LD, sitemap,
 // database reads), not a blanket re-export of the whole module.
 module.exports = {
-  roamAssistant,
+  roamAssistant, assistantPosts,
   sunsetDinnerStart, holidayWeekOn, holidayWeekNoteFor,
   // Travel agent chat (2026-11-22), for tests/trip-chat-api.test.js.
   parseTripChatBody, tripChatStops, tripChatHasBadge, tripChatAccessOf, tripChatLinkClaims, tripChatHandoff, setTripChatReader, runTripChatTurn, runTripPlanRequest, tripChatEnabledFor,
