@@ -19,7 +19,7 @@ test('Preflight: a silently dropped line is named, with why it matters', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-'));
   for (const f of new Set(P.MARKERS.map((m) => m[0]))) { fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f)); }
   const f = path.join(tmp, 'trip-book-all.js');
-  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('reserveSeats(db, orderId, q.stops)', 'true'));
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').split('reserveSeats(db, orderId, q.stops)').join('true'));
   const r = P.checkCode(tmp);
   const miss = r.misses.find((m) => m.needle === 'reserveSeats(db, orderId, q.stops)');
   assert.ok(miss, JSON.stringify(r.misses)); assert.match(miss.why, /seats are taken at the card hold/);
