@@ -216,7 +216,7 @@ function cancelInfo(db, token, now = Date.now()) {
     const until = dayStart(o.visit_date) - s.cancelHours * 3600e3;
     return { ...s, i, cancelled: done.has(i), until: new Date(until).toISOString(), refundable: !done.has(i) && s.cancelHours > 0 && now <= until };
   });
-  return { orderId: o.order_id, lang: o.lang === 'fr' ? 'fr' : 'en', code: codeFor(o.order_id), date: o.visit_date, guests: o.guests, payment: o.payment_id, stops, refund: stops.filter((s) => s.refundable).reduce((a, s) => a + s.total, 0) };
+  return { orderId: o.order_id, door: require('./door').doorCode(o.token), lang: o.lang === 'fr' ? 'fr' : 'en', code: codeFor(o.order_id), date: o.visit_date, guests: o.guests, payment: o.payment_id, stops, refund: stops.filter((s) => s.refundable).reduce((a, s) => a + s.total, 0) };
 }
 async function cancelOrder(db, token, stripe, { now = Date.now(), notify } = {}) {
   const info = cancelInfo(db, token, now);
@@ -322,7 +322,7 @@ async function sendCancelEmails(db, info, stops, send, businessTo, langFor = () 
   return sent;
 }
 const CANCEL_TEXT = {
-  en: { notFoundH: 'Booking not found', notFound: 'This cancel link isn’t valid. Write to info@okanaganroam.com with your booking code.', trip: (d) => `Your ${d} trip`, code: 'Booking code',
+  en: { tickets: 'Show your tickets (QR code for the door)', notFoundH: 'Booking not found', notFound: 'This cancel link isn’t valid. Write to info@okanaganroam.com with your booking code.', trip: (d) => `Your ${d} trip`, code: 'Booking code',
     ppl: (n) => `${n} ${n === 1 ? 'person' : 'people'}`, done: 'Cancelled and refunded', until: (d) => `Free to cancel until the end of ${d}`, noRefund: 'Not refundable', past: 'Past the free-cancellation time',
     ok: (a) => `Cancelled. ${a} is on its way back to your card (usually 5–10 days).`, kept: (n) => ` Still booked: ${n}.`, already: 'This booking is already cancelled.',
     outside: 'It’s past the free-cancellation time for every stop, so nothing can be refunded here. Write to info@okanaganroam.com if something went wrong.',
@@ -331,7 +331,7 @@ const CANCEL_TEXT = {
     ppl: (n) => `${n} personne${n > 1 ? 's' : ''}`, done: 'Annulé et remboursé', until: (d) => `Annulation gratuite jusqu’à la fin du ${d}`, noRefund: 'Non remboursable', past: 'Le délai d’annulation gratuite est passé',
     ok: (a) => `Annulé. ${a} vous sera remboursé sur votre carte (en général 5 à 10 jours).`, kept: (n) => ` Toujours réservé : ${n}.`, already: 'Cette réservation est déjà annulée.',
     outside: 'Le délai d’annulation gratuite est passé pour chaque arrêt, donc rien ne peut être remboursé ici. Écrivez à info@okanaganroam.com en cas de problème.',
-    failed: 'Nous n’avons pas pu annuler pour le moment. Rien n’a changé. Réessayez ou écrivez à info@okanaganroam.com.', btn: (a) => `Annuler et rembourser ${a}`, stay: 'Les arrêts dont le délai est passé restent réservés.', title: 'Annuler la réservation', locale: 'fr-CA' },
+    failed: 'Nous n’avons pas pu annuler pour le moment. Rien n’a changé. Réessayez ou écrivez à info@okanaganroam.com.', btn: (a) => `Annuler et rembourser ${a}`, stay: 'Les arrêts dont le délai est passé restent réservés.', tickets: 'Voir vos billets (code QR pour l’entrée)', title: 'Annuler la réservation', locale: 'fr-CA' },
 };
 function cancelPage(info, { result, lang } = {}) {
   const L = CANCEL_TEXT[(info && info.lang) || lang] || CANCEL_TEXT.en;
@@ -346,10 +346,11 @@ function cancelPage(info, { result, lang } = {}) {
     const msg = result ? (result.ok ? `<p class="ok">${esc(L.ok(dollars(result.amount, fr)))}${result.kept.length ? esc(L.kept(result.kept.join(', '))) : ''}</p>`
       : `<p class="no">${result.error === 'already' ? L.already : result.error === 'outside_window' ? L.outside : L.failed}</p>`) : '';
     const btn = info.refund > 0 && !(result && result.ok) ? `<form method="post"><button>${esc(L.btn(dollars(info.refund, fr)))}</button></form><p><small>${L.stay}</small></p>` : '';
-    body = `<h1>${esc(L.trip(niceDate(info.date, fr)))}</h1><p>${L.code} ${esc(info.code)} · ${L.ppl(info.guests)}</p>${msg}<ul>${rows}</ul>${btn}`;
+    const tix = info.door && info.stops.some((s) => s.ticketId && !s.cancelled) ? `<p><a class="tix" href="/t/${info.door}">${L.tickets}</a></p>` : '';
+    body = `<h1>${esc(L.trip(niceDate(info.date, fr)))}</h1><p>${L.code} ${esc(info.code)} · ${L.ppl(info.guests)}</p>${msg}${tix}<ul>${rows}</ul>${btn}`;
   }
   return `<!doctype html><html lang="${fr ? 'fr' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${L.title}</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;color:#1f2a24}ul{padding-left:18px}li{margin:10px 0}button{font:inherit;padding:12px 18px;border:0;border-radius:10px;background:#b4452f;color:#fff;width:100%}.ok{background:#e6f4ea;padding:10px;border-radius:8px}.no{background:#fdecea;padding:10px;border-radius:8px}small{color:#5b6b62}</style></head><body>${body}</body></html>`;
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;color:#1f2a24}ul{padding-left:18px}li{margin:10px 0}button{font:inherit;padding:12px 18px;border:0;border-radius:10px;background:#b4452f;color:#fff;width:100%}.ok{background:#e6f4ea;padding:10px;border-radius:8px}.no{background:#fdecea;padding:10px;border-radius:8px}small{color:#5b6b62}.tix{display:block;text-align:center;font-weight:700;padding:12px;border:2px solid #1f6f43;border-radius:10px;color:#1f6f43;text-decoration:none}</style></head><body>${body}</body></html>`;
 }
 
 const codeFor = (orderId) => crypto.createHash('sha256').update(orderId).digest('hex').slice(0, 6).toUpperCase();
@@ -378,11 +379,13 @@ function guestEmail(order) {
   if (fr) {
     return { subject: `C’est réservé : votre sortie du ${day} (${order.code})`,
       text: [`Bonjour,`, ``, `C’est réservé pour le ${day}. Voici tout au même endroit :`, ``, ...lines, ``, `Total payé : ${dollars(order.total, true)}`, `Code de réservation : ${order.code}`, ``,
+        ...(order.ticketUrl ? [`Vos billets (montrez le code QR à l’entrée) : ${order.ticketUrl}`, ``] : []),
         ...(order.cancelUrl ? [`Besoin d’annuler? Utilisez ce lien : ${order.cancelUrl}`, `Le délai d’annulation gratuite de chaque arrêt s’applique; avant ce délai, vous êtes remboursé en entier.`, ``] : []),
         `Un changement? Répondez à ce courriel ou écrivez à info@okanaganroam.com avec votre code de réservation.`, ``, `Bonne journée,`, `Okanagan Roam`].join('\n') };
   }
   return { subject: `You’re booked: your ${day} trip (${order.code})`,
     text: [`Hi,`, ``, `You’re booked for ${day}. Here’s everything in one place:`, ``, ...lines, ``, `Total paid: ${dollars(order.total)}`, `Booking code: ${order.code}`, ``,
+      ...(order.ticketUrl ? [`Your tickets (show the QR code at the door): ${order.ticketUrl}`, ``] : []),
       ...(order.cancelUrl ? [`Need to cancel? Use this link: ${order.cancelUrl}`, `Each stop’s own free-cancellation time applies; inside it you get a full refund.`, ``] : []),
       `Need to change something? Reply to this email or write to info@okanaganroam.com with your booking code.`, ``, `Enjoy your day,`, `Okanagan Roam`].join('\n') };
 }
@@ -411,7 +414,8 @@ function reminderEmail(info, stop, lang = 'en') {
     text: [`Hi ${stop.name} team,`, ``, `A quick reminder: you have a Book All booking tomorrow.`, ``, `- What: ${stop.item}`, `- When: ${niceDate(info.date)}`, `- ${stop.ticket ? 'Tickets' : 'Guests'}: ${info.guests}`,
       `- Booking code: ${info.code}`, ``, `If anything has changed on your side, reply to this email right away.`, ``, `Thanks,`, `Dayton, ${info.siteName || 'Okanagan Roam'}`].join('\n') };
 }
-function guestReminderEmail(info, cancelUrl, siteName = 'Okanagan Roam', contact = 'info@okanaganroam.com') {
+function guestReminderEmail(info, cancelUrl, siteName = 'Okanagan Roam', contact = 'info@okanaganroam.com', ticketUrl = '') {
+  const tix = ticketUrl && info.stops.some((s) => s.ticketId && !s.cancelled);
   const fr = info.lang === 'fr';
   const ppl = (n) => (fr ? `${n} personne${n > 1 ? 's' : ''}` : `${n} ${n === 1 ? 'person' : 'people'}`);
   const lines = info.stops.filter((s) => !s.cancelled).map((s) => `- ${s.name}: ${s.item}, ${ppl(info.guests)}`);
@@ -419,11 +423,13 @@ function guestReminderEmail(info, cancelUrl, siteName = 'Okanagan Roam', contact
   if (fr) {
     return { subject: `C’est demain : votre sortie du ${niceDate(info.date, true)} (${info.code})`,
       text: [`Bonjour,`, ``, `Un petit rappel : votre sortie, c’est demain, le ${niceDate(info.date, true)}.`, ``, ...lines, ``, `Code de réservation : ${info.code}`, ``,
+        ...(tix ? [`Vos billets (montrez le code QR à l’entrée) : ${ticketUrl}`, ``] : []),
         ...(canCancel ? [`Besoin d’annuler? Les arrêts encore dans leur délai d’annulation gratuite sont remboursés en entier : ${cancelUrl}`, ``] : []),
         `Un changement ou une question? Répondez à ce courriel ou écrivez à ${contact} avec votre code de réservation.`, ``, `Bonne journée,`, siteName].join('\n') };
   }
   return { subject: `Tomorrow: your ${niceDate(info.date)} trip (${info.code})`,
     text: [`Hi,`, ``, `A quick reminder: your trip is tomorrow, ${niceDate(info.date)}.`, ``, ...lines, ``, `Booking code: ${info.code}`, ``,
+      ...(tix ? [`Your tickets (show the QR code at the door): ${ticketUrl}`, ``] : []),
       ...(canCancel ? [`Need to cancel? Stops still inside their free-cancellation time are refunded in full: ${cancelUrl}`, ``] : []),
       `Need to change something or have a question? Reply to this email or write to ${contact} with your booking code.`, ``, `Enjoy your day,`, siteName].join('\n') };
 }
@@ -439,7 +445,7 @@ async function sendReminders(db, send, businessTo, { now = Date.now(), langFor =
     if (!info) continue;
     info.siteName = siteName;
     if (o.email && info.stops.some((s) => !s.cancelled) && !db.prepare('SELECT 1 FROM book_all_emails WHERE order_id = ? AND role = ?').get(info.orderId, 'remind-guest')) {
-      const e = guestReminderEmail(info, cancelBase ? `${cancelBase}/book-all/cancel/${o.token}` : '', siteName, contact); const to = emailLive() ? o.email : testInbox();
+      const e = guestReminderEmail(info, cancelBase ? `${cancelBase}/book-all/cancel/${o.token}` : '', siteName, contact, cancelBase ? `${cancelBase}/t/${info.door}` : ''); const to = emailLive() ? o.email : testInbox();
       const subject = emailLive() ? e.subject : `[TEST] ${e.subject}`; const text = emailLive() ? e.text : `TEST: this would have gone to ${o.email}.\n\n${e.text}`;
       try { await send({ to, subject, text, replyTo: contact }); sent += 1; db.prepare('INSERT OR IGNORE INTO book_all_emails (order_id, role, intended, sent_to, subject, status) VALUES (?, ?, ?, ?, ?, ?)').run(info.orderId, 'remind-guest', o.email, to, subject, 'sent'); } catch (err) { /* retried next check */ }
     }
@@ -540,7 +546,7 @@ function demoQuote(guests, date) {
 function clearTestRecords(db) {
   if (emailLive()) return { ok: false, error: 'live' };
   const deleted = {};
-  for (const t of ['book_all_orders', 'book_all_emails', 'book_all_statement_emails', 'book_all_ticket_seats']) {
+  for (const t of ['book_all_orders', 'book_all_emails', 'book_all_statement_emails', 'book_all_ticket_seats', 'book_all_ticket_checkins']) {
     try { deleted[t] = db.prepare(`DELETE FROM ${t}`).run().changes; } catch (e) { deleted[t] = 0; }
   }
   return { ok: true, deleted };

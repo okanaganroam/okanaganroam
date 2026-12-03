@@ -61,6 +61,7 @@ const T = {
   name: ['Event name', 'Nom de l’événement'], date: ['Date', 'Date'], time: ['Start time (optional)', 'Heure de début (facultatif)'], price: ['Price per ticket ($)', 'Prix par billet ($)'], seats: ['Seats', 'Places'],
   cancel: ['Refunds', 'Remboursements'], cancelOpts: [['No refunds', 'Up to 1 day before', 'Up to 2 days before', 'Up to 7 days before'], ['Aucun remboursement', 'Jusqu’à 1 jour avant', 'Jusqu’à 2 jours avant', 'Jusqu’à 7 jours avant']],
   add: ['Add tickets', 'Ajouter les billets'], none: ['No tickets on sale.', 'Aucun billet en vente.'], soldOf: (a, b) => [`${a} of ${b} sold`, `${a} sur ${b} vendus`],
+  door: ['Door check (scan tickets)', 'Contrôle à l’entrée (scanner les billets)'],
   remove: ['Take off sale', 'Retirer de la vente'], cancelEvent: ['Cancel this event and refund everyone', 'Annuler l’événement et rembourser tout le monde'],
   sure: ['Yes, cancel it and refund every ticket', 'Oui, annuler et rembourser chaque billet'], noRefunds: ['No refunds', 'Aucun remboursement'], refundTo: (d) => [`Refunds up to ${d} day${d > 1 ? 's' : ''} before`, `Remboursable jusqu’à ${d} jour${d > 1 ? 's' : ''} avant`],
 };
@@ -81,7 +82,7 @@ function renderSection({ tickets, action, lang = 'en', notice = '' }) {
   const i = lang === 'fr' ? 1 : 0; const fr = i === 1;
   const when = (t) => `${new Date(t.event_date + 'T12:00:00Z').toLocaleDateString(fr ? 'fr-CA' : 'en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' })}${t.event_time ? ' ' + t.event_time : ''}`;
   const rule = (t) => (t.cancel_days ? T.refundTo(t.cancel_days)[i] : T.noRefunds[i]);
-  const list = (tickets || []).map((t) => `<li><b>${esc(t.name)}</b><br><small>${esc(when(t))} · ${esc(money(t.price_cents))} · ${esc(T.soldOf(t.sold, t.seats)[i])} · ${esc(rule(t))}</small>
+  const list = (tickets || []).map((t) => `<li><b>${esc(t.name)}</b><br><small>${esc(when(t))} · ${esc(money(t.price_cents))} · ${esc(T.soldOf(t.sold, t.seats)[i])} · ${esc(rule(t))}</small>${t.sold > 0 ? `<br><a class="gb-door" href="${esc(String(action).replace(/\/tickets$/, '/door/'))}${t.id}">${esc(T.door[i])}</a>` : ''}
     ${t.sold > 0 ? `<form method="post" action="${esc(action)}/cancel"><input type="hidden" name="id" value="${t.id}"><label class="gb-check"><input type="checkbox" name="sure" required>${esc(T.sure[i])}</label><button type="submit" class="gb-danger">${esc(T.cancelEvent[i])}</button></form>`
       : `<form method="post" action="${esc(action)}/remove"><input type="hidden" name="id" value="${t.id}"><button type="submit" class="gb-link">${esc(T.remove[i])}</button></form>`}</li>`).join('');
   const msg = notice && ERR[notice] ? `<p class="note${/_added$|_removed$|_cancelled$/.test(notice) ? '' : ' bad'}">${esc(ERR[notice][i])}</p>` : '';
