@@ -150,3 +150,28 @@ test('Practice booking takes seats too: the last seats go once, a repeat tap add
   assert.equal(db.prepare("SELECT COUNT(*) n FROM banker_bookings WHERE ref LIKE ?").get(`TRIP-${id(2)}-%`).n, 0, 'nothing booked');
   T.clearTestRecords(db); assert.equal(book.get(a).left, 3, 'test records give the seats back');
 });
+
+test('How was it: the morning after, once, only for kept stops, test inbox, then the address is wiped', async () => {
+  const { db, book } = setup(); const a = book.add(7, good, NOW).id;
+  const r = await T.checkout(db, T.quote(offers, venue, [], 2, '2026-12-20', book, [a]), { orderId: id(1), date: '2026-12-20', lang: 'fr' }, fake());
+  db.prepare('UPDATE book_all_orders SET email = ? WHERE order_id = ?').run('g@guest.example', id(1));
+  const sent = []; const send = async (m) => sent.push(m);
+  const opts = { siteName: 'Okanagan Roam', venueLink: (s, lang) => `https://okanaganroam.com${lang === 'fr' ? '/fr' : ''}/kelowna/wineries/rotary#visitor-tips` };
+  assert.equal(await T.sendThanks(db, send, { ...opts, now: Date.parse('2026-12-20T20:00:00Z') }), 0, 'not on the visit day');
+  const next = Date.parse('2026-12-21T18:00:00Z');
+  assert.equal(await T.sendThanks(db, send, { ...opts, now: next }), 1);
+  assert.match(sent[0].subject, /^\[TEST\] Comment était votre sortie/); assert.match(sent[0].text, /g@guest\.example/); assert.match(sent[0].text, /\/fr\/kelowna\/wineries\/rotary#visitor-tips/);
+  assert.equal(await T.sendThanks(db, send, { ...opts, now: next }), 0, 'once only');
+  // A cancelled trip gets no thank-you.
+  const r2 = await T.checkout(db, T.quote(offers, venue, [], 1, '2026-12-20', book, [a]), { orderId: id(2), date: '2026-12-20' }, fake());
+  db.prepare('UPDATE book_all_orders SET email = ? WHERE order_id = ?').run('h@guest.example', id(2));
+  await T.cancelOrder(db, r2.cancelToken, fake(), { now: Date.parse('2026-12-10T12:00:00Z') });
+  assert.equal(await T.sendThanks(db, send, { ...opts, now: next }), 0);
+  // The hourly check sends the thanks first, then wipes the address.
+  const db2 = new DatabaseSync(':memory:'); B.ensure(db2); const book2 = TK.createTickets(db2); const a2 = book2.add(7, good, NOW).id;
+  await T.checkout(db2, T.quote(offers, venue, [], 2, '2026-12-20', book2, [a2]), { orderId: id(3), date: '2026-12-20' }, fake());
+  db2.prepare('UPDATE book_all_orders SET email = ?').run('i@guest.example');
+  const s2 = []; await T.sendReminders(db2, async (m) => s2.push(m), () => null, { now: next, ...opts });
+  assert.equal(s2.filter((m) => /How was your/.test(m.subject)).length, 1);
+  assert.equal(db2.prepare('SELECT email FROM book_all_orders').get().email, null);
+});
