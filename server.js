@@ -79153,6 +79153,7 @@ const ADMIN_REVIEW_ERRORS = {
 
 // One decision from the review page -> { status, body }.
 async function adminReviewAction(kind, id, action, body) {
+  if (kind === 'suggestion') return roamAssistant.decideSuggestion(id, action); // the assistant's suggested fixes (2026-12-03)
   if (kind === 'eventcheck') {
     if (action !== 'approve' && action !== 'dismiss') return { status: 400, body: { error: 'Unknown action.' } };
     const r = decideEventCheck(id, action, body.edits, ADMIN_REVIEWER);
@@ -79638,6 +79639,28 @@ function renderAdminOwnerStats(st) {
     </section>`;
 }
 
+// A fix the assistant found (2026-12-03): what the site says, what it should say, its source. Done / Dismiss only
+// take it off the list; the fix itself is made the usual way.
+function renderAssistantSuggestionCard(s) {
+  let target = 'Other';
+  if (s.target_kind === 'venue') {
+    const v = db.prepare('SELECT id, name, region, type, slug FROM venues WHERE id = ?').get(s.target_id);
+    target = v ? `<a href="${adminReviewEsc(venueListingUrl(v))}" target="_blank" rel="noopener">${adminReviewEsc(v.name)}</a> (listing ${v.id})` : `Listing ${s.target_id}`;
+  } else if (s.target_kind === 'event') {
+    const e = db.prepare('SELECT id, name, region, slug FROM events WHERE id = ?').get(s.target_id);
+    target = e ? `<a href="https://okanaganroam.com/${adminReviewEsc(e.region)}/events/${adminReviewEsc(e.slug)}" target="_blank" rel="noopener">${adminReviewEsc(e.name)}</a> (event ${e.id})` : `Event ${s.target_id}`;
+  }
+  return `<article class="rv-card" data-kind="suggestion" data-id="${s.id}">
+      <h3>${adminReviewEsc(s.field)}: ${target}</h3>
+      <p class="rv-meta">Found ${adminReviewEsc(s.created_at)} · <a href="${adminReviewEsc(s.source_url)}" target="_blank" rel="noopener noreferrer">Source</a></p>
+      ${s.current_value ? `<p class="rv-text"><strong>Site says:</strong> ${adminReviewEsc(s.current_value)}</p>` : ''}
+      <p class="rv-text"><strong>Should say:</strong> ${adminReviewEsc(s.suggested_value)}</p>
+      ${s.note ? `<p class="rv-text">${adminReviewEsc(s.note)}</p>` : ''}
+      <div class="rv-actions"><button type="button" class="rv-btn rv-approve" data-act="done">Done</button><button type="button" class="rv-btn rv-reject" data-act="dismiss">Dismiss</button></div>
+      <p class="rv-result" hidden></p>
+    </article>`;
+}
+
 function renderAdminReviewPage() {
   const changes = listOwnerChanges('pending');
   const photos = listOwnerPhotos('pending');
@@ -79673,7 +79696,8 @@ function renderAdminReviewPage() {
   const nightsMusic = weeklyNightsLiveMusicWithoutBadge();
   const priceFlags = priceCheck.listFlagged();
   const priceRun = priceCheck.lastRun();
-  const total = changes.length + photos.length + arrivals.length + videos.length + events.length + eventChanges.length + venues.length + menus.length + visitor.length + visitorReported.length + claims.length;
+  const suggestions = roamAssistant.openSuggestions();
+  const total = suggestions.length + changes.length + photos.length + arrivals.length + videos.length + events.length + eventChanges.length + venues.length + menus.length + visitor.length + visitorReported.length + claims.length;
   const section = (key, title, items, render, empty) => `<section class="rv-section" id="${key}"><h2>${title} <span class="rv-meta">(${items.length})</span></h2>
     ${items.length ? items.map(render).join('') : `<p class="rv-empty">${empty}</p>`}</section>`;
   const mail = ownerDirectEmail()
@@ -79684,7 +79708,8 @@ function renderAdminReviewPage() {
     <h1>${total ? `${total} waiting for you` : 'All caught up'}</h1>
     ${mail}
     ${renderAdminOwnerStats(ownerSignupStats())}
-    <nav class="rv-tabs"><a href="#updates">Owner updates (${changes.length})</a><a href="#photos">Photos (${photos.length})</a>${arrivals.length ? `<a href="#arrivals">Storefront spots (${arrivals.length})</a>` : ''}${ownerVideoEnabled() ? `<a href="#videos">Videos (${videos.length})</a>` : ''}<a href="#events">Events (${events.length})</a>${eventChanges.length ? `<a href="#eventchanges">Event changes (${eventChanges.length})</a>` : ''}<a href="#venues">New venues (${venues.length})</a><a href="#claims">Claims (${claims.length})</a><a href="#menus">Menus (${menus.length})</a><a href="#visitor">Visitor photos &amp; tips (${visitor.length})</a>${visitorReported.length ? `<a href="#visitorreported">Reported (${visitorReported.length})</a>` : ''}<a href="#live">Live photos (${live.length})</a><a href="#liveupdates">Live owner changes (${instant.length})</a><a href="#prices">Price checks (${priceFlags.length})</a>${staleDeals.length ? `<a href="#staledeals">Stale happy hour deals (${staleDeals.length})</a>` : ''}</nav>
+    <nav class="rv-tabs">${suggestions.length ? `<a href="#suggestions">Assistant suggestions (${suggestions.length})</a>` : ''}<a href="#updates">Owner updates (${changes.length})</a><a href="#photos">Photos (${photos.length})</a>${arrivals.length ? `<a href="#arrivals">Storefront spots (${arrivals.length})</a>` : ''}${ownerVideoEnabled() ? `<a href="#videos">Videos (${videos.length})</a>` : ''}<a href="#events">Events (${events.length})</a>${eventChanges.length ? `<a href="#eventchanges">Event changes (${eventChanges.length})</a>` : ''}<a href="#venues">New venues (${venues.length})</a><a href="#claims">Claims (${claims.length})</a><a href="#menus">Menus (${menus.length})</a><a href="#visitor">Visitor photos &amp; tips (${visitor.length})</a>${visitorReported.length ? `<a href="#visitorreported">Reported (${visitorReported.length})</a>` : ''}<a href="#live">Live photos (${live.length})</a><a href="#liveupdates">Live owner changes (${instant.length})</a><a href="#prices">Price checks (${priceFlags.length})</a>${staleDeals.length ? `<a href="#staledeals">Stale happy hour deals (${staleDeals.length})</a>` : ''}</nav>
+    ${suggestions.length ? section('suggestions', 'Assistant suggestions (from Grok: nothing changed yet)', suggestions, renderAssistantSuggestionCard, '') : ''}
     ${section('updates', 'Owner updates', changes, renderAdminChangeCard, 'No updates waiting.')}
     ${section('photos', 'Photos to approve', photos, (p) => renderAdminPhotoCard(p, false), 'No photos waiting.')}
     ${arrivals.length ? section('arrivals', 'Storefront spots to check', arrivals, (a) => arrivalPoints.cardHtml(a, adminReviewEsc, adminReviewActions('arrival', a.id, { approveLabel: 'Looks right', reasonPlaceholder: 'Reason if rejecting (the photo is deleted)' })), '') : ''}
@@ -83876,12 +83901,32 @@ function handleHealthz(req, res) {
   res.writeHead(ok ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
   return res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ ok, status: ok ? 'ready' : serverStopping ? 'stopping' : 'starting' }));
 }
+// Roam assistant connection (2026-12-03, Dayton): Grok Bot's limited key. Off unless ROAM_ASSISTANT_TOKEN is set.
+const roamAssistant = require('./roam-assistant').createAssistant({
+  db, siteName: 'Okanagan Roam', origin: 'https://okanaganroam.com',
+  token: () => (process.env.ROAM_ASSISTANT_TOKEN || '').trim(),
+  safeTokenEquals, todayLocal: () => todayLocal(), venueListingUrl, venueIsClaimed,
+  listOwnerChanges, listOwnerPhotos, listEventSubmissions,
+  counts: () => ({ new_venues: listVenueSubmissions('pending').length, claims: listPendingClaims().length, menus: listMenusForReview().length,
+    visitor_photos_tips: listVisitorContributions('pending').length, event_changes: listOwnerEventChanges('pending').length + listEventChecks().length }),
+  adminReviewAction: (kind, id, action, body) => adminReviewAction(kind, id, action, body),
+  guardedClosureUpdate: (id, input, meta) => guardedClosureUpdate(id, input, meta),
+});
+
 const server = http.createServer(async (req, res) => {
   applySecurityHeaders(res);
   referralCounter.watch(req, res, requestClientIp(req)); // how people find us (referrals.js)
   notFoundCounter.watch(req, res, requestClientIp(req)); // broken pages (2026-11-06)
   if ((req.method === 'GET' || req.method === 'HEAD') && String(req.url).split('?')[0] === '/healthz') return handleHealthz(req, res);
   if (req.method === 'POST' && String(req.url).split('?')[0] === CSP_REPORT_PATH) return handleCspReport(req, res);
+  // Roam assistant connection (2026-12-03): MCP for Grok Bot with its own key; see roam-assistant.js.
+  if (String(req.url).split('?')[0] === '/mcp/assistant') {
+    try { await roamAssistant.handle(req, res, '/mcp/assistant', req.method); } catch (err) {
+      console.error('roam assistant:', err && err.message);
+      if (!res.headersSent) { res.writeHead(500, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Assistant error.' })); }
+    }
+    return;
+  }
   // Lighter pages (2026-10-18): shared CSS goes out as cached files, and a
   // hub's waiting cards load after the page (see withRestCardsDeferred).
   if (req.method === 'GET' || req.method === 'HEAD') {
@@ -88507,7 +88552,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(302, { Location: r2.url('GET', v.object_key, { expires: 3600, query: query3 }), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
         return res.end();
       }
-      const m = /^\/admin\/review\/(change|photo|event|venue|eventchange|eventcheck|menu|claim|video|arrival)\/(\d+)\/(approve|reject|remove|undo|dismiss|done)$/.exec(pathname);
+      const m = /^\/admin\/review\/(change|photo|event|venue|eventchange|eventcheck|menu|claim|video|arrival|suggestion)\/(\d+)\/(approve|reject|remove|undo|dismiss|done)$/.exec(pathname);
       if (m && method === 'POST') {
         if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
         if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
@@ -89360,6 +89405,7 @@ if (require.main === module) {
 // Sprint 1 brief actually calls for (routes, slugs, JSON-LD, sitemap,
 // database reads), not a blanket re-export of the whole module.
 module.exports = {
+  roamAssistant,
   sunsetDinnerStart, holidayWeekOn, holidayWeekNoteFor,
   // Travel agent chat (2026-11-22), for tests/trip-chat-api.test.js.
   parseTripChatBody, tripChatStops, tripChatHasBadge, tripChatAccessOf, tripChatLinkClaims, tripChatHandoff, setTripChatReader, runTripChatTurn, runTripPlanRequest, tripChatEnabledFor,
