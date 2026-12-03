@@ -43,7 +43,7 @@ test('route: hidden when off; when on, quote + practice booking into the Banker,
   const page0 = await fetch(`${base}/trip?v=4`).then((r) => r.text());
   assert.doesNotMatch(page0, /baCard/);
   process.env.TRIP_BOOK_ALL = 'on'; process.env.BOOK_ALL_PORTAL = 'on';
-  const form = new URLSearchParams({ name0: 'Wine tasting', price0: '30', minutes0: '60', guests0: '8', sat0: 'on', times0: '12:00', terms: 'on', blocked: '2027-07-03' });
+  const form = new URLSearchParams({ name0: 'Wine tasting', price0: '30', minutes0: '60', guests0: '8', sat0: 'on', times0: '12:00', terms: 'on', blocked: '2027-07-03', payout_email: 'pay@shop.example' });
   const saved = await fetch(`${base}/owner/${t}/bookings`, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: base }, body: form.toString() });
   assert.equal(saved.status, 303);
   const page = await fetch(`${base}/trip?v=4`).then((r) => r.text());

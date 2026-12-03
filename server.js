@@ -52,6 +52,8 @@ async function whistlerBookAllLines() {
 const bankerPage = require('./banker-page');
 const getBookings = require('./get-bookings'); // Book All portal screen, hidden until BOOK_ALL_PORTAL=on
 const bookAllOffers = getBookings.createOffers(db);
+const bookAllTicketsLib = require('./tickets'); // Book All event tickets (Phase A), same hidden portal
+const bookAllTickets = bookAllTicketsLib.createTickets(db);
 const tripBookAll = require('./trip-book-all'); // Book All card in Build My Trip, hidden (TRIP_BOOK_ALL)
 const tripCalendar = require('./trip-calendar'); // Build My Trip: "Add to calendar" (.ics of the plan on screen)
 const TRIP_CALENDAR_SITE = { origin: 'https://okanaganroam.com', brand: require('./trip-site').brand, file: 'okanagan-trip' };
@@ -86944,7 +86946,7 @@ const server = http.createServer(async (req, res) => {
       let body = null;
       try { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 4096) throw new Error('big'); } body = JSON.parse(raw); } catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
       const offers = new Map(bookAllOffers.list().map((o) => [o.venue_id, o]));
-      const q = body && body.demo === true && (adminPath || adminSessionValid(req)) ? tripBookAll.demoQuote(Number(body.guests), body.date) : tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date);
+      const q = body && body.demo === true && (adminPath || adminSessionValid(req)) ? tripBookAll.demoQuote(Number(body.guests), body.date) : tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date, bookAllTickets, body && body.tickets);
       q.payment = tripBookAll.publishableKey() ? 'card' : tripBookAll.testKey() ? 'test' : 'practice';
       if (q.payment === 'card') q.pk = tripBookAll.publishableKey();
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
@@ -87710,6 +87712,31 @@ const server = http.createServer(async (req, res) => {
       const setupProg = /^([A-Za-z0-9_-]+)\/setup\/progress$/.exec(rest);
       if (setupProg) return await handleOwnerSetupProgress(req, res, method, venueForOwnerToken(setupProg[1]));
       // Book All "Get bookings" (2026-12-01, get-bookings.js): hidden until launch (BOOK_ALL_PORTAL=on).
+      // Event tickets (2026-12-02, tickets.js): add, take off sale, or cancel an event and refund everyone. Same hidden portal.
+      const gtTok = getBookings.enabled() ? /^([A-Za-z0-9_-]+)\/bookings\/tickets(?:\/(remove|cancel))?$/.exec(rest) : null;
+      if (gtTok && method === 'POST') {
+        const found = venueForOwnerToken(gtTok[1]);
+        const head = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
+        if (!found) { res.writeHead(404, head); return res.end('This link is not valid.'); }
+        if (!isSameOriginSubmission(req)) { res.writeHead(403, head); return res.end('Forbidden.'); }
+        let form = null;
+        try { form = await commissionsPage.readForm(req, 4096); } catch (e) { form = null; }
+        form = form || {};
+        const back = ownerPath(`${OWNER_LINK_PATH}${gtTok[1]}/bookings`, res.ownerLang);
+        const offer = bookAllOffers.get(found.venue.id);
+        let notice;
+        if (!offer || !offer.terms_accepted_at) notice = 'terms';
+        else if (!gtTok[2]) { const r = bookAllTickets.add(found.venue.id, form); notice = r.ok ? 'tix_added' : r.error; }
+        else if (gtTok[2] === 'remove') { const r = bookAllTickets.remove(found.venue.id, form.id); notice = r.ok ? 'tix_removed' : r.error; }
+        else {
+          const t = bookAllTickets.get(form.id);
+          if (!t || t.venue_id !== found.venue.id) notice = 'tix_gone';
+          else if (form.sure !== 'on' || !tripBookAll.stripeKey()) notice = 'tix_cancel_failed';
+          else { const r = await tripBookAll.cancelEvent(db, t.id, tripBookAll.stripeCaller(), { notify: (done) => tripBookAll.sendEventCancelEmails(db, done, ownerDirectEmail()) }); notice = r.ok ? 'tix_cancelled' : 'tix_cancel_failed'; }
+        }
+        res.writeHead(303, { Location: `${back}?notice=${notice}#tickets`, 'Cache-Control': 'no-store' });
+        return res.end();
+      }
       const gbTok = getBookings.enabled() ? /^([A-Za-z0-9_-]+)\/bookings$/.exec(rest) : null;
       if (gbTok && (method === 'GET' || method === 'HEAD' || method === 'POST')) {
         const found = venueForOwnerToken(gbTok[1]);
@@ -87717,6 +87744,9 @@ const server = http.createServer(async (req, res) => {
         if (!found) { res.writeHead(404, head); return res.end(method === 'HEAD' ? '' : 'This link is not valid.'); }
         const knownPayEmail = (vid) => { try { const l = db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(vid); if (l && String(l.contact_email || '').trim()) return String(l.contact_email).trim(); const a = db.prepare('SELECT a.email FROM owner_account_venues x JOIN owner_accounts a ON a.id = x.account_id WHERE x.venue_id = ? LIMIT 1').get(vid); return a && a.email ? String(a.email).trim() : ''; } catch (e) { return ''; } };
         const action = ownerPath(`${OWNER_LINK_PATH}${gbTok[1]}/bookings`, res.ownerLang);
+        const notice0 = String(query.notice || '').slice(0, 20);
+        // The event-tickets card (only once the business has agreed to the Book All terms).
+        const ticketsSection = (vid, lang, act, note) => { const o = bookAllOffers.get(vid); return o && o.terms_accepted_at ? bookAllTicketsLib.renderSection({ tickets: bookAllTickets.forVenue(vid), action: `${act}/tickets`, lang, notice: note }) : ''; };
         const back = ownerPath(`${OWNER_LINK_PATH}${gbTok[1]}`, res.ownerLang);
         if (method === 'POST') {
           if (!isSameOriginSubmission(req)) { res.writeHead(403, head); return res.end('Forbidden.'); }
@@ -87725,11 +87755,11 @@ const server = http.createServer(async (req, res) => {
           const r = form ? bookAllOffers.save(found.venue.id, form, { requireEmail: !knownPayEmail(found.venue.id) }) : { ok: false, error: 'none' };
           if (r.ok) { res.writeHead(303, { Location: `${action}?notice=saved`, 'Cache-Control': 'no-store' }); return res.end(); }
           res.writeHead(200, head);
-          return res.end(ownerLinksForRequest(req, getBookings.renderPage({ knownEmail: knownPayEmail(found.venue.id), venueName: found.venue.name, offer: bookAllOffers.get(found.venue.id), action, back, lang: res.ownerLang, notice: r.error, form: form || {} })));
+          return res.end(ownerLinksForRequest(req, getBookings.renderPage({ extraHtml: ticketsSection(found.venue.id, res.ownerLang, action, notice0), knownEmail: knownPayEmail(found.venue.id), venueName: found.venue.name, offer: bookAllOffers.get(found.venue.id), action, back, lang: res.ownerLang, notice: r.error, form: form || {} })));
         }
         res.writeHead(200, head);
         if (method === 'HEAD') return res.end();
-        return res.end(ownerLinksForRequest(req, getBookings.renderPage({ knownEmail: knownPayEmail(found.venue.id), venueName: found.venue.name, offer: bookAllOffers.get(found.venue.id), action, back, lang: res.ownerLang, notice: String(query.notice || '').slice(0, 20) })));
+        return res.end(ownerLinksForRequest(req, getBookings.renderPage({ extraHtml: ticketsSection(found.venue.id, res.ownerLang, action, notice0), knownEmail: knownPayEmail(found.venue.id), venueName: found.venue.name, offer: bookAllOffers.get(found.venue.id), action, back, lang: res.ownerLang, notice: String(query.notice || '').slice(0, 20) })));
       }
       const ptsTok = /^([A-Za-z0-9_-]+)\/points$/.exec(rest);
       if (ptsTok) return await handleOwnerPoints(req, res, method, venueForOwnerToken(ptsTok[1]));
