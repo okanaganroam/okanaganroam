@@ -59,3 +59,35 @@ test('hidden until BOOK_ALL_PORTAL=on, then save, errors and bad links behave', 
   assert.match(await fetch(`${base}/fr/owner/${t}/bookings`).then((r) => r.text()), /Recevoir des réservations/);
   delete process.env.BOOK_ALL_PORTAL;
 });
+
+test('Event tickets in the portal: add, list, quote on the date, remove, and the owner can’t touch another venue’s ticket', async () => {
+  process.env.BOOK_ALL_PORTAL = 'on'; process.env.TRIP_BOOK_ALL = 'on';
+  const a = v(); await new Promise((r) => setTimeout(r, 5)); const b = v(); const ta = tokenFor(a.id); const tb = tokenFor(b.id);
+  const offer = { name0: 'Tasting', price0: '25', minutes0: '45', guests0: '8', sat0: 'on', times0: '12:00', terms: 'on', payout_email: 'pay@shop.example' };
+  const day = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10);
+  const tix = { tname: 'Route Test Concert', tdate: day, ttime: '19:30', tprice: '35', tseats: '3', tcancel: '2' };
+  // Before the business agrees to the terms there is no ticket card and adding is refused.
+  assert.doesNotMatch(await fetch(`${base}/owner/${ta}/bookings`).then((r) => r.text()), /Event tickets/);
+  const early = await post(`/owner/${ta}/bookings/tickets`, tix); assert.match(early.headers.get('location'), /notice=terms/);
+  assert.equal((await post(`/owner/${ta}/bookings`, offer)).status, 303); assert.equal((await post(`/owner/${tb}/bookings`, offer)).status, 303);
+  // A bad form gives a plain reason; a good one is listed.
+  assert.match((await post(`/owner/${ta}/bookings/tickets`, { ...tix, tprice: 'free' })).headers.get('location'), /notice=tix_price/);
+  const added = await post(`/owner/${ta}/bookings/tickets`, tix); assert.equal(added.status, 303); assert.match(added.headers.get('location'), /notice=tix_added/);
+  const page = await fetch(base + added.headers.get('location')).then((r) => r.text());
+  assert.match(page, /Event tickets/); assert.match(page, /Route Test Concert/); assert.match(page, /0 of 3 sold/); assert.match(page, /Tickets added\./);
+  assert.match(await fetch(`${base}/fr/owner/${ta}/bookings`).then((r) => r.text()), /Billets d’événement/);
+  const id = Number(/name="id" value="(\d+)"/.exec(page)[1]);
+  // The quote prices it from the business's own ticket, only on that date.
+  const q = (body) => fetch(`${base}/api/trip/book-all/quote`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base }, body: JSON.stringify(body) }).then((r) => r.json());
+  const hit = await q({ ids: [], tickets: [id], guests: 2, date: day });
+  assert.deepEqual([hit.stops.length, hit.stops[0].item, hit.total, hit.stops[0].policy], [1, 'Route Test Concert', 7000, 'Free to cancel until 2 days before']);
+  assert.equal((await q({ ids: [], tickets: [id], guests: 2, date: '2030-01-01' })).stops.length, 0);
+  assert.equal((await q({ ids: [], tickets: [id], guests: 4, date: day })).soldOut[0], 'Route Test Concert');
+  // Another business can't take it off sale.
+  await post(`/owner/${tb}/bookings/tickets/remove`, { id: String(id) });
+  assert.equal((await q({ ids: [], tickets: [id], guests: 1, date: day })).stops.length, 1, 'still on sale');
+  const gone = await post(`/owner/${ta}/bookings/tickets/remove`, { id: String(id) }); assert.match(gone.headers.get('location'), /notice=tix_removed/);
+  assert.equal((await q({ ids: [], tickets: [id], guests: 1, date: day })).stops.length, 0, 'off sale');
+  assert.equal((await post(`/owner/${ta}/bookings/tickets`, tix, 'https://evil.example')).status, 403);
+  delete process.env.BOOK_ALL_PORTAL; delete process.env.TRIP_BOOK_ALL;
+});
