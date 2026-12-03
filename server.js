@@ -88425,7 +88425,7 @@ const server = http.createServer(async (req, res) => {
       try { form = await commissionsPage.readForm(req); } catch (e) { form = null; }
       const action = pathname.split('/').pop();
       let notice;
-      if (action === 'practice') { if (banker.hasReal()) notice = 'not_found'; else { banker.clearPractice(); banker.addPractice(); notice = 'practice_added'; } }
+      if (action === 'practice') { if (banker.hasReal()) notice = 'not_found'; else { banker.addPractice(); notice = 'practice_added'; } }
       else if (action === 'clear') { banker.clearPractice(); await whistlerBookAllAction('clear', {}); notice = 'practice_cleared'; }
       else if (action === 'approve') { const r = banker.approveBatch(new Date(), payoutEmailFor); notice = r > 0 ? 'approved' : r === -1 ? 'missing_email' : 'nothing_ready'; }
       else if (action === 'refund') notice = form && banker.markRefund(form.id, form.kind) ? form.kind : 'no_refund';

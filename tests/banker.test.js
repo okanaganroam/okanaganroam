@@ -214,3 +214,14 @@ test('Banker: Whistler businesses without a payout email are flagged and their A
   assert.doesNotMatch(html, /Approve Whistler’s batch \(/);
   assert.match(renderBankerPage({ rows, payouts: [], now: NOW, remote: { error: null, rows: wr }, emails: { 'Peak Tours': 'a@peak.example' } }), /Approve Whistler’s batch \(/);
 });
+
+test('Banker: with only practice trip bookings, sample bookings can still be added, once, without touching the trip ones', () => {
+  const db = new DatabaseSync(':memory:');
+  const bk = B.createBanker(db);
+  db.prepare("INSERT INTO banker_bookings (site, business, method, visit_date, guest_cents, rate_bp, status, practice, ref) VALUES ('okanagan', 'Practice: Cellar', 'direct', '2026-12-12', 5000, 1500, 'confirmed', 1, 'TRIP-aaaa-0')").run();
+  const only = renderBankerPage({ rows: bk.list(), payouts: bk.payouts(), now: NOW });
+  assert.match(only, /Add sample bookings/); assert.match(only, /Clear practice bookings/);
+  assert.equal(bk.addPractice(NOW), 8); assert.equal(bk.addPractice(NOW), 0, 'a second tap adds nothing');
+  assert.equal(bk.list().length, 9); assert.ok(bk.list().some((r) => r.ref === 'TRIP-aaaa-0'), 'the trip booking is kept');
+  assert.doesNotMatch(renderBankerPage({ rows: bk.list(), payouts: bk.payouts(), now: NOW }), /Add sample bookings/);
+});
