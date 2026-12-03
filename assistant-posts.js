@@ -94,12 +94,18 @@ function createPostMaker(deps) {
     // Slides: cover, one per business (list) or one per photo (spotlight), end card.
     const slides = [];
     const first = picks[0];
-    slides.push({ kind: 'cover', photo: first.photos[0], title, sub: clean(a.subtitle, 80) || (style === 'spotlight' ? `${first.v.name} · ${first.town}` : '') });
+    // The cover never repeats the next slide's photo: a list uses a business's second photo, or a mosaic of the place
+    // photos when none has a second; a spotlight starts its place slides at photo 2 when it has 2 or more.
+    const sub = clean(a.subtitle, 80) || (style === 'spotlight' ? `${first.v.name} · ${first.town}` : '');
     if (style === 'list') {
+      const spare = picks.find((p) => p.photos.length > 1);
+      slides.push(spare ? { kind: 'cover', photo: spare.photos[1], title, sub } : { kind: 'cover', grid: picks.slice(0, 4).map((p) => p.photos[0]), title, sub });
       for (const p of picks) slides.push({ kind: 'place', listing_id: p.v.id, photo: p.photos[0], name: p.v.name, town: p.town, fact: p.fact, handle: p.handle });
     } else {
       const p = first;
-      p.photos.slice(0, MAX_SPOTLIGHT_PHOTOS).forEach((ph, i) => slides.push({ kind: 'place', listing_id: p.v.id, photo: ph, name: p.v.name, town: p.town, fact: i === 0 ? p.fact : null, handle: p.handle }));
+      slides.push({ kind: 'cover', photo: p.photos[0], title, sub });
+      const rest = p.photos.length > 1 ? p.photos.slice(1, 1 + MAX_SPOTLIGHT_PHOTOS) : p.photos.slice(0, 1);
+      rest.forEach((ph, i) => slides.push({ kind: 'place', listing_id: p.v.id, photo: ph, name: p.v.name, town: p.town, fact: i === 0 ? p.fact : null, handle: p.handle }));
     }
     slides.push({ kind: 'end' });
 
@@ -153,9 +159,11 @@ function createPostMaker(deps) {
     const pageNo = `<div class="no">${n}/${total}</div>`;
     let inner;
     if (s.kind === 'cover') {
-      inner = `<img class="ph" src="${esc(abs(s.photo.src))}" alt=""><div class="shade"></div>${brand}
+      const bg = s.grid ? `<div class="grid n${s.grid.length}">${s.grid.map((ph) => `<img src="${esc(abs(ph.src))}" alt="">`).join('')}</div>`
+        : `<img class="ph" src="${esc(abs(s.photo.src))}" alt="">`;
+      inner = `${bg}<div class="shade"></div>${brand}
         <div class="cover"><h1>${esc(s.title)}</h1>${s.sub ? `<p>${esc(s.sub)}</p>` : ''}<div class="swipe">Swipe ›</div></div>
-        <div class="credit">Photo: ${esc(s.photo.credit || 'courtesy of the business')}</div>`;
+        <div class="credit">${s.grid ? 'Photos: courtesy of the businesses' : `Photo: ${esc(s.photo.credit || 'courtesy of the business')}`}</div>`;
     } else if (s.kind === 'place') {
       inner = `<img class="ph" src="${esc(abs(s.photo.src))}" alt=""><div class="shade low"></div>${brand}${pageNo}
         <div class="card"><h2>${esc(s.name)}</h2><div class="town">📍 ${esc(s.town)}${s.handle ? ` · ${esc(s.handle)}` : ''}</div>
@@ -169,6 +177,8 @@ function createPostMaker(deps) {
 <style>/* ${story ? 'story safe areas' : 'full frame'} */*{margin:0;padding:0;box-sizing:border-box}html,body{width:${w}px;height:${h}px;overflow:hidden;background:${C.deep}}
 body{position:relative;font-family:'Nunito',sans-serif;color:${C.cream}}
 .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:6px;background:${C.deep}}
+.grid img{width:100%;height:100%;object-fit:cover;min-height:0}.grid.n2{grid-template-columns:1fr}.grid.n3 img:first-child{grid-column:span 2}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,63,63,.35) 0%,rgba(22,63,63,.15) 35%,rgba(22,63,63,.85) 100%)}
 .shade.low{background:linear-gradient(180deg,rgba(22,63,63,.25) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(22,63,63,.9) 100%)}
 .brand{position:absolute;top:${Math.round(h * (story ? 0.075 : 0.035))}px;left:${Math.round(w * 0.06)}px;font-weight:800;font-size:${Math.round(w * 0.032)}px;letter-spacing:.14em;text-transform:uppercase;color:${C.gold};text-shadow:0 2px 10px rgba(0,0,0,.5)}

@@ -54,6 +54,8 @@ test('list carousel: own photos only, skipped without one, caption + handles + l
   assert.equal(out.render.png.length, 4);
   assert.equal(out.render.video, null, 'feed carousels post as photos');
 
+  const cover = await (await fetch(out.slides[0].url.replace('https://okanaganroam.com', base))).text();
+  assert.match(cover, /class="grid n2"/, 'no business has a second photo: the cover is a mosaic, not a repeat of slide 2');
   const slide2 = await (await fetch(out.slides[1].url.replace('https://okanaganroam.com', base))).text();
   assert.match(slide2, /width:1080px;height:1350px/);
   assert.match(slide2, /\/images\/venues\/post-maker-\d+\.jpg/);
@@ -87,10 +89,10 @@ test('spotlight story: the business\'s own photos (not visitors\'), video comman
   const out = await call('make_post', { style: 'spotlight', format: 'story', title: 'Best patio in Penticton', listing_ids: [v.id] });
   assert.equal(out.ok, true, JSON.stringify(out));
   assert.equal(out.size, '1080x1920');
-  assert.equal(out.slides.length, 5, 'cover + 3 photos + end');
+  assert.equal(out.slides.length, 4, 'cover (photo 1) + photos 2-3 + end: the cover photo is not repeated');
   assert.equal(out.location_tag, `${v.name}, Penticton`);
   assert.match(out.render.video, /xfade/);
-  assert.equal((out.render.video.match(/xfade=/g) || []).length, 4, 'one crossfade between each of the 5 slides');
+  assert.equal((out.render.video.match(/xfade=/g) || []).length, 3, 'one crossfade between each of the 4 slides');
   assert.match(out.render.video, /anullsrc/);
   assert.match(out.main_link, /okanaganroam\.com\/penticton\//);
   const credits = out.photo_credits[0].credits;
