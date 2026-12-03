@@ -91,3 +91,24 @@ test('Event tickets in the portal: add, list, quote on the date, remove, and the
   assert.equal((await post(`/owner/${ta}/bookings/tickets`, tix, 'https://evil.example')).status, 403);
   delete process.env.BOOK_ALL_PORTAL; delete process.env.TRIP_BOOK_ALL;
 });
+
+test('Event tickets in Build My Trip: an event on the plan finds its venue’s ticket for the event date, and says so when it is on another day', async () => {
+  process.env.BOOK_ALL_PORTAL = 'on'; process.env.TRIP_BOOK_ALL = 'on';
+  const uniq = `Plan Tickets Fixture ${Date.now()}`;
+  const ven = app.createVenue({ name: uniq, slug: `plan-tix-${Date.now()}`, region: REGION, type: 'winery', latitude: 50.1, longitude: -122.9, rating: 4.5, reviews: 9, address: '2 Main St', phone: '604-555-0145', website: 'https://example.com', description: 'Fixture for the ticket planning test.' }); const t = tokenFor(ven.id);
+  await post(`/owner/${t}/bookings`, { name0: 'Tasting', price0: '25', minutes0: '45', guests0: '8', sat0: 'on', times0: '12:00', terms: 'on', payout_email: 'pay@shop.example' });
+  const day = new Date(Date.now() + 12 * 864e5).toISOString().slice(0, 10);
+  const ev = app.createEvent({ name: 'Plan Ticket Concert', region: REGION, description: 'A fixture event for the ticket planning test.', source_type: 'official_venue', source_name: 'Fixture', source_url: `https://example.com/plan-tix-${Date.now()}`,
+    venue_name_text: ven.name, categories: ['live-music'], occurrences: [{ start_date: day, start_time: '19:00', end_time: '21:00' }] }, { reason: 'ticket fixture', batch_id: 'test-plan-tickets' });
+  assert.equal(ev.ok, true, JSON.stringify(ev));
+  const evId = ev.event.id;
+  const add = await post(`/owner/${t}/bookings/tickets`, { tname: 'Plan Ticket Concert', tdate: day, ttime: '19:00', tprice: '30', tseats: '5', tcancel: '2' });
+  assert.match(add.headers.get('location'), /tix_added/);
+  const q = (body) => fetch(`${base}/api/trip/book-all/quote`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base }, body: JSON.stringify(body) }).then((r) => r.json());
+  const hit = await q({ ids: [], events: [evId], guests: 2, date: day });
+  assert.deepEqual([hit.stops.length, hit.stops[0] && hit.stops[0].item, hit.total], [1, 'Plan Ticket Concert', 6000]);
+  const other = await q({ ids: [], events: [evId], guests: 2, date: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10) });
+  assert.deepEqual([other.stops.length, other.elsewhere.map((x) => x.date)], [0, [day]]);
+  assert.equal((await q({ ids: [], events: [999999, 'x', -1], guests: 2, date: day })).stops.length, 0, 'unknown events price nothing');
+  delete process.env.BOOK_ALL_PORTAL; delete process.env.TRIP_BOOK_ALL;
+});

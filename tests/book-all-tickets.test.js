@@ -127,3 +127,13 @@ test('Failed refund keeps the event cancelled and says how many are left', async
   assert.deepEqual([r.ok, r.failed, r.refunded], [false, 1, 0]); assert.equal(book.get(a).active, 0);
   const ok = await T.cancelEvent(db, a, fake()); assert.equal(ok.ok, true); assert.equal(ok.refunded, 1, 'trying again finishes it');
 });
+
+test('Trip card script: still valid JavaScript in both languages, reads events from the plan, and offers "book that day"', () => {
+  for (const fr of [false, true]) {
+    const html = T.clientScript(fr);
+    const code = html.replace(/^<script>/, '').replace(/<\/script>$/, '');
+    assert.doesNotThrow(() => new Function(code), fr ? 'fr' : 'en');
+    assert.match(code, /data-trip-ref\^="event:"/); assert.match(code, /events:ev/); assert.match(code, /data-ba-day/);
+    assert.match(code, fr ? /Choisir ce jour/ : /Book that day/);
+  }
+});
