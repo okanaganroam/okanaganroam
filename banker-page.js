@@ -48,7 +48,7 @@ function renderBankerPage({ rows, payouts, notice = '', now = new Date(), remote
 
   const banner = !rows.length
     ? `<div class="bk-practice"><b>No bookings yet.</b> Real bookings start only after the BC licence answer and the pilot. Until then, add practice bookings to learn how this page works. They are clearly fake and you can clear them any time.<div class="bk-row">${post('practice', 'Add practice bookings')}</div></div>`
-    : practiceOnly ? `<div class="bk-practice"><b>Practice mode.</b> Every booking below is fake. No money has moved or will move.<div class="bk-row">${post('clear', 'Clear practice bookings', '', 'bk-btn2', 'Remove every practice booking and batch?')}</div></div>` : '';
+    : practiceOnly ? `<div class="bk-practice"><b>Practice mode.</b> Every booking below is fake. No money has moved or will move.<div class="bk-row">${rows.some((r) => String(r.ref || '').startsWith('PRACTICE-')) ? '' : post('practice', 'Add sample bookings')}${post('clear', 'Clear practice bookings', '', 'bk-btn2', 'Remove every practice booking and batch?')}</div></div>` : '';
 
   const tiles = `<div class="tiles">
     <div class="tile"><p class="t">Guest money we’re holding</p><p class="big">${esc(money(t.held))}</p><p class="why">Paid by guests, not yet sent to the businesses. It isn’t ours.</p></div>

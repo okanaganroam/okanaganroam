@@ -275,8 +275,11 @@ function createBanker(db) {
       ['whistler', 'Practice: Sea to Sky Snowshoe', 'direct', day(4), 16000, 'confirmed'],
     ];
     const ins = db.prepare('INSERT INTO banker_bookings (site, business, method, visit_date, guest_cents, rate_bp, status, practice, ref) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)');
-    rows.forEach((r, i) => ins.run(r[0], r[1], r[2], r[3], r[4], RATES[r[2]], r[5], `PRACTICE-${i + 1}`));
-    return rows.length;
+    // Skips any sample line already there, so it never doubles up and never touches practice trip bookings (TRIP-/PAY- lines).
+    const has = db.prepare('SELECT 1 FROM banker_bookings WHERE ref = ?');
+    let added = 0;
+    rows.forEach((r, i) => { const ref = `PRACTICE-${i + 1}`; if (has.get(ref)) return; ins.run(r[0], r[1], r[2], r[3], r[4], RATES[r[2]], r[5], ref); added += 1; });
+    return added;
   }
   // A refund or a chargeback on one booking (only a live one). If the business was already paid, it shows as owed back.
   function markRefund(id, kind) {
