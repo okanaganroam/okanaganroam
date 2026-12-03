@@ -84,6 +84,8 @@ const dashboardTodo = require('./dashboard-todo');
 const bookAllProgram = require('./book-all-program');
 const bookAllReadiness = require('./book-all-readiness'); // "Ready to launch Book All?" box on the dashboard home
 const { renderErrorsPage } = require('./errors-page');
+const { renderFreshnessPage } = require('./freshness-page');
+const freshnessData = require('./freshness-data');
 const { renderSeoPage } = require('./seo-page');
 const { renderFunnelsPage } = require('./funnels-page');
 const { renderPagesPage, renderRoamNowPage, renderEventsPage, renderEmailPage, renderHelpPage } = require('./pages-page');
@@ -88258,6 +88260,31 @@ const server = http.createServer(async (req, res) => {
         } catch (e) { whistler = { key: 'whistler', name: 'Whistler Roam', error: 'Couldn’t reach Whistler Roam right now.' }; }
       }
       return res.end(renderErrorsPage({ days, sites: [{ key: 'okanagan', name: 'Okanagan Roam', data: notFoundCounter.report(days, 100) }, whistler] }));
+    }
+    // Freshness (2026-12-03). GET /api/admin/freshness -> age of every hours / happy hour check and event date checks. Read only. Admin token.
+    if (pathname === '/api/admin/freshness' && method === 'GET') {
+      if (!requireAdminToken(req, res)) return;
+      res.setHeader('Cache-Control', 'no-store');
+      return sendJSON(res, 200, freshnessData.collect(db, { site: 'okanagan', claimedIds: claimedVenueIds(), foodDrinkTypes: new Set(FOOD_DRINK_TYPES) }));
+    }
+    // The page: /admin/dashboard/freshness (both sites side by side). Read only.
+    if ((pathname === '/admin/dashboard/freshness' || pathname === '/admin/dashboard/freshness/') && (method === 'GET' || method === 'HEAD')) {
+      const signedIn = adminSessionValid(req);
+      res.writeHead(ENRICHMENT_ADMIN_TOKEN ? 200 : 503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      if (method === 'HEAD') return res.end();
+      if (!ENRICHMENT_ADMIN_TOKEN) return res.end(ownerSimplePage('Freshness', '<h1>Freshness</h1><p>The admin key is not set up on this server.</p>'));
+      if (!signedIn) return res.end(renderAdminReviewLoginPage());
+      const wToken = (process.env.WHISTLER_ADMIN_TOKEN || '').trim();
+      let whistler;
+      if (!wToken) whistler = { key: 'whistler', name: 'Whistler Roam', error: 'Not connected yet: add WHISTLER_ADMIN_TOKEN to this site.' };
+      else {
+        try {
+          const r = await fetch(`${process.env.WHISTLER_BASE_URL || 'https://whistlerroam.com'}/api/admin/freshness`, { headers: { Authorization: `Bearer ${wToken}`, 'User-Agent': 'okanaganroam-dashboard' }, signal: AbortSignal.timeout(8000) });
+          whistler = r.status === 200 ? { key: 'whistler', name: 'Whistler Roam', data: await r.json() }
+            : { key: 'whistler', name: 'Whistler Roam', error: r.status === 404 ? 'Whistler Roam doesn’t have this report yet.' : `Whistler Roam answered ${r.status}.` };
+        } catch (e) { whistler = { key: 'whistler', name: 'Whistler Roam', error: 'Couldn’t reach Whistler Roam right now.' }; }
+      }
+      return res.end(renderFreshnessPage({ sites: [{ key: 'okanagan', name: 'Okanagan Roam', data: freshnessData.collect(db, { site: 'okanagan', claimedIds: claimedVenueIds(), foodDrinkTypes: new Set(FOOD_DRINK_TYPES) }) }, whistler] }));
     }
     // What changed (2026-11-06). GET /api/admin/whats-changed -> the last complete 7 days against the 7 before. Admin token.
     if (pathname === '/api/admin/whats-changed' && method === 'GET') {
