@@ -112,3 +112,21 @@ test('Event tickets in Build My Trip: an event on the plan finds its venue’s t
   assert.equal((await q({ ids: [], events: [999999, 'x', -1], guests: 2, date: day })).stops.length, 0, 'unknown events price nothing');
   delete process.env.BOOK_ALL_PORTAL; delete process.env.TRIP_BOOK_ALL;
 });
+
+test('Admin pilot lookup: yes/no answers only, admin token required, ambiguous or unknown names say so', async () => {
+  process.env.BOOK_ALL_PORTAL = 'on';
+  const uniq = `Pilot Lookup Fixture ${Date.now()}`;
+  const ven = app.createVenue({ name: uniq, slug: `pilot-lookup-${Date.now()}`, region: REGION, type: 'winery', latitude: 50.1, longitude: -122.9, rating: 4.5, reviews: 9, address: '3 Main St', phone: '604-555-0146', website: 'https://example.com', description: 'Fixture for the pilot lookup test.' });
+  const t = tokenFor(ven.id);
+  const get = (names, auth = true) => fetch(`${base}/api/admin/book-all/venues?names=${encodeURIComponent(names)}`, { headers: auth ? { Authorization: 'Bearer get-bookings-route-test-token' } : {} });
+  assert.equal((await get(uniq, false)).status, 401);
+  let r = (await get(`${uniq}|No Such Venue Anywhere`).then((x) => x.json())).venues;
+  assert.deepEqual([r[0].match, r[0].joinedBookAll, r[0].emailOnFile, r[0].ticketsOnSale, r[1].match], ['one', false, false, 0, 'none']);
+  await post(`/owner/${t}/bookings`, { name0: 'Tasting', price0: '25', minutes0: '45', guests0: '8', sat0: 'on', times0: '12:00', terms: 'on', payout_email: 'pay@shop.example' });
+  const body = await get(uniq).then((x) => x.text());
+  r = JSON.parse(body).venues;
+  assert.deepEqual([r[0].joinedBookAll, r[0].emailOnFile, r[0].portalLink], [true, true, true]);
+  assert.doesNotMatch(body, /pay@shop\.example/, 'never returns an address');
+  assert.equal((await get('Get Bookings Fixture Winery').then((x) => x.json())).venues[0].match, 'several', 'two venues share this name');
+  delete process.env.BOOK_ALL_PORTAL;
+});
