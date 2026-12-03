@@ -7,7 +7,7 @@
    "title": "1. Ground rules before real money",
    "items": [
     {"id": "licence", "who": "you", "site": "both", "title": "Ask Consumer Protection BC about the travel licence", "how": "Ask: do we need a travel agent licence to take payment for tours, rentals, activities and rooms sold by other businesses? What are the trust account and travel fund rules? Get the answer in writing."},
-    {"id": "accountant", "who": "you", "site": "both", "title": "Accountant check", "how": "GST/PST on our commission, how to book money we hold for businesses, and whether the held money needs its own account."},
+    {"id": "accountant", "who": "you", "site": "both", "title": "Accountant check", "how": "GST/PST on our commission, how to book money we hold for businesses, and whether the held money needs its own account. Also ask: is GST/PST owed on event admission (tickets), and who collects it, the organizer or us?"},
     {"id": "holding-account", "who": "you", "site": "both", "title": "Separate Wise balance for guest money", "how": "Guest payments wait there until the business is paid. Only our commission moves to the main balance."},
     {"id": "terms", "who": "claude", "site": "both", "title": "Draft guest terms, refund policy and partner agreement", "say": "Draft the Book All guest terms, cancellation policy and partner agreement for my review.", "how": "Short and plain. Partner agreement covers commission, payout after the trip, cancellations, no-shows and chargebacks."},
     {"id": "stripe-settings", "who": "you", "site": "both", "title": "Stripe live settings", "how": "Card statement names OKANAGAN ROAM and WHISTLER ROAM, extra card check (3D Secure) for bigger bookings. Claude can open the exact pages."},
