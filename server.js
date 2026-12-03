@@ -62564,6 +62564,7 @@ const payoutEmailFor = (name) => {
   const n = String(name || '').trim(); if (!n) return '';
   try {
     const v = db.prepare('SELECT id FROM venues WHERE lower(name) = lower(?) LIMIT 1').get(n); if (!v) return '';
+    const o = db.prepare('SELECT payout_email FROM book_all_offers WHERE venue_id = ?').get(v.id); if (o && o.payout_email) return String(o.payout_email).trim();
     const l = db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(v.id);
     if (l && l.contact_email) return String(l.contact_email).trim();
     const a = db.prepare('SELECT a.email FROM owner_account_venues x JOIN owner_accounts a ON a.id = x.account_id WHERE x.venue_id = ? LIMIT 1').get(v.id);
@@ -88426,6 +88427,24 @@ const server = http.createServer(async (req, res) => {
       return res.end();
     }
     // Business portal activity (2026-11-05). GET /api/admin/portal-activity?days=30 -> this site's portal steps. Admin token.
+    // Book All pilot check (2026-12-03): for each venue name, is it in the portal and has it joined Book All? Admin token, read only,
+    // yes/no answers only (never an email address). GET /api/admin/book-all/venues?names=Name One|Name Two
+    if (pathname === '/api/admin/book-all/venues' && method === 'GET') {
+      if (!requireAdminToken(req, res)) return;
+      res.setHeader('Cache-Control', 'no-store');
+      const names = String(query.names || '').split('|').map((n) => n.trim()).filter(Boolean).slice(0, 100);
+      const rows = names.map((name) => {
+        const vs = db.prepare('SELECT id FROM venues WHERE lower(name) = lower(?) AND redirect_to IS NULL').all(name);
+        if (vs.length !== 1) return { name, match: vs.length ? 'several' : 'none' };
+        const id = vs[0].id;
+        const link = db.prepare('SELECT last_used_at FROM venue_owner_links WHERE venue_id = ?').get(id);
+        let account = false; try { account = !!db.prepare('SELECT 1 FROM owner_account_venues WHERE venue_id = ?').get(id); } catch (e) { /* no accounts table yet */ }
+        const offer = bookAllOffers.get(id);
+        return { name, match: 'one', venueId: id, portalLink: !!link, portalUsed: !!(link && link.last_used_at), loginCreated: account, emailOnFile: !!payoutEmailFor(name),
+          joinedBookAll: !!(offer && offer.terms_accepted_at), paused: !!(offer && offer.paused), ticketsOnSale: bookAllTickets.forVenue(id).length };
+      });
+      return sendJSON(res, 200, { count: rows.length, venues: rows });
+    }
     if (pathname === '/api/admin/portal-activity' && method === 'GET') {
       if (!requireAdminToken(req, res)) return;
       res.setHeader('Cache-Control', 'no-store');
