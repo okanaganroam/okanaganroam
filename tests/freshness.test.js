@@ -17,7 +17,7 @@ function memDb() {
   CREATE TABLE events (id INTEGER PRIMARY KEY, name TEXT, region TEXT, slug TEXT, start_datetime TEXT, end_datetime TEXT, recurrence_rule TEXT, status TEXT DEFAULT 'scheduled', event_confidence TEXT, source_checked_at TEXT);
   CREATE TABLE event_occurrences (id INTEGER PRIMARY KEY, event_id INTEGER, start_date TEXT, end_date TEXT, status TEXT DEFAULT 'scheduled');`);
   const v = d.prepare('INSERT INTO venues (id, name, region, type, hours, hours_source, hours_checked_at, happy_hour, happy_hour_times, happy_hour_checked_at, redirect_to) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
-  v.run(1, 'Never Cafe', 'Kelowna', 'cafe', HOURS, null, null, 0, null, null, null);
+  v.run(1, 'Never Cafe', 'west-kelowna', 'cafe', HOURS, null, null, 0, null, null, null);
   v.run(2, 'Old Pub', 'Kelowna', 'pub', HOURS, 'official_website', '2026-04-01', 1, '{"mon":"3-6"}', '2026-01-01', null); // 246 days
   v.run(3, 'Mid Winery', 'Vernon', 'winery', HOURS, 'official_website', '2026-09-01', 0, null, null, null); // 93 days
   v.run(4, 'Fresh Spot', 'Vernon', 'cafe', HOURS, 'official_website', '2026-11-20', 0, null, null, null);
@@ -34,6 +34,7 @@ function memDb() {
   e.run(3, 'Old Check', 'Vernon', '2026-12-05T10:00', null, null, 'scheduled', 'low', '2026-09-01');
   e.run(4, 'Already Over', 'Vernon', '2026-11-20T10:00', '2026-11-21T10:00', null, 'scheduled', 'high', '2026-11-01');
   e.run(5, 'Cancelled', 'Vernon', '2026-12-08T10:00', null, null, 'cancelled', 'high', null);
+  e.run(7, 'Long Exhibit', 'Vernon', '2026-10-01T10:00', '2027-01-31T17:00', null, 'scheduled', 'high', null);
   e.run(6, 'Weekly Trivia', 'Kelowna', '2026-01-07T19:00', null, 'FREQ=WEEKLY', 'scheduled', 'high', null);
   d.prepare('INSERT INTO event_occurrences (event_id, start_date, end_date) VALUES (?,?,?)').run(6, '2026-12-09', '2026-12-09');
   return d;
@@ -69,11 +70,13 @@ test('venues: counts per band, owner-managed only counted, ranked by views then 
 
 test('events: unconfirmed upcoming, passed but still scheduled; cancelled left out; recurring stays upcoming', () => {
   const e = collect(memDb(), opts).events;
-  assert.deepEqual(e.unconfirmed.map((x) => x.name), ['Old Check', 'Weekly Trivia', 'Never Checked Fair']); // soonest first
+  assert.deepEqual(e.unconfirmed.map((x) => x.name), ['Long Exhibit', 'Old Check', 'Weekly Trivia', 'Never Checked Fair']); // on now first, then soonest
+  const ex = e.unconfirmed[0]; assert.equal(ex.on_now, true); assert.equal(ex.next_day, '2026-12-03'); assert.equal(ex.until, '2027-01-31');
+  assert.equal(e.unconfirmed[1].on_now, false);
   assert.equal(e.unconfirmed.find((x) => x.name === 'Weekly Trivia').next_day, '2026-12-09');
   assert.deepEqual(e.passed.map((x) => x.name), ['Already Over']);
   assert.equal(e.passed[0].days_ago, 12);
-  assert.equal(e.upcoming, 4);
+  assert.equal(e.upcoming, 5);
 });
 
 test('read only: collect writes nothing', () => {
@@ -103,4 +106,7 @@ test('page: both sites, plain-language lines, nav link, escaped names, noindex',
   assert.match(html, /&lt;b&gt;Never&lt;\/b&gt; Cafe/);
   assert.doesNotMatch(html, /<b>Never<\/b> Cafe/);
   assert.match(html, /Could not confirm/); assert.match(html, /Already Over/);
+  assert.match(html, /On now, until 2027-01-31/);
+  assert.doesNotMatch(html, /never<\/span> <small>never/);
+  assert.match(html, /<small>West Kelowna<\/small>/);
 });

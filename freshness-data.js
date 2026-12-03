@@ -94,7 +94,8 @@ function eventsPart(db, { today }) {
     upcoming += 1;
     const c = ageBand(e.source_checked_at, today);
     if (c.band === 'never' || c.age > EVENT_STALE_DAYS) {
-      unconfirmed.push({ id: e.id, name: e.name, region: e.region, slug: e.slug, next_day: e.next_day || (e.start_day >= today ? e.start_day : last), checked_age: c.age, confidence: e.event_confidence || null });
+      const next = e.next_day || (e.start_day >= today ? e.start_day : today);
+      unconfirmed.push({ id: e.id, name: e.name, region: e.region, slug: e.slug, next_day: next < today ? today : next, on_now: next <= today, until: last, checked_age: c.age, confidence: e.event_confidence || null });
     }
   }
   unconfirmed.sort((a, b) => String(a.next_day).localeCompare(String(b.next_day)) || a.name.localeCompare(b.name));
@@ -107,7 +108,7 @@ function eventsPart(db, { today }) {
 function collect(db, { site = 'site', now = new Date(), claimedIds = new Set(), foodDrinkTypes = new Set() } = {}) {
   const today = pacificDay(now);
   const sinceDay = pacificDay(new Date(now.getTime() - (VIEW_DAYS - 1) * DAY));
-  const out = { site, generated_at: now.toISOString(), today, open_now_days: OPEN_NOW_DAYS, view_days: VIEW_DAYS, ranked_by: `business page views, last ${VIEW_DAYS} days (then link clicks)` };
+  const out = { site, generated_at: now.toISOString(), today, open_now_days: OPEN_NOW_DAYS, view_days: VIEW_DAYS, ranked_by: `business page views in the last ${VIEW_DAYS} days, then link clicks` };
   try { out.venues = venuesPart(db, { today, claimedIds, foodDrinkTypes, sinceDay }); } catch (e) { out.venues = null; out.venues_error = 'Could not read the listings.'; }
   try { out.events = eventsPart(db, { today }); } catch (e) { out.events = null; }
   // "Could not confirm": no site records a "looked, found nothing" result yet (research findings arrive as review items), so this stays empty on purpose.
