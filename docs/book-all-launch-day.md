@@ -40,6 +40,7 @@ Do these in order, on both sites, one at a time. Claude runs the checks; Dayton 
 
 **0. Morning of: before any change**
 - Dashboard "Ready to launch Book All?" card: every "Before launch" row ticked (licence, accountant, Stripe payouts, Stripe live cards-only, a business joined, Banker clean, Whistler connected).
+- Claude runs `node scripts/book-all-preflight.js --live` in each site's code: it checks every Book All safety line is still in the code (key mode, seats, payout emails) and that both live sites answer. Any miss stops the launch.
 - Claude opens both sites' `/healthz` and the Banker page; "Every booking" shows 0 and the test-orders button has nothing left.
 
 **1. Real card entry code (already merged, switched off)**
