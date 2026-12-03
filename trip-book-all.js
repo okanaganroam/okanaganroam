@@ -19,7 +19,7 @@ function policyLine(hours, fr = false) {
 }
 const withPolicy = (s) => ({ ...s, policy: policyLine(s.cancelHours), policyFr: policyLine(s.cancelHours, true) });
 
-function quote(offers, venuesById, ids, guests, date) {
+function quote(offers, venuesById, ids, guests, date, ticketBook = null, ticketIds = []) {
   const g = Number.isInteger(guests) && guests >= 1 && guests <= 12 ? guests : 2;
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? String(date) : new Date(Date.now() + 864e5).toISOString().slice(0, 10);
   const seen = new Set(); const stops = []; const closed = [];
@@ -35,7 +35,44 @@ function quote(offers, venuesById, ids, guests, date) {
     stops.push({ id, name: v.name, site: v.site || 'okanagan', item: item.name, each: item.price_cents, total: item.price_cents * g, cancelHours: o.cancel_hours == null ? 48 : o.cancel_hours });
     stops[stops.length - 1] = withPolicy(stops[stops.length - 1]);
   }
-  return { guests: g, date: day, stops, closed, total: stops.reduce((a, s) => a + s.total, 0) };
+  // Event tickets (2026-12-02): one dated event per ticket item. Only on the event's own date, only while seats are left, and only
+  // for a business that has joined Book All. The price is the business's own ticket price, never our listing text.
+  const soldOut = [];
+  if (ticketBook) {
+    const tseen = new Set();
+    for (const raw of Array.isArray(ticketIds) ? ticketIds.slice(0, 10) : []) {
+      const tid = Number(raw);
+      if (!Number.isInteger(tid) || tseen.has(tid)) continue;
+      tseen.add(tid);
+      const t = ticketBook.get(tid);
+      if (!t || !t.active || t.event_date !== day) continue;
+      const o = offers.get(t.venue_id); const v = venuesById(t.venue_id);
+      if (!o || !v || o.paused || !o.terms_accepted_at) continue;
+      if (t.left < g) { soldOut.push(t.name); continue; }
+      stops.push(withPolicy({ id: t.venue_id, name: v.name, site: v.site || 'okanagan', item: t.name, each: t.price_cents, total: t.price_cents * g, cancelHours: t.cancel_days * 24, ticket: true, ticketId: t.id, qty: g, time: t.event_time || '' }));
+    }
+  }
+  return { guests: g, date: day, stops, closed, soldOut, total: stops.reduce((a, s) => a + s.total, 0) };
+}
+
+// Seats for event tickets (2026-12-02). Taken at the card hold, before anything is charged: if any ticket has fewer seats than
+// asked, nothing is reserved and the hold is cancelled. All of this is synchronous, so two guests can't both take the last seat.
+function reserveSeats(db, orderId, stops) {
+  const ts = (stops || []).filter((s) => s.ticketId);
+  if (!ts.length) return true;
+  require('./tickets').ensure(db);
+  const want = new Map();
+  for (const s of ts) want.set(s.ticketId, (want.get(s.ticketId) || 0) + (s.qty || 1));
+  for (const [tid, qty] of want) {
+    const t = db.prepare('SELECT seats FROM book_all_tickets WHERE id = ? AND active = 1').get(tid);
+    const sold = db.prepare('SELECT COALESCE(SUM(qty), 0) n FROM book_all_ticket_seats WHERE ticket_id = ? AND released = 0 AND order_id != ?').get(tid, orderId).n;
+    if (!t || sold + qty > t.seats) { releaseSeats(db, orderId); return false; }
+    db.prepare('INSERT OR REPLACE INTO book_all_ticket_seats (order_id, ticket_id, qty, released) VALUES (?, ?, ?, 0)').run(orderId, tid, qty);
+  }
+  return true;
+}
+function releaseSeats(db, orderId, ticketId = null) {
+  try { require('./tickets').ensure(db); db.prepare(`UPDATE book_all_ticket_seats SET released = 1 WHERE order_id = ?${ticketId ? ' AND ticket_id = ?' : ''}`).run(...(ticketId ? [orderId, ticketId] : [orderId])); } catch (e) { /* nothing was reserved */ }
 }
 
 // Practice booking: every bookable stop becomes one practice line in the Banker (direct, 15%), keyed by the order id so
@@ -129,15 +166,17 @@ async function completeCheckout(db, q, { orderId, date, intentId, failStop = -1,
 
 async function finishCheckout(db, q, { orderId, date, failStop = -1, lang = 'en' }, stripe, pi) {
   if (pi.livemode !== liveMode() || pi.status !== 'requires_capture') { await stripe('POST', `payment_intents/${pi.id}/cancel`, null, `${orderId}-cancel`).catch(() => {}); return { ok: false, error: 'hold_failed', charged: 0 }; }
+  if (!reserveSeats(db, orderId, q.stops)) { await stripe('POST', `payment_intents/${pi.id}/cancel`, null, `${orderId}-cancel`).catch(() => {}); return { ok: false, error: 'sold_out', charged: 0 }; }
   // Confirm each stop. Today a stop "confirms" when the business is still open that day (the practice check); the real
   // business confirmation plugs in here. failStop lets the test page show a stop failing.
   const confirmed = [];
   for (const [i, s] of q.stops.entries()) {
-    if (i === failStop) { await stripe('POST', `payment_intents/${pi.id}/cancel`, null, `${orderId}-cancel`); return { ok: false, error: 'stop_failed', failed: s.name, released: confirmed.map((c) => c.name), charged: 0 }; }
+    if (i === failStop) { releaseSeats(db, orderId); await stripe('POST', `payment_intents/${pi.id}/cancel`, null, `${orderId}-cancel`); return { ok: false, error: 'stop_failed', failed: s.name, released: confirmed.map((c) => c.name), charged: 0 }; }
     confirmed.push(s);
   }
-  const cap = await stripe('POST', `payment_intents/${pi.id}/capture`, null, `${orderId}-capture`);
-  if (cap.status !== 'succeeded' || cap.amount_received !== q.total) return { ok: false, error: 'capture_failed', charged: cap.amount_received || 0 };
+  let cap;
+  try { cap = await stripe('POST', `payment_intents/${pi.id}/capture`, null, `${orderId}-capture`); } catch (e) { releaseSeats(db, orderId); throw e; }
+  if (cap.status !== 'succeeded' || cap.amount_received !== q.total) { releaseSeats(db, orderId); return { ok: false, error: 'capture_failed', charged: cap.amount_received || 0 }; }
   // Real booking lines (practice 0) only when live AND not the admin demo stops; everything else stays a practice line.
   const real = liveMode() && !q.demo;
   const ins = db.prepare("INSERT INTO banker_bookings (site, business, method, visit_date, guest_cents, rate_bp, status, practice, ref) VALUES (?, ?, 'direct', ?, ?, 1500, 'confirmed', ?, ?)");
@@ -162,7 +201,7 @@ function saveOrder(db, { orderId, payment, date, guests, stops, lang = 'en' }) {
   ensureOrders(db);
   const token = crypto.randomBytes(24).toString('hex');
   db.prepare('INSERT OR IGNORE INTO book_all_orders (order_id, token, payment_id, visit_date, guests, lang, stops) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(orderId, token, payment, date, guests, lang === 'fr' ? 'fr' : 'en', JSON.stringify(stops.map((s) => ({ id: s.id, name: s.name, site: s.site, item: s.item, total: s.total, cancelHours: s.cancelHours == null ? 48 : s.cancelHours }))));
+    .run(orderId, token, payment, date, guests, lang === 'fr' ? 'fr' : 'en', JSON.stringify(stops.map((s) => ({ id: s.id, name: s.name, site: s.site, item: s.item, total: s.total, cancelHours: s.cancelHours == null ? 48 : s.cancelHours, ...(s.ticketId ? { ticket: true, ticketId: s.ticketId, qty: s.qty || null, time: s.time || '' } : {}) }))));
   return db.prepare('SELECT token FROM book_all_orders WHERE order_id = ?').get(orderId).token;
 }
 const dayStart = (date) => Date.parse(`${date}T08:00:00Z`); // midnight Pacific (standard time)
@@ -193,22 +232,74 @@ async function cancelOrder(db, token, stripe, { now = Date.now(), notify } = {})
     const list = JSON.parse(row.cancelled); if (!list.includes(s.i)) list.push(s.i);
     db.prepare('UPDATE book_all_orders SET cancelled = ? WHERE order_id = ?').run(JSON.stringify(list), info.orderId);
     db.prepare("UPDATE banker_bookings SET status = 'refunded' WHERE ref = ? AND status IN ('confirmed', 'visited')").run(`PAY-${info.orderId}-${s.i}`);
+    if (s.ticketId) releaseSeats(db, info.orderId, s.ticketId);
     refunded.push(s);
   }
   if (!refunded.length) return { ok: false, error: 'refund_failed', info };
   if (notify) { try { await notify(info, refunded); } catch (e) { /* the refund stands even if an email fails */ } }
   return { ok: true, refunded: refunded.map((s) => s.name), amount: refunded.reduce((a, s) => a + s.total, 0), kept: info.stops.filter((s) => !s.refundable && !s.cancelled).map((s) => s.name) };
 }
+// The organizer cancels an event (2026-12-02): the ticket comes off sale first (no new sales), then every ticket is refunded in
+// full whatever its cancel window, seats are released, Banker lines are marked refunded and each guest is emailed. Refund keys match
+// the guest's own cancel so a ticket is never refunded twice. If a refund fails nothing is lost: run it again.
+async function cancelEvent(db, ticketId, stripe, { notify } = {}) {
+  ensureOrders(db); require('./tickets').ensure(db);
+  db.prepare('UPDATE book_all_tickets SET active = 0 WHERE id = ?').run(ticketId);
+  const done = []; let failed = 0; let amount = 0;
+  for (const o of db.prepare('SELECT order_id FROM book_all_orders').all()) {
+    const row0 = db.prepare('SELECT * FROM book_all_orders WHERE order_id = ?').get(o.order_id);
+    const stops = JSON.parse(row0.stops);
+    for (const [i, s] of stops.entries()) {
+      if (s.ticketId !== ticketId) continue;
+      if (JSON.parse(db.prepare('SELECT cancelled FROM book_all_orders WHERE order_id = ?').get(o.order_id).cancelled).includes(i)) continue;
+      try {
+        const r = await stripe('POST', 'refunds', { payment_intent: row0.payment_id, amount: String(s.total), 'metadata[book_all_order]': o.order_id, 'metadata[stop]': String(i) }, `${o.order_id}-refund-${i}`);
+        if (r.object !== 'refund' || !/^re_/.test(String(r.id)) || !['succeeded', 'pending'].includes(r.status)) { failed += 1; continue; }
+      } catch (e) { failed += 1; continue; }
+      const list = JSON.parse(db.prepare('SELECT cancelled FROM book_all_orders WHERE order_id = ?').get(o.order_id).cancelled); list.push(i);
+      db.prepare('UPDATE book_all_orders SET cancelled = ? WHERE order_id = ?').run(JSON.stringify(list), o.order_id);
+      db.prepare("UPDATE banker_bookings SET status = 'refunded' WHERE ref = ? AND status IN ('confirmed', 'visited')").run(`PAY-${o.order_id}-${i}`);
+      releaseSeats(db, o.order_id, ticketId);
+      amount += s.total;
+      done.push({ order: { orderId: o.order_id, code: codeFor(o.order_id), date: row0.visit_date, guests: row0.guests, lang: row0.lang === 'fr' ? 'fr' : 'en', email: row0.email || null }, stop: s, i });
+    }
+  }
+  if (notify && done.length) { try { await notify(done); } catch (e) { /* the refunds stand even if an email fails */ } }
+  return { ok: failed === 0, refunded: done.length, failed, amount };
+}
+function eventCancelledEmail(order, stop) {
+  const fr = order.lang === 'fr';
+  if (fr) return { subject: `Événement annulé : ${stop.item} (${order.code})`, text: [`Bonjour,`, ``, `L’organisateur a annulé « ${stop.item} » (${stop.name}) du ${niceDate(order.date, true)}. Nous vous avons remboursé en entier : ${dollars(stop.total, true)}.`, `Le montant devrait apparaître sur votre carte d’ici 5 à 10 jours.`, ``, `Code de réservation : ${order.code}`, ``, `Désolé du changement,`, `Okanagan Roam`].join('\n') };
+  return { subject: `Event cancelled: ${stop.item} (${order.code})`, text: [`Hi,`, ``, `The organizer cancelled “${stop.item}” (${stop.name}) on ${niceDate(order.date)}. We refunded you in full: ${dollars(stop.total)}.`, `It should show on your card within 5–10 days.`, ``, `Booking code: ${order.code}`, ``, `Sorry for the change,`, `Okanagan Roam`].join('\n') };
+}
+// Tell each guest (test inbox only until BOOK_ALL_LIVE). Logged once per ticket; a guest whose email was already wiped gets none.
+async function sendEventCancelEmails(db, done, send) {
+  ensureEmailLog(db);
+  if (!send) return 0;
+  let sent = 0;
+  for (const d of done) {
+    const role = `event-cancel-${d.i}`;
+    if (db.prepare('SELECT 1 FROM book_all_emails WHERE order_id = ? AND role = ?').get(d.order.orderId, role)) continue;
+    const e = eventCancelledEmail(d.order, d.stop); const to = emailLive() ? d.order.email : testInbox();
+    if (!to || !validEmail(to)) { db.prepare('INSERT OR IGNORE INTO book_all_emails (order_id, role, intended, sent_to, subject, status) VALUES (?, ?, ?, ?, ?, ?)').run(d.order.orderId, role, d.order.email, '', e.subject, 'no_address'); continue; }
+    const subject = emailLive() ? e.subject : `[TEST] ${e.subject}`;
+    const text = emailLive() ? e.text : `TEST: this would have gone to ${d.order.email || '(no address on file)'}.\n\n${e.text}`;
+    let status = 'sent';
+    try { await send({ to, subject, text, replyTo: 'info@okanaganroam.com' }); sent += 1; } catch (err) { status = 'failed'; }
+    db.prepare('INSERT OR IGNORE INTO book_all_emails (order_id, role, intended, sent_to, subject, status) VALUES (?, ?, ?, ?, ?, ?)').run(d.order.orderId, role, d.order.email, to, subject, status);
+  }
+  return sent;
+}
 function cancelledEmail(info, stop, lang = 'en') {
   if (lang === 'fr') {
     return { subject: `Annulé : ${stop.item} le ${niceDate(info.date, true)} (${info.code})`,
       text: [`Bonjour l’équipe de ${stop.name},`, ``, `Le visiteur a annulé cette réservation Book All à l’intérieur de votre délai d’annulation gratuite, et nous l’avons remboursé en entier :`, ``,
-        `- Quoi : ${stop.item}`, `- Quand : ${niceDate(info.date, true)}`, `- Personnes : ${info.guests}`, `- Remboursé : ${dollars(stop.total, true)}`, `- Code de réservation : ${info.code}`, ``,
+        `- Quoi : ${stop.item}`, `- Quand : ${niceDate(info.date, true)}`, `- ${stop.ticket ? 'Billets' : 'Personnes'} : ${info.guests}`, `- Remboursé : ${dollars(stop.total, true)}`, `- Code de réservation : ${info.code}`, ``,
         `Rien n’est dû de part et d’autre. La place est de nouveau libre.`, ``, `Merci,`, `Dayton, Okanagan Roam`].join('\n') };
   }
   return { subject: `Cancelled: ${stop.item} on ${niceDate(info.date)} (${info.code})`,
     text: [`Hi ${stop.name} team,`, ``, `The guest cancelled this Book All booking inside your free-cancellation window, so we refunded them in full:`, ``,
-      `- What: ${stop.item}`, `- When: ${niceDate(info.date)}`, `- Guests: ${info.guests}`, `- Refunded: ${dollars(stop.total)}`, `- Booking code: ${info.code}`, ``,
+      `- What: ${stop.item}`, `- When: ${niceDate(info.date)}`, `- ${stop.ticket ? 'Tickets' : 'Guests'}: ${info.guests}`, `- Refunded: ${dollars(stop.total)}`, `- Booking code: ${info.code}`, ``,
       `Nothing is owed either way. The spot is free again.`, ``, `Thanks,`, `Dayton, Okanagan Roam`].join('\n') };
 }
 // Tell each business about its cancelled stop (test inbox only until BOOK_ALL_LIVE). Logged once per stop.
@@ -280,7 +371,8 @@ function ensureEmailLog(db) {
 function guestEmail(order) {
   const fr = order.lang === 'fr';
   const ppl = (n) => (fr ? `${n} personne${n > 1 ? 's' : ''}` : `${n} ${n === 1 ? 'person' : 'people'}`);
-  const lines = order.stops.map((s) => `- ${s.name}: ${s.item}, ${ppl(order.guests)}, ${dollars(s.total, fr)} (${policyLine(s.cancelHours, fr).toLowerCase()})`);
+  const tix = (n) => (fr ? `${n} billet${n > 1 ? 's' : ''}` : `${n} ticket${n === 1 ? '' : 's'}`);
+  const lines = order.stops.map((s) => `- ${s.name}: ${s.item}${s.ticket && s.time ? ` (${s.time})` : ''}, ${s.ticket ? tix(order.guests) : ppl(order.guests)}, ${dollars(s.total, fr)} (${policyLine(s.cancelHours, fr).toLowerCase()})`);
   const day = niceDate(order.date, fr);
   if (fr) {
     return { subject: `C’est réservé : votre sortie du ${day} (${order.code})`,
@@ -297,12 +389,12 @@ function businessEmail(order, stop, lang = 'en') {
   const share = stop.total - Math.round(stop.total * 0.15);
   if (lang === 'fr') {
     return { subject: `Nouvelle réservation : ${stop.item} le ${niceDate(order.date, true)} (${order.code})`,
-      text: [`Bonjour l’équipe de ${stop.name},`, ``, `Vous avez une nouvelle réservation Book All :`, ``, `- Quoi : ${stop.item}`, `- Quand : ${niceDate(order.date, true)}`, `- Personnes : ${order.guests}`,
+      text: [`Bonjour l’équipe de ${stop.name},`, ``, `Vous avez une nouvelle réservation Book All :`, ``, `- Quoi : ${stop.item}`, `- Quand : ${niceDate(order.date, true)}`, `- ${stop.ticket ? 'Billets' : 'Personnes'} : ${order.guests}`,
         `- Le visiteur a payé : ${dollars(stop.total, true)}`, `- Votre part (après notre 15 %) : ${dollars(share, true)}, versée dans le paiement hebdomadaire après la visite`, `- Code de réservation : ${order.code}`, ``,
         `Si vous ne pouvez pas accepter cette réservation, répondez à ce courriel tout de suite.`, ``, `Merci,`, `Dayton, Okanagan Roam`].join('\n') };
   }
   return { subject: `New booking: ${stop.item} on ${niceDate(order.date)} (${order.code})`,
-    text: [`Hi ${stop.name} team,`, ``, `You have a new Book All booking:`, ``, `- What: ${stop.item}`, `- When: ${niceDate(order.date)}`, `- Guests: ${order.guests}`,
+    text: [`Hi ${stop.name} team,`, ``, `You have a new Book All booking:`, ``, `- What: ${stop.item}`, `- When: ${niceDate(order.date)}`, `- ${stop.ticket ? 'Tickets' : 'Guests'}: ${order.guests}`,
       `- The guest paid: ${dollars(stop.total)}`, `- Your share (after our 15%): ${dollars(share)}, paid in the weekly payout after the visit`, `- Booking code: ${order.code}`, ``,
       `If you can’t take this booking, reply to this email right away.`, ``, `Thanks,`, `Dayton, Okanagan Roam`].join('\n') };
 }
@@ -311,11 +403,11 @@ function businessEmail(order, stop, lang = 'en') {
 function reminderEmail(info, stop, lang = 'en') {
   if (lang === 'fr') {
     return { subject: `Demain : ${stop.item}, ${info.guests} ${info.guests > 1 ? 'personnes' : 'personne'} (${info.code})`,
-      text: [`Bonjour l’équipe de ${stop.name},`, ``, `Un petit rappel : vous avez une réservation Book All demain.`, ``, `- Quoi : ${stop.item}`, `- Quand : ${niceDate(info.date, true)}`, `- Personnes : ${info.guests}`,
+      text: [`Bonjour l’équipe de ${stop.name},`, ``, `Un petit rappel : vous avez une réservation Book All demain.`, ``, `- Quoi : ${stop.item}`, `- Quand : ${niceDate(info.date, true)}`, `- ${stop.ticket ? 'Billets' : 'Personnes'} : ${info.guests}`,
         `- Code de réservation : ${info.code}`, ``, `Si quelque chose a changé de votre côté, répondez à ce courriel tout de suite.`, ``, `Merci,`, `Dayton, ${info.siteName || 'Okanagan Roam'}`].join('\n') };
   }
   return { subject: `Tomorrow: ${stop.item}, ${info.guests} ${info.guests === 1 ? 'guest' : 'guests'} (${info.code})`,
-    text: [`Hi ${stop.name} team,`, ``, `A quick reminder: you have a Book All booking tomorrow.`, ``, `- What: ${stop.item}`, `- When: ${niceDate(info.date)}`, `- Guests: ${info.guests}`,
+    text: [`Hi ${stop.name} team,`, ``, `A quick reminder: you have a Book All booking tomorrow.`, ``, `- What: ${stop.item}`, `- When: ${niceDate(info.date)}`, `- ${stop.ticket ? 'Tickets' : 'Guests'}: ${info.guests}`,
       `- Booking code: ${info.code}`, ``, `If anything has changed on your side, reply to this email right away.`, ``, `Thanks,`, `Dayton, ${info.siteName || 'Okanagan Roam'}`].join('\n') };
 }
 function guestReminderEmail(info, cancelUrl, siteName = 'Okanagan Roam', contact = 'info@okanaganroam.com') {
@@ -446,9 +538,9 @@ function demoQuote(guests, date) {
 function clearTestRecords(db) {
   if (emailLive()) return { ok: false, error: 'live' };
   const deleted = {};
-  for (const t of ['book_all_orders', 'book_all_emails', 'book_all_statement_emails']) {
+  for (const t of ['book_all_orders', 'book_all_emails', 'book_all_statement_emails', 'book_all_ticket_seats']) {
     try { deleted[t] = db.prepare(`DELETE FROM ${t}`).run().changes; } catch (e) { deleted[t] = 0; }
   }
   return { ok: true, deleted };
 }
-module.exports = { stripeKey, liveMode, guestReminderEmail, reminderEmail, sendReminders, tomorrowPacific, clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, createIntent, completeCheckout, publishableKey, stripeCsp, stripeCaller, testKey, TEST_CARDS };
+module.exports = { cancelEvent, eventCancelledEmail, sendEventCancelEmails, reserveSeats, releaseSeats, stripeKey, liveMode, guestReminderEmail, reminderEmail, sendReminders, tomorrowPacific, clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, createIntent, completeCheckout, publishableKey, stripeCsp, stripeCaller, testKey, TEST_CARDS };

@@ -135,7 +135,7 @@ const ERR = {
 const DAY_LABEL = { mon: ['Mon', 'lun'], tue: ['Tue', 'mar'], wed: ['Wed', 'mer'], thu: ['Thu', 'jeu'], fri: ['Fri', 'ven'], sat: ['Sat', 'sam'], sun: ['Sun', 'dim'] };
 const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function renderPage({ venueName, offer, action, back, lang = 'en', notice = '', form = null, knownEmail = '' }) {
+function renderPage({ venueName, offer, action, back, lang = 'en', notice = '', form = null, knownEmail = '', extraHtml = '' }) {
   const L = (k) => (Array.isArray(T[k]) ? T[k][lang === 'fr' ? 1 : 0] : k);
   const fr = lang === 'fr';
   const items = form ? null : (offer && offer.items) || [];
@@ -165,6 +165,7 @@ label{display:flex;flex-direction:column;gap:3px;font-weight:700;font-size:.85re
 .gb-terms{margin:6px 0 10px;padding-left:20px}.gb-terms li{margin:4px 0}.gb-check{flex-direction:row;align-items:center;gap:10px;font-size:1rem;min-height:44px}.gb-check input{width:22px;height:22px}
 button{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:800 1.05rem Nunito,system-ui,sans-serif;cursor:pointer}
 .note{font-weight:800;padding:10px 14px;border-radius:12px;background:var(--goods);color:var(--good)}.note.bad{background:var(--warns);color:var(--warn)}a.back{display:inline-block;margin-top:14px;font-weight:800;color:var(--ink)}
+.gb-tix{list-style:none;padding:0}.gb-tix li{margin:12px 0;padding:10px 0;border-top:1px solid var(--line)}.gb-link{background:none;border:0;color:#b4452f;text-decoration:underline;padding:6px 0;width:auto;min-height:44px;font:inherit}.gb-danger{background:#b4452f;margin-top:8px}
 @media (max-width:420px){.gb-3{grid-template-columns:1fr 1fr}.gb-3 label:last-child{grid-column:1/-1}}</style></head><body><main>
 <h1>${escapeHtml(L('title'))}</h1><p class="mute">${escapeHtml(venueName)}</p>
 ${notice === 'saved' ? `<p class="note">${escapeHtml(L('saved'))}</p>` : err ? `<p class="note bad">${escapeHtml(err)}</p>` : ''}
@@ -180,6 +181,7 @@ ${notice === 'saved' ? `<p class="note">${escapeHtml(L('saved'))}</p>` : err ? `
 ${offer && offer.wise_request ? `<p class="note">${escapeHtml(L('wiseSent'))}</p>` : `<label class="gb-check"><input type="checkbox" name="wise"${form && form.wise === 'on' ? ' checked' : ''}>${escapeHtml(L('wise'))}</label>`}
 <label class="gb-check"><input type="checkbox" name="paused"${(form ? form.paused === 'on' : offer && offer.paused) ? ' checked' : ''}>${escapeHtml(L('pause'))}</label></div>
 <button type="submit">${escapeHtml(L('save'))}</button></form>
+${extraHtml}
 <a class="back" href="${escapeHtml(back)}">← ${escapeHtml(L('back'))}</a></main></body></html>`;
 }
 
