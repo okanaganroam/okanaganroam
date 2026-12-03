@@ -86990,8 +86990,20 @@ const server = http.createServer(async (req, res) => {
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
       let body = null;
       try { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 4096) throw new Error('big'); } body = JSON.parse(raw); } catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
+      // Tickets for the events on the plan (Phase B): the event's venue + the event's own dates, from our event listing. The guest never
+      // sends a price or a ticket for a business that hasn't listed one; only events ids, matched to tickets the business created.
+      const ticketIdsFor = (b) => {
+        const out = new Set((b && Array.isArray(b.tickets) ? b.tickets : []).slice(0, 10).map(Number));
+        for (const raw of (b && Array.isArray(b.events) ? b.events : []).slice(0, 20)) {
+          const eid = Number(raw); if (!Number.isInteger(eid) || eid < 1) continue;
+          const e = db.prepare("SELECT COALESCE(e.venue_id, (SELECT CASE WHEN COUNT(*) = 1 THEN MIN(id) END FROM venues WHERE lower(name) = lower(e.venue_name_text) AND redirect_to IS NULL)) AS vid, substr(e.start_datetime, 1, 10) AS d1, substr(COALESCE(e.end_datetime, e.start_datetime), 1, 10) AS d2 FROM events e WHERE e.id = ?").get(eid);
+          if (!e || !e.vid) continue;
+          for (const t of bookAllTickets.forVenue(e.vid)) if (t.event_date >= e.d1 && t.event_date <= e.d2) out.add(t.id);
+        }
+        return [...out].filter((n) => Number.isInteger(n) && n > 0).slice(0, 10);
+      };
       const offers = new Map(bookAllOffers.list().map((o) => [o.venue_id, o]));
-      const q = body && body.demo === true && (adminPath || adminSessionValid(req)) ? tripBookAll.demoQuote(Number(body.guests), body.date) : tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date, bookAllTickets, body && body.tickets);
+      const q = body && body.demo === true && (adminPath || adminSessionValid(req)) ? tripBookAll.demoQuote(Number(body.guests), body.date) : tripBookAll.quote(offers, (id) => { const r = db.prepare('SELECT id, name FROM venues WHERE id = ? AND redirect_to IS NULL').get(id); return r ? { ...r, site: 'okanagan' } : null; }, body && body.ids, body && Number(body.guests), body && body.date, bookAllTickets, ticketIdsFor(body));
       q.payment = tripBookAll.publishableKey() ? 'card' : tripBookAll.testKey() ? 'test' : 'practice';
       if (q.payment === 'card') q.pk = tripBookAll.publishableKey();
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
