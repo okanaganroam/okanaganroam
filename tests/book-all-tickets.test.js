@@ -137,3 +137,16 @@ test('Trip card script: still valid JavaScript in both languages, reads events f
     assert.match(code, fr ? /Choisir ce jour/ : /Book that day/);
   }
 });
+
+test('Practice booking takes seats too: the last seats go once, a repeat tap adds nothing, a sold-out event is refused', () => {
+  const { db, book } = setup(); const a = book.add(7, { ...good, tseats: '3' }, NOW).id;
+  const mk = (g) => T.quote(offers, venue, [], g, '2026-12-20', book, [a]);
+  const r1 = T.bookPractice(db, mk(2), id(1), '2026-12-20');
+  assert.equal(r1.ok, true); assert.equal(book.get(a).left, 1);
+  assert.equal(T.bookPractice(db, mk(1), id(1), '2026-12-20').repeat, true, 'same order again');
+  assert.equal(book.get(a).left, 1, 'a repeat tap takes no more seats');
+  const stale = { ...mk(1), stops: [{ id: 7, name: 'Rotary Hall', site: 'okanagan', item: 'Winter Concert', each: 3500, total: 7000, cancelHours: 48, ticket: true, ticketId: a, qty: 2 }], total: 7000, guests: 2 };
+  assert.deepEqual(T.bookPractice(db, stale, id(2), '2026-12-20'), { ok: false, error: 'sold_out' });
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM banker_bookings WHERE ref LIKE ?").get(`TRIP-${id(2)}-%`).n, 0, 'nothing booked');
+  T.clearTestRecords(db); assert.equal(book.get(a).left, 3, 'test records give the seats back');
+});
