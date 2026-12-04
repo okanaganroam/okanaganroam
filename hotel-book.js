@@ -130,7 +130,7 @@ function offerOf(rt) {
   })();
   if (!total) return null;
   const ssp = rt.rates.map((r) => money(first(r.retailRate && r.retailRate.suggestedSellingPrice))).filter(Boolean);
-  if (ssp.length === rt.rates.length && ssp.reduce((t, p) => t + p.amount, 0) > total.amount + 0.01) return null;
+  if (ssp.length === rt.rates.length && ssp.reduce((t, p) => t + p.amount, 0) > total.amount + Math.max(0.5, total.amount * 0.002)) return null; // (rounding: Nuitée's own prices at a 15% margin sit a few cents under)
   const r0 = rt.rates[0];
   const atHotel = [];
   for (const r of rt.rates) for (const f of (r.retailRate && Array.isArray(r.retailRate.taxesAndFees) ? r.retailRate.taxesAndFees : [])) {
@@ -154,8 +154,12 @@ function pickOffers(hotelData) {
   return free && free !== cheapest ? [free, cheapest].sort((a, b) => a.total.amount - b.total.amount) : [cheapest];
 }
 
+// Our margin on each room, in percent (LITEAPI_MARGIN, 0-40; default 15). Sent with every search, so the price shown
+// and charged already includes it. Nuitée's rule: never below the hotel's public price (the SSP), which a margin under
+// about 15% would break; those rooms are then simply not shown.
+function margin() { const m = Number(process.env.LITEAPI_MARGIN); return Number.isFinite(m) && m >= 0 && m <= 40 ? m : 15; }
 function ratesBody(input, at, extra = {}) {
-  return { occupancies: occupancies(input.adults, input.kidAges, input.rooms), currency: 'CAD', guestNationality: 'CA', checkin: input.arrive, checkout: input.leave, timeout: 8, roomMapping: true, maxRatesPerHotel: 5, ...at, ...extra };
+  return { margin: margin(), occupancies: occupancies(input.adults, input.kidAges, input.rooms), currency: 'CAD', guestNationality: 'CA', checkin: input.arrive, checkout: input.leave, timeout: 8, roomMapping: true, maxRatesPerHotel: 5, ...at, ...extra };
 }
 
 // ---- Storage ----
@@ -334,6 +338,8 @@ function clientScript() {
   .rh-form label{display:block;font-size:.85rem;margin:6px 0 2px}.rh-form input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:10px;font-size:16px}
   .rh-row{display:flex;gap:8px}.rh-row>div{flex:1}.rh-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.rh-pay{margin-top:10px;min-height:40px}
   .rh-done{border-color:#1d6b3a;background:#f2faf4}
+  .rh-pay .lp-submit-button{display:block;width:100%;margin-top:12px;background:#16233a;color:#fff;border:0;border-radius:999px;padding:14px 20px;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}.rh-pay .lp-submit-button:disabled{opacity:.6}
+  .rh-pay #st-error-message{color:#9a3412;margin-top:8px}
 </style><script>(function(){
   var T=${JSON.stringify(T).replace(/</g, '\\u003c')};
   var cache={},ui={},PAID='roam:hotel:paid',SDK=null;
@@ -390,7 +396,7 @@ function clientScript() {
 
 module.exports = {
   clientScript, addCsp, CSP_HOSTS,
-  API, BOOK, SDK_URL, MATCH_KM, enabled, apiKey, sandbox, liteCaller,
+  API, BOOK, SDK_URL, MATCH_KM, margin, enabled, apiKey, sandbox, liteCaller,
   nameScore, matchHotel, occupancies, parseRatesInput, offerOf, pickOffers, ratesBody, parseGuest,
   ensure, cachedMatch, saveMatch, ratesFor, prebook, book, bookingByRef, shortCode, nightsOf, confirmationEmail, sendConfirmation, fmtMoney,
 };

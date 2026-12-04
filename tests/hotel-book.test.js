@@ -119,3 +119,12 @@ test('Return page lookup works on a fresh database (no booking made yet)', () =>
   const db = new DatabaseSync(':memory:');
   assert.equal(H.bookingByRef(db, 'RB0123456789abcdef01'), null);
 });
+
+test('Margin: 15% unless LITEAPI_MARGIN says otherwise; a few cents under the public price is rounding, not undercutting', withKey(() => {
+  assert.equal(H.ratesBody(INPUT, {}).margin, 15);
+  process.env.LITEAPI_MARGIN = '20'; assert.equal(H.ratesBody(INPUT, {}).margin, 20);
+  process.env.LITEAPI_MARGIN = '90'; assert.equal(H.margin(), 15, 'out of range');
+  delete process.env.LITEAPI_MARGIN;
+  assert.ok(H.offerOf({ offerId: 'r', rates: [rate(451, { ssp: 451.05 })] }), 'sandbox: 451.00 vs 451.05');
+  assert.equal(H.offerOf({ offerId: 'u', rates: [rate(392.21, { ssp: 451.05 })] }), null, 'no margin: undercuts');
+}));
