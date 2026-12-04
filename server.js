@@ -22340,6 +22340,11 @@ function renderHomeStatsHTML({ now = homepageNow() } = {}) {
   ].filter(([v]) => v > 0);
   return `<ul class="home-stats" aria-label="What Okanagan Roam lists">${items.map(([v, href, en, fr]) => `<li><a href="${href}"><strong>${fmt(v) === fmtFr(v) ? fmt(v) : `<span class="home-en">${fmt(v)}</span><span class="home-fr" lang="fr">${fmtFr(v)}</span>`}</strong> <span class="home-en">${escapeHtml(en)}</span><span class="home-fr" lang="fr">${escapeHtml(fr)}</span></a></li>`).join('')}</ul>`;
 }
+// Homepage "Getting here" strip (2026-12-03, Dayton): tells visitors we also list places to stay, rental cars, RVs and
+// shuttles. Links to the noindex /getting-here page; nothing here is a booking link.
+function renderHomeGettingHereHTML() {
+  return '<section class="home-getting-here" id="gettingHere"><div><h2><span class="home-en">Need a place to stay or a ride?</span><span class="home-fr" lang="fr">Besoin d’un hébergement ou d’une voiture?</span></h2><p><span class="home-en">We also list places to stay, rental cars, RVs and airport shuttles.</span><span class="home-fr" lang="fr">Nous listons aussi des hébergements, des voitures de location, des VR et des navettes d’aéroport.</span></p></div><a class="pill" href="/getting-here" data-link="getting-here-strip"><span class="home-en">Stays &amp; rentals</span><span class="home-fr" lang="fr">Hébergement et location</span> →</a></section>';
+}
 function renderBuildTripCTAHTML({ now = homepageNow() } = {}) {
   const fall = isFallHeroSeason(now);
   const photo = fall ? '<img class="trip-cta-img" src="/images/trip-cta-fall.jpg" width="1600" height="656" alt="" loading="lazy">'
@@ -58919,7 +58924,7 @@ ${renderGolfHeaderHtml()}
 // deliver the pages); the Terms are short and in plain English.
 const INFO_PAGE_UPDATED = 'October 14, 2026';
 const INFO_CONTACT_EMAIL = 'info@okanaganroam.com';
-function renderInfoPage({ path, name, title, description, heading, lead, bodyHtml, banner = null, jsonLd = [] }) {
+function renderInfoPage({ path, name, title, description, heading, lead, bodyHtml, banner = null, jsonLd = [], noindex = false }) {
   const canonical = `https://okanaganroam.com${path}`;
   const breadcrumb = breadcrumbListSchema([
     { name: 'Home', url: 'https://okanaganroam.com/' },
@@ -58928,7 +58933,7 @@ function renderInfoPage({ path, name, title, description, heading, lead, bodyHtm
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-${pageHead(title, description, canonical, [breadcrumb, ...jsonLd], { golfTheme: true, ...(banner ? { shareImage: banner.src } : {}) })}
+${pageHead(title, description, noindex ? null : canonical, [breadcrumb, ...jsonLd], { golfTheme: true, noindex, ...(banner ? { shareImage: banner.src } : {}) })}
 ${renderAnalyticsHeadHtml('info')}
 ${banner ? CATEGORY_BANNER_STYLE : ''}
 <style>
@@ -60277,6 +60282,41 @@ function renderPrivacyPage() {
     <h2>Changes</h2>
     <p>If we change how we handle personal information, we will update this page and the date below.</p>
     <p class="info-updated">Last updated ${INFO_PAGE_UPDATED}.</p>`,
+  });
+}
+// Getting here and places to stay (2026-12-03, Dayton): one page that says we also point to places to stay, rental cars,
+// RVs and airport shuttles, linked from the homepage. noindex (SEO plan: no new pages Google can index before the Dec 15
+// read); every booking link is the same sponsored link the town pages already use.
+function renderGettingHerePage() {
+  const cfg = gettingHere.config();
+  const link = (href, text, extra = '') => `<a href="${escapeHtml(href)}" rel="sponsored noopener" target="_blank" ${extra}>${text} <span aria-hidden="true">&#8599;</span></a>`;
+  const towns = Object.keys(REGION_LABELS).filter((r) => countStaysInRegion(r) > 0);
+  const stayList = towns.length
+    ? `<ul>${towns.map((r) => `<li><a href="${placesToStay.staysListPath(r)}">${escapeHtml(REGION_LABELS[r])}</a> (${countStaysInRegion(r)})</li>`).join('')}</ul>`
+    : '<p>We are adding places to stay town by town.</p>';
+  const cars = cfg.enabled ? `<ul>${['ylw', 'yyf'].map((k) => `<li>${link(gettingHere.carUrl(k, cfg, 'page'), escapeHtml('Rent a car at ' + gettingHere.AIRPORTS[k].en), `data-track="booking" data-link="discovercars" data-airport="${gettingHere.AIRPORTS[k].code}"`)}</li>`).join('')}</ul>` : '';
+  const rv = gettingHere.rvRow();
+  const rvHtml = rv ? `<ul>${rv}</ul>` : '';
+  const shuttleKeys = ['big-white', 'silverstar', 'apex'];
+  const shuttles = shuttleKeys.flatMap((r) => gettingHere.regionShuttles(r));
+  const shuttleHtml = shuttles.length ? `<ul>${shuttles.map((x) => `<li>${link(x.url, escapeHtml(x.label.en), `data-track="booking" data-link="viator" data-viator-code="${escapeHtml(x.productCode)}"`)}</li>`).join('')}</ul>` : '';
+  const bodyHtml = `
+    <h2>Places to stay</h2>
+    <p>Hotels, motels, inns, lodges, cabins and campgrounds by town. Each one has a Check rates button.</p>
+    ${stayList}
+    ${cars ? `<h2>Rent a car</h2><p>Most of the valley is easiest with a car. These go to Discover Cars for each airport.</p>${cars}` : ''}
+    ${rvHtml ? `<h2>RVs and campervans</h2><p>No company rents RVs in the Okanagan itself, so these are the nearest depots.</p>${rvHtml}` : ''}
+    ${shuttleHtml ? `<h2>Airport shuttles to the ski hills</h2>${shuttleHtml}` : ''}
+    <p class="info-updated">${escapeHtml(placesToStay.DISCLOSURE.en)}</p>
+    <div class="info-cta"><a href="/trip">Build my trip</a><a class="secondary" href="/">Back to the guide</a></div>
+    ${cfg.enabled ? '<style id="getting-here">.gh-rv-links{white-space:normal}</style>' : ''}`;
+  return renderInfoPage({
+    path: '/getting-here', name: 'Getting here and places to stay',
+    title: 'Getting here and places to stay | Okanagan Roam',
+    description: 'Places to stay, rental cars, RVs and airport shuttles for the Okanagan.',
+    heading: 'Getting here and places to stay',
+    lead: 'Where to sleep and how to get around the Okanagan.',
+    bodyHtml, noindex: true,
   });
 }
 function renderTermsPage() {
@@ -84544,7 +84584,7 @@ const server = http.createServer(async (req, res) => {
         html = wrapHomeMain(html);
         // Owner-approved simpler photo-led homepage, preserving the existing live content providers.
         html = homeSimple.apply(html, { mood: moodCards, editors: editorsPicks, partners: featuredPartners, events: thisWeekend,
-          gems: hiddenGemsSection, destinations: exploreRegions, stats: statsHtml, trip: buildTripSection, guides: homeGuideIndex,
+          gems: hiddenGemsSection, destinations: exploreRegions, stats: statsHtml, trip: buildTripSection, guides: homeGuideIndex, stays: renderHomeGettingHereHTML(),
           weekendSignup: weekendEmail.signupBoxHtml('home') });
         // Homepage weight (2026-10-18): smaller card photos, and the sideways rows' off-screen cards wait (see withHomeCardPhotos).
         html = withHomeCardPhotos(html);
@@ -87916,7 +87956,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
     // About, Privacy and Terms (2026-10-14), linked from the footer.
-    const infoPage = { '/about': renderAboutPage, '/contact': renderContactPage, '/privacy': renderPrivacyPage, '/terms': renderTermsPage }[pathname.replace(/\/$/, '')];
+    const infoPage = { '/about': renderAboutPage, '/contact': renderContactPage, '/privacy': renderPrivacyPage, '/terms': renderTermsPage, '/getting-here': renderGettingHerePage }[pathname.replace(/\/$/, '')];
     if (infoPage && method === 'GET') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(infoPage());
