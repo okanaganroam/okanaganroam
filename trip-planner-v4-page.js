@@ -630,6 +630,12 @@ const V4_CLIENT_SRC = String.raw`
     var key = d ? t3BookKeyFor(d.chosen, d.w, keySteps) : 't3book:v4:' + keySteps.map(function(x){ return x.kind.charAt(0) + x.id; }).join('.');
     if (key !== bookKey) { bookKey = key; bookState = t3BookLoad(key); }
     var html = '<section class="t3-stay t3-book v4-book" data-t3-stay aria-labelledby="t3StayHead"><h3 id="t3StayHead" tabindex="-1">' + esc(vt('sheet')) + '</h3>';
+    var HQ = null, HP = null;
+    if (d && window.roamHotel) {
+      var t0 = d.w.trip || {}, rs = v4RoomsState();
+      HP = window.roamHotel.paid(d.chosen.id, t0.arrive, t0.leave);
+      if (!t0.datesPast && t0.arrive && t0.leave && !v4LateSplit() && rs && rs.adults && (!rs.kids || rs.ages)) HQ = { stayId: d.chosen.id, arrive: t0.arrive, leave: t0.leave, adults: rs.adults, kidAges: rs.ages || [], rooms: rs.rooms };
+    }
     if (d) {
       var s = d.chosen, t = d.w.trip || {}, u = safeUrl((fr && s.urlFr) || s.url), facts = [t3StayFacts(s, fr), t3StayTripLine(t, fr)].filter(Boolean).join(' · ');
       html += '<div class="t3-book-stay">' + (s.photo ? '<img src="' + esc(s.photo) + '" alt="" loading="lazy" width="96" height="96">' : '<span class="t3-stay-nophoto" aria-hidden="true"></span>')
@@ -638,6 +644,9 @@ const V4_CLIENT_SRC = String.raw`
         + (d.others.length ? '<button type="button" class="t3-book-link t3-book-change" data-t3-stay-change aria-expanded="false" aria-controls="t3StayAlts">' + esc(fr ? 'Changer' : 'Change') + '</button>' : '') + '</div>' + v4RoomsHtml(fr);
       // Trip dates (2026-11-23): the stay's own dates (proposed until a yes; then what the links carry).
       html += t3StayDatesHtml(t, fr, s);
+      // Hotel booking (2026-12-04, hotel-book.js): live rooms for these dates and party, booked right here when the place
+      // is on Nuitée. Not for a split stay or kids without ages; nothing shows when it is not listed (the links stay).
+      if (HQ) html += window.roamHotel.box(HQ, fr);
       if (d.others.length) html += '<ul class="t3-stay-alts" id="t3StayAlts" hidden>' + d.others.map(function(o){
         var ou = safeUrl((fr && o.urlFr) || o.url), of = t3StayFacts(o, fr), why = (o.reasons || [])[0];
         return '<li class="t3-stay-alt"><div><p><strong>' + (ou ? '<a ' + hrefAttr(ou) + '>' + esc(o.name) + '</a>' : esc(o.name)) + '</strong></p><p>' + esc([o.regionLabel, of, why ? (fr ? why.textFr : why.text) : ''].filter(Boolean).join(' · ')) + '</p></div><button type="button" class="t3-btn t3-btn-ghost" data-t3-stay-choose="' + esc(o.id) + '">' + esc(fr ? 'Choisir' : 'Choose') + '</button></li>';
@@ -649,9 +658,9 @@ const V4_CLIENT_SRC = String.raw`
     var bgT = v4BudgetText(), bg0 = v4Budget();
     if (bgT && bgT.sheet) html += '<p class="t3-book-note v4-book-honest v4-book-budget" data-v4-budget data-status="' + esc(bg0.status || '') + '"><strong>' + esc(bgT.sheet) + '</strong></p>';
     var st = bookState.st || {}, next = -1, done = 0, BA = v4BookAll(), mine = 0;
-    var viaBA = function(x){ return x && x.kind === 'venue' && (BA.can[x.id] || BA.paid[x.id]); };
+    var viaBA = function(x){ return x && ((x.kind === 'venue' && (BA.can[x.id] || BA.paid[x.id])) || (x.kind === 'stay' && HP)); };
     steps.forEach(function(x, n){ if (viaBA(x)) return; mine++; if (st[n] === 'done') done++; if (next < 0 && !st[n]) next = n; });
-    if (BA.paidList.length) html += '<p class="v4-sheet-h4" data-v4-paid-h>' + esc(vt('paidH')) + '</p><ol class="v4-check v4-paid">' + BA.paidList.map(function(p){
+    if (BA.paidList.length || HP) html += '<p class="v4-sheet-h4" data-v4-paid-h>' + esc(vt('paidH')) + '</p><ol class="v4-check v4-paid">' + (HP ? '<li class="is-done" data-v4-paid-hotel="' + esc(HP.code) + '"><span class="t3-book-tick" aria-hidden="true">✓</span><span class="v4-check-name">' + esc(vt('stay') + ' · ' + HP.hotel) + '<small>' + esc(vt('paidLine', { code: HP.code })) + '</small></span></li>' : '') + BA.paidList.map(function(p){
       var links = (p.tickets ? '<a href="' + esc(p.tickets) + '">' + esc(vt('tickets')) + '</a> ' : '') + (p.calendar ? '<a href="' + esc(p.calendar) + '">' + esc(vt('addCal')) + '</a>' : '');
       return '<li class="is-done" data-v4-paid="' + esc(p.code) + '"><span class="t3-book-tick" aria-hidden="true">✓</span><span class="v4-check-name">' + esc((p.names || []).join(', ')) + '<small>' + esc(vt('paidLine', { code: p.code })) + '</small></span><span class="v4-paid-links">' + links + '</span></li>';
     }).join('') + '</ol>';

@@ -56,6 +56,7 @@ const bookAllTicketsLib = require('./tickets'); // Book All event tickets (Phase
 const bookAllTickets = bookAllTicketsLib.createTickets(db);
 const bookAllDoor = require('./door'); // Book All tickets Phase C: QR ticket page + organizer door check
 const tripBookAll = require('./trip-book-all'); // Book All card in Build My Trip, hidden (TRIP_BOOK_ALL)
+const hotelBook = require('./hotel-book'); // Hotel booking in the Book my trip sheet, hidden (TRIP_HOTEL_BOOK + LITEAPI_KEY)
 const tripCalendar = require('./trip-calendar'); // Build My Trip: "Add to calendar" (.ics of the plan on screen)
 const TRIP_CALENDAR_SITE = { origin: 'https://okanaganroam.com', brand: require('./trip-site').brand, file: 'okanagan-trip' };
 require('./banker').ensure(db); // the practice Book All lines land in the Banker
@@ -79182,6 +79183,39 @@ function rejectOwnerChange(id, reviewer, reason) {
 // without it nothing is emailed and owners still see the result in their portal.
 const ADMIN_REVIEW_URL = 'https://okanaganroam.com/admin/review';
 const BOOK_ALL_ORIGIN = 'https://okanaganroam.com';
+// Hotel booking helpers (hotel-book.js). Offers priced in the last 30 minutes, by stay/dates/party/offer; a light limit
+// so the page can't be used to hammer Nuitée; the guest-safe view of a booking; and the page Nuitée's form returns to.
+const hotelOfferCache = new Map();
+const hotelHits = new Map();
+function hotelRateLimited(ip, now = Date.now()) {
+  const k = String(ip || '?'); const list = (hotelHits.get(k) || []).filter((t) => now - t < 60000); list.push(now); hotelHits.set(k, list);
+  if (hotelHits.size > 5000) hotelHits.clear();
+  return list.length > 30;
+}
+const BOOK_ALL_ORIGIN_FOR = (req) => { const h = String(req.headers.host || ''); return /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(h) ? `http://${h}` : BOOK_ALL_ORIGIN; };
+function hotelBookingPublic(row) {
+  return { ok: true, ref: row.ref, status: row.status, hotel: row.hotel_name, arrive: row.arrive, leave: row.leave, rooms: row.rooms, room: row.room, total: row.total, currency: row.currency,
+    refundable: !!row.refundable, freeCancelUntil: row.free_cancel_until, code: hotelBook.shortCode(row), stayId: row.venue_id, sandbox: !!row.sandbox };
+}
+function hotelDonePage(row) {
+  const fr = row && row.lang === 'fr';
+  const t = (en, f) => escapeHtml(fr ? f : en);
+  const pub = row ? hotelBookingPublic(row) : null;
+  let head, body;
+  if (!row) { head = t('Booking not found', 'Réservation introuvable'); body = `<p>${t('This link has expired.', 'Ce lien a expiré.')}</p>`; }
+  else if (row.status === 'booked') {
+    head = t('Your stay is booked ✓', 'Votre séjour est réservé ✓');
+    body = `<p class="big">${escapeHtml(row.hotel_name)}</p><p>${escapeHtml(row.arrive)} → ${escapeHtml(row.leave)} · ${escapeHtml(hotelBook.fmtMoney(row.total, row.currency, fr))}</p><p>${t('Booking code', 'Code de réservation')}: <b>${escapeHtml(pub.code)}</b></p>`
+      + (row.refundable && row.free_cancel_until ? `<p>${t('Free cancellation until', 'Annulation gratuite jusqu’au')} ${escapeHtml(String(row.free_cancel_until).slice(0, 10))}</p>` : '')
+      + `<p class="note">${t('A confirmation email is on its way.', 'Un courriel de confirmation est en route.')}</p>`;
+  } else if (row.status === 'failed') { head = t('We couldn’t book that room', 'Impossible de réserver cette chambre'); body = `<p>${t('You have not been charged: the hold on your card is released within 1–2 business days. Please pick another room.', 'Vous n’avez pas été débité : la retenue sur votre carte est libérée sous 1 à 2 jours ouvrables. Choisissez une autre chambre.')}</p>`; }
+  else { head = t('Confirming your room…', 'Confirmation de votre chambre…'); body = `<p>${t('This takes a moment. This page will update.', 'Un instant. Cette page va se mettre à jour.')}</p><meta http-equiv="refresh" content="5">`; }
+  const store = pub && row.status === 'booked' ? `<script>try{var k='roam:hotel:paid',a=JSON.parse(localStorage.getItem(k)||'[]').filter(function(x){return x&&x.ref!==${JSON.stringify(row.ref)}});a.push(${JSON.stringify(pub).replace(/</g, '\\u003c')});localStorage.setItem(k,JSON.stringify(a.slice(-12)));}catch(e){}</script>` : '';
+  return `<!DOCTYPE html><html lang="${fr ? 'fr' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${head}</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;background:#F5F3ED;color:#16233a;margin:0;padding:32px 20px}main{max-width:480px;margin:0 auto;background:#fff;border-radius:18px;padding:28px 24px}h1{font-size:1.5rem;margin:0 0 14px}.big{font-size:1.15rem;font-weight:700}.note{color:#555}a.btn{display:inline-block;margin-top:14px;background:#16233a;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700}</style></head>
+<body><main><h1>${head}</h1>${body}<a class="btn" id="back" href="/trip">${t('Back to my trip', 'Retour à mon voyage')}</a>${pub && pub.sandbox ? `<p class="note">${t('Test booking (sandbox): nothing real was booked.', 'Réservation test : rien de réel n’a été réservé.')}</p>` : ''}</main>${store}
+<script>try{var b=sessionStorage.getItem('roam:hotel:back');if(b&&/^\\/(fr\\/)?trip(\\?|$)/.test(b))document.getElementById('back').href=b;}catch(e){}</script></body></html>`;
+}
 const ADMIN_SESSION_COOKIE = 'okr_admin';
 const ADMIN_SESSION_DAYS = 30;
 const ADMIN_LOGIN_RATE_LIMIT = 10;
@@ -87395,6 +87429,57 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(info ? 200 : 404, head);
       return res.end(method === 'HEAD' ? '' : bookAllDoor.ticketPage(info, { url: `${BOOK_ALL_ORIGIN}/t/${code}`, doorVenue, result, calendar: bookAllCalButtons(code) }));
     }
+    // Hotel booking in the Book my trip sheet (2026-12-04, hotel-book.js): live rooms for the plan's stay, a hold for
+    // Nuitée's payment form, and the page their form returns to, which books the room once. Hidden unless TRIP_HOTEL_BOOK=on
+    // and LITEAPI_KEY is set (a sandbox key until Book All is live).
+    if (/^\/api\/trip\/hotel\/(rates|hold|status)$/.test(pathname) && method === 'POST') {
+      if (!hotelBook.enabled()) return sendJSON(res, 404, { error: 'Not found.' });
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      if (hotelRateLimited(requestClientIp(req))) return sendJSON(res, 429, { ok: false, error: 'busy' });
+      let body = null;
+      try { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 8192) throw new Error('big'); } body = JSON.parse(raw); } catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
+      try {
+        if (pathname.endsWith('/status')) {
+          const row = hotelBook.bookingByRef(db, body && body.ref);
+          return sendJSON(res, row ? 200 : 404, row ? hotelBookingPublic(row) : { error: 'Not found.' });
+        }
+        const input = hotelBook.parseRatesInput(body, todayLocal(new Date()));
+        if (!input) return sendJSON(res, 400, { ok: false, error: 'bad_input' });
+        const st = tripStayCandidates().find((x) => x.id === input.stayId);
+        if (!st) return sendJSON(res, 404, { ok: false, error: 'no_stay' });
+        const stay = { id: st.id, name: st.name, lat: st.latitude, lng: st.longitude };
+        const key = (o) => `${input.stayId}|${input.arrive}|${input.leave}|${input.adults}|${input.kidAges.join(',')}|${input.rooms}|${o}`;
+        if (pathname.endsWith('/rates')) {
+          const r = await hotelBook.ratesFor(db, stay, input, hotelBook.liteCaller());
+          if (r.offers) for (const o of r.offers) hotelOfferCache.set(key(o.offerId), { at: Date.now(), hotel: r.hotel, offer: o });
+          for (const [k, v] of hotelOfferCache) if (Date.now() - v.at > 30 * 60000) hotelOfferCache.delete(k);
+          return sendJSON(res, 200, { ok: true, sandbox: hotelBook.sandbox(), ...r });
+        }
+        // hold: only an offer this server priced for exactly this stay, dates and party in the last 30 minutes.
+        const offerId = String(body && body.offerId || '');
+        const cached = hotelOfferCache.get(key(offerId));
+        if (!cached || Date.now() - cached.at > 30 * 60000) return sendJSON(res, 409, { ok: false, error: 'expired' });
+        const guest = hotelBook.parseGuest(body && body.guest);
+        if (!guest) return sendJSON(res, 400, { ok: false, error: 'guest' });
+        const pre = await hotelBook.prebook(db, { stayId: st.id, hotel: cached.hotel, offerId, offer: cached.offer, input, guest, lang: body && body.lang === 'fr' ? 'fr' : 'en' }, hotelBook.liteCaller());
+        return sendJSON(res, 200, { ok: true, ...pre, sdk: hotelBook.SDK_URL, returnUrl: `${BOOK_ALL_ORIGIN_FOR(req)}/trip/hotel/done?ref=${pre.ref}` });
+      } catch (e) {
+        if (e && e.code === '2001') return sendJSON(res, 409, { ok: false, error: 'sold_out' });
+        console.error('Hotel booking', e && e.code, e && e.message);
+        return sendJSON(res, 502, { ok: false, error: 'partner' });
+      }
+    }
+    // Nuitée's payment form sends the guest here after paying: book the room (once) and show the result.
+    if (pathname === '/trip/hotel/done' && (method === 'GET' || method === 'HEAD')) {
+      if (!hotelBook.enabled()) { res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' }); return res.end(render404Page(pathname)); }
+      let row = hotelBook.bookingByRef(db, query.ref);
+      if (row && method === 'GET') {
+        row = await hotelBook.book(db, row.ref, hotelBook.liteCaller());
+        if (row && row.status === 'booked') { try { await hotelBook.sendConfirmation(db, row, ownerDirectEmail()); } catch (e) { console.error('Hotel email', e.message); } }
+      }
+      res.writeHead(row ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
+      return res.end(method === 'HEAD' ? '' : hotelDonePage(row));
+    }
     // Book All in Build My Trip (2026-12-01): price the bookable stops, and a practice booking into the Banker. Hidden like the card.
     if (/^\/(api\/trip|admin)\/book-all\/(quote|book|checkout|intent|complete)$/.test(pathname) && method === 'POST') {
       const adminPath = pathname.startsWith('/admin/');
@@ -87571,6 +87656,9 @@ const server = http.createServer(async (req, res) => {
         // "See live prices" (2026-11-20): only this page, only with stays on and Stay22 set up, may frame Stay22's map.
         if (staysMode && placesToStay.affiliateConfig().provider === 'stay22') res.setHeader('Content-Security-Policy', TRIP_STAYS_CSP);
         if (bookAllHtml && tripBookAll.publishableKey()) res.setHeader('Content-Security-Policy', tripBookAll.stripeCsp(res.getHeader('Content-Security-Policy') || `${CSP_POLICY}; frame-ancestors 'self'`));
+        // Hotel booking (2026-12-04, hotel-book.js): the sheet's live-room box and Nuitée's payment form (TRIP_HOTEL_BOOK=on).
+        const hotelHtml = v4Mode && hotelBook.enabled() ? hotelBook.clientScript() : '';
+        if (hotelHtml) res.setHeader('Content-Security-Policy', hotelBook.addCsp(res.getHeader('Content-Security-Policy') || `${CSP_POLICY}; frame-ancestors 'self'`));
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         const groupChat = bookingPilotEnabled ? require('./trip-group-chat').markup('/api/trip/booking-pilot/', '/trip/booking-pilot') : '';
         if (bookingPilotEnabled && query.bookingPilot === '1') {
@@ -87592,7 +87680,7 @@ const server = http.createServer(async (req, res) => {
           </script>`;
           return res.end(html.replace('</body>', groupChat + pilot + '</body>'));
         }
-        return res.end(groupChat || bookAllHtml ? html.replace('</body>', () => groupChat + bookAllHtml + '</body>') : html);
+        return res.end(groupChat || bookAllHtml || hotelHtml ? html.replace('</body>', () => groupChat + hotelHtml + bookAllHtml + '</body>') : html);
       }
       let html = renderTripPlannerPage(isTripPlannerV2Enabled());
       if (tripHasQuery && !/<meta name="robots"/.test(html.split('</head>')[0])) html = html.replace(/(<link rel="canonical" href="[^"]*">\n?)/, '<meta name="robots" content="noindex, follow">\n$1');
