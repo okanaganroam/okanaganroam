@@ -1,0 +1,38 @@
+/* Loaded only on the Getting Here guide. */
+body.info-page .info-body { max-width: none; width: 100%; padding: 0; background: transparent; border: 0; box-shadow: none; }
+.category-hero { position: relative; isolation: isolate; }
+.category-hero .category-banner { height: clamp(190px, 27vw, 330px); margin: 0; aspect-ratio: auto; }
+.category-hero-text { position: absolute; inset: 0; display: flex; align-items: flex-end; border-radius: 16px; padding: clamp(18px, 3vw, 40px); background: linear-gradient(0deg, rgba(10,27,34,.86), transparent 85%); }
+body.info-page .category-hero h1 { max-width: 16ch; margin: 0; color: white; font-size: clamp(2.25rem, 5vw, 4.4rem); line-height: 1; text-wrap: balance; }
+body.info-page .info-body h2 { margin: 24px 0 12px; border: 0; padding: 0; font-size: clamp(1.6rem, 3vw, 2rem); }
+.gh-towns, .gh-rides { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 14px; }
+.gh-town, .gh-ride { overflow: hidden; border-radius: 16px; background: var(--ref-navy,#1b2b3a); }
+.gh-town { position: relative; display: block; }
+.gh-town img, .gh-ride img { display: block; width: 100%; height: clamp(145px,15vw,205px); object-fit: cover; }
+.gh-town span { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; color: #fff; background: linear-gradient(0deg,rgba(10,27,34,.9),transparent 90%); }
+.gh-town strong, .gh-ride h3 { font: 600 1.5rem/1.2 Fraunces, Georgia, serif; }
+.gh-town small { font-size: .875rem; }
+.gh-town:hover strong, .info-body summary:hover { text-decoration: underline; }
+.gh-more { margin-top: 6px; border-bottom: 1px solid #cfc8bd; }
+.gh-more > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 4px 16px; padding-bottom: 12px; }
+.gh-more a, .gh-btn, .gh-rv a { padding-block: 9px; display: inline-block; }
+.gh-more small { color: #514f4c; }
+.info-body summary { cursor: pointer; padding-block: 12px; font-weight: 700; }
+.gh-rides { align-items: start; }
+.gh-ride { background: white; border: 1px solid #ded8cd; }
+.gh-ride img { height: clamp(110px, 11vw, 160px); }
+.gh-ride > div { padding: 14px 16px 3px; }
+.gh-ride h3 { margin: 0; }
+.gh-ride .gh-btn { display: block; border-top: 1px solid #ded8cd; }
+body.info-page .info-body .gh-rv { list-style: none; padding: 0; margin: 0; }
+body.info-page .info-body .gh-note { margin: 18px 0 0; font-size: .875rem; }
+body.info-page .info-cta a:not(.secondary) { color: white; }
+@media (max-width: 680px) {
+  .gh-towns { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .gh-town span { padding: 9px; }
+  .gh-town strong { font-size: clamp(1rem,4vw,1.4rem); }
+  .gh-rides { grid-template-columns: 1fr; gap: 8px; }
+  .gh-ride { display: grid; grid-template-columns: 28% 1fr; }
+  .gh-ride img { height: 100%; min-height: 95px; }
+  .category-hero-text { border-radius: 12px; }
+}
