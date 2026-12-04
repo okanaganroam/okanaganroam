@@ -123,7 +123,8 @@ const TEST_CARDS = { approve: 'pm_card_visa', decline: 'pm_card_chargeDeclined' 
 // server). Test mode only for now: needs the test secret key AND a pk_test_ publishable key (public, safe in the page).
 const publishableKey = () => { const k = String(process.env.BOOK_ALL_STRIPE_PUBLISHABLE_KEY || '').trim(); return stripeKey() && (liveMode() ? /^pk_live_[A-Za-z0-9]+$/ : /^pk_test_[A-Za-z0-9]+$/).test(k) ? k : ''; };
 // The page that shows the card form may load Stripe.js and talk to Stripe, nothing else new.
-const stripeCsp = (csp) => String(csp).replace("script-src 'self'", "script-src 'self' https://js.stripe.com").replace("frame-src 'self'", "frame-src 'self' https://js.stripe.com https://hooks.stripe.com").replace("connect-src 'self'", "connect-src 'self' https://api.stripe.com");
+// Apple Pay / Google Pay buttons (2026-12-03) are Stripe frames too, served from js.stripe.com subdomains.
+const stripeCsp = (csp) => String(csp).replace("script-src 'self'", "script-src 'self' https://js.stripe.com https://*.js.stripe.com").replace("frame-src 'self'", "frame-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com").replace("connect-src 'self'", "connect-src 'self' https://api.stripe.com");
 
 const validOrder = (orderId, date) => /^[a-f0-9-]{36}$/i.test(String(orderId || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(date || ''));
 const alreadyPaid = (db, q, orderId) => { const prior = db.prepare('SELECT ref, status FROM banker_bookings WHERE ref LIKE ?').all(`PAY-${orderId}-%`); return prior.length ? { ok: true, repeat: true, code: codeFor(orderId), total: q.total, charged: q.total } : null; };
@@ -335,7 +336,7 @@ const CANCEL_TEXT = {
     outside: 'Le délai d’annulation gratuite est passé pour chaque arrêt, donc rien ne peut être remboursé ici. Écrivez à info@okanaganroam.com en cas de problème.',
     failed: 'Nous n’avons pas pu annuler pour le moment. Rien n’a changé. Réessayez ou écrivez à info@okanaganroam.com.', btn: (a) => `Annuler et rembourser ${a}`, stay: 'Les arrêts dont le délai est passé restent réservés.', tickets: 'Voir vos billets (code QR pour l’entrée)', title: 'Annuler la réservation', locale: 'fr-CA' },
 };
-function cancelPage(info, { result, lang } = {}) {
+function cancelPage(info, { result, lang, calendar = '' } = {}) {
   const L = CANCEL_TEXT[(info && info.lang) || lang] || CANCEL_TEXT.en;
   const fr = L === CANCEL_TEXT.fr;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -349,10 +350,10 @@ function cancelPage(info, { result, lang } = {}) {
       : `<p class="no">${result.error === 'already' ? L.already : result.error === 'outside_window' ? L.outside : L.failed}</p>`) : '';
     const btn = info.refund > 0 && !(result && result.ok) ? `<form method="post"><button>${esc(L.btn(dollars(info.refund, fr)))}</button></form><p><small>${L.stay}</small></p>` : '';
     const tix = info.door && info.stops.some((s) => s.ticketId && !s.cancelled) ? `<p><a class="tix" href="/t/${info.door}">${L.tickets}</a></p>` : '';
-    body = `<h1>${esc(L.trip(niceDate(info.date, fr)))}</h1><p>${L.code} ${esc(info.code)} · ${L.ppl(info.guests)}</p>${msg}${tix}<ul>${rows}</ul>${btn}`;
+    body = `<h1>${esc(L.trip(niceDate(info.date, fr)))}</h1><p>${L.code} ${esc(info.code)} · ${L.ppl(info.guests)}</p>${msg}${tix}${calendar || ''}<ul>${rows}</ul>${btn}`;
   }
   return `<!doctype html><html lang="${fr ? 'fr' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${L.title}</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;color:#1f2a24}ul{padding-left:18px}li{margin:10px 0}button{font:inherit;padding:12px 18px;border:0;border-radius:10px;background:#b4452f;color:#fff;width:100%}.ok{background:#e6f4ea;padding:10px;border-radius:8px}.no{background:#fdecea;padding:10px;border-radius:8px}small{color:#5b6b62}.tix{display:block;text-align:center;font-weight:700;padding:12px;border:2px solid #1f6f43;border-radius:10px;color:#1f6f43;text-decoration:none}</style></head><body>${body}</body></html>`;
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;color:#1f2a24}ul{padding-left:18px}li{margin:10px 0}button{font:inherit;padding:12px 18px;border:0;border-radius:10px;background:#b4452f;color:#fff;width:100%}.ok{background:#e6f4ea;padding:10px;border-radius:8px}.no{background:#fdecea;padding:10px;border-radius:8px}small{color:#5b6b62}.tix{display:block;text-align:center;font-weight:700;padding:12px;border:2px solid #1f6f43;border-radius:10px;color:#1f6f43;text-decoration:none}${CAL_CSS}</style></head><body>${body}</body></html>`;
 }
 
 const codeFor = (orderId) => crypto.createHash('sha256').update(orderId).digest('hex').slice(0, 6).toUpperCase();
@@ -382,12 +383,14 @@ function guestEmail(order) {
     return { subject: `C’est réservé : votre sortie du ${day} (${order.code})`,
       text: [`Bonjour,`, ``, `C’est réservé pour le ${day}. Voici tout au même endroit :`, ``, ...lines, ``, `Total payé : ${dollars(order.total, true)}`, `Code de réservation : ${order.code}`, ``,
         ...(order.ticketUrl ? [`Vos billets (montrez le code QR à l’entrée) : ${order.ticketUrl}`, ``] : []),
+        ...(order.calendarUrl ? [`Ajoutez-le à votre calendrier : ${order.calendarUrl}`, ``] : []),
         ...(order.cancelUrl ? [`Besoin d’annuler? Utilisez ce lien : ${order.cancelUrl}`, `Le délai d’annulation gratuite de chaque arrêt s’applique; avant ce délai, vous êtes remboursé en entier.`, ``] : []),
         `Un changement? Répondez à ce courriel ou écrivez à info@okanaganroam.com avec votre code de réservation.`, ``, `Bonne journée,`, `Okanagan Roam`].join('\n') };
   }
   return { subject: `You’re booked: your ${day} trip (${order.code})`,
     text: [`Hi,`, ``, `You’re booked for ${day}. Here’s everything in one place:`, ``, ...lines, ``, `Total paid: ${dollars(order.total)}`, `Booking code: ${order.code}`, ``,
       ...(order.ticketUrl ? [`Your tickets (show the QR code at the door): ${order.ticketUrl}`, ``] : []),
+      ...(order.calendarUrl ? [`Add it to your calendar: ${order.calendarUrl}`, ``] : []),
       ...(order.cancelUrl ? [`Need to cancel? Use this link: ${order.cancelUrl}`, `Each stop’s own free-cancellation time applies; inside it you get a full refund.`, ``] : []),
       `Need to change something? Reply to this email or write to info@okanaganroam.com with your booking code.`, ``, `Enjoy your day,`, `Okanagan Roam`].join('\n') };
 }
@@ -512,11 +515,70 @@ async function sendBookingEmails(db, order, send, businessTo, langFor = () => 'e
   return { sent };
 }
 
+// ---- Add to calendar (2026-12-03) ----
+// Every paid booking gets a calendar file at /t/<door code>/calendar.ics (Apple Calendar, Outlook, any phone) and a Google
+// Calendar link: one event per stop still booked, timed when the ticket has a time (2 hours), else all day. The door code
+// is the same one the ticket QR uses, so the file holds no cancel link (staff scan that code at the door).
+function orderByDoor(db, code) {
+  if (!/^[a-f0-9]{32}$/.test(String(code || ''))) return null;
+  try { require('./door').ensure(db); } catch (e) { return null; }
+  const o = db.prepare('SELECT * FROM book_all_orders WHERE door = ?').get(code);
+  if (!o) return null;
+  const cancelled = new Set(JSON.parse(o.cancelled || '[]'));
+  return { orderId: o.order_id, code: codeFor(o.order_id), door: code, date: o.visit_date, guests: o.guests, lang: o.lang === 'fr' ? 'fr' : 'en',
+    stops: JSON.parse(o.stops).map((s, i) => ({ ...s, i, cancelled: cancelled.has(i) })) };
+}
+const minutesOf = (t) => { const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(t || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+const nextDay = (d) => new Date(Date.parse(d + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+function stopLine(order, s, fr) {
+  const n = order.guests; const who = s.ticket ? (fr ? `${s.qty || n} billet${(s.qty || n) > 1 ? 's' : ''}` : `${s.qty || n} ticket${(s.qty || n) === 1 ? '' : 's'}`) : (fr ? `${n} personne${n > 1 ? 's' : ''}` : `${n} ${n === 1 ? 'person' : 'people'}`);
+  return `${s.item}, ${who}`;
+}
+function bookingIcs(order, { origin = '', brand = 'Okanagan Roam', place = () => '' } = {}) {
+  const C = require('./trip-calendar');
+  const fr = order.lang === 'fr'; const host = String(origin).replace(/^https?:\/\//, '').replace(/\/$/, '') || 'roam';
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const ticketUrl = origin && order.stops.some((s) => s.ticketId && !s.cancelled) ? `${String(origin).replace(/\/$/, '')}/t/${order.door}` : '';
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${C.icsText(brand)}//Book All//EN`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-TIMEZONE:America/Vancouver', ...C.VTIMEZONE];
+  for (const s of order.stops.filter((x) => !x.cancelled)) {
+    const start = s.ticket ? minutesOf(s.time) : null; const where = C.cleanText(place(s), 200);
+    const desc = [stopLine(order, s, fr), `${fr ? 'Code de réservation :' : 'Booking code:'} ${order.code}`, ticketUrl && s.ticketId ? `${fr ? 'Vos billets :' : 'Your tickets:'} ${ticketUrl}` : '', `${brand} Book All`].filter(Boolean).join('\n');
+    lines.push('BEGIN:VEVENT', `UID:${order.orderId}-${s.i}@${host}`, `DTSTAMP:${stamp}`,
+      ...(start == null ? [`DTSTART;VALUE=DATE:${order.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${nextDay(order.date).replace(/-/g, '')}`, 'TRANSP:TRANSPARENT']
+        : [`DTSTART;TZID=America/Vancouver:${C.localStamp(order.date, start)}`, `DTEND;TZID=America/Vancouver:${C.localStamp(order.date, start + 120)}`, 'TRANSP:OPAQUE']),
+      `SUMMARY:${C.icsText(`${s.name}: ${s.item}`)}`, ...(where ? [`LOCATION:${C.icsText(where)}`] : []), `DESCRIPTION:${C.icsText(desc)}`, ...(ticketUrl && s.ticketId ? [`URL:${ticketUrl}`] : []), 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return lines.map(C.fold).join('\r\n') + '\r\n';
+}
+// One Google Calendar event for the day (Google's link can't hold several), listing every stop still booked.
+function googleCalendarUrl(order, { brand = 'Okanagan Roam', place = () => '' } = {}) {
+  const fr = order.lang === 'fr'; const live = order.stops.filter((s) => !s.cancelled);
+  if (!live.length) return '';
+  const one = live.length === 1 ? live[0] : null; const start = one && one.ticket ? minutesOf(one.time) : null;
+  const ymd = order.date.replace(/-/g, '');
+  const p = (n) => String(n).padStart(2, '0'); const at = (m) => `${ymd}T${p(Math.floor(m / 60) % 24)}${p(m % 60)}00`;
+  const dates = start == null ? `${ymd}/${nextDay(order.date).replace(/-/g, '')}` : `${at(start)}/${at(Math.min(start + 120, 1439))}`;
+  const text = one ? `${one.name}: ${one.item}` : (fr ? `Votre sortie ${brand} (${order.code})` : `Your ${brand} day (${order.code})`);
+  const details = live.map((s) => `- ${s.name}: ${stopLine(order, s, fr)}${s.ticket && s.time ? ` (${s.time})` : ''}`).concat(['', `${fr ? 'Code de réservation :' : 'Booking code:'} ${order.code}`]).join('\n');
+  const q = new URLSearchParams({ action: 'TEMPLATE', text, dates, details, ctz: 'America/Vancouver' });
+  const where = one ? String(place(one) || '') : ''; if (where) q.set('location', where);
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}
+// The two buttons, for the ticket page, the cancel page and the booking confirmation on the trip page.
+function calendarButtons(order, opts = {}) {
+  const fr = order.lang === 'fr'; const g = googleCalendarUrl(order, opts);
+  if (!g) return '';
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return `<p class="cal"><a class="calb" href="/t/${order.door}/calendar.ics">${fr ? 'Ajouter au calendrier' : 'Add to calendar'}</a> <a class="calb" href="${esc(g)}" target="_blank" rel="noopener">Google Calendar</a></p>`;
+}
+const CAL_CSS = '.cal{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.calb{flex:1;min-width:140px;text-align:center;padding:12px;border:2px solid #1b303c;border-radius:10px;color:#1b303c;font-weight:700;text-decoration:none}';
+
 // The script added to /trip when switched on. Plain strings only, so it is safe to inline.
 function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
   const T = fr
-    ? { soldOut: 'Les dernières places viennent de partir.', later: 'Les billets pour {n} sont pour le', pickDay: 'Choisir ce jour', h: 'Tout réserver', p: 'Ces arrêts se réservent en un seul paiement :', for: 'pour', btn: 'Tout réserver', test: 'Mode essai : rien n’est réservé ni facturé.', ok: 'Réservé (essai)', email: 'Courriel pour votre confirmation', needEmail: 'Ajoutez votre courriel pour recevoir votre confirmation.', emailed: 'Confirmation envoyée.', pay: 'Payer et tout réserver', testPay: 'Mode test : carte de test Stripe, aucun vrai paiement.', tryDecline: 'Essai : la carte est refusée', tryStop: 'Essai : un arrêt ne confirme pas', paid: 'Payé et réservé (test)', charged: 'débité', nothing: 'Rien n’a été réservé.', declined: 'La carte a été refusée.', couldnt: 'n’a pas pu confirmer, la retenue a été annulée.', wrong: 'Un problème est survenu.', zero: 'Vous payez 0 $.', cardNote: 'Mode test : utilisez la carte 4242 4242 4242 4242, une date future et un CVC quelconque. Aucun vrai paiement.', cardWait: 'Paiement en cours…', cardPay: 'Payer et tout réserver', day: 'Date', closed: 'Pas disponible ce jour-là :' }
-    : { soldOut: 'The last seats just went.', later: 'Tickets for {n} are on', pickDay: 'Book that day', h: 'Book All', p: 'These stops can be booked in one checkout:', for: 'for', btn: 'Book All', test: 'Practice mode: nothing is booked or charged.', ok: 'Booked (practice)', email: 'Email for your confirmation', needEmail: 'Add your email so we can send your confirmation.', emailed: 'Confirmation sent.', pay: 'Pay & Book All', testPay: 'Test mode: Stripe test card, no real money.', tryDecline: 'Try it: the card declines', tryStop: 'Try it: a stop can’t confirm', paid: 'Paid and booked (test)', charged: 'charged', nothing: 'Nothing was booked.', declined: 'The card was declined.', couldnt: 'couldn’t confirm, so the hold was cancelled.', wrong: 'Something went wrong.', zero: 'You pay $0.', cardNote: 'Test mode: use card 4242 4242 4242 4242, any future date, any CVC. No real money.', cardWait: 'Processing…', cardPay: 'Pay & Book All', day: 'Date', closed: 'Not available that day:' };
+    ? { soldOut: 'Les dernières places viennent de partir.', later: 'Les billets pour {n} sont pour le', pickDay: 'Choisir ce jour', h: 'Tout réserver', p: 'Ces arrêts se réservent en un seul paiement :', for: 'pour', btn: 'Tout réserver', test: 'Mode essai : rien n’est réservé ni facturé.', ok: 'Réservé (essai)', email: 'Courriel pour votre confirmation', needEmail: 'Ajoutez votre courriel pour recevoir votre confirmation.', emailed: 'Confirmation envoyée.', pay: 'Payer et tout réserver', testPay: 'Mode test : carte de test Stripe, aucun vrai paiement.', tryDecline: 'Essai : la carte est refusée', tryStop: 'Essai : un arrêt ne confirme pas', paid: 'Payé et réservé (test)', charged: 'débité', nothing: 'Rien n’a été réservé.', declined: 'La carte a été refusée.', couldnt: 'n’a pas pu confirmer, la retenue a été annulée.', wrong: 'Un problème est survenu.', zero: 'Vous payez 0 $.', cardNote: 'Mode test : utilisez la carte 4242 4242 4242 4242, une date future et un CVC quelconque. Aucun vrai paiement.', cardWait: 'Paiement en cours…', cardPay: 'Payer et tout réserver', day: 'Date', closed: 'Pas disponible ce jour-là :', cal: 'Ajouter au calendrier', tickets: 'Vos billets', orCard: 'ou payez par carte' }
+    : { soldOut: 'The last seats just went.', later: 'Tickets for {n} are on', pickDay: 'Book that day', h: 'Book All', p: 'These stops can be booked in one checkout:', for: 'for', btn: 'Book All', test: 'Practice mode: nothing is booked or charged.', ok: 'Booked (practice)', email: 'Email for your confirmation', needEmail: 'Add your email so we can send your confirmation.', emailed: 'Confirmation sent.', pay: 'Pay & Book All', testPay: 'Test mode: Stripe test card, no real money.', tryDecline: 'Try it: the card declines', tryStop: 'Try it: a stop can’t confirm', paid: 'Paid and booked (test)', charged: 'charged', nothing: 'Nothing was booked.', declined: 'The card was declined.', couldnt: 'couldn’t confirm, so the hold was cancelled.', wrong: 'Something went wrong.', zero: 'You pay $0.', cardNote: 'Test mode: use card 4242 4242 4242 4242, any future date, any CVC. No real money.', cardWait: 'Processing…', cardPay: 'Pay & Book All', day: 'Date', closed: 'Not available that day:', cal: 'Add to calendar', tickets: 'Your tickets', orCard: 'or pay with card' };
   return `<script>(function(){
   var T=${JSON.stringify(T)};var DEMO=${demo ? 'true' : 'false'};var API=${JSON.stringify(api)};var el=document.getElementById('t3Result');if(!el)return;var busy=false,last='',guests=2,res=null,email='',day=new Date(Date.now()+864e5).toISOString().slice(0,10);
   function money(c){var n=(c/100).toFixed(c%100?2:0);return ${fr ? "n.replace('.',',')+'\\u00a0$'" : "'$'+n"}}
@@ -527,7 +589,7 @@ function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
     if(!c){c=document.createElement('section');c.id='baCard';c.className='ba-card';var days=el.querySelector('.v4-days');if(!days)return;days.parentNode.insertBefore(c,days.nextSibling)}
     c.innerHTML='<h3>'+esc(T.h)+'</h3><p>'+esc(T.p)+'</p><ul>'+q.stops.map(function(s){return '<li><b>'+esc(s.name)+'</b><span>'+esc(s.item)+'</span><em>'+money(s.total)+'</em>'+(s.policy?'<small>'+esc(s.${fr ? 'policyFr' : 'policy'})+'</small>':'')+'</li>'}).join('')+'</ul>'
       +((q.closed||[]).length?'<p class="ba-closed">'+esc(T.closed)+' '+esc(q.closed.join(', '))+'</p>':'')+(q.elsewhere||[]).map(function(x){return '<p class="ba-closed">'+esc(T.later.replace('{n}',x.name))+' '+esc(x.date)+' <button type="button" class="ba-day" data-ba-day="'+esc(x.date)+'">'+esc(T.pickDay)+'</button></p>'}).join('')+'<label>'+esc(T.day)+' <input type="date" id="baDay" value="'+esc(q.date)+'"></label><label>'+esc(T.email)+' <input type="email" id="baEmail" autocomplete="email" inputmode="email" value="'+esc(email)+'" placeholder="you@example.com"></label><label>'+esc(T.for)+' <select id="baGuests">'+[1,2,3,4,5,6,7,8].map(function(n){return '<option'+(n===q.guests?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label>'
-      +(q.stops.length&&q.payment==='card'?'<div id="baPay" class="ba-pay"></div><p class="ba-note">'+esc(T.cardNote)+'</p>':'')+(q.stops.length?'<button type="button" id="baGo">'+esc(q.payment==='test'?T.pay:T.btn)+' · '+money(q.total)+'</button>'+(q.payment==='test'?'<button type="button" class="ba-alt" data-s="decline">'+esc(T.tryDecline)+'</button><button type="button" class="ba-alt" data-s="stop">'+esc(T.tryStop)+'</button>':''):'')+(q.payment==='card'?'':'<p class="ba-test">'+esc(q.payment==='test'?T.testPay:T.test)+'</p>')+'<div id="baOut" aria-live="polite">'+(res?res:'')+'</div>';
+      +(q.stops.length&&q.payment==='card'?'<div id="baExpress" class="ba-exp"></div><p class="ba-or" id="baOr" hidden>'+esc(T.orCard)+'</p><div id="baPay" class="ba-pay"></div><p class="ba-note">'+esc(T.cardNote)+'</p>':'')+(q.stops.length?'<button type="button" id="baGo">'+esc(q.payment==='test'?T.pay:T.btn)+' · '+money(q.total)+'</button>'+(q.payment==='test'?'<button type="button" class="ba-alt" data-s="decline">'+esc(T.tryDecline)+'</button><button type="button" class="ba-alt" data-s="stop">'+esc(T.tryStop)+'</button>':''):'')+(q.payment==='card'?'':'<p class="ba-test">'+esc(q.payment==='test'?T.testPay:T.test)+'</p>')+'<div id="baOut" aria-live="polite">'+(res?res:'')+'</div>';
     Array.prototype.forEach.call(document.querySelectorAll('#baCard [data-ba-day]'),function(b){b.onclick=function(){day=b.getAttribute('data-ba-day');res=null;refresh(true)}});document.getElementById('baGuests').onchange=function(e){guests=Number(e.target.value);res=null;refresh(true)};
     document.getElementById('baDay').onchange=function(e){day=e.target.value;res=null;refresh(true)};document.getElementById('baEmail').oninput=function(e){email=e.target.value};
     var go=document.getElementById('baGo');if(go)go.onclick=function(){if(q.payment==='card')bookCard(q);else book(q.payment==='test'?'approve':null)};if(q.payment==='card')mountCard(q);Array.prototype.forEach.call(document.querySelectorAll('#baCard .ba-alt'),function(b){b.onclick=function(){book(b.getAttribute('data-s'))}})}
@@ -537,26 +599,34 @@ function clientScript(fr, { demo = false, api = '/api/trip/book-all/' } = {}) {
   var stripeJs=null,elements=null;
   function mountCard(q){var load=function(cb){if(window.Stripe)return cb();var sc=document.createElement('script');sc.src='https://js.stripe.com/v3/';sc.onload=cb;document.head.appendChild(sc)};
     load(function(){var host=document.getElementById('baPay');if(!host||!window.Stripe)return;stripeJs=stripeJs||window.Stripe(q.pk);
-      elements=stripeJs.elements({mode:'payment',amount:q.total,currency:'cad',captureMethod:'manual',locale:'${fr ? 'fr' : 'en'}'});elements.create('payment').mount('#baPay')})}
+      elements=stripeJs.elements({mode:'payment',amount:q.total,currency:'cad',captureMethod:'manual',locale:'${fr ? 'fr' : 'en'}'});elements.create('payment',{wallets:{applePay:'never',googlePay:'never'}}).mount('#baPay');mountExpress(q)})}
+  function mountExpress(q){var host=document.getElementById('baExpress');if(!host)return;var ee=stripeJs.elements({mode:'payment',amount:q.total,currency:'cad',captureMethod:'manual',locale:'${fr ? 'fr' : 'en'}'});
+    var ece=ee.create('expressCheckout',{buttonType:{applePay:'book',googlePay:'book'},buttonHeight:52,paymentMethods:{applePay:'auto',googlePay:'auto',link:'never',paypal:'never',amazonPay:'never'}});
+    ece.on('ready',function(e){var any=e&&e.availablePaymentMethods&&(e.availablePaymentMethods.applePay||e.availablePaymentMethods.googlePay);host.hidden=!any;var o=document.getElementById('baOr');if(o)o.hidden=!any});
+    ece.on('click',function(e){if(busy)return;e.resolve({emailRequired:true})});
+    ece.on('confirm',function(e){var em=(e.billingDetails&&e.billingDetails.email)||email;if(em){email=em;var f=document.getElementById('baEmail');if(f)f.value=em}pay(ee,true,function(){try{e.paymentFailed({reason:'fail'})}catch(x){}})});
+    ece.mount('#baExpress')}
+  function after(r){var c=r&&r.calendar,b='';if(r&&r.tickets)b+='<a class="ba-calb" href="'+esc(r.tickets)+'">'+esc(T.tickets)+'</a>';if(c&&c.ics)b+='<a class="ba-calb" href="'+esc(c.ics)+'">'+esc(T.cal)+'</a>';if(c&&c.google)b+='<a class="ba-calb" href="'+esc(c.google)+'" target="_blank" rel="noopener">Google Calendar</a>';return b?'<p class="ba-cal">'+b+'</p>':''}
   function unbusy(){busy=false;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=false})}
   function showBad(msg){document.getElementById('baOut').innerHTML='<p class="ba-bad"><b>'+esc(T.nothing)+'</b> '+esc(msg)+' '+esc(T.zero)+'</p>'}
-  function bookCard(q){if(busy||!elements||!stripeJs)return;
-    if(!/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(email)){document.getElementById('baOut').innerHTML='<p class="ba-bad">'+esc(T.needEmail)+'</p>';return}
+  function bookCard(q){if(busy||!elements||!stripeJs)return;pay(elements,false,null)}
+  function pay(els,wallet,failed){if(busy||!els||!stripeJs){if(failed)failed();return}
+    if(!/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(email)){if(failed)failed();document.getElementById('baOut').innerHTML='<p class="ba-bad">'+esc(T.needEmail)+'</p>';return}
     busy=true;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=true});document.getElementById('baOut').innerHTML='<p>'+esc(T.cardWait)+'</p>';
     var id=(crypto.randomUUID&&crypto.randomUUID())||'00000000-0000-4000-8000-'+String(Date.now()).slice(-12);var body={id:id,ids:ids(),events:evs(),guests:guests,date:day,demo:DEMO,email:email};var intent=null;
-    elements.submit().then(function(r){if(r.error)throw{msg:r.error.message};return post(API+'intent',body)})
-      .then(function(r){if(!r.ok)throw{msg:T.wrong};intent=r;return stripeJs.confirmPayment({elements:elements,clientSecret:r.clientSecret,redirect:'if_required',confirmParams:{return_url:location.href}})})
+    els.submit().then(function(r){if(r.error)throw{msg:r.error.message};return post(API+'intent',body)})
+      .then(function(r){if(!r.ok)throw{msg:T.wrong};intent=r;return stripeJs.confirmPayment({elements:els,clientSecret:r.clientSecret,redirect:'if_required',confirmParams:{return_url:location.href}})})
       .then(function(c){if(c.error)throw{msg:c.error.message};return post(API+'complete',Object.assign({intentId:intent.intentId},body))})
-      .then(function(r){document.getElementById('baOut').innerHTML=r.ok?'<p class="ba-ok"><b>'+esc(T.paid)+'</b> · '+esc(r.code)+' · '+esc(T.charged)+' '+money(r.charged)+(r.emailed?' · '+esc(T.emailed):'')+'</p>':'<p class="ba-bad"><b>'+esc(T.nothing)+'</b> '+esc(r.error==='card_declined'?T.declined:r.error==='sold_out'?T.soldOut:r.error==='stop_failed'?(r.failed+' '+T.couldnt):T.wrong)+' '+esc(T.zero)+'</p>'})
-      .catch(function(e){showBad((e&&e.msg)||T.wrong)}).then(unbusy)}
+      .then(function(r){document.getElementById('baOut').innerHTML=r.ok?'<p class="ba-ok"><b>'+esc(T.paid)+'</b> · '+esc(r.code)+' · '+esc(T.charged)+' '+money(r.charged)+(r.emailed?' · '+esc(T.emailed):'')+'</p>'+after(r):'<p class="ba-bad"><b>'+esc(T.nothing)+'</b> '+esc(r.error==='card_declined'?T.declined:r.error==='sold_out'?T.soldOut:r.error==='stop_failed'?(r.failed+' '+T.couldnt):T.wrong)+' '+esc(T.zero)+'</p>'})
+      .catch(function(e){if(failed)failed();showBad((e&&e.msg)||T.wrong)}).then(unbusy)}
   function book(mode){if(busy)return;busy=true;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=true});
     var id=(crypto.randomUUID&&crypto.randomUUID())||'00000000-0000-4000-8000-'+String(Date.now()).slice(-12);
     var url=mode?API+'checkout':API+'book';var body={id:id,ids:ids(),events:evs(),guests:guests,date:day,demo:DEMO,email:email};if(mode&&!/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(email)){busy=false;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=false});document.getElementById('baOut').innerHTML='<p class="ba-bad">'+esc(T.needEmail)+'</p>';return}if(mode){body.scenario=mode==='decline'?'decline':'approve';if(mode==='stop')body.failStop=1}
-    post(url,body).then(function(r){res=r.ok?'<p class="ba-ok"><b>'+esc(mode?T.paid:T.ok)+'</b> · '+esc(r.code)+(mode?' · '+esc(T.charged)+' '+money(r.charged):'')+(r.emailed?' · '+esc(T.emailed):'')+'</p>'
+    post(url,body).then(function(r){res=r.ok?'<p class="ba-ok"><b>'+esc(mode?T.paid:T.ok)+'</b> · '+esc(r.code)+(mode?' · '+esc(T.charged)+' '+money(r.charged):'')+(r.emailed?' · '+esc(T.emailed):'')+'</p>'+after(r)
       :'<p class="ba-bad"><b>'+esc(T.nothing)+'</b> '+esc(r.error==='card_declined'?T.declined:r.error==='sold_out'?T.soldOut:r.error==='stop_failed'?(r.failed+' '+T.couldnt):T.wrong)+' '+esc(T.zero)+'</p>';document.getElementById('baOut').innerHTML=res})
       .catch(function(){}).then(function(){busy=false;Array.prototype.forEach.call(document.querySelectorAll('#baCard button'),function(b){b.disabled=false})})}
   new MutationObserver(function(){refresh(false)}).observe(el,{childList:true,subtree:true});refresh(false);
-  var st=document.createElement('style');st.textContent='.ba-day{margin-left:8px;border:1px solid #1b303c;background:#fff;color:#1b303c;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}.ba-pay{margin:8px 0}.ba-note{font-size:.82rem;color:#5b6b73}.ba-card{background:#fffdf8;border:2px solid #1b303c;border-radius:16px;padding:14px 16px;margin:14px 0}.ba-card h3{margin:0 0 4px;font-size:1.15rem}.ba-card p{margin:0 0 8px}.ba-card ul{list-style:none;margin:0 0 10px;padding:0}.ba-card li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-bottom:1px solid #e4dfd2}.ba-card li span{grid-column:1;color:#5d6b70;font-size:.9rem}.ba-card li small{grid-column:1;color:#2f6b4f;font-size:.82rem}.ba-card li em{grid-row:1/4;grid-column:2;font-style:normal;font-weight:800;align-self:center}.ba-card label{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}.ba-card select{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-alt{width:100%;min-height:44px;margin-top:8px;border:1px solid #e4dfd2;border-radius:12px;background:none;color:#1b303c;font:800 .95rem system-ui,sans-serif;cursor:pointer}#baGo{width:100%;min-height:52px;border:0;border-radius:12px;background:#1b303c;color:#fff;font:800 1.05rem system-ui,sans-serif;cursor:pointer}#baGo:disabled{opacity:.6}.ba-card input[type=email]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2;flex:1;min-width:0}.ba-card input[type=date]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-closed{color:#a8460f;font-size:.9rem}.ba-test{color:#5d6b70;font-size:.85rem;margin:8px 0 0}.ba-ok{background:#e1f3e8;color:#1a7a4c;border-radius:10px;padding:10px 12px;margin:10px 0 0}.ba-bad{background:#fbeadd;color:#a8460f;border-radius:10px;padding:10px 12px;margin:10px 0 0}';document.head.appendChild(st);
+  var st=document.createElement('style');st.textContent='.ba-day{margin-left:8px;border:1px solid #1b303c;background:#fff;color:#1b303c;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}.ba-pay{margin:8px 0}.ba-exp{margin:8px 0 4px}.ba-or{text-align:center;color:#5b6b73;font-size:.85rem;margin:6px 0}.ba-cal{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.ba-calb{flex:1;min-width:130px;text-align:center;padding:12px;border:2px solid #1b303c;border-radius:10px;color:#1b303c;font-weight:700;text-decoration:none;background:#fff}.ba-note{font-size:.82rem;color:#5b6b73}.ba-card{background:#fffdf8;border:2px solid #1b303c;border-radius:16px;padding:14px 16px;margin:14px 0}.ba-card h3{margin:0 0 4px;font-size:1.15rem}.ba-card p{margin:0 0 8px}.ba-card ul{list-style:none;margin:0 0 10px;padding:0}.ba-card li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-bottom:1px solid #e4dfd2}.ba-card li span{grid-column:1;color:#5d6b70;font-size:.9rem}.ba-card li small{grid-column:1;color:#2f6b4f;font-size:.82rem}.ba-card li em{grid-row:1/4;grid-column:2;font-style:normal;font-weight:800;align-self:center}.ba-card label{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}.ba-card select{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-alt{width:100%;min-height:44px;margin-top:8px;border:1px solid #e4dfd2;border-radius:12px;background:none;color:#1b303c;font:800 .95rem system-ui,sans-serif;cursor:pointer}#baGo{width:100%;min-height:52px;border:0;border-radius:12px;background:#1b303c;color:#fff;font:800 1.05rem system-ui,sans-serif;cursor:pointer}#baGo:disabled{opacity:.6}.ba-card input[type=email]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2;flex:1;min-width:0}.ba-card input[type=date]{font:inherit;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid #e4dfd2}.ba-closed{color:#a8460f;font-size:.9rem}.ba-test{color:#5d6b70;font-size:.85rem;margin:8px 0 0}.ba-ok{background:#e1f3e8;color:#1a7a4c;border-radius:10px;padding:10px 12px;margin:10px 0 0}.ba-bad{background:#fbeadd;color:#a8460f;border-radius:10px;padding:10px 12px;margin:10px 0 0}';document.head.appendChild(st);
 })();</script>`;
 }
 
@@ -577,4 +647,4 @@ function clearTestRecords(db) {
   }
   return { ok: true, deleted };
 }
-module.exports = { thanksEmail, sendThanks, yesterdayPacific, cancelEvent, eventCancelledEmail, sendEventCancelEmails, reserveSeats, releaseSeats, stripeKey, liveMode, guestReminderEmail, reminderEmail, sendReminders, tomorrowPacific, clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, createIntent, completeCheckout, publishableKey, stripeCsp, stripeCaller, testKey, TEST_CARDS };
+module.exports = { orderByDoor, bookingIcs, googleCalendarUrl, calendarButtons, CAL_CSS, thanksEmail, sendThanks, yesterdayPacific, cancelEvent, eventCancelledEmail, sendEventCancelEmails, reserveSeats, releaseSeats, stripeKey, liveMode, guestReminderEmail, reminderEmail, sendReminders, tomorrowPacific, clearTestRecords, policyLine, cancelInfo, cancelOrder, cancelPage, sendCancelEmails, cancelledEmail, ensureOrders, sendBookingEmails, guestEmail, businessEmail, validEmail, emailLive, ensureEmailLog, demoQuote, enabledFor, quote, bookPractice, clientScript, checkout, createIntent, completeCheckout, publishableKey, stripeCsp, stripeCaller, testKey, TEST_CARDS };

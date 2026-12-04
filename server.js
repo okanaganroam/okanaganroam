@@ -86987,18 +86987,29 @@ const server = http.createServer(async (req, res) => {
     // day-by-day plan built only from verified venue data (or What's On
     // events for an event request). Behind TRIP_PLANNER_V2: with the flag off
     // the route does not exist and the request falls through as before.
+    // Add to calendar for a paid booking (2026-12-03): the .ics file behind the ticket code, and the buttons on the guest pages.
+    const bookAllPlace = (st) => { if (!(st && st.id > 0)) return ''; const v = db.prepare('SELECT name, address FROM venues WHERE id = ?').get(st.id); return v ? [v.name, v.address].filter(Boolean).join(', ') : ''; };
+    const bookAllCalOpts = { origin: BOOK_ALL_ORIGIN, brand: 'Okanagan Roam', place: bookAllPlace };
+    const bookAllCalButtons = (door) => { const o = door ? tripBookAll.orderByDoor(db, door) : null; return o ? `<style>${tripBookAll.CAL_CSS}</style>${tripBookAll.calendarButtons(o, bookAllCalOpts)}` : ''; };
+    if (/^\/t\/[a-f0-9]{32}\/calendar\.ics$/.test(pathname) && (method === 'GET' || method === 'HEAD')) {
+      const o = tripBookAll.orderByDoor(db, pathname.split('/')[2]);
+      if (!o || !o.stops.some((st) => !st.cancelled)) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' }); return res.end('Not found.'); }
+      const ics = tripBookAll.bookingIcs(o, bookAllCalOpts);
+      res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `inline; filename="booking-${o.code.toLowerCase()}.ics"`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      return res.end(method === 'HEAD' ? '' : ics);
+    }
     // Guest cancel link (2026-12-01): /book-all/cancel/<secret>. Refunds (Stripe test mode) every stop still inside its
     // business's free-cancellation window and tells each business. The secret link is the guest's key; noindex.
     if (/^\/book-all\/cancel\/[a-f0-9]{48}$/.test(pathname) && (method === 'GET' || method === 'POST')) {
       const token = pathname.split('/').pop();
       const head = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin' }; // not no-referrer: that makes the browser send Origin: null and the cancel form is refused
-      if (method === 'GET') { const info = tripBookAll.cancelInfo(db, token); res.writeHead(info ? 200 : 404, head); return res.end(tripBookAll.cancelPage(info)); }
+      if (method === 'GET') { const info = tripBookAll.cancelInfo(db, token); res.writeHead(info ? 200 : 404, head); return res.end(tripBookAll.cancelPage(info, { calendar: info ? bookAllCalButtons(info.door) : '' })); }
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
       if (!tripBookAll.testKey()) { res.writeHead(503, head); return res.end(tripBookAll.cancelPage(tripBookAll.cancelInfo(db, token), { result: { ok: false, error: 'refund_failed' } })); }
       const businessTo = (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null);
       const result = await tripBookAll.cancelOrder(db, token, tripBookAll.stripeCaller(), { notify: (info, stops) => tripBookAll.sendCancelEmails(db, info, stops, ownerDirectEmail(), businessTo, (st, email) => ownerEmailLang(email)) });
       res.writeHead(200, head);
-      return res.end(tripBookAll.cancelPage(tripBookAll.cancelInfo(db, token), { result }));
+      { const after = tripBookAll.cancelInfo(db, token); return res.end(tripBookAll.cancelPage(after, { result, calendar: after ? bookAllCalButtons(after.door) : '' })); }
     }
     // Ticket page (2026-12-03, door.js): /t/<door code>. The guest sees a QR of this link; the venue's door phone (set up from
     // "Door check" in the portal) sees "Let N in" instead, and each seat can be let in once.
@@ -87014,7 +87025,7 @@ const server = http.createServer(async (req, res) => {
       }
       const info = bookAllDoor.ticketInfo(db, code);
       res.writeHead(info ? 200 : 404, head);
-      return res.end(method === 'HEAD' ? '' : bookAllDoor.ticketPage(info, { url: `${BOOK_ALL_ORIGIN}/t/${code}`, doorVenue, result }));
+      return res.end(method === 'HEAD' ? '' : bookAllDoor.ticketPage(info, { url: `${BOOK_ALL_ORIGIN}/t/${code}`, doorVenue, result, calendar: bookAllCalButtons(code) }));
     }
     // Book All in Build My Trip (2026-12-01): price the bookable stops, and a practice booking into the Banker. Hidden like the card.
     if (/^\/(api\/trip|admin)\/book-all\/(quote|book|checkout|intent|complete)$/.test(pathname) && method === 'POST') {
@@ -87042,7 +87053,7 @@ const server = http.createServer(async (req, res) => {
       if (q.payment === 'card') q.pk = tripBookAll.publishableKey();
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
       const guestEmailAddr = body && tripBookAll.validEmail(body.email) ? String(body.email).trim() : null;
-      const emailAfter = async (r) => { if (r && r.ok && !r.repeat) { try { const e = await tripBookAll.sendBookingEmails(db, { id: body.id, code: r.code, date: body.date, guests: q.guests, stops: q.stops, total: q.total, email: guestEmailAddr, lang: body && body.lang === 'fr' ? 'fr' : 'en', cancelUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}/book-all/cancel/${r.cancelToken}` : null, ticketUrl: r.cancelToken && q.stops.some((st) => st.ticketId) ? `${BOOK_ALL_ORIGIN}/t/${bookAllDoor.doorCode(r.cancelToken)}` : null }, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), (st, email) => ownerEmailLang(email)); r.emailed = e.sent > 0; } catch (err) { console.error('Book All email', err.message); } } if (r) delete r.cancelToken; return r; };
+      const emailAfter = async (r) => { if (r && r.ok && !r.repeat) { try { const e = await tripBookAll.sendBookingEmails(db, { id: body.id, code: r.code, date: body.date, guests: q.guests, stops: q.stops, total: q.total, email: guestEmailAddr, lang: body && body.lang === 'fr' ? 'fr' : 'en', cancelUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}/book-all/cancel/${r.cancelToken}` : null, ticketUrl: r.cancelToken && q.stops.some((st) => st.ticketId) ? `${BOOK_ALL_ORIGIN}/t/${bookAllDoor.doorCode(r.cancelToken)}` : null, calendarUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}/t/${bookAllDoor.doorCode(r.cancelToken)}/calendar.ics` : null }, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), (st, email) => ownerEmailLang(email)); r.emailed = e.sent > 0; } catch (err) { console.error('Book All email', err.message); } } if (r && r.cancelToken) { const o = tripBookAll.orderByDoor(db, bookAllDoor.doorCode(r.cancelToken)); if (o) { r.calendar = { ics: `/t/${o.door}/calendar.ics`, google: tripBookAll.googleCalendarUrl(o, bookAllCalOpts) }; if (o.stops.some((st) => st.ticketId)) r.tickets = `/t/${o.door}`; } } if (r) delete r.cancelToken; return r; };
       if (pathname.endsWith('/intent') || pathname.endsWith('/complete')) {
         if (q.payment !== 'card') return sendJSON(res, 503, { ok: false, error: 'no_card_setup' });
         const out = pathname.endsWith('/intent') ? await tripBookAll.createIntent(db, q, { orderId: body && body.id, date: body && body.date }, tripBookAll.stripeCaller())

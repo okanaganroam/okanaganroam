@@ -111,7 +111,7 @@ function stopState(s, L) {
 }
 
 // /t/<code>: the guest sees their QR; the venue's door phone sees "Let N in".
-function ticketPage(info, { url = '', doorVenue = null, result = null, lang = 'en', now = Date.now() } = {}) {
+function ticketPage(info, { url = '', doorVenue = null, result = null, lang = 'en', now = Date.now(), calendar = '' } = {}) {
   const L = TXT[(info && info.lang) || lang] || TXT.en; const fr = L === TXT.fr;
   if (!info) return shell(L, fr, `<h1>${esc(L.notFound)}</h1><p>${esc(L.notFoundP)}</p>`);
   const mine = doorVenue != null && info.stops.some((s) => s.venueId === doorVenue);
@@ -124,7 +124,7 @@ function ticketPage(info, { url = '', doorVenue = null, result = null, lang = 'e
   }
   const cards = info.stops.map((s) => `<div class="tk"><b>${esc(s.item)}</b><br>${esc(s.name)} · ${esc(niceDate(info.date, L))}${s.time ? ` · ${esc(s.time)}` : ''}<br><span class="muted">${esc(L.tix(s.qty))}${s.cancelled ? ` · ${esc(L.cancelled)}` : s.used ? ` · ${esc(s.left ? L.usedSome(s.used, s.qty) : L.usedAll)}` : ''}</span></div>`).join('');
   const live = info.stops.some((s) => !s.cancelled);
-  return shell(L, fr, `<h1>${esc(L.title)}</h1>${live && url ? `${qr.svg(url, { size: 300, label: L.title }).replace('<svg ', '<svg class="qr" ')}<p style="text-align:center">${esc(L.show)}</p>` : ''}<p class="code">${esc(info.code)}</p>${cards}`);
+  return shell(L, fr, `<h1>${esc(L.title)}</h1>${live && url ? `${qr.svg(url, { size: 300, label: L.title }).replace('<svg ', '<svg class="qr" ')}<p style="text-align:center">${esc(L.show)}</p>` : ''}<p class="code">${esc(info.code)}</p>${live ? calendar : ''}${cards}`);
 }
 
 // The organizer's door list for one event, reached from their portal link.

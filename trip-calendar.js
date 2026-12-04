@@ -113,4 +113,4 @@ function icsFileName(title, fallback) {
   return (slug || fallback || 'trip') + '.ics';
 }
 
-module.exports = { buildTripIcs, cleanEvents, icsFileName, MAX_EVENTS };
+module.exports = { buildTripIcs, cleanEvents, icsFileName, MAX_EVENTS, icsText, fold, localStamp, cleanText, VTIMEZONE };
