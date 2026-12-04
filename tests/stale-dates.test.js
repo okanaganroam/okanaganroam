@@ -80,6 +80,7 @@ test('datesIn / staleText read ranges, month-year and as-of stamps', () => {
   assert.equal(sd.staleText('Closed (as of Nov 30, 2026)', '2026-12-04'), null, 'a recent stamp is fine');
   assert.match(sd.staleText('Camping fee $18 a night (2025 season)', '2026-12-04').why, /last year/);
   assert.ok(sd.staleText('Open this winter with limited services', '2026-12-04'));
+  assert.equal(sd.staleText('Free; no day-use pass needed now (passes ran May 11 to Oct 25, 2026)', '2026-12-04'), null, 'past tense history is not a notice');
 });
 
 function scanDb() {

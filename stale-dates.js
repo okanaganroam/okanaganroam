@@ -103,6 +103,7 @@ const clip = (s, n = 220) => { const t = String(s == null ? '' : s).replace(/\s+
 // description of history ("passes ran May 11 to Oct 25, 2026"), a relative phrase, or a last-year price.
 const STAMP_RE = new RegExp(`(?:(?:as of|checked|posted|seen|noticed?(?: on site)?|advisory|notice|since|from)[ ,:]*(?:BC Parks |on |the )?|\\()${MONTH_RE}\\.? \\d{1,2},? 20\\d\\d\\)?`, 'gi');
 function stripStamps(s, into = []) { return String(s).replace(STAMP_RE, (m) => { const d = datesIn(m).latest; if (d) into.push(d); return ' '; }); }
+const HISTORY_RE = /\b(ran|was needed|were needed|reopened|opened in|none needed after)\b/i; // past tense: a fact about last season, not a notice
 const STAMP_DAYS = 21; // a status "as of" a date is only a fact about that day; older than this it is shown as needing a re-check
 function staleText(text, today, { alwaysUrgent = false } = {}) {
   const s = String(text || '');
@@ -113,7 +114,7 @@ function staleText(text, today, { alwaysUrgent = false } = {}) {
   const { latest, years } = datesIn(bare);
   const thisYear = Number(today.slice(0, 4));
   const urgent = alwaysUrgent || URGENT_RE.test(s);
-  if (latest && latest < today) return { why: `names ${latest}, which has passed`, date: latest, severity: urgent ? 'high' : 'low' };
+  if (latest && latest < today) return !urgent && HISTORY_RE.test(s) ? null : { why: `names ${latest}, which has passed`, date: latest, severity: urgent ? 'high' : 'low' };
   if (!latest && stamps.length) {
     const newest = stamps.sort()[stamps.length - 1];
     const age = daysBetween(newest, today);
