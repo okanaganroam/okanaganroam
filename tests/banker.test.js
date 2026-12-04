@@ -225,3 +225,45 @@ test('Banker: with only practice trip bookings, sample bookings can still be add
   assert.equal(bk.list().length, 9); assert.ok(bk.list().some((r) => r.ref === 'TRIP-aaaa-0'), 'the trip booking is kept');
   assert.doesNotMatch(renderBankerPage({ rows: bk.list(), payouts: bk.payouts(), now: NOW }), /Add sample bookings/);
 });
+
+test('Banker: a business on its own booking system pays our 10% for a month; Paid takes it off "Owed to us", Undo puts it back', () => {
+  const db = new DatabaseSync(':memory:');
+  const bk = B.createBanker(db);
+  const ins = db.prepare('INSERT INTO banker_bookings (site, business, method, visit_date, guest_cents, rate_bp, status, practice, ref) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)');
+  ins.run('okanagan', 'Kelowna Kayak', 'reseller', '2026-11-05', 20000, 1000, 'visited', 'r1');
+  ins.run('okanagan', 'Kelowna Kayak', 'reseller', '2026-11-20', 10000, 1000, 'visited', 'r2');
+  ins.run('okanagan', 'Kelowna Kayak', 'reseller', '2026-12-02', 5000, 1000, 'visited', 'r3');
+  ins.run('okanagan', 'Kelowna Kayak', 'reseller', '2026-11-21', 9000, 1000, 'cancelled', 'r4');
+  ins.run('okanagan', 'Lakeside Tours', 'direct', '2026-11-05', 20000, 1500, 'visited', 'd1');
+  assert.equal(bk.totals(NOW).owedToUs, 3500);
+  let months = B.resellerMonths(bk.list());
+  assert.deepEqual(months.map((m) => [m.month, m.count, m.owed]), [['2026-12', 1, 500], ['2026-11', 2, 3000]]);
+  // Paid for November: both live November lines, not the cancelled one, not December.
+  assert.equal(bk.markCommissionPaid('okanagan', 'Kelowna Kayak', '2026-11', true, NOW), 2);
+  assert.equal(bk.markCommissionPaid('okanagan', 'Kelowna Kayak', '2026-11', true, NOW), 0, 'already paid');
+  const t = bk.totals(NOW); assert.equal(t.owedToUs, 500); assert.equal(t.receivedFromBusinesses, 3000);
+  months = B.resellerMonths(bk.list());
+  assert.deepEqual(months.map((m) => [m.month, m.owed, m.received]), [['2026-12', 500, 0], ['2026-11', 0, 3000]], 'still owed first');
+  const y = bk.year(2026); assert.equal(y.owedByResellers, 500); assert.equal(y.receivedFromResellers, 3000);
+  assert.match(B.yearCsv(y), /Commission received from businesses on their own systems,30\.00/);
+  // Bad input changes nothing.
+  for (const a of [['moon', 'Kelowna Kayak', '2026-12'], ['okanagan', '', '2026-12'], ['okanagan', 'Kelowna Kayak', '2026-13'], ['okanagan', 'Lakeside Tours', '2026-11']]) assert.equal(bk.markCommissionPaid(...a, true, NOW), 0, a.join(' '));
+  // The page: Paid button for December, Undo for November; the Commissions owed list follows.
+  const html = renderBankerPage({ rows: bk.list(), payouts: bk.payouts(), now: NOW });
+  assert.match(html, /id="owed"/); assert.match(html, /action="\/admin\/dashboard\/banker\/commission"/);
+  assert.match(html, />Paid<\/button>/); assert.match(html, />Undo<\/button>/); assert.match(html, /Received so far: <b>CA\$30\.00/);
+  assert.equal(require('../commissions-page').bookAllOwed(bk.list(), B.split).total, 500);
+  // Undo November.
+  assert.equal(bk.markCommissionPaid('okanagan', 'Kelowna Kayak', '2026-11', false, NOW), 2);
+  assert.equal(bk.totals(NOW).owedToUs, 3500);
+  // A Whistler line posts to Whistler, not here.
+  const wr = renderBankerPage({ rows: B.withRemote([], [{ id: 7, business: 'Peak Zipline', method: 'reseller', visit_date: '2026-11-03', guest_cents: 25000, rate_bp: 1000, status: 'visited', practice: 0 }]), payouts: [], now: NOW });
+  assert.match(wr, /action="\/admin\/dashboard\/banker\/wr\/commission"/);
+});
+
+test('Banker: an older table gets the paid column added in place', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec("CREATE TABLE banker_bookings (id INTEGER PRIMARY KEY AUTOINCREMENT, site TEXT NOT NULL, business TEXT NOT NULL, method TEXT NOT NULL, visit_date TEXT NOT NULL, guest_cents INTEGER NOT NULL, rate_bp INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'confirmed', payout_id INTEGER, practice INTEGER NOT NULL DEFAULT 1, ref TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+  B.ensure(db); B.ensure(db);
+  assert.ok(db.prepare('PRAGMA table_info(banker_bookings)').all().some((c) => c.name === 'commission_paid_at'));
+});

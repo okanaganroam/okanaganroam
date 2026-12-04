@@ -176,7 +176,7 @@ function bookAllSection(ba) {
   <div class="card"><h3>Owed to us <small>${esc(money(ba.total || 0, 'CAD'))}</small></h3>
     ${ba.error ? `<p class="cm-note">${esc(ba.error)}</p>` : ''}
     ${rows ? `<div class="tw"><table><tr><th>Business</th><th>Site</th><th>Visits in</th><th>Bookings</th><th>Owes us</th></tr>${rows}</table></div>` : '<p class="empty">Nothing owed yet: no real bookings through a business’s own booking system.</p>'}
-    <p class="empty" style="margin-top:8px">Bookings where we take the payment ourselves keep our 15% before paying the business, so nobody owes us for those. Full detail is on the <a href="/admin/dashboard/banker">Banker</a> page.</p></div>`;
+    <p class="empty" style="margin-top:8px">Bookings where we take the payment ourselves keep our 15% before paying the business, so nobody owes us for those. Mark a month paid on the <a href="/admin/dashboard/banker#owed">Banker</a> page when the money arrives.</p></div>`;
 }
 
 // From Banker lines (both sites): what each reseller business owes us, by business and visit month. Practice lines left out.

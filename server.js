@@ -35,6 +35,7 @@ async function whistlerBookAllAction(action, body) {
     if (action === 'sent') return j.ok ? 'sent' : 'not_found';
     if (action === 'refund') return j.ok ? (body.kind === 'chargeback' ? 'chargeback' : 'refunded') : 'no_refund';
     if (action === 'test-records') return j.ok ? 'test_records_cleared' : 'test_records_live';
+    if (action === 'commission') return j.changed ? (body.paid ? 'commission_paid' : 'commission_undone') : 'commission_none';
     return 'practice_cleared';
   } catch (e) { return 'wr_unreachable'; }
 }
@@ -89004,7 +89005,7 @@ const server = http.createServer(async (req, res) => {
       return res.end();
     }
     // Whistler Roam's payouts and refunds from this page: passed to Whistler with the admin token (it keeps its own lines).
-    if (/^\/admin\/dashboard\/banker\/wr\/(approve|sent|refund)$/.test(pathname) && method === 'POST') {
+    if (/^\/admin\/dashboard\/banker\/wr\/(approve|sent|refund|commission)$/.test(pathname) && method === 'POST') {
       if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
       let form = null;
@@ -89015,11 +89016,12 @@ const server = http.createServer(async (req, res) => {
         const wr = await whistlerBookAllLines(); const B = require('./banker');
         const missing = wr.error ? [] : B.missingPayoutEmails(B.remoteReady(B.withRemote([], wr.rows), new Date()), (n) => (wr.emails || {})[n]);
         notice = missing.length ? 'missing_email' : await whistlerBookAllAction(action, {});
-      } else notice = await whistlerBookAllAction(action, { id: Number(form && form.id), kind: form && form.kind });
+      } else if (action === 'commission') notice = await whistlerBookAllAction(action, { business: form && form.business, month: form && form.month, paid: !!(form && form.paid === '1') });
+      else notice = await whistlerBookAllAction(action, { id: Number(form && form.id), kind: form && form.kind });
       res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });
       return res.end();
     }
-    if (/^\/admin\/dashboard\/banker\/(practice|clear|approve|sent|refund)$/.test(pathname) && method === 'POST') {
+    if (/^\/admin\/dashboard\/banker\/(practice|clear|approve|sent|refund|commission)$/.test(pathname) && method === 'POST') {
       if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
       if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
       let form = null;
@@ -89030,6 +89032,7 @@ const server = http.createServer(async (req, res) => {
       else if (action === 'clear') { banker.clearPractice(); await whistlerBookAllAction('clear', {}); notice = 'practice_cleared'; }
       else if (action === 'approve') { const r = banker.approveBatch(new Date(), payoutEmailFor); notice = r > 0 ? 'approved' : r === -1 ? 'missing_email' : 'nothing_ready'; }
       else if (action === 'refund') notice = form && banker.markRefund(form.id, form.kind) ? form.kind : 'no_refund';
+      else if (action === 'commission') { const paid = !!(form && form.paid === '1'); notice = form && banker.markCommissionPaid(form.site, form.business, form.month, paid) ? (paid ? 'commission_paid' : 'commission_undone') : 'commission_none'; }
       else notice = form && banker.markSent(form.id) ? 'sent' : 'not_found';
       res.writeHead(303, { Location: `/admin/dashboard/banker?notice=${notice}`, 'Cache-Control': 'no-store' });
       return res.end();
