@@ -24992,6 +24992,7 @@ const NAV_DISCOVER_PANEL = `<div class="nav-dropdown-panel">
           <a href="/secret-spots">Secret Spots</a>
           <a href="/dog-friendly" data-i18n="gems.dogFriendly.title">Dog-Friendly Finds</a>
           <a href="/browse" data-i18n="nav.browseSearch">Browse &amp; Search</a>
+          <a href="/getting-here">Stays &amp; rentals</a>
           <a href="/owner/login" class="nav-business-login" rel="nofollow">Business login</a>
         </div>`;
 const NAV_THINGS_PANEL = `<div class="nav-dropdown-panel">
