@@ -60292,13 +60292,17 @@ function renderGettingHerePage() {
   const cfg = gettingHere.config();
   const btn = (href, text, extra = '') => `<a class="gh-btn" href="${escapeHtml(href)}" rel="sponsored noopener" target="_blank" ${extra}>${text} <span aria-hidden="true">&#8599;</span></a>`;
   const towns = Object.keys(REGION_LABELS).map(region => ({ region, count: countStaysInRegion(region) })).filter(town => town.count > 0);
-  const featuredRegions = ['kelowna', 'penticton', 'osoyoos'];
-  const featured = towns.filter(town => featuredRegions.includes(town.region));
-  const others = towns.filter(town => !featuredRegions.includes(town.region));
+  const stayReasons = {
+    kelowna: 'Waterfront dining',
+    penticton: 'Beaches on two lakes',
+    osoyoos: 'Desert wine country',
+  };
+  const featured = towns.filter(town => Object.hasOwn(stayReasons, town.region));
+  const others = towns.filter(town => !Object.hasOwn(stayReasons, town.region));
   const stayCount = count => count === 1 ? '1 stay' : `${count} stays`;
   const tiles = featured.map(({ region, count }) => `<a class="gh-town" href="${placesToStay.staysListPath(region)}">
     <img src="${regionPhoto(region).card}" width="480" height="300" loading="lazy" alt="">
-    <span><strong>${escapeHtml(REGION_LABELS[region])}</strong><small>${stayCount(count)}</small></span></a>`).join('');
+    <span><strong>${escapeHtml(REGION_LABELS[region])}</strong><small class="gh-reason">${escapeHtml(stayReasons[region])}</small><small>${stayCount(count)}</small></span></a>`).join('');
   const townList = others.map(({ region, count }) =>
     `<a href="${placesToStay.staysListPath(region)}">${escapeHtml(REGION_LABELS[region])} <small>${stayCount(count)}</small></a>`).join('');
   const transportCard = (title, photo, summary, links) => `<section class="gh-ride">
