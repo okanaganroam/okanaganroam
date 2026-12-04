@@ -156,6 +156,7 @@ const V4_STYLES = `<style>
   .t3-v4 .v4-sugg li a, .t3-v4 .v4-sugg li strong { font-weight: 800; color: var(--ref-navy); overflow-wrap: anywhere; }
   .t3-v4 .v4-sugg li small { color: var(--ref-navy-muted, #56636E); font-size: 0.82rem; }
   .t3-v4 .v4-sugg-tag { justify-self: start; padding: 2px 8px; border-radius: 999px; background: #F3E3B5; font-size: 0.74rem; font-weight: 800; color: #5A4300; }
+  .t3-v4 .v4-pay-names, .t3-v4 .v4-free { margin: 2px 0 8px; } .t3-v4 .v4-free small { display: block; color: var(--ref-navy-muted, #56636E); font-size: 0.82rem; } .t3-v4 .v4-paid-links a { display: inline-block; margin-left: 8px; font-weight: 700; } .t3-v4 .v4-paid li { grid-template-columns: 44px minmax(0, 1fr) auto; } .t3-v4 .v4-paid .t3-book-tick { text-align: center; color: #1a7a4c; font-weight: 800; }
   .t3-v4 .v4-book-unpriced { margin: 4px 0 0; font-size: 0.82rem; color: var(--ref-navy-muted, #56636E); }
   @media (min-width: 721px) {
     .t3-v4 .v4-row { grid-template-columns: 72px minmax(0, 1fr) auto; padding: 12px 10px 12px 14px; }
@@ -180,9 +181,10 @@ const V4_CLIENT_SRC = String.raw`
       notCounted: 'Not counted: {names}', assumed: ' (assumed)', stayOf: 'the stay ({name})', carEtc: 'getting there and a rental car', taxesEtc: 'taxes, tips and fees', tickets: 'event tickets',
       sugHead: 'Depends on your dates', sugNote: 'Not part of the plan or its bookings. Pick your dates and I’ll add what’s on.', reserve: 'Reserve by phone or on their site', noOnline: 'No online booking listed',
       toBook: 'To book', copied: 'Trip copied. Paste it into your group chat.', copyThis: 'Copy this link: ', shareTitle: 'Our trip', estFor: 'for {n}', est: 'estimate', more: '+{n} more',
+      paidH: 'Booked and paid ✓', paidLine: 'Booking code {code} · confirmed', payH: 'Pay for these together', payBtn: 'Book all in one payment', selfH: 'Book these yourself', freeH: 'Nothing to book online', freeNote: 'Just go. Hours are on each card.', tickets: 'Tickets', addCal: 'Add to calendar', bookNoteRest: 'For the rest, you book and pay on each place’s own site. “I booked this” is your own note: __ROAM_BRAND__ can’t see or confirm those.',
       startOver: 'Start over', stay: 'Stay', addBookings: 'Add to bookings', added: 'Added', call: 'Call', contact: 'Contact', byPhone: 'Reserve by phone',
       savedReplaced: 'Saved ✓ Your trip is in My Trip.', notPriced: 'Not priced yet: {names}', freeLabel: 'Free', dogsOk: 'Dogs allowed',
-      tipNoBook: 'Plan confirmed. Share it with your group or save it.',
+      tipNoBook: 'Plan confirmed. Share it with your group or save it.', tipPaid: 'Plan confirmed. Part of it is booked and paid: see Book my trip for what’s left.', tipAllPaid: 'Plan confirmed and booked. Share it with your group.',
       directions: 'Directions', dirAria: 'Directions for {day} in Google Maps (opens a new tab)', dirAll: 'the plan', calendar: 'Add to calendar' },
     fr: { yourPlan: 'Votre plan', edit: 'Modifier la demande', tip: 'Touchez un arrêt pour les détails. Remplacez ⇄ ou retirez ✕ ce que vous voulez, puis confirmez.', tipDone: 'Plan confirmé. Rien n’est encore réservé : réservez chaque partie, puis partagez-le avec votre groupe.',
       confirm: 'Confirmer le plan', confirmNote: 'Vous pourrez encore le modifier avec « Modifier le plan ».', picked: 'Nous avons choisi {town}. Nommez une ville dans votre demande pour la changer.', book: 'Tout réserver', share: 'Partager', save: 'Enregistrer', saved: 'Enregistré ✓', editPlan: 'Modifier le plan',
@@ -194,9 +196,10 @@ const V4_CLIENT_SRC = String.raw`
       notCounted: 'Non compté : {names}', assumed: ' (supposé)', stayOf: 'l’hébergement ({name})', carEtc: 'le transport et la location d’auto', taxesEtc: 'taxes, pourboires et frais', tickets: 'billets d’événements',
       sugHead: 'Selon vos dates', sugNote: 'Hors du plan et de ses réservations. Choisissez vos dates et j’ajouterai ce qui est à l’affiche.', reserve: 'Réservez par téléphone ou sur leur site', noOnline: 'Pas de réservation en ligne indiquée',
       toBook: 'À réserver', copied: 'Voyage copié. Collez-le dans la discussion de votre groupe.', copyThis: 'Copiez ce lien : ', shareTitle: 'Notre voyage', estFor: 'pour {n}', est: 'estimation', more: '+{n} autres',
+      paidH: 'Réservé et payé ✓', paidLine: 'Code de réservation {code} · confirmé', payH: 'Payer ensemble', payBtn: 'Tout réserver en un paiement', selfH: 'À réserver vous-même', freeH: 'Rien à réserver en ligne', freeNote: 'Allez-y. Les heures sont sur chaque fiche.', tickets: 'Billets', addCal: 'Ajouter au calendrier', bookNoteRest: 'Pour le reste, vous réservez et payez sur le site de chaque endroit. « J’ai réservé » est votre propre note : __ROAM_BRAND__ ne peut ni voir ni confirmer ces réservations.',
       startOver: 'Recommencer', stay: 'Hébergement', addBookings: 'Ajouter aux réservations', added: 'Ajouté', call: 'Appeler', contact: 'Coordonnées', byPhone: 'Réserver par téléphone',
       savedReplaced: 'Enregistré ✓ Votre voyage est dans Mon voyage.', notPriced: 'Prix pas encore indiqué : {names}', freeLabel: 'Gratuit', dogsOk: 'Chiens admis',
-      tipNoBook: 'Plan confirmé. Partagez-le avec votre groupe ou enregistrez-le.',
+      tipNoBook: 'Plan confirmé. Partagez-le avec votre groupe ou enregistrez-le.', tipPaid: 'Plan confirmé. Une partie est réservée et payée : voyez Réserver mon voyage pour le reste.', tipAllPaid: 'Plan confirmé et réservé. Partagez-le avec votre groupe.',
       directions: 'Itinéraire', dirAria: 'Itinéraire pour {day} dans Google Maps (nouvel onglet)', dirAll: 'le plan', calendar: 'Ajouter au calendrier' }
   };
   // Round 4 (2026-11-21: "Before you go" repeated "Confirm the preceding stop's timing..." for every stop): the V4 notes keep
@@ -610,6 +613,17 @@ const V4_CLIENT_SRC = String.raw`
     });
     return out;
   }
+  // Book All in the sheet (2026-12-03): the Book All card (trip-book-all.js) says which stops it can book in one payment and
+  // which are already paid (window.roamBookAll, event roam:bookall). Paid stops show as booked with their code; payable
+  // ones get one "pay together" button; neither is in the tap-to-book list. Only a real payment counts as booked.
+  function v4BookAll(){
+    var ba = window.roamBookAll || null, out = { can: {}, paid: {}, payNames: [], total: 0, paidList: [] };
+    if (!ba) return out;
+    (ba.paid || []).forEach(function(p){ if (p && p.code) { out.paidList.push(p); (p.ids || []).forEach(function(id){ out.paid[id] = p; }); } });
+    (ba.stops || []).forEach(function(x){ if (x && x.id > 0 && !out.paid[x.id]) { out.can[x.id] = 1; out.payNames.push(x.name); } });
+    out.total = ba.total || 0;
+    return out;
+  }
   function v4BookCardHtml(){
     var fr = lang() === 'fr', d = t3StayData(), steps = t3BookSteps();
     var keySteps = steps.filter(function(x){ return x.kind !== 'viator'; });
@@ -634,10 +648,17 @@ const V4_CLIENT_SRC = String.raw`
     // The budget the traveller gave, beside the estimate above (same numbers). Shown only when the request has one.
     var bgT = v4BudgetText(), bg0 = v4Budget();
     if (bgT && bgT.sheet) html += '<p class="t3-book-note v4-book-honest v4-book-budget" data-v4-budget data-status="' + esc(bg0.status || '') + '"><strong>' + esc(bgT.sheet) + '</strong></p>';
-    var st = bookState.st || {}, next = -1, done = 0;
-    steps.forEach(function(x, n){ if (st[n] === 'done') done++; if (next < 0 && !st[n]) next = n; });
-    if (steps.length) {
-      html += '<p class="v4-sheet-h4">' + esc(done ? vt('progress', { d: done, n: steps.length }) : vt('toBook')) + '</p><ol class="v4-check">' + steps.map(function(x, n){
+    var st = bookState.st || {}, next = -1, done = 0, BA = v4BookAll(), mine = 0;
+    var viaBA = function(x){ return x && x.kind === 'venue' && (BA.can[x.id] || BA.paid[x.id]); };
+    steps.forEach(function(x, n){ if (viaBA(x)) return; mine++; if (st[n] === 'done') done++; if (next < 0 && !st[n]) next = n; });
+    if (BA.paidList.length) html += '<p class="v4-sheet-h4" data-v4-paid-h>' + esc(vt('paidH')) + '</p><ol class="v4-check v4-paid">' + BA.paidList.map(function(p){
+      var links = (p.tickets ? '<a href="' + esc(p.tickets) + '">' + esc(vt('tickets')) + '</a> ' : '') + (p.calendar ? '<a href="' + esc(p.calendar) + '">' + esc(vt('addCal')) + '</a>' : '');
+      return '<li class="is-done" data-v4-paid="' + esc(p.code) + '"><span class="t3-book-tick" aria-hidden="true">✓</span><span class="v4-check-name">' + esc((p.names || []).join(', ')) + '<small>' + esc(vt('paidLine', { code: p.code })) + '</small></span><span class="v4-paid-links">' + links + '</span></li>';
+    }).join('') + '</ol>';
+    if (BA.payNames.length) html += '<p class="v4-sheet-h4" data-v4-pay-h>' + esc(vt('payH')) + '</p><p class="v4-pay-names">' + esc(BA.payNames.join(', ')) + '</p><div class="v4-next"><button type="button" class="t3-btn t3-book-main" data-v4-bookall>' + esc(vt('payBtn') + (BA.total > 0 ? ' · ' + (lang() === 'fr' ? (BA.total / 100).toFixed(BA.total % 100 ? 2 : 0).replace('.', ',') + '\u00a0$' : '$' + (BA.total / 100).toFixed(BA.total % 100 ? 2 : 0)) : '')) + '</button></div>';
+    if (mine) {
+      html += '<p class="v4-sheet-h4">' + esc(done ? vt('progress', { d: done, n: mine }) : (BA.paidList.length || BA.payNames.length) ? vt('selfH') : vt('toBook')) + '</p><ol class="v4-check">' + steps.map(function(x, n){
+        if (viaBA(x)) return '';
         // (A split stay: "Stay · booking 1 · <name>" with that booking's own guests, room and dates under it.)
         // (2026-11-24) ...named by what its link opens with: "Stay · 2 adults · Oct 8–10 · <name>".
         var partName = x.part ? ((fr && x.btnFr) || x.btn || ((fr ? 'réservation ' : 'booking ') + x.part)) : '';
@@ -680,7 +701,7 @@ const V4_CLIENT_SRC = String.raw`
       ((state.last && ((state.last.outing && state.last.outing.stops) || (state.last.itinerary && state.last.itinerary.stops))) || []).forEach(eachStop);
       if (needRows.length) html += '<ul class="t3-book-note v4-book-honest v4-book-needs" data-v4-book-need-list>' + needRows.join('') + '</ul>';
     } catch (e) { /* the sheet stands without the line */ }
-    if (steps.length || v4ReserveRows(steps).length) html += '<p class="t3-book-note v4-book-honest" data-v4-book-note>' + esc(vt('bookNote')) + '</p>';
+    if (mine || v4ReserveRows(steps).length) html += '<p class="t3-book-note v4-book-honest" data-v4-book-note>' + esc(vt(BA.paidList.length || BA.payNames.length ? 'bookNoteRest' : 'bookNote')) + '</p>';
     var reserve = v4ReserveRows(steps);
     if (reserve.length) html += '<p class="v4-sheet-h4">' + esc(vt('reserve')) + '</p><ol class="v4-check">' + reserve.map(function(r){
       var u = placeUrl(r.s.venue), tel = v4Tel(r.s.venue.phone);
@@ -689,6 +710,17 @@ const V4_CLIENT_SRC = String.raw`
       return '<li' + (many ? ' data-v4-visits="' + esc(r.s.venue.id) + '"' : '') + '><span aria-hidden="true" style="text-align:center">☎</span><span class="v4-check-name">' + esc(r.s.venue.name) + '<small>' + esc((many ? many + ' · ' : r.day ? vt('day') + ' ' + r.day + ' · ' : '') + (tel ? vt('byPhone') + ' · ' + r.s.venue.phone : vt('noOnline'))) + '</small></span>'
         + (tel ? '<a class="v4-call" href="' + esc(tel) + '" data-track="booking" data-venue-id="' + esc(r.s.venue.id) + '">' + esc(vt('call')) + '</a>' : u ? '<a ' + hrefAttr(u) + '>' + esc(vt('contact')) + '</a>' : '<span></span>') + '</li>';
     }).join('') + '</ol>';
+    // Nothing to book online (2026-12-03): every other stop on the plan, named once, so the sheet covers the whole trip.
+    try {
+      var taken = {}, gone2 = typeof v4RemovedIds === 'function' ? v4RemovedIds() : {}, free = [];
+      steps.forEach(function(x){ if (x && x.kind === 'venue' && x.id) taken[x.id] = 1; });
+      reserve.forEach(function(r){ taken[r.s.venue.id] = 1; });
+      Object.keys(BA.can).concat(Object.keys(BA.paid)).forEach(function(id){ taken[id] = 1; });
+      var addFree = function(s){ if (!s || !s.venue || !s.venue.id || gone2[s.venue.id] || taken[s.venue.id]) return; taken[s.venue.id] = 1; free.push(s.venue.name); };
+      days().forEach(function(d){ (d.stops || []).forEach(function(s){ if (!state.removed[d.day + '-' + s.daypart]) addFree(s); }); });
+      (((state.last || {}).outing || {}).stops || ((state.last || {}).itinerary || {}).stops || []).forEach(addFree);
+      if (free.length) html += '<p class="v4-sheet-h4" data-v4-free-h>' + esc(vt('freeH')) + '</p><p class="v4-free" data-v4-free>' + esc(free.join(', ')) + '<small>' + esc(vt('freeNote')) + '</small></p>';
+    } catch (e) { /* the sheet stands without the list */ }
     // Suggested times (2026-11-23): the stops that run on showtimes, classes or sessions we do not hold, each with
     // its suggested time and the step to check it (never shown as a booked slot).
     var timed = [];
@@ -730,7 +762,8 @@ const V4_CLIENT_SRC = String.raw`
   // The estimate (round 1, 2026-11-21: "Activities Free" while bowling, the pool and lift tickets had no price): a part
   // that adds up to $0 is left out of the line while some stops have no listed price, and those stops are named under it.
   function v4EstimateHtml(e, fr, chosen){
-    var shownNames = v4ShownNames(), unknown = (e.unknown || []).filter(function(n){ return !shownNames || shownNames[n]; });
+    var baNames = {}; (function(){ var ba = window.roamBookAll || {}; (ba.paid || []).reduce(function(a, p){ return a.concat((p.names || []).map(function(n){ return { name: n }; })); }, (ba.stops || []).slice()).forEach(function(x){ if (x && x.name) baNames[x.name] = 1; }); })();
+    var shownNames = v4ShownNames(), unknown = (e.unknown || []).filter(function(n){ return (!shownNames || shownNames[n]) && !baNames[n]; });
     var parts = (e.parts || []).filter(function(x){ return !(unknown.length && x && x.low === 0 && x.high === 0); });
     var e2 = {}; Object.keys(e).forEach(function(k){ e2[k] = e[k]; });
     e2.parts = parts; e2.unknown = [];
@@ -999,7 +1032,7 @@ const V4_CLIENT_SRC = String.raw`
   // (2026-11-24) A place visited twice with one visit removed is still on the plan: an id is "removed" only when no
   // visit of it is left (its booking row, its notes and its count in the summary stay for the visit that remains).
   function v4RemovedIds(){ var ids = tripVisitGone((state.last || {}).days, state.removed); Object.keys(v4.gone || {}).forEach(function(id){ if (v4.gone[id]) ids[id] = 1; }); return ids; }
-  function v4CanBook(){ return t3BookSteps().length > 0 || v4ReserveRows([]).length > 0 || !!t3StayData(); }
+  function v4CanBook(){ var ba = v4BookAll(); return t3BookSteps().length > 0 || v4ReserveRows([]).length > 0 || !!t3StayData() || ba.payNames.length > 0 || ba.paidList.length > 0; }
   function v4OpenSheet(){
     var dlg = document.getElementById('v4Sheet');
     if (!dlg) return;
@@ -1243,7 +1276,7 @@ const V4_CLIENT_SRC = String.raw`
     bar.setAttribute('aria-label', v4.confirmed ? vt('book') : vt('confirm'));
     // The travel agent chat (trip-chat-page.js, only with d.chat) keeps its own part of the bar; the rest is redrawn.
     (typeof v4ChatMount === 'function' ? v4ChatMount(bar) : bar).innerHTML = v4BarHtml();
-    var tip = resultEl.querySelector('.v4-tip:not(.v4-picked)'); if (tip) tip.textContent = v4.confirmed ? (canBookNow ? vt('tipDone') : vt('tipNoBook')) : vt('tip');
+    var tip = resultEl.querySelector('.v4-tip:not(.v4-picked)'); if (tip) tip.textContent = v4.confirmed ? (function(){ var ba = v4BookAll(); if (ba.paidList.length) { var rest = t3BookSteps().filter(function(x){ return !(x && x.kind === 'venue' && ba.paid[x.id]); }).length + ba.payNames.length + v4ReserveRows([]).length + (t3StayData() ? 1 : 0); return rest ? vt('tipPaid') : vt('tipAllPaid'); } return canBookNow ? vt('tipDone') : vt('tipNoBook'); })() : vt('tip');
     var plan = resultEl.querySelector('.v4'); if (plan) plan.classList.toggle('v4-confirmed', v4.confirmed);
     document.body.style.paddingBottom = bar.offsetHeight ? bar.offsetHeight + 'px' : '';
   }
@@ -1398,6 +1431,7 @@ const V4_CLIENT_SRC = String.raw`
     if ((b = t.closest('[data-v4-remove-id]')) && resultEl.contains(b)) { v4.gone[b.getAttribute('data-v4-remove-id')] = 1; v4.saved = false; render(false); v4CacheSave(); return; }
     if ((b = t.closest('[data-v4-undo-id]')) && resultEl.contains(b)) { delete v4.gone[b.getAttribute('data-v4-undo-id')]; render(false); v4CacheSave(); return; }
     if ((b = t.closest('[data-v4-unconfirm]'))) { v4.confirmed = false; v4.ask = false; render(false); syncUrl(); return; }
+    if ((b = t.closest('[data-v4-bookall]'))) { var dl = document.getElementById('v4Sheet'); if (dl) { if (dl.close) dl.close(); else dl.removeAttribute('open'); } var go = document.getElementById('baGo'), bc = go && (go.closest('section, article, div[id]') || go); if (bc) { bc.scrollIntoView({ behavior: 'smooth', block: 'start' }); try { go.focus({ preventScroll: true }); } catch (err) {} } return; }
     if ((b = t.closest('[data-v4-book]'))) { v4OpenSheet(); return; }
     if ((b = t.closest('[data-v4-close]'))) { var dlg = document.getElementById('v4Sheet'); if (dlg) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } return; }
     if ((b = t.closest('[data-v4-share]'))) { v4Share(); return; }
@@ -1430,6 +1464,7 @@ const V4_CLIENT_SRC = String.raw`
   });
   // Clicking the sheet's backdrop closes it; closing it refreshes the bar's estimate and progress.
   document.addEventListener('click', function(e){ var dlg = document.getElementById('v4Sheet'); if (dlg && e.target === dlg && dlg.close) dlg.close(); });
+  document.addEventListener('roam:bookall', function(){ var dlg = document.getElementById('v4Sheet'), card = dlg && dlg.open ? dlg.querySelector('[data-t3-stay]') : null; if (card) card.outerHTML = t3StayCardHtml(); try { if (state.last) v4UpdateBar(); } catch (e) {} });
   document.addEventListener('close', function(e){ if (e.target && e.target.id === 'v4Sheet') { v4UpdateBar(); var bk = document.querySelector('#v4Bar [data-v4-book], .tw-book [data-v4-book]'); if (bk) { try { bk.focus({ preventScroll: true }); } catch (err) {} } } }, true);
   window.addEventListener('resize', function(){ var bar = document.getElementById('v4Bar'); if (bar) document.body.style.paddingBottom = bar.offsetHeight + 'px'; });
   // The page's example-trip links keep the preview.
