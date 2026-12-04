@@ -60291,23 +60291,45 @@ function renderPrivacyPage() {
 function renderGettingHerePage() {
   const cfg = gettingHere.config();
   const btn = (href, text, extra = '') => `<a class="gh-btn" href="${escapeHtml(href)}" rel="sponsored noopener" target="_blank" ${extra}>${text} <span aria-hidden="true">&#8599;</span></a>`;
-  const towns = Object.keys(REGION_LABELS).filter((r) => countStaysInRegion(r) > 0);
-  const chips = towns.map((r) => `<a class="gh-chip" href="${placesToStay.staysListPath(r)}">${escapeHtml(REGION_LABELS[r])} <b>${countStaysInRegion(r)}</b></a>`).join('');
-  const cards = [];
-  cards.push(`<section class="gh-card gh-wide"><h2>Places to stay</h2><p>Pick a town. Every place has a Check rates button.</p><div class="gh-chips">${chips || '<span>Coming soon</span>'}</div></section>`);
-  if (cfg.enabled) cards.push(`<section class="gh-card"><h2>Rent a car</h2><p>Most of the valley is easiest with a car.</p>${['ylw', 'yyf'].map((k) => btn(gettingHere.carUrl(k, cfg, 'page'), escapeHtml('Cars at ' + gettingHere.AIRPORTS[k].en), `data-track="booking" data-link="discovercars" data-airport="${gettingHere.AIRPORTS[k].code}"`)).join('')}</section>`);
+  const towns = Object.keys(REGION_LABELS).map(region => ({ region, count: countStaysInRegion(region) })).filter(town => town.count > 0);
+  const featuredRegions = ['kelowna', 'penticton', 'osoyoos'];
+  const featured = towns.filter(town => featuredRegions.includes(town.region));
+  const others = towns.filter(town => !featuredRegions.includes(town.region));
+  const stayCount = count => count === 1 ? '1 stay' : `${count} stays`;
+  const tiles = featured.map(({ region, count }) => `<a class="gh-town" href="${placesToStay.staysListPath(region)}">
+    <img src="${regionPhoto(region).card}" width="480" height="300" loading="lazy" alt="">
+    <span><strong>${escapeHtml(REGION_LABELS[region])}</strong><small>${stayCount(count)}</small></span></a>`).join('');
+  const townList = others.map(({ region, count }) =>
+    `<a href="${placesToStay.staysListPath(region)}">${escapeHtml(REGION_LABELS[region])} <small>${stayCount(count)}</small></a>`).join('');
+  const transportCard = (title, photo, summary, links) => `<section class="gh-ride">
+    <img src="${photo}" alt="" width="480" height="240" loading="lazy">
+    <div><h3>${title}</h3><details><summary>${summary}</summary>${links}</details></div></section>`;
+  const rides = [];
+  if (cfg.enabled) {
+    const airports = ['ylw', 'yyf'].map(k => btn(gettingHere.carUrl(k, cfg, 'page'), escapeHtml(gettingHere.AIRPORTS[k].en),
+      `data-track="booking" data-link="discovercars" data-airport="${gettingHere.AIRPORTS[k].code}"`)).join('');
+    rides.push(transportCard('Rent a car', regionPhoto('coldstream').card, 'Choose a pickup airport', airports));
+  }
   const rv = gettingHere.rvRow();
-  if (rv) cards.push(`<section class="gh-card"><h2>RVs and campervans</h2><p>No company rents RVs in the Okanagan itself, so these are the nearest depots.</p><ul class="gh-list">${rv}</ul></section>`);
-  const shuttles = ['big-white', 'silverstar', 'apex'].flatMap((r) => gettingHere.regionShuttles(r));
-  if (shuttles.length) cards.push(`<section class="gh-card gh-wide"><h2>Airport shuttles and transfers</h2><div class="gh-rows">${shuttles.map((x) => `<div class="gh-row"><span>${escapeHtml(x.label.en)}</span>${btn(x.url, 'Book', `data-track="booking" data-link="viator" data-viator-code="${escapeHtml(x.productCode)}"`)}</div>`).join('')}</div></section>`);
-  const css = '<style>body.info-page .info-body{max-width:none!important;width:100%}.info-page .info-cta a:not(.secondary){color:#fff!important}.gh-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.gh-card{background:#fff;border:1px solid rgba(42,32,25,.12);border-radius:20px;padding:22px 24px;box-shadow:0 2px 10px rgba(0,0,0,.04)}.gh-wide{grid-column:1/-1}.gh-card h2{margin:0 0 6px!important;font-size:1.25rem!important}.gh-card p{margin:0 0 14px;opacity:.8}.gh-chips{display:flex;flex-wrap:wrap;gap:10px}.gh-chip{padding:9px 16px;border-radius:999px;background:var(--sand-deep,#ece3d3);color:var(--ink,#2a2019);text-decoration:none;font-weight:700}.gh-chip b{margin-left:4px;opacity:.6;font-weight:700}.info-page a.gh-btn{display:inline-block;margin:0 8px 8px 0;padding:11px 18px;border-radius:999px;background:var(--ref-navy,#1B2B3A);color:#fff!important;font-weight:800;text-decoration:none}.gh-card h2{border:0!important;padding:0!important}.gh-card{background:#fff!important}.gh-rows{display:grid;gap:10px}.gh-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 0;border-top:1px solid rgba(42,32,25,.1)}.gh-row:first-child{border-top:0}.gh-list{list-style:none;margin:0;padding:0}.gh-note{font-size:.8rem;opacity:.75;margin:18px 0 0}</style>';
-  const bodyHtml = `${css}<div class="gh-grid">${cards.join('')}</div><p class="gh-note">${escapeHtml(placesToStay.DISCLOSURE.en)}</p><div class="info-cta"><a href="/trip">Build my trip</a><a class="secondary" href="/">Back to the guide</a></div>`;
+  if (rv) rides.push(transportCard('RVs and campervans', '/images/outdoors/activity-camping-800.jpg',
+    'Vancouver-area depots', `<ul class="gh-rv">${rv}</ul>`));
+  const shuttles = ['big-white', 'silverstar', 'apex'].flatMap(r => gettingHere.regionShuttles(r));
+  if (shuttles.length) rides.push(transportCard('Ski shuttles', '/images/ski-snow/ski-snow-800.jpg',
+    'View routes from Kelowna', shuttles.map(x => btn(x.url, escapeHtml(x.label.en),
+      `data-track="booking" data-link="viator" data-viator-code="${escapeHtml(x.productCode)}"`)).join('')));
+  const bodyHtml = `<link rel="stylesheet" href="/getting-here.css">
+    <section class="gh-stays"><h2>Places to stay</h2><div class="gh-towns">${tiles}</div>
+    ${townList ? `<details class="gh-more"><summary>More destinations (${others.length})</summary><div>${townList}</div></details>` : ''}
+    ${towns.length ? '' : '<p>Coming soon</p>'}</section>
+    ${rides.length ? `<section><h2>Getting around</h2><div class="gh-rides">${rides.join('')}</div></section>` : ''}
+    <p class="gh-note">${escapeHtml(placesToStay.DISCLOSURE.en)}</p>
+    <div class="info-cta"><a href="/trip">Build my trip</a><a class="secondary" href="/">Back to the guide</a></div>`;
   return renderInfoPage({
     path: '/getting-here', name: 'Getting here and places to stay',
     title: 'Getting here and places to stay | Okanagan Roam',
     description: 'Places to stay, rental cars, RVs and airport shuttles for the Okanagan.',
     heading: 'Getting here and places to stay',
-    lead: 'Where to sleep and how to get around the Okanagan.',
+    banner: regionPhoto('naramata'),
     bodyHtml, noindex: true,
   });
 }
@@ -85043,6 +85065,7 @@ const server = http.createServer(async (req, res) => {
       '/outdoor-venue.css': { file: 'public/outdoor-venue.css', type: 'text/css; charset=utf-8' },
       '/food-drink-venue.css': { file: 'public/food-drink-venue.css', type: 'text/css; charset=utf-8' },
       '/food-drink-venue.js': { file: 'public/food-drink-venue.js', type: 'application/javascript; charset=utf-8' },
+      '/getting-here.css': { file: 'public/getting-here.css', type: 'text/css; charset=utf-8' },
       '/food-drink-layout.css': { file: 'public/food-drink-layout.css', type: 'text/css; charset=utf-8' },
       '/styles/tokens.css': { file: 'public/styles/tokens.css', type: 'text/css; charset=utf-8' },
       '/styles/app.css': { file: 'public/styles/app.css', type: 'text/css; charset=utf-8' },
