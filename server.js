@@ -60308,10 +60308,10 @@ function renderGettingHerePage() {
   if (cfg.enabled) {
     const airports = ['ylw', 'yyf'].map(k => btn(gettingHere.carUrl(k, cfg, 'page'), escapeHtml(gettingHere.AIRPORTS[k].en),
       `data-track="booking" data-link="discovercars" data-airport="${gettingHere.AIRPORTS[k].code}"`)).join('');
-    rides.push(transportCard('Rent a car', regionPhoto('coldstream').card, 'Choose a pickup airport', airports));
+    rides.push(transportCard('Rent a car', '/images/getting-here/lakeside-car.webp', 'Choose a pickup airport', airports));
   }
   const rv = gettingHere.rvRow();
-  if (rv) rides.push(transportCard('RVs and campervans', '/images/outdoors/activity-camping-800.jpg',
+  if (rv) rides.push(transportCard('RVs and campervans', '/images/venues/brookvale-holiday-resort-brookvale-campground-and-rv-2610-w960.jpg',
     'Vancouver-area depots', `<ul class="gh-rv">${rv}</ul>`));
   const shuttles = ['big-white', 'silverstar', 'apex'].flatMap(r => gettingHere.regionShuttles(r));
   if (shuttles.length) rides.push(transportCard('Ski shuttles', '/images/ski-snow/ski-snow-800.jpg',
@@ -60330,6 +60330,7 @@ function renderGettingHerePage() {
     description: 'Places to stay, rental cars, RVs and airport shuttles for the Okanagan.',
     heading: 'Getting here and places to stay',
     banner: regionPhoto('naramata'),
+    lead: 'Fly into Kelowna International Airport (YLW) for the central and north Okanagan, or Penticton Regional Airport (YYF) for the south valley.',
     bodyHtml, noindex: true,
   });
 }
