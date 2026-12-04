@@ -23,6 +23,9 @@ const crypto = require('node:crypto');
 
 const API = 'https://api.liteapi.travel/v3.0';
 const BOOK = 'https://book.liteapi.travel/v3.0';
+// This site's name and public inbox (the same file runs on Okanagan Roam and Whistler Roam).
+const SITE_BRAND = (() => { try { return require('./trip-site').brand || 'Okanagan Roam'; } catch (e) { return 'Okanagan Roam'; } })();
+const SITE_EMAIL = SITE_BRAND === 'Whistler Roam' ? 'info@whistlerroam.com' : 'info@okanaganroam.com';
 const SDK_URL = 'https://payment-wrapper.liteapi.travel/dist/liteAPIPayment.js?v=a1';
 const MATCH_KM = 1.5;
 const MATCH_TTL_DAYS = 7;
@@ -260,7 +263,7 @@ async function book(db, ref, call, now = new Date()) {
 // ---- Confirmation email (test inbox with [TEST] until BOOK_ALL_LIVE=on, like Book All) ----
 const fmtMoney = (n, cur, fr) => (fr ? `${Number(n).toFixed(2).replace('.', ',')} $` : `$${Number(n).toFixed(2)}`) + (cur && cur !== 'CAD' ? ` ${cur}` : '');
 function niceDate(iso, fr) { const d = new Date(`${String(iso).slice(0, 10)}T12:00:00Z`); return d.toLocaleDateString(fr ? 'fr-CA' : 'en-CA', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
-function confirmationEmail(row, brand = 'Okanagan Roam') {
+function confirmationEmail(row, brand = SITE_BRAND) {
   const fr = row.lang === 'fr', code = shortCode(row), n = nightsOf(row.arrive, row.leave);
   const subject = fr ? `Réservé : ${row.hotel_name}, ${niceDate(row.arrive, true)} (${code})` : `Booked: ${row.hotel_name}, ${niceDate(row.arrive, false)} (${code})`;
   const lines = fr ? [
@@ -282,10 +285,10 @@ async function sendConfirmation(db, row, send, opts = {}) {
   if (!row || row.status !== 'booked' || !send) return false;
   db.exec('CREATE TABLE IF NOT EXISTS hotel_emails (ref TEXT PRIMARY KEY, sent_to TEXT, status TEXT, at TEXT)');
   if (db.prepare('SELECT 1 FROM hotel_emails WHERE ref = ?').get(row.ref)) return false;
-  const live = process.env.BOOK_ALL_LIVE === 'on', inbox = String(process.env.BOOK_ALL_EMAIL_TEST_TO || opts.testInbox || 'info@okanaganroam.com').trim();
+  const live = process.env.BOOK_ALL_LIVE === 'on', inbox = String(process.env.BOOK_ALL_EMAIL_TEST_TO || opts.testInbox || SITE_EMAIL).trim();
   const e = confirmationEmail(row, opts.brand); const to = live ? row.email : inbox;
   let status = 'sent';
-  try { await send({ to, subject: live ? e.subject : `[TEST] ${e.subject}`, text: live ? e.text : `TEST: this would have gone to ${row.email}.\n\n${e.text}`, replyTo: opts.replyTo || 'info@okanaganroam.com' }); } catch (err) { status = 'failed'; }
+  try { await send({ to, subject: live ? e.subject : `[TEST] ${e.subject}`, text: live ? e.text : `TEST: this would have gone to ${row.email}.\n\n${e.text}`, replyTo: opts.replyTo || SITE_EMAIL }); } catch (err) { status = 'failed'; }
   db.prepare('INSERT OR IGNORE INTO hotel_emails (ref, sent_to, status, at) VALUES (?, ?, ?, ?)').run(row.ref, to, status, new Date().toISOString());
   return status === 'sent';
 }
