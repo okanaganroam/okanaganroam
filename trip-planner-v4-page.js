@@ -300,6 +300,8 @@ const V4_CLIENT_SRC = String.raw`
   }
   // The words for a stop that runs on a schedule we do not hold are trip-timing.js's (the one table, put here as it is).
   __TRIP_TIMING_CLIENT__
+  // Pre-filled reservation links (reserve-prefill.js, the same code the tests run): the stored OpenTable / Tock link plus the date, time and party
+  __RESERVE_PREFILL_CLIENT__
   // The collapsed card's short note for a suggested time (2026-11-22): "Suggested time · Check sessions ↗", the kind's
   // own link label as a real link to the listing's stored link (its booking link or website), else to its own page.
   // -> { html, url } | null (a walk-in place, an event and a tour with a departure get none).
@@ -645,6 +647,7 @@ const V4_CLIENT_SRC = String.raw`
           + '<span class="v4-check-name">' + esc(name) + (x.kind === 'stay' && x.part && x.sub ? '<small data-v4-book-part="' + esc(x.part) + '">' + esc((fr && x.subFr) || x.sub) + '</small>' : '')
           // (2026-11-24) A place the plan visits more than once: one row and one booking button, each visit said.
           + (x.kind === 'venue' && x.id && v4VisitsText(x.id) ? '<small data-v4-visits="' + esc(x.id) + '">' + esc(v4VisitsText(x.id)) + '</small>' : '')
+          + (x.kind === 'venue' && x.id && v4ReserveNote(x) ? '<small data-v4-reserve="' + esc(x.id) + '">' + esc(v4ReserveNote(x)) + '</small>' : '')
           + '<small class="v4-mine">' + (mark === 'done' ? esc(vt('markedByYou')) + ' · <button type="button" class="t3-book-link" data-t3-bk-toggle="' + n + '" data-v4-unbook>' + esc(vt('undoBooked')) + '</button>' : '<button type="button" class="t3-book-link" data-t3-bk-toggle="' + n + '" data-v4-booked>' + esc(vt('iBooked')) + '</button>') + '</small>'
           + (x.affiliate ? '<small class="v4-aff">' + esc(vt('commission')) + '</small>' : '') + '</span>' + t3StepLinkHtml(x, '', verb, n) + '</li>';
       }).join('') + '</ol>';
@@ -856,6 +859,38 @@ const V4_CLIENT_SRC = String.raw`
     if (!day) return '';
     var st = typeof chatStart === 'function' ? lateStopState(e.win, e.kind, chatStart(e.day, id)) : '';
     return st ? (((lang() === 'fr' && e.stopFr) || e.stop)[st] || '') : '';
+  }
+  // Reserve a table (2026-12-02, reserve-prefill.js): a restaurant stop's own OpenTable / Tock link opens with the trip's date,
+  // the stop's suggested time and the party already set. { date, minutes, party } for a venue's first stop still in the plan, or
+  // null (no real date, no time, or the stop was removed): then the stored link is used as it is.
+  function v4ReserveSlot(venueId){
+    try {
+      var p = state.last || {};
+      if (p.tripDates && p.tripDates.assumed) return null;
+      var iso = function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x || '') ? x : ''; }, hit = null;
+      (p.days || []).forEach(function(d){ (d.stops || []).forEach(function(s){
+        if (hit || !s.venue || s.venue.id !== venueId || state.removed[d.day + '-' + s.daypart]) return;
+        var r = v4Row(s, d.day + '-' + s.daypart);
+        if (!r || typeof r.startMinutes !== 'number') return;
+        var date = iso(d.date) || iso(r.date);
+        if (date) hit = { date: date, minutes: r.startMinutes };
+      }); });
+      if (!hit) return null;
+      var rs = null; try { rs = v4RoomsState(); } catch (e0) { rs = null; }
+      hit.party = rs && rs.adults ? rs.adults + (rs.kids || 0) : null;
+      return hit;
+    } catch (e) { return null; }
+  }
+  function v4ReserveUrl(step){
+    if (!step || step.kind !== 'venue' || !step.id) return step ? step.url : '';
+    var sl = v4ReserveSlot(step.id), u = sl ? rpUrl(step.url, sl.date, sl.minutes, sl.party) : null;
+    return u || step.url;
+  }
+  // The line under the step: "For 4 · Sat, Dec 19 · 7:00 PM", only when the link carries those.
+  function v4ReserveNote(step){
+    if (!step || step.kind !== 'venue' || !step.id) return '';
+    var sl = v4ReserveSlot(step.id);
+    return sl && rpUrl(step.url, sl.date, sl.minutes, sl.party) ? rpNote(sl.date, sl.minutes, sl.party, lang() === 'fr') : '';
   }
   function v4PartyUrl(raw){
     try {
@@ -1414,12 +1449,12 @@ function v4StaySrc(staySrc) {
   // the party in the Dates and guests fields as the visitor sees them now (formats checked on live pages 2026-11-22:
   // Booking.com group_adults / group_children / age; Expedia rm1=a<adults>[:c<age>...]; Stay22 adults / children).
   swap('  function t3StayLinkHtml(s, l, cls, text){\n    var u = t3StayExt(l.url);', '  function t3StayLinkHtml(s, l, cls, text){\n    var u = t3StayExt(v4PartyUrl(l.url));');
-  swap('  function t3StepLinkHtml(step, cls, text, n){\n    var u = t3StayExt(step.url);', '  function t3StepLinkHtml(step, cls, text, n){\n    var u = t3StayExt(step.kind === \'stay\' ? v4PartyUrl(step.url) : step.url);');
+  swap('  function t3StepLinkHtml(step, cls, text, n){\n    var u = t3StayExt(step.url);', '  function t3StepLinkHtml(step, cls, text, n){\n    var u = t3StayExt(step.kind === \'stay\' ? v4PartyUrl(step.url) : v4ReserveUrl(step));');
   swap('  function t3BookRerender(focusSel){\n', '  function t3BookRerender(focusSel){\n    if (V4) setTimeout(v4UpdateBar, 0);\n');
   // "Getting here" (2026-11-21, getting-here.js): the "Rent a car" step's link (data-link="discovercars") and its click.
   return require('./getting-here').v4ClientSwaps(staySrc);
 }
 
 // "__ROAM_BRAND__" in the browser text is this site's name (trip-site.js), so the Whistler Roam copy says its own.
-const V4_CLIENT = V4_CLIENT_SRC.replace(/__ROAM_BRAND__/g, String(require('./trip-site').brand || 'This site')).replace('__TRIP_TIMING_CLIENT__', () => require('./trip-timing').clientSource());
+const V4_CLIENT = V4_CLIENT_SRC.replace(/__ROAM_BRAND__/g, String(require('./trip-site').brand || 'This site')).replace('__TRIP_TIMING_CLIENT__', () => require('./trip-timing').clientSource()).replace('__RESERVE_PREFILL_CLIENT__', () => require('./reserve-prefill').clientSource());
 module.exports = { V4_STYLES, V4_CLIENT_SRC: V4_CLIENT, v4StaySrc };
