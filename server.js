@@ -79266,22 +79266,41 @@ function hotelBookingPublic(row) {
   return { ok: true, ref: row.ref, status: row.status, hotel: row.hotel_name, arrive: row.arrive, leave: row.leave, rooms: row.rooms, room: row.room, total: row.total, currency: row.currency,
     refundable: !!row.refundable, freeCancelUntil: row.free_cancel_until, code: hotelBook.shortCode(row), stayId: row.venue_id, sandbox: !!row.sandbox };
 }
-function hotelDonePage(row) {
+// opts: { confirm: show the "cancel this stay?" step, notice: 'not_free' | 'partner' after a cancel that didn't go through }
+function hotelDonePage(row, opts = {}) {
   const fr = row && row.lang === 'fr';
   const t = (en, f) => escapeHtml(fr ? f : en);
   const pub = row ? hotelBookingPublic(row) : null;
+  const money = (n) => escapeHtml(hotelBook.fmtMoney(n, row.currency, fr));
   let head, body;
   if (!row) { head = t('Booking not found', 'Réservation introuvable'); body = `<p>${t('This link has expired.', 'Ce lien a expiré.')}</p>`; }
-  else if (row.status === 'booked') {
-    head = t('Your stay is booked ✓', 'Votre séjour est réservé ✓');
-    body = `<p class="big">${escapeHtml(row.hotel_name)}</p><p>${escapeHtml(row.arrive)} → ${escapeHtml(row.leave)} · ${escapeHtml(hotelBook.fmtMoney(row.total, row.currency, fr))}</p><p>${t('Booking code', 'Code de réservation')}: <b>${escapeHtml(pub.code)}</b></p>`
-      + (row.refundable && row.free_cancel_until ? `<p>${t('Free cancellation until', 'Annulation gratuite jusqu’au')} ${escapeHtml(String(row.free_cancel_until).slice(0, 10))}</p>` : '')
-      + `<p class="note">${t('A confirmation email is on its way.', 'Un courriel de confirmation est en route.')}</p>`;
+  else if (row.status === 'booked' || row.status === 'cancelling') {
+    const free = hotelBook.canCancel(row);
+    const until = row.refundable && row.free_cancel_until ? hotelBook.freeCancelText(row.free_cancel_until, fr) : '';
+    const action = `/trip/hotel/cancel?ref=${encodeURIComponent(row.ref)}`;
+    head = opts.confirm && free ? t('Cancel this stay?', 'Annuler ce séjour?') : t('Your stay is booked ✓', 'Votre séjour est réservé ✓');
+    body = `<p class="big">${escapeHtml(row.hotel_name)}</p><p>${escapeHtml(row.arrive)} → ${escapeHtml(row.leave)} · ${money(row.total)}</p><p>${t('Booking code', 'Code de réservation')}: <b>${escapeHtml(pub.code)}</b>${row.confirmation ? ` · ${t('Hotel confirmation', 'Confirmation de l’hôtel')}: <b>${escapeHtml(row.confirmation)}</b>` : ''}</p>`
+      + (opts.notice === 'partner' ? `<p class="warn">${t('We couldn’t cancel it just now. Nothing changed: please try again in a minute.', 'Impossible d’annuler pour le moment. Rien n’a changé : réessayez dans une minute.')}</p>` : '')
+      + (opts.notice === 'not_free' ? `<p class="warn">${t('Free cancellation has ended for this booking.', 'L’annulation gratuite est terminée pour cette réservation.')}</p>` : '');
+    if (opts.confirm && free) {
+      body += `<p>${t('You get back', 'Vous serez remboursé de')} <b>${money(row.total)}</b> ${t('on the card you paid with. This can’t be undone.', 'sur la carte utilisée pour payer. C’est définitif.')}</p>`
+        + `<form method="post" action="${escapeHtml(action)}"><button class="btn danger" type="submit">${t('Yes, cancel my stay', 'Oui, annuler mon séjour')}</button></form>`
+        + `<a class="btn ghost" href="/trip/hotel/done?ref=${encodeURIComponent(row.ref)}">${t('Keep my booking', 'Garder ma réservation')}</a>`;
+    } else {
+      body += (until ? `<p>${t('Free cancellation until', 'Annulation gratuite jusqu’au')} ${escapeHtml(until)} ${t('(Pacific time)', '(heure du Pacifique)')}</p>` : `<p>${t('This rate is non-refundable.', 'Ce tarif n’est pas remboursable.')}</p>`)
+        + (free ? `<a class="btn ghost" href="${escapeHtml(action)}">${t('Cancel this booking', 'Annuler cette réservation')}</a>`
+          : `<p class="note">${t('To change or cancel now, contact the hotel with your hotel confirmation.', 'Pour modifier ou annuler maintenant, contactez l’hôtel avec votre confirmation.')}</p>`)
+        + `<p class="note">${t('A confirmation email is on its way.', 'Un courriel de confirmation est en route.')}</p>`;
+    }
+  } else if (row.status === 'cancelled') {
+    head = t('Your stay is cancelled', 'Votre séjour est annulé');
+    const fee = Number(row.cancel_fee) || 0;
+    body = `<p class="big">${escapeHtml(row.hotel_name)}</p><p>${escapeHtml(row.arrive)} → ${escapeHtml(row.leave)}</p><p>${t('Refund', 'Remboursement')}: <b>${money(Number(row.refund_amount) || 0)}</b>${fee ? ` (${t('cancellation fee', 'frais d’annulation')}: ${money(fee)})` : ''} ${t('to the card you paid with.', 'sur la carte utilisée pour payer.')}</p><p>${t('Booking code', 'Code de réservation')}: <b>${escapeHtml(pub.code)}</b></p><p class="note">${t('A cancellation email is on its way.', 'Un courriel d’annulation est en route.')}</p>`;
   } else if (row.status === 'failed') { head = t('We couldn’t book that room', 'Impossible de réserver cette chambre'); body = `<p>${t('You have not been charged: the hold on your card is released within 1–2 business days. Please pick another room.', 'Vous n’avez pas été débité : la retenue sur votre carte est libérée sous 1 à 2 jours ouvrables. Choisissez une autre chambre.')}</p>`; }
   else { head = t('Confirming your room…', 'Confirmation de votre chambre…'); body = `<p>${t('This takes a moment. This page will update.', 'Un instant. Cette page va se mettre à jour.')}</p><meta http-equiv="refresh" content="5">`; }
-  const store = pub && row.status === 'booked' ? `<script>try{var k='roam:hotel:paid',a=JSON.parse(localStorage.getItem(k)||'[]').filter(function(x){return x&&x.ref!==${JSON.stringify(row.ref)}});a.push(${JSON.stringify(pub).replace(/</g, '\\u003c')});localStorage.setItem(k,JSON.stringify(a.slice(-12)));}catch(e){}</script>` : '';
+  const store = pub && (row.status === 'booked' || row.status === 'cancelled') ? `<script>try{var k='roam:hotel:paid',a=JSON.parse(localStorage.getItem(k)||'[]').filter(function(x){return x&&x.ref!==${JSON.stringify(row.ref)}});a.push(${JSON.stringify(pub).replace(/</g, '\\u003c')});localStorage.setItem(k,JSON.stringify(a.slice(-12)));}catch(e){}</script>` : '';
   return `<!DOCTYPE html><html lang="${fr ? 'fr' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${head}</title>
-<style>body{font-family:system-ui,-apple-system,sans-serif;background:#F5F3ED;color:#16233a;margin:0;padding:32px 20px}main{max-width:480px;margin:0 auto;background:#fff;border-radius:18px;padding:28px 24px}h1{font-size:1.5rem;margin:0 0 14px}.big{font-size:1.15rem;font-weight:700}.note{color:#555}a.btn{display:inline-block;margin-top:14px;background:#16233a;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700}</style></head>
+<style>body{font-family:system-ui,-apple-system,sans-serif;background:#F5F3ED;color:#16233a;margin:0;padding:32px 20px}main{max-width:480px;margin:0 auto;background:#fff;border-radius:18px;padding:28px 24px}h1{font-size:1.5rem;margin:0 0 14px}.big{font-size:1.15rem;font-weight:700}.note{color:#555}.warn{color:#a33;font-weight:600}.btn{display:inline-block;margin:14px 8px 0 0;background:#16233a;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font:700 1rem system-ui,sans-serif;border:0;cursor:pointer}.btn.ghost{background:none;color:#16233a;border:2px solid #16233a;padding:10px 20px}.btn.danger{background:#a33}form{display:inline}</style></head>
 <body><main><h1>${head}</h1>${body}<a class="btn" id="back" href="/trip">${t('Back to my trip', 'Retour à mon voyage')}</a>${pub && pub.sandbox ? `<p class="note">${t('Test booking (sandbox): nothing real was booked.', 'Réservation test : rien de réel n’a été réservé.')}</p>` : ''}</main>${store}
 <script>try{var b=sessionStorage.getItem('roam:hotel:back');if(b&&/^\\/(fr\\/)?trip(\\?|$)/.test(b))document.getElementById('back').href=b;}catch(e){}</script></body></html>`;
 }
@@ -87545,10 +87564,28 @@ const server = http.createServer(async (req, res) => {
       let row = hotelBook.bookingByRef(db, query.ref);
       if (row && method === 'GET') {
         row = await hotelBook.book(db, row.ref, hotelBook.liteCaller());
-        if (row && row.status === 'booked') { try { await hotelBook.sendConfirmation(db, row, ownerDirectEmail()); } catch (e) { console.error('Hotel email', e.message); } }
+        if (row && row.status === 'booked') { try { await hotelBook.sendConfirmation(db, row, ownerDirectEmail(), { origin: BOOK_ALL_ORIGIN_FOR(req) }); } catch (e) { console.error('Hotel email', e.message); } }
       }
       res.writeHead(row ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
-      return res.end(method === 'HEAD' ? '' : hotelDonePage(row));
+      return res.end(method === 'HEAD' ? '' : hotelDonePage(row, { notice: ['partner', 'not_free'].includes(String(query.n || '')) ? String(query.n) : '' }));
+    }
+    // Cancel a hotel booking (2026-12-04): GET asks "cancel this stay?", the POST cancels with Nuitée (free cancellation only)
+    // and goes back to the booking page. The booking's long private ref in the link is what lets the guest do it.
+    if (pathname === '/trip/hotel/cancel' && (method === 'GET' || method === 'HEAD' || method === 'POST')) {
+      // same-origin (not no-referrer): the "Yes, cancel" form must send its Origin to pass the same-site check, and the
+      // private link still never goes to another site.
+      const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin' };
+      if (!hotelBook.enabled()) { res.writeHead(404, headers); return res.end(render404Page(pathname)); }
+      const row = hotelBook.bookingByRef(db, query.ref);
+      if (!row) { res.writeHead(404, headers); return res.end(method === 'HEAD' ? '' : hotelDonePage(null)); }
+      if (method !== 'POST') { res.writeHead(200, headers); return res.end(method === 'HEAD' ? '' : hotelDonePage(row, { confirm: true, notice: hotelBook.canCancel(row) || row.status !== 'booked' ? '' : 'not_free' })); }
+      if (!isSameOriginSubmission(req)) { res.writeHead(403, headers); return res.end('Forbidden.'); }
+      if (hotelRateLimited(requestClientIp(req))) { res.writeHead(429, headers); return res.end('Too many tries. Please wait a minute.'); }
+      const out = await hotelBook.cancel(db, row.ref, hotelBook.liteCaller());
+      if (out && out.status === 'cancelled') { try { await hotelBook.sendCancellation(db, out, ownerDirectEmail()); } catch (e) { console.error('Hotel cancel email', e.message); } }
+      const n = out && out.cancelError ? `&n=${out.cancelError}` : '';
+      res.writeHead(303, { Location: `/trip/hotel/done?ref=${encodeURIComponent(row.ref)}${n}`, 'Cache-Control': 'no-store' });
+      return res.end();
     }
     // Book All in Build My Trip (2026-12-01): price the bookable stops, and a practice booking into the Banker. Hidden like the card.
     if (/^\/(api\/trip|admin)\/book-all\/(quote|book|checkout|intent|complete)$/.test(pathname) && method === 'POST') {

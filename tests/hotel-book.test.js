@@ -128,3 +128,54 @@ test('Margin: 15% unless LITEAPI_MARGIN says otherwise; a few cents under the pu
   assert.ok(H.offerOf({ offerId: 'r', rates: [rate(451, { ssp: 451.05 })] }), 'sandbox: 451.00 vs 451.05');
   assert.equal(H.offerOf({ offerId: 'u', rates: [rate(392.21, { ssp: 451.05 })] }), null, 'no margin: undercuts');
 }));
+
+// Cancelling (2026-12-04): free cancellation only, an hour to spare, once only, refund and fee kept, emails, BC time.
+async function bookedRow(db, offer) {
+  const ctx = { stayId: 42, hotel: { id: 'lp2', name: 'Hotel Eldorado' }, offerId: 'o1', offer, input: INPUT, guest: H.parseGuest({ firstName: 'Sam', lastName: 'Lee', email: 'sam@example.com' }), lang: 'en' };
+  const pre = await H.prebook(db, ctx, async () => ({ data: { prebookId: 'pb', transactionId: 'tr', secretKey: 's', price: offer.total.amount, currency: 'CAD' } }));
+  return H.book(db, pre.ref, async () => ({ data: { bookingId: 'bk_CANCEL01', hotelConfirmationCode: 'H9' } }));
+}
+
+test('Free cancellation time: Nuitée gives GMT, guests see BC time', () => {
+  assert.equal(H.deadlineMs('2027-02-10 06:59:00'), Date.parse('2027-02-10T06:59:00Z'));
+  assert.match(H.freeCancelText('2027-02-10 06:59:00', false), /Feb 9.*10:59/);
+  assert.ok(Number.isNaN(H.deadlineMs('soon')));
+});
+
+test('Cancel: only while free (with an hour to spare), once only, refund and fee saved; a partner error changes nothing', withKey(async () => {
+  const db = new DatabaseSync(':memory:');
+  const row = await bookedRow(db, H.offerOf({ offerId: 'o1', rates: [rate(410, { rfn: true })] })); // free until 2026-12-18 08:00 GMT
+  const before = new Date('2026-12-10T12:00:00Z');
+  assert.equal(H.canCancel(row, before), true);
+  assert.equal(H.canCancel(row, new Date('2026-12-18T07:30:00Z')), false, 'inside the last hour');
+  assert.equal((await H.cancel(db, row.ref, async () => { throw new Error('must not call'); }, new Date('2026-12-19T00:00:00Z'))).cancelError, 'not_free');
+  // Partner error: back to booked, nothing lost.
+  const bad = await H.cancel(db, row.ref, async () => { throw Object.assign(new Error('down'), { code: 'network' }); }, before);
+  assert.equal(bad.cancelError, 'partner'); assert.equal(H.bookingByRef(db, row.ref).status, 'booked');
+  // Two taps, one cancel.
+  let calls = 0; let how;
+  const ok = async (m, url, body) => { calls += 1; how = [m, url, body]; return { data: { bookingId: 'bk_CANCEL01', status: 'CANCELLED', refund_amount: 410, cancellation_fee: 0, currency: 'CAD' } }; };
+  const [a, b] = await Promise.all([H.cancel(db, row.ref, ok, before), H.cancel(db, row.ref, ok, before)]);
+  assert.equal(calls, 1); assert.equal(how[0], 'PUT'); assert.match(how[1], /\/bookings\/bk_CANCEL01$/); assert.equal(how[2], undefined); assert.ok(a && b);
+  const done = H.bookingByRef(db, row.ref);
+  assert.equal(done.status, 'cancelled'); assert.equal(done.refund_amount, 410); assert.equal(done.cancel_fee, 0); assert.ok(done.cancelled_at);
+  assert.equal((await H.cancel(db, row.ref, async () => { throw new Error('no'); }, before)).status, 'cancelled', 'already cancelled');
+  // Non-refundable rate: never cancellable here.
+  const nr = await bookedRow(db, H.offerOf({ offerId: 'o2', rates: [rate(300)] }));
+  assert.equal(H.canCancel(nr, before), false);
+}));
+
+test('Emails: confirmation has the BC deadline and a see-or-cancel link; one cancellation email, [TEST] before launch', withKey(async () => {
+  const db = new DatabaseSync(':memory:');
+  const row = await bookedRow(db, H.offerOf({ offerId: 'o1', rates: [rate(410, { rfn: true })] }));
+  const conf = H.confirmationEmail(row, 'Okanagan Roam', 'https://okanaganroam.com');
+  assert.match(conf.text, /Free cancellation until Fri, Dec 18, 12:00 a\.m\. \(Pacific time\)/);
+  assert.ok(conf.text.includes(`https://okanaganroam.com/trip/hotel/done?ref=${row.ref}`));
+  assert.ok(!H.confirmationEmail(row, 'Okanagan Roam', 'javascript:x').text.includes('javascript'));
+  await H.cancel(db, row.ref, async () => ({ data: { status: 'CANCELLED', refund_amount: 400, cancellation_fee: 10 } }), new Date('2026-12-10T12:00:00Z'));
+  const c = H.bookingByRef(db, row.ref); const sent = [];
+  assert.equal(await H.sendCancellation(db, c, async (m) => sent.push(m)), true);
+  assert.equal(await H.sendCancellation(db, c, async (m) => sent.push(m)), false, 'only once');
+  assert.equal(sent.length, 1); assert.match(sent[0].subject, /^\[TEST\] Cancelled: Hotel Eldorado/); assert.match(sent[0].text, /Refund: \$400\.00 \(cancellation fee: \$10\.00\)/);
+  assert.match(sent[0].to, /^info@(okanagan|whistler)roam\.com$/, 'the site’s own test inbox');
+}));

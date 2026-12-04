@@ -176,6 +176,9 @@ function ensure(db) {
     prebook_id TEXT NOT NULL, transaction_id TEXT NOT NULL, first_name TEXT, last_name TEXT, email TEXT,
     lang TEXT NOT NULL DEFAULT 'en', sandbox INTEGER NOT NULL, status TEXT NOT NULL, booking_id TEXT, confirmation TEXT,
     error TEXT, created_at TEXT NOT NULL, booked_at TEXT)`);
+  // Cancelling (2026-12-04): what Nuitée refunded and kept, and when. Added to older tables in place.
+  const cols = new Set(db.prepare('PRAGMA table_info(hotel_bookings)').all().map((c) => c.name));
+  for (const [c, t] of [['refund_amount', 'REAL'], ['cancel_fee', 'REAL'], ['cancelled_at', 'TEXT']]) if (!cols.has(c)) db.exec(`ALTER TABLE hotel_bookings ADD COLUMN ${c} ${t}`);
 }
 function cachedMatch(db, venueId, now) {
   const row = db.prepare('SELECT hotel_id, hotel_name, score, checked_at FROM hotel_match WHERE venue_id = ?').get(venueId);
@@ -264,23 +267,65 @@ async function book(db, ref, call, now = new Date()) {
   return bookingByRef(db, ref);
 }
 
+// ---- Cancelling (2026-12-04) ----
+// Nuitée's cancel times are GMT ("2027-02-10 06:59:00" = Feb 9, 10:59 PM in BC). A guest can cancel from our page only
+// while the booking is refundable and the free time hasn't passed, with an hour to spare so a late tap never costs them.
+// After that (or for a non-refundable rate) the page says so and gives the hotel's confirmation instead.
+const CANCEL_SPARE_MS = 60 * 60000;
+function deadlineMs(s) {
+  const m = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::(\d{2}))?)?/.exec(String(s || ''));
+  if (!m) return NaN;
+  return Date.parse(`${m[1]}T${m[2] || '00:00'}:${m[3] || '00'}Z`);
+}
+function freeCancelText(s, fr) {
+  const t = deadlineMs(s); if (!Number.isFinite(t)) return '';
+  return new Date(t).toLocaleString(fr ? 'fr-CA' : 'en-CA', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Vancouver' });
+}
+const canCancel = (row, now = new Date()) => !!(row && row.status === 'booked' && row.booking_id && row.refundable && Number.isFinite(deadlineMs(row.free_cancel_until))
+  && now.getTime() < deadlineMs(row.free_cancel_until) - CANCEL_SPARE_MS);
+
+// Cancel with Nuitée (PUT /bookings/{id}; asking twice gives the same answer). Only one request cancels: the row is
+// claimed first. -> the row (status 'cancelled' with refund and fee), or the row unchanged with .cancelError set.
+async function cancel(db, ref, call, now = new Date()) {
+  ensure(db);
+  const row = bookingByRef(db, ref);
+  if (!row) return null;
+  if (row.status === 'cancelled') return row;
+  if (!canCancel(row, now)) return { ...row, cancelError: 'not_free' };
+  if (!db.prepare("UPDATE hotel_bookings SET status = 'cancelling' WHERE ref = ? AND status = 'booked'").run(ref).changes) return bookingByRef(db, ref);
+  try {
+    const j = await call('PUT', `${BOOK}/bookings/${encodeURIComponent(row.booking_id)}`, undefined, 60000);
+    const d = j && j.data;
+    if (!d || !/^CANCELLED/.test(String(d.status || ''))) throw Object.assign(new Error(`status ${d && d.status}`), { code: 'cancel' });
+    db.prepare("UPDATE hotel_bookings SET status = 'cancelled', refund_amount = ?, cancel_fee = ?, cancelled_at = ?, error = NULL WHERE ref = ?")
+      .run(Number(d.refund_amount) || 0, Number(d.cancellation_fee) || 0, now.toISOString(), ref);
+    return bookingByRef(db, ref);
+  } catch (e) {
+    db.prepare("UPDATE hotel_bookings SET status = 'booked', error = ? WHERE ref = ?").run(`cancel ${e.code}: ${String(e.message).slice(0, 200)}`, ref);
+    return { ...bookingByRef(db, ref), cancelError: 'partner' };
+  }
+}
+
 // ---- Confirmation email (test inbox with [TEST] until BOOK_ALL_LIVE=on, like Book All) ----
 const fmtMoney = (n, cur, fr) => (fr ? `${Number(n).toFixed(2).replace('.', ',')} $` : `$${Number(n).toFixed(2)}`) + (cur && cur !== 'CAD' ? ` ${cur}` : '');
 function niceDate(iso, fr) { const d = new Date(`${String(iso).slice(0, 10)}T12:00:00Z`); return d.toLocaleDateString(fr ? 'fr-CA' : 'en-CA', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
-function confirmationEmail(row, brand = SITE_BRAND) {
-  const fr = row.lang === 'fr', code = shortCode(row), n = nightsOf(row.arrive, row.leave);
+const manageUrl = (row, origin) => (origin && /^https?:\/\/[^/\s]+$/.test(origin) ? `${origin}/trip/hotel/done?ref=${row.ref}` : '');
+function confirmationEmail(row, brand = SITE_BRAND, origin = '') {
+  const fr = row.lang === 'fr', code = shortCode(row), n = nightsOf(row.arrive, row.leave), manage = manageUrl(row, origin);
   const subject = fr ? `Réservé : ${row.hotel_name}, ${niceDate(row.arrive, true)} (${code})` : `Booked: ${row.hotel_name}, ${niceDate(row.arrive, false)} (${code})`;
   const lines = fr ? [
     `Bonjour ${row.first_name},`, '', `Votre séjour est réservé.`, '',
     `${row.hotel_name}`, `${niceDate(row.arrive, true)} au ${niceDate(row.leave, true)} (${n} nuit${n > 1 ? 's' : ''}), ${row.rooms} chambre${row.rooms > 1 ? 's' : ''}`, row.room ? `Chambre : ${row.room}` : '',
     `Payé : ${fmtMoney(row.total, row.currency, true)}`, `Code de réservation : ${code}`, row.confirmation ? `Confirmation de l’hôtel : ${row.confirmation}` : '',
-    row.refundable && row.free_cancel_until ? `Annulation gratuite jusqu’au ${niceDate(row.free_cancel_until, true)}.` : (row.refundable ? '' : 'Non remboursable.'), '',
+    row.refundable && row.free_cancel_until ? `Annulation gratuite jusqu’au ${freeCancelText(row.free_cancel_until, true)} (heure du Pacifique).` : (row.refundable ? '' : 'Non remboursable.'),
+    manage ? `Voir ou annuler votre réservation : ${manage}` : '', '',
     `Le paiement a été traité par Nuitée Connect (LiteAPI), notre partenaire hôtelier.`, '', `${brand}`,
   ] : [
     `Hi ${row.first_name},`, '', `Your stay is booked.`, '',
     `${row.hotel_name}`, `${niceDate(row.arrive, false)} to ${niceDate(row.leave, false)} (${n} night${n > 1 ? 's' : ''}), ${row.rooms} room${row.rooms > 1 ? 's' : ''}`, row.room ? `Room: ${row.room}` : '',
     `Paid: ${fmtMoney(row.total, row.currency, false)}`, `Booking code: ${code}`, row.confirmation ? `Hotel confirmation: ${row.confirmation}` : '',
-    row.refundable && row.free_cancel_until ? `Free cancellation until ${niceDate(row.free_cancel_until, false)}.` : (row.refundable ? '' : 'Non-refundable.'), '',
+    row.refundable && row.free_cancel_until ? `Free cancellation until ${freeCancelText(row.free_cancel_until, false)} (Pacific time).` : (row.refundable ? '' : 'Non-refundable.'),
+    manage ? `See or cancel your booking: ${manage}` : '', '',
     `Payment was handled by Nuitée Connect (LiteAPI), our hotel booking partner.`, '', `${brand}`,
   ];
   return { subject, text: lines.filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n') };
@@ -290,10 +335,35 @@ async function sendConfirmation(db, row, send, opts = {}) {
   db.exec('CREATE TABLE IF NOT EXISTS hotel_emails (ref TEXT PRIMARY KEY, sent_to TEXT, status TEXT, at TEXT)');
   if (db.prepare('SELECT 1 FROM hotel_emails WHERE ref = ?').get(row.ref)) return false;
   const live = process.env.BOOK_ALL_LIVE === 'on', inbox = String(process.env.BOOK_ALL_EMAIL_TEST_TO || opts.testInbox || SITE_EMAIL).trim();
-  const e = confirmationEmail(row, opts.brand); const to = live ? row.email : inbox;
+  const e = confirmationEmail(row, opts.brand, opts.origin); const to = live ? row.email : inbox;
   let status = 'sent';
   try { await send({ to, subject: live ? e.subject : `[TEST] ${e.subject}`, text: live ? e.text : `TEST: this would have gone to ${row.email}.\n\n${e.text}`, replyTo: opts.replyTo || SITE_EMAIL }); } catch (err) { status = 'failed'; }
   db.prepare('INSERT OR IGNORE INTO hotel_emails (ref, sent_to, status, at) VALUES (?, ?, ?, ?)').run(row.ref, to, status, new Date().toISOString());
+  return status === 'sent';
+}
+
+function cancellationEmail(row, brand = SITE_BRAND) {
+  const fr = row.lang === 'fr', code = shortCode(row), cur = row.currency;
+  const fee = Number(row.cancel_fee) || 0, back = Number(row.refund_amount) || 0;
+  const subject = fr ? `Annulé : ${row.hotel_name}, ${niceDate(row.arrive, true)} (${code})` : `Cancelled: ${row.hotel_name}, ${niceDate(row.arrive, false)} (${code})`;
+  const lines = fr ? [`Bonjour ${row.first_name},`, '', `Votre séjour au ${row.hotel_name} (${niceDate(row.arrive, true)} au ${niceDate(row.leave, true)}) est annulé.`, '',
+    `Remboursement : ${fmtMoney(back, cur, true)}${fee ? ` (frais d’annulation : ${fmtMoney(fee, cur, true)})` : ''}, sur la carte utilisée pour payer.`, `Code de réservation : ${code}`, '',
+    `Le remboursement est fait par Nuitée Connect (LiteAPI), notre partenaire hôtelier.`, '', `${brand}`]
+    : [`Hi ${row.first_name},`, '', `Your stay at ${row.hotel_name} (${niceDate(row.arrive, false)} to ${niceDate(row.leave, false)}) is cancelled.`, '',
+      `Refund: ${fmtMoney(back, cur, false)}${fee ? ` (cancellation fee: ${fmtMoney(fee, cur, false)})` : ''}, to the card you paid with.`, `Booking code: ${code}`, '',
+      `The refund is made by Nuitée Connect (LiteAPI), our hotel booking partner.`, '', `${brand}`];
+  return { subject, text: lines.join('\n') };
+}
+async function sendCancellation(db, row, send, opts = {}) {
+  if (!row || row.status !== 'cancelled' || !send) return false;
+  db.exec('CREATE TABLE IF NOT EXISTS hotel_emails (ref TEXT PRIMARY KEY, sent_to TEXT, status TEXT, at TEXT)');
+  const key = `${row.ref}:cancel`;
+  if (db.prepare('SELECT 1 FROM hotel_emails WHERE ref = ?').get(key)) return false;
+  const live = process.env.BOOK_ALL_LIVE === 'on', inbox = String(process.env.BOOK_ALL_EMAIL_TEST_TO || opts.testInbox || SITE_EMAIL).trim();
+  const e = cancellationEmail(row, opts.brand); const to = live ? row.email : inbox;
+  let status = 'sent';
+  try { await send({ to, subject: live ? e.subject : `[TEST] ${e.subject}`, text: live ? e.text : `TEST: this would have gone to ${row.email}.\n\n${e.text}`, replyTo: opts.replyTo || SITE_EMAIL }); } catch (err) { status = 'failed'; }
+  db.prepare('INSERT OR IGNORE INTO hotel_emails (ref, sent_to, status, at) VALUES (?, ?, ?, ?)').run(key, to, status, new Date().toISOString());
   return status === 'sent';
 }
 
@@ -318,12 +388,12 @@ const addCsp = (csp) => String(csp)
   .replace(/frame-src ([^;]*)/, (m, v) => `frame-src ${v} ${CSP_HOSTS.frame}`);
 
 const CLIENT_T = {
-  en: { loading: 'Checking rooms for your dates…', night: 'night', nightsW: 'nights', free: 'Free cancellation until', nonref: 'No refund if cancelled', atHotel: 'Paid at the hotel:',
+  en: { loading: 'Checking rooms for your dates…', night: 'night', nightsW: 'nights', manage: 'See or cancel this booking', free: 'Free cancellation until', nonref: 'No refund if cancelled', atHotel: 'Paid at the hotel:',
     book: 'Book this room', or: 'Or', first: 'First name', last: 'Last name', email: 'Email for the confirmation', go: 'Continue to payment', back: 'Back', holding: 'Holding your room…',
     by: 'Booked and charged by Nuitée, our hotel partner. A second charge on your card, apart from any Book All payment.', test: 'Test mode: card 4242 4242 4242 4242, any future date, any CVC. Nothing real is booked.',
     sold: 'That room just went. Here are the rooms left:', expired: 'Prices changed. Here are the latest:', err: 'We couldn’t reach the hotel system. Use the links below.', guest: 'Please fill in your name and a valid email.',
     booked: 'Booked ✓', code: 'Booking code', roomsW: 'rooms', priceNew: 'The price changed to', pay: 'Pay securely' },
-  fr: { loading: 'Recherche des chambres pour vos dates…', night: 'nuit', nightsW: 'nuits', free: 'Annulation gratuite jusqu’au', nonref: 'Non remboursable', atHotel: 'Payé à l’hôtel :',
+  fr: { loading: 'Recherche des chambres pour vos dates…', night: 'nuit', nightsW: 'nuits', manage: 'Voir ou annuler cette réservation', free: 'Annulation gratuite jusqu’au', nonref: 'Non remboursable', atHotel: 'Payé à l’hôtel :',
     book: 'Réserver cette chambre', or: 'Ou', first: 'Prénom', last: 'Nom', email: 'Courriel pour la confirmation', go: 'Continuer vers le paiement', back: 'Retour', holding: 'Réservation de la chambre…',
     by: 'Réservé et facturé par Nuitée, notre partenaire hôtelier. Un second débit sur votre carte, à part de tout paiement Tout réserver.', test: 'Mode essai : carte 4242 4242 4242 4242, une date future, n’importe quel CVC. Rien de réel n’est réservé.',
     sold: 'Cette chambre vient de partir. Voici les chambres restantes :', expired: 'Les prix ont changé. Voici les plus récents :', err: 'Le système de l’hôtel ne répond pas. Utilisez les liens ci-dessous.', guest: 'Indiquez votre nom et un courriel valide.',
@@ -345,7 +415,7 @@ function clientScript() {
   var cache={},ui={},PAID='roam:hotel:paid',SDK=null;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function money(a,fr){var n=Number(a.amount||0),s=(n%1?n.toFixed(2):n.toFixed(0));return fr?s.replace('.',',')+'\\u00a0$':'$'+s}
-  function day(x,fr){var m=/^(\\d{4})-(\\d{2})-(\\d{2})/.exec(x||'');if(!m)return x||'';var d=new Date(+m[1],+m[2]-1,+m[3]);try{return d.toLocaleDateString(fr?'fr-CA':'en-CA',{month:'short',day:'numeric'})}catch(e){return x.slice(0,10)}}
+  function day(x,fr){var m=/^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{2}):(\\d{2}))?/.exec(x||'');if(!m)return x||'';try{if(m[4]){return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])).toLocaleDateString(fr?'fr-CA':'en-CA',{month:'short',day:'numeric',timeZone:'America/Vancouver'})}return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(fr?'fr-CA':'en-CA',{month:'short',day:'numeric'})}catch(e){return x.slice(0,10)}}
   function keyOf(q){return [q.stayId,q.arrive,q.leave,q.adults,(q.kidAges||[]).join(','),q.rooms].join('|')}
   function paidAll(){try{var a=JSON.parse(localStorage.getItem(PAID)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
   function paid(stayId,arrive,leave){return paidAll().filter(function(p){return p&&p.status==='booked'&&String(p.stayId)===String(stayId)&&p.arrive===arrive&&p.leave===leave})[0]||null}
@@ -370,7 +440,7 @@ function clientScript() {
     if(ui[k]&&ui[k].step==='paying'&&ui[k].node&&els[i].contains(ui[k].node))continue;
     els[i].innerHTML=h;if(ui[k]&&ui[k].step==='paying'&&ui[k].node){var slot=els[i].querySelector('[data-rh-pay]');if(slot)slot.parentNode.replaceChild(ui[k].node,slot)}}}
   function box(q,fr){if(!q||!q.stayId||!q.arrive||!q.leave)return '';var k=keyOf(q),p=paid(q.stayId,q.arrive,q.leave),t=T[fr?'fr':'en'];
-    if(p)return '<div class="rh-box rh-done" data-rh-paid><p><strong>'+esc(t.booked)+'</strong> '+esc(p.hotel)+' · '+esc(money({amount:p.total},fr))+'</p><p class="rh-small">'+esc(t.code+': '+p.code)+(p.refundable&&p.freeCancelUntil?' · '+esc(t.free+' '+day(p.freeCancelUntil,fr)):'')+'</p></div>';
+    if(p)return '<div class="rh-box rh-done" data-rh-paid><p><strong>'+esc(t.booked)+'</strong> '+esc(p.hotel)+' · '+esc(money({amount:p.total},fr))+'</p><p class="rh-small">'+esc(t.code+': '+p.code)+(p.refundable&&p.freeCancelUntil?' · '+esc(t.free+' '+day(p.freeCancelUntil,fr)):'')+'</p>'+(/^RB[0-9a-f]{18}$/.test(p.ref||'')?'<p class="rh-small"><a href="/trip/hotel/done?ref='+p.ref+'" target="_blank" rel="noopener">'+esc(t.manage)+'</a></p>':'')+'</div>';
     ui[k]=ui[k]||{step:'offers'};ui[k].q=q;ui[k].fr=!!fr;if(!cache[k])load(q,k);
     setTimeout(function(){paint(k)},0);
     var h=inner(k);return '<div class="rh-box" data-rh-box="'+esc(k)+'"'+(h?'':' hidden')+'>'+h+'</div>'}
@@ -398,5 +468,5 @@ module.exports = {
   clientScript, addCsp, CSP_HOSTS,
   API, BOOK, SDK_URL, MATCH_KM, margin, enabled, apiKey, sandbox, liteCaller,
   nameScore, matchHotel, occupancies, parseRatesInput, offerOf, pickOffers, ratesBody, parseGuest,
-  ensure, cachedMatch, saveMatch, ratesFor, prebook, book, bookingByRef, shortCode, nightsOf, confirmationEmail, sendConfirmation, fmtMoney,
+  ensure, cachedMatch, saveMatch, ratesFor, prebook, book, bookingByRef, cancel, canCancel, deadlineMs, freeCancelText, cancellationEmail, sendCancellation, manageUrl, shortCode, nightsOf, confirmationEmail, sendConfirmation, fmtMoney,
 };
