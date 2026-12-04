@@ -19389,7 +19389,7 @@ function guardedClosureUpdate(id, input, meta, now = new Date()) {
 // or a late open. Stored in venue_hours_extra.date_hours next to the closures, read by hours.js for that date only
 // (cards, Open Now, the map, Build My Trip, the venue page, the structured data) and gone by itself the day after.
 // input: { date, open, close, note?, remove?, expected_current?: { open, close } | null, allow_closed_day? }
-//   open/close are 'HH:MM' on that day (close after open, same day). expected_current is the compare-and-set: when given,
+//   open/close are 'HH:MM' on that day (close after open, same day); open may be left out (the usual opening that weekday). expected_current is the compare-and-set: when given,
 //   the venue's stored row for that date must match it (null = none) or nothing is written. Not on a listing the business
 //   manages. By default the usual week must list the venue as open that weekday (a typo on a closed day is refused).
 // Logged in venue_enrichment_log as 'hours_dates'. -> { ok, changed, date_hours, showing } | { ok: false, reason, detail }
@@ -19408,8 +19408,17 @@ function guardedDateHoursUpdate(id, input, meta, now = new Date()) {
   if (!remove) {
     if (date < today) return { ok: false, reason: 'invalid_date_hours', detail: 'that date has already passed' };
     if (localDateToDayNumber(date) - localDateToDayNumber(today) > 400) return { ok: false, reason: 'invalid_date_hours', detail: 'dates up to about 13 months ahead' };
-    const open = t(x.open), close = t(x.close);
-    if (!open || !close) return { ok: false, reason: 'invalid_date_hours', detail: 'open and close must be HH:MM times on that day (00:00-23:59)' };
+    // `open` may be left out for an early close: it is then the venue's usual opening time that weekday.
+    let open = x.open === undefined || x.open === null || x.open === '' ? null : t(x.open);
+    if (x.open === undefined || x.open === null || x.open === '') {
+      const v0 = db.prepare('SELECT id, hours FROM venues WHERE id = ?').get(id);
+      let d0 = null;
+      try { d0 = v0 && v0.hours && hoursModule ? hoursModule.parseHours(baseHoursOn(v0, date)).days[localWeekdayKey(date)] : null; } catch (e) { d0 = null; }
+      if (d0 && d0.status === 'open') open = hoursModule.formatClock24(d0.ranges[0][0]);
+      else return { ok: false, reason: 'invalid_date_hours', detail: 'no open time sent and the usual week does not list the venue open that weekday' };
+    }
+    const close = t(x.close);
+    if (!open || !close) return { ok: false, reason: 'invalid_date_hours', detail: 'open (optional) and close must be HH:MM times on that day (00:00-23:59)' };
     if (close <= open) return { ok: false, reason: 'invalid_date_hours', detail: 'close must be after open on the same day' };
     hours = [[open, close]];
   }

@@ -149,3 +149,12 @@ test('POST /admin/set-date-hours: token, unknown fields, validation, then 200 wi
     assert.equal((await (await post({ ...body, remove: true })).json()).showing, null);
   } finally { srv.close(); }
 });
+
+test('an early close can leave out open: it is the usual opening that weekday; refused when the usual week is closed', () => {
+  const v = mk({ hours: JSON.stringify({ ...WEEK, thu: [['09:30', '17:00']], fri: [] }) });
+  const r = app.guardedDateHoursUpdate(v.id, { date: '2026-12-24', close: '15:00' }, meta, NOW);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.date_hours[0].hours, [['09:30', '15:00']]);
+  assert.equal(r.showing, 'Closes at 3 PM on Dec 24.');
+  assert.equal(app.guardedDateHoursUpdate(v.id, { date: '2026-12-25', close: '15:00' }, meta, NOW).reason, 'invalid_date_hours');
+});
