@@ -60290,51 +60290,61 @@ function renderPrivacyPage() {
 // read); every booking link is the same sponsored link the town pages already use.
 function renderGettingHerePage() {
   const cfg = gettingHere.config();
-  const btn = (href, text, extra = '') => `<a class="gh-btn" href="${escapeHtml(href)}" rel="sponsored noopener" target="_blank" ${extra}>${text} <span aria-hidden="true">&#8599;</span></a>`;
+  const btn = (href, text, extra = '') => `<a class="gh-btn" href="${escapeHtml(href)}" rel="sponsored noopener" target="_blank" ${extra}><span>${text}</span> <span aria-hidden="true">&#8599;</span></a>`;
   const towns = Object.keys(REGION_LABELS).map(region => ({ region, count: countStaysInRegion(region) })).filter(town => town.count > 0);
-  const stayReasons = {
-    kelowna: 'Waterfront dining',
-    penticton: 'Beaches on two lakes',
-    osoyoos: 'Desert wine country',
+  // Art direction (2026-12-04): each featured town gets a photo of its own reason to stay, not the town card photo
+  // (which turns to snow in winter). Site photos with their existing sizes; pos is the crop's focal point.
+  const stayTowns = {
+    kelowna: { reason: 'Waterfront dining', photo: '/images/beaches/venues/kelowna-waterfront-park-tugboat-bay-beach', pos: '40% 45%', alt: 'Kelowna’s downtown waterfront and marina from above' },
+    penticton: { reason: 'Beaches on two lakes', photo: '/images/beaches/venues/penticton-skaha-beach', pos: '45% 62%', alt: 'Swimmers and sunbathers on Skaha Beach in Penticton' },
+    osoyoos: { reason: 'Desert wine country', photo: '/images/venues/adega-on-45th-estate-winery-2610', pos: '35% 40%', alt: 'A winery among vines below dry hills in Osoyoos' },
   };
-  const featured = towns.filter(town => Object.hasOwn(stayReasons, town.region));
-  const others = towns.filter(town => !Object.hasOwn(stayReasons, town.region));
+  const featured = towns.filter(town => Object.hasOwn(stayTowns, town.region));
+  const others = towns.filter(town => !Object.hasOwn(stayTowns, town.region));
   const stayCount = count => count === 1 ? '1 stay' : `${count} stays`;
-  const tiles = featured.map(({ region, count }) => `<a class="gh-town" href="${placesToStay.staysListPath(region)}">
-    <img src="${regionPhoto(region).card}" width="480" height="300" loading="lazy" alt="">
-    <span><strong>${escapeHtml(REGION_LABELS[region])}</strong><small class="gh-reason">${escapeHtml(stayReasons[region])}</small><small>${stayCount(count)}</small></span></a>`).join('');
+  const tiles = featured.map(({ region, count }) => { const t = stayTowns[region]; return `<a class="gh-town" href="${placesToStay.staysListPath(region)}">
+    <img src="${t.photo}-w960.jpg" srcset="${t.photo}-w480.jpg 480w, ${t.photo}-w960.jpg 960w" sizes="(max-width: 680px) 100vw, 33vw" width="960" height="640" loading="lazy" alt="${escapeHtml(t.alt)}" style="object-position: ${t.pos}">
+    <span><strong>${escapeHtml(REGION_LABELS[region])}</strong><small class="gh-reason">${escapeHtml(t.reason)}</small><small class="gh-count">${stayCount(count)}</small></span></a>`; }).join('');
   const townList = others.map(({ region, count }) =>
     `<a href="${placesToStay.staysListPath(region)}">${escapeHtml(REGION_LABELS[region])} <small>${stayCount(count)}</small></a>`).join('');
-  const transportCard = (title, photo, summary, links) => `<section class="gh-ride">
-    <img src="${photo}" alt="" width="480" height="240" loading="lazy">
+  const transportCard = (kind, title, photo, alt, summary, links) => `<section class="gh-ride gh-ride-${kind}">
+    <img src="${photo}" alt="${escapeHtml(alt)}" width="800" height="450" loading="lazy">
     <div><h3>${title}</h3><details><summary>${summary}</summary>${links}</details></div></section>`;
   const rides = [];
   if (cfg.enabled) {
-    const airports = ['ylw', 'yyf'].map(k => btn(gettingHere.carUrl(k, cfg, 'page'), escapeHtml(gettingHere.AIRPORTS[k].en),
+    const airports = ['ylw', 'yyf'].map(k => btn(gettingHere.carUrl(k, cfg, 'page'), `Compare cars at ${escapeHtml(gettingHere.AIRPORTS[k].en)}`,
       `data-track="booking" data-link="discovercars" data-airport="${gettingHere.AIRPORTS[k].code}"`)).join('');
-    rides.push(transportCard('Rent a car', '/images/getting-here/lakeside-car.webp', 'Choose a pickup airport', airports));
+    rides.push(transportCard('car', 'Rent a car', '/images/getting-here/lakeside-car.webp', 'A rental car parked above Okanagan Lake', 'Choose a pickup airport', airports));
   }
-  const rv = gettingHere.rvRow();
-  if (rv) rides.push(transportCard('RVs and campervans', '/images/venues/brookvale-holiday-resort-brookvale-campground-and-rv-2610-w960.jpg',
-    'Vancouver-area depots', `<ul class="gh-rv">${rv}</ul>`));
+  // RVs: the same two Vancouver depots and plain (not sponsored) links as the town pages' row (getting-here.js rvRow).
+  const rvData = gettingHere.rvRow() ? gettingHere.loadData().rv : null;
+  if (rvData) {
+    const rvLinks = rvData.companies.filter(c => c && c.name && /^https:\/\//.test(c.url || '') && /^[a-z0-9-]{1,40}$/.test(c.key || ''))
+      .map(c => `<a class="gh-btn" href="${escapeHtml(c.url)}" rel="noopener" target="_blank" data-link="rv" data-rv="${escapeHtml(c.key)}"><span>Rent from ${escapeHtml(c.name)}</span> <span aria-hidden="true">&#8599;</span></a>`).join('');
+    rides.push(transportCard('rv', 'RVs and campervans', '/images/outdoors/examples/camping-rv-meadow-2610-800.jpg', 'Three motorhomes parked on a meadow at sunset',
+      'Vancouver-area depots', `<p class="gh-rv-note" data-gh-rv>${escapeHtml(rvData.label.en)}</p>${rvLinks}`));
+  }
   const shuttles = ['big-white', 'silverstar', 'apex'].flatMap(r => gettingHere.regionShuttles(r));
-  if (shuttles.length) rides.push(transportCard('Ski shuttles', '/images/ski-snow/ski-snow-800.jpg',
+  if (shuttles.length) rides.push(transportCard('ski', 'Ski shuttles', '/images/ski-snow/ski-snow-800.jpg', 'A skier carving through fresh snow',
     'View routes from Kelowna', shuttles.map(x => btn(x.url, escapeHtml(x.label.en),
       `data-track="booking" data-link="viator" data-viator-code="${escapeHtml(x.productCode)}"`)).join('')));
+  const way = (code, name, serves) => `<span class="gh-way"><b>${code}</b><span>${name}</span><small>${serves}</small></span>`;
+  // The driving cue repeats the site's own researched figure (data/getting-here.json: Vancouver, "about 4 to 5 hours away").
+  const lead = `<span class="gh-arrive">${way('YLW', 'Kelowna International Airport', 'For the central and north Okanagan')}${way('YYF', 'Penticton Regional Airport', 'For the south Okanagan')}${way('By road', 'From Vancouver', 'About 4 to 5 hours’ drive')}</span>`;
   const bodyHtml = `<link rel="stylesheet" href="/getting-here.css">
-    <section class="gh-stays"><h2>Places to stay</h2><div class="gh-towns">${tiles}</div>
-    ${townList ? `<details class="gh-more"><summary>More destinations (${others.length})</summary><div>${townList}</div></details>` : ''}
+    <section class="gh-stays"><h2>Choose your base</h2><div class="gh-towns">${tiles}</div>
+    ${townList ? `<details class="gh-more"><summary><span>More destinations (${others.length})</span></summary><div>${townList}</div></details>` : ''}
     ${towns.length ? '' : '<p>Coming soon</p>'}</section>
-    ${rides.length ? `<section><h2>Getting around</h2><div class="gh-rides">${rides.join('')}</div></section>` : ''}
-    <p class="gh-note">${escapeHtml(placesToStay.DISCLOSURE.en)}</p>
-    <div class="info-cta"><a href="/trip">Build my trip</a><a class="secondary" href="/">Back to the guide</a></div>`;
+    ${rides.length ? `<section class="gh-around"><h2>Getting around</h2><div class="gh-rides">${rides.join('')}</div></section>` : ''}
+    <div class="gh-end"><div class="info-cta"><a href="/trip">Build my trip</a><a class="secondary" href="/">Back to the guide</a></div>
+    <p class="gh-note">${escapeHtml(placesToStay.DISCLOSURE.en)} Kelowna photo: Tourism Kelowna. Osoyoos photo: Adega on 45th Estate Winery.</p></div>`;
   return renderInfoPage({
     path: '/getting-here', name: 'Getting here and places to stay',
     title: 'Getting here and places to stay | Okanagan Roam',
     description: 'Places to stay, rental cars, RVs and airport shuttles for the Okanagan.',
     heading: 'Getting here and places to stay',
-    banner: regionPhoto('naramata'),
-    lead: 'Fly into Kelowna International Airport (YLW) for the central and north Okanagan, or Penticton Regional Airport (YYF) for the south valley.',
+    banner: { src: '/images/hero.webp', alt: 'A lake between vineyards and dry golden hills in the Okanagan Valley', pos: 38 },
+    lead,
     bodyHtml, noindex: true,
   });
 }
