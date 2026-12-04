@@ -122,8 +122,9 @@ function parseHours(raw) {
   // calendar date that differ from the usual week (an early close on Dec 24). dayOnDate() reads them; they stop mattering
   // the day after, with nothing to undo.
   if (Array.isArray(obj._dates)) {
-    const dates = obj._dates.filter((x) => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Array.isArray(x.hours) && x.hours.length)
-      .map((x) => { const ranges = []; for (const p of x.hours) { const r = parseHoursPeriod(p); if (!r) { ranges.length = 0; break; } ranges.push(r); } ranges.sort((a, b) => a[0] - b[0]); return { date: x.date, ranges, note: typeof x.note === 'string' ? x.note : '' }; })
+    const dates = obj._dates.map((x) => (x && x.date && !x.from ? { ...x, from: x.date, to: x.date } : x))
+      .filter((x) => x && /^\d{4}-\d{2}-\d{2}$/.test(x.from) && /^\d{4}-\d{2}-\d{2}$/.test(x.to || x.from) && Array.isArray(x.hours) && x.hours.length)
+      .map((x) => { const ranges = []; for (const p of x.hours) { const r = parseHoursPeriod(p); if (!r) { ranges.length = 0; break; } ranges.push(r); } ranges.sort((a, b) => a[0] - b[0]); return { from: x.from, to: x.to || x.from, ranges, note: typeof x.note === 'string' ? x.note : '' }; })
       .filter((x) => x.ranges.length);
     if (dates.length) out.dates = dates;
   }
@@ -132,6 +133,7 @@ function parseHours(raw) {
   return out;
 }
 
+// (one-day hours: "_dates" may also be a range { from, to, hours, note } -- see dayOnDate)
 // ---- Dates (2026-10-18): which hours apply on a calendar day ----
 // 'YYYY-MM-DD' -> 'mon'..'sun', and the date `offset` days later. UTC arithmetic on the calendar date only, so no
 // timezone is involved (the date itself comes from okanaganClock()).
@@ -156,7 +158,7 @@ function closureOn(parsed, date) {
 }
 // The one-day hours for a date (see parseHours `_dates`), or null.
 function dateHoursOn(parsed, date) {
-  return (parsed && parsed.dates || []).find((x) => x.date === date) || null;
+  return (parsed && parsed.dates || []).find((x) => date >= x.from && date <= x.to) || null;
 }
 // The seasonal set covering a date: Nov 1 - Apr 30 runs over New Year.
 function seasonOn(parsed, date) {
@@ -271,9 +273,13 @@ function dayOnDate(parsed, date) {
   if (c) return { status: 'closed', closure: c };
   if (parsed.gate && gateClosedOn(parsed.gate, date)) return { status: 'closed', closure: { from: date, to: date, note: '' }, placeClosed: true };
   // One-day hours (2026-12-03) beat a seasonal set, the usual week and a holiday opening; a closure above still wins.
+  // A range (Dec 24-31) changes only the days the usual week has the place open; one date is exact.
   const dh = dateHoursOn(parsed, date);
-  if (dh) return { status: 'open', ranges: dh.ranges, dateHours: { date: dh.date, note: dh.note } };
   const s = seasonOn(parsed, date);
+  if (dh) {
+    const under = s ? s.days[wd] : parsed.days[wd];
+    if (dh.from === dh.to || (under && under.status === 'open')) return { status: 'open', ranges: dh.ranges, dateHours: { from: dh.from, to: dh.to, note: dh.note } };
+  }
   if (s && s.holidays && s.days[wd] && s.days[wd].status === 'closed' && holidayOn(date)) { var hd = holidayDayOf(s.days); if (hd) return { status: 'open', ranges: hd.ranges, holiday: true }; }
   // Indoor test 11: outside a stretch, the usual week's own "Open on holidays" does the same with the usual week.
   if (!s && parsed.holidays && parsed.days[wd] && parsed.days[wd].status === 'closed' && holidayOn(date)) { var hu = holidayDayOf(parsed.days); if (hu) return { status: 'open', ranges: hu.ranges, holiday: true }; }
