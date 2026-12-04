@@ -41,6 +41,8 @@ CREATE TABLE IF NOT EXISTS banker_payouts (
   approved_at TEXT DEFAULT CURRENT_TIMESTAMP,
   sent_at TEXT
 );`);
+  // 2026-12-04: when a business on its own booking system paid us our 10% for a line (null = still owed). Added in place.
+  if (!db.prepare('PRAGMA table_info(banker_bookings)').all().some((c) => c.name === 'commission_paid_at')) db.exec('ALTER TABLE banker_bookings ADD COLUMN commission_paid_at TEXT');
 }
 
 // One booking's numbers, in CAD cents.
@@ -57,7 +59,8 @@ function split(b) {
     dispute,
     keep: live ? commission - card : -(lostCard + dispute),
     business: weTakePayment && live ? b.guest_cents - commission : 0, // what we owe the business
-    owedToUs: !weTakePayment && live ? commission : 0, // what a reseller business owes us
+    owedToUs: !weTakePayment && live && !b.commission_paid_at ? commission : 0, // what a reseller business still owes us
+    receivedFromBusiness: !weTakePayment && live && b.commission_paid_at ? commission : 0, // a reseller's 10% that has arrived
     weTakePayment, live,
   };
 }
@@ -72,14 +75,14 @@ const remoteReady = (rows, now) => rows.filter((b) => b.remote && split(b).weTak
 
 function totals(rows, payouts, now = new Date()) {
   const month = today(now).slice(0, 7);
-  const t = { held: 0, monthCommission: 0, monthKeep: 0, ready: 0, readyCount: 0, owedToUs: 0, sentOut: 0, approvedNotSent: 0, owedBack: 0, monthCancelled: 0, monthCancelledCents: 0 };
+  const t = { held: 0, monthCommission: 0, monthKeep: 0, ready: 0, readyCount: 0, owedToUs: 0, receivedFromBusinesses: 0, sentOut: 0, approvedNotSent: 0, owedBack: 0, monthCancelled: 0, monthCancelledCents: 0 };
   const paidStatus = Object.fromEntries(payouts.map((p) => [p.id, p.status]));
   for (const b of rows) {
     const s = split(b);
     if (s.weTakePayment && s.live && paidStatus[b.payout_id] !== 'sent') t.held += b.guest_cents; // guest money still with us
     if (b.visit_date.slice(0, 7) === month) { t.monthCommission += s.commission; t.monthKeep += s.keep; }
     if (b.visit_date.slice(0, 7) === month && s.weTakePayment && ['refunded', 'cancelled'].includes(b.status)) { t.monthCancelled += 1; t.monthCancelledCents += b.guest_cents; } // cancelled or refunded: money went back to the guest
-    t.owedToUs += s.owedToUs;
+    t.owedToUs += s.owedToUs; t.receivedFromBusinesses += s.receivedFromBusiness;
     if (b.payout_id && paidStatus[b.payout_id] === 'sent') t.sentOut += s.business;
     if (b.payout_id && paidStatus[b.payout_id] === 'approved') t.approvedNotSent += s.business;
     if (!s.live && s.weTakePayment && b.payout_id && paidStatus[b.payout_id] === 'sent') t.owedBack += b.guest_cents - Math.round((b.guest_cents * b.rate_bp) / 10000); // we paid them, then refunded the guest
@@ -109,7 +112,7 @@ function statement(rows, payouts, site, business, month) {
 // A calendar year for the accountant: money in, money out, what we kept. Practice lines are left out unless asked.
 function yearSummary(rows, payouts, year, { practice = false } = {}) {
   const sent = new Set(payouts.filter((p) => p.status === 'sent').map((p) => p.id));
-  const t = { year, bookings: 0, guestPaid: 0, refunded: 0, commission: 0, cardFees: 0, disputeFees: 0, kept: 0, paidToBusinesses: 0, owedByResellers: 0 };
+  const t = { year, bookings: 0, guestPaid: 0, refunded: 0, commission: 0, cardFees: 0, disputeFees: 0, kept: 0, paidToBusinesses: 0, owedByResellers: 0, receivedFromResellers: 0 };
   for (const b of rows) {
     if (b.visit_date.slice(0, 4) !== String(year) || (!practice && b.practice)) continue;
     const s = split(b);
@@ -118,7 +121,7 @@ function yearSummary(rows, payouts, year, { practice = false } = {}) {
     if (['refunded', 'chargeback'].includes(b.status) && s.weTakePayment) t.refunded += b.guest_cents;
     t.commission += s.commission; t.cardFees += s.card; t.disputeFees += s.dispute; t.kept += s.keep;
     if (b.payout_id && sent.has(b.payout_id)) t.paidToBusinesses += s.business;
-    t.owedByResellers += s.owedToUs;
+    t.owedByResellers += s.owedToUs; t.receivedFromResellers += s.receivedFromBusiness;
   }
   return t;
 }
@@ -126,7 +129,7 @@ function yearCsv(t) {
   const d = (c) => (c / 100).toFixed(2);
   return ['What,Amount (CAD)', `Bookings,${t.bookings}`, `Guests paid us,${d(t.guestPaid)}`, `Refunded or charged back,${d(t.refunded)}`, `Our commission,${d(t.commission)}`,
     `Card fees,${d(t.cardFees)}`, `Chargeback fees,${d(t.disputeFees)}`, `We kept (commission minus fees),${d(t.kept)}`, `Paid out to businesses,${d(t.paidToBusinesses)}`,
-    `Commission owed by businesses on their own systems,${d(t.owedByResellers)}`].join('\n') + '\n';
+    `Commission received from businesses on their own systems,${d(t.receivedFromResellers || 0)}`, `Commission still owed by businesses on their own systems,${d(t.owedByResellers)}`].join('\n') + '\n';
 }
 
 // Real (not practice) businesses in this week's batch that we have no payout email for. The Wise file's recipientEmail would be
@@ -237,6 +240,22 @@ async function sendStatements(db, rows, payouts, month, { send, addressFor = () 
   return out;
 }
 
+// Businesses on their own booking system (FareHarbor, Checkfront, Xola) and our 10%: one row per site, business and visit
+// month, with what is still owed and what has arrived. Practice lines only when the page is in practice mode.
+function resellerMonths(rows, { practice = false } = {}) {
+  const by = new Map();
+  for (const b of rows) {
+    if (b.method !== 'reseller' || (!practice && b.practice)) continue;
+    const s = split(b); if (!s.live) continue;
+    const month = String(b.visit_date || '').slice(0, 7); const k = `${b.site}|${b.business}|${month}`;
+    const x = by.get(k) || { site: b.site, business: b.business, month, remote: !!b.remote, count: 0, owed: 0, received: 0, paidAt: null };
+    x.count += 1; x.owed += s.owedToUs; x.received += s.receivedFromBusiness;
+    if (b.commission_paid_at && (!x.paidAt || b.commission_paid_at > x.paidAt)) x.paidAt = String(b.commission_paid_at);
+    by.set(k, x);
+  }
+  return [...by.values()].sort((a, b) => (b.owed > 0) - (a.owed > 0) || b.month.localeCompare(a.month) || a.business.localeCompare(b.business));
+}
+
 function createBanker(db) {
   ensure(db);
   const list = () => db.prepare('SELECT * FROM banker_bookings ORDER BY visit_date DESC, id DESC').all();
@@ -287,12 +306,20 @@ function createBanker(db) {
     if (!Number.isInteger(n) || n <= 0 || !['refunded', 'chargeback'].includes(kind)) return false;
     return db.prepare("UPDATE banker_bookings SET status = ? WHERE id = ? AND status IN ('confirmed', 'visited')").run(kind, n).changes > 0;
   }
+  // A business on its own booking system paid us for a month (or undo that): every live line of that business, site and
+  // visit month. Returns how many lines changed.
+  function markCommissionPaid(site, business, month, paid = true, now = new Date()) {
+    const name = String(business || '').trim();
+    if (!SITES.includes(site) || !name || name.length > 200 || !/^20\d\d-(0[1-9]|1[0-2])$/.test(String(month || ''))) return 0;
+    return db.prepare(`UPDATE banker_bookings SET commission_paid_at = ? WHERE site = ? AND business = ? AND substr(visit_date, 1, 7) = ? AND method = 'reseller'
+      AND status IN ('confirmed', 'visited') AND (commission_paid_at IS ${paid ? 'NULL' : 'NOT NULL'})`).run(paid ? now.toISOString() : null, site, name, month).changes;
+  }
   function clearPractice() {
     const n = db.prepare('DELETE FROM banker_bookings WHERE practice = 1').run().changes;
     db.prepare('DELETE FROM banker_payouts WHERE practice = 1').run();
     return n;
   }
-  return { list, payouts, hasReal, approveBatch, markSent, markRefund, addPractice, clearPractice, statement: (site, business, month) => statement(list(), payouts(), site, business, month), year: (y, o) => yearSummary(list(), payouts(), y, o), totals: (now) => totals(list(), payouts(), now), ready: (now) => batchLines(readyToPay(list(), now)) };
+  return { list, payouts, hasReal, approveBatch, markSent, markRefund, markCommissionPaid, addPractice, clearPractice, statement: (site, business, month) => statement(list(), payouts(), site, business, month), year: (y, o) => yearSummary(list(), payouts(), y, o), totals: (now) => totals(list(), payouts(), now), ready: (now) => batchLines(readyToPay(list(), now)) };
 }
 
 // Whistler Roam's lines from its /api/admin/book-all/lines feed, marked remote with ids that can't clash with ours.
@@ -301,4 +328,4 @@ function withRemote(local, remoteRows) {
 }
 // Whistler's payout batches, with the same negative ids its lines point to.
 const remotePayouts = (list) => (list || []).map((p) => ({ ...p, id: -Math.abs(Number(p.id) || 0), remote_id: Number(p.id), remote: true }));
-module.exports = { missingPayoutEmails, statementEmail, statementTargets, sendStatements, ensureStatementLog, wiseBatchCsv, remotePayouts, withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
+module.exports = { resellerMonths, missingPayoutEmails, statementEmail, statementTargets, sendStatements, ensureStatementLog, wiseBatchCsv, remotePayouts, withRemote, remoteReady, createBanker, ensure, split, totals, readyToPay, batchLines, mondayOf, statement, yearSummary, yearCsv, RATES, METHODS, STATUSES, SITES, DISPUTE_FEE };
