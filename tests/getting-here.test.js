@@ -218,6 +218,16 @@ test('getting-here page (2026-12-03): the info page is noindex, and the homepage
   const server = fs.readFileSync(require('node:path').join(__dirname, '..', 'server.js'), 'utf8');
   assert.match(server, /'\/getting-here': renderGettingHerePage/);
   assert.match(server, /bodyHtml, noindex: true,/);
+  // Redesign (2026-12-04): the booking links keep their partner attributes, the towns keep live counts and the disclosure stays.
+  const fn = server.slice(server.indexOf('function renderGettingHerePage()'), server.indexOf('function renderTermsPage()'));
+  assert.match(fn, /rel="sponsored noopener" target="_blank"/);
+  assert.match(fn, /data-track="booking" data-link="discovercars" data-airport=/);
+  assert.match(fn, /data-track="booking" data-link="viator" data-viator-code=/);
+  assert.match(fn, /rel="noopener" target="_blank" data-link="rv" data-rv=/);
+  assert.doesNotMatch(fn, /rel="sponsored noopener"[^`]*data-link="rv"/);
+  assert.match(fn, /countStaysInRegion\(region\)/);
+  assert.match(fn, /placesToStay\.DISCLOSURE\.en/);
+  assert.match(fn, /Kelowna International Airport[\s\S]*Penticton Regional Airport/);
   assert.match(server, /stays: renderHomeGettingHereHTML\(\)/);
   assert.match(fs.readFileSync(require('node:path').join(__dirname, '..', 'home-simple.js'), 'utf8'), /\$\{stays\}/);
 });
