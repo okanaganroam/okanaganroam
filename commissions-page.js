@@ -95,7 +95,7 @@ function totals(rows, now = new Date()) {
 }
 
 // ---- The page ----
-const STATE = { live: ['Live', 'live'], waiting: ['Applied – waiting', 'wait'], off: ['Off', 'off'], na: ['Not on this site', 'na'] };
+const STATE = { live: ['Live', 'live'], test: ['Test mode', 'wait'], waiting: ['Applied – waiting', 'wait'], off: ['Off', 'off'], na: ['Not on this site', 'na'] };
 const pill = (siteName, st) => { const s = STATE[st.state] || STATE.off; return `<span class="cm-pill cm-${s[1]}" title="${esc(st.note || '')}"><small>${esc(siteName)}</small> ${esc(s[0])}</span>`; };
 function change(cur, prev) {
   if (!prev && !cur) return '<span class="chip">none yet</span>';
@@ -128,7 +128,10 @@ function siteState(s, key) { return s.data && s.data.status ? s.data.status[key]
 function programCard(p, sites, t) {
   const on = sites.filter((s) => p.sites.includes(s.key));
   const pills = on.map((s) => (s.error || !s.data ? `<span class="cm-pill"><small>${esc(s.name)}</small> not connected</span>` : pill(s.name, siteState(s, p.key) || { state: 'off' }))).join('');
-  const notes = on.map((s) => { const st = siteState(s, p.key); return st && st.note ? `<p class="cm-note">${esc(s.name)}: ${esc(st.note)}</p>` : ''; }).join('');
+  const withNote = on.map((s) => ({ s, note: (siteState(s, p.key) || {}).note || '' })).filter((x) => x.note);
+  const same = withNote.length > 1 && withNote.every((x) => x.note === withNote[0].note); // one note for both sites: say it once
+  const notes = same ? `<p class="cm-note">${esc(withNote[0].note)}</p>` : withNote.map((x) => `<p class="cm-note">${esc(x.s.name)}: ${esc(x.note)}</p>`).join('');
+  if (p.booked) return bookedCard(p, on, pills, notes, t);
   const rows = on.map((s) => { const c = siteClicks(s, p.key); return c ? `<tr><td>${esc(s.name)}</td><td><b>${num(c.d7)}</b></td><td>${change(c.d7, c.p7)}</td><td>${num(c.d30)}</td></tr>` : `<tr><td>${esc(s.name)}</td><td>–</td><td></td><td>–</td></tr>`; }).join('');
   const surf = {}; let bmt7 = 0; let bmt30 = 0;
   for (const s of on) { const c = siteClicks(s, p.key); if (!c) continue; for (const [k, n] of Object.entries(c.surfaces || {})) surf[k] = (surf[k] || 0) + n; bmt7 += c.bmt7 || 0; bmt30 += c.bmt30 || 0; }
@@ -144,6 +147,49 @@ function programCard(p, sites, t) {
     ${p.dashboard ? `<a class="cm-link" href="${esc(p.dashboard)}" target="_blank" rel="noopener">Open the ${esc(p.name)} dashboard ↗</a>` : '<p class="empty">Partner dashboard: not known yet.</p>'}
     <p style="margin:6px 0 0;font-size:.84rem;font-weight:800">Taps we sent</p><div class="tw"><table><tr><th>Site</th><th>7 days</th><th>Change</th><th>30 days</th></tr>${rows}</table></div>
     ${bars}${bmt}${earned}${min}</div>`;
+}
+
+// A partner we book through ourselves (Nuitée hotel rooms): rooms booked on each site instead of taps.
+function bookedCard(p, on, pills, notes, t) {
+  const h = (s) => (s.data && s.data.hotel) || null;
+  const rows = on.map((s) => { const x = h(s); return x ? `<tr><td>${esc(s.name)}</td><td><b>${num(x.real.d7)}</b></td><td>${num(x.real.d30)}</td><td>${num(x.real.all)}</td><td>${esc(moneyAll(x.real.total))}</td></tr>` : `<tr><td>${esc(s.name)}</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`; }).join('');
+  const test = on.reduce((a, s) => a + ((h(s) && h(s).test.all) || 0), 0);
+  const upcoming = on.reduce((a, s) => a + ((h(s) && h(s).upcoming) || 0), 0);
+  const pt = t.programs[p.key];
+  return `<div class="card cm-card"><h3>${esc(p.name)}</h3><p class="cm-what">${esc(p.what)}</p>
+    <div class="cm-pills">${pills}</div>${notes}
+    <p class="cm-terms">${esc(p.terms)}</p>
+    <a class="cm-link" href="${esc(p.dashboard)}" target="_blank" rel="noopener">Open the Nuitée earnings ↗</a>
+    <p style="margin:6px 0 0;font-size:.84rem;font-weight:800">Real rooms booked</p><div class="tw"><table><tr><th>Site</th><th>7 days</th><th>30 days</th><th>All time</th><th>Guests paid</th></tr>${rows}</table></div>
+    ${upcoming ? `<p class="empty" style="margin-top:8px">${num(upcoming)} real stay${upcoming === 1 ? '' : 's'} not checked out yet: Nuitée pays our margin the Monday after checkout.</p>` : ''}
+    ${test ? `<p class="empty" style="margin-top:8px">Test bookings (sandbox, no money): ${num(test)}.</p>` : ''}
+    <p class="cm-min">Entered so far: <b>${esc(moneyAll(pt.all))}</b>${pt.bookings ? ` from ${num(pt.bookings)} booking${pt.bookings === 1 ? '' : 's'}` : ''} · paid ${esc(moneyAll(pt.paid))}</p></div>`;
+}
+
+// Book All businesses that take the guest's payment themselves (FareHarbor, Checkfront, Xola) and owe us our 10%: real
+// Banker lines only (never practice), per business, newest month first. ba: { error, owed: [{ business, site, month, cents, count }], total }.
+function bookAllSection(ba) {
+  if (!ba) return '';
+  const site = (k) => C.SITE_NAMES[k] || k;
+  const rows = (ba.owed || []).map((o) => `<tr><td>${esc(o.business)}</td><td>${esc(site(o.site))}</td><td style="white-space:nowrap">${esc(monthName(o.month))}</td><td>${num(o.count)}</td><td><b>${esc(money(o.cents, 'CAD'))}</b></td></tr>`).join('');
+  return `<h2 class="sec" id="book-all">Book All businesses <small>they take the payment, then owe us 10%</small></h2>
+  <div class="card"><h3>Owed to us <small>${esc(money(ba.total || 0, 'CAD'))}</small></h3>
+    ${ba.error ? `<p class="cm-note">${esc(ba.error)}</p>` : ''}
+    ${rows ? `<div class="tw"><table><tr><th>Business</th><th>Site</th><th>Visits in</th><th>Bookings</th><th>Owes us</th></tr>${rows}</table></div>` : '<p class="empty">Nothing owed yet: no real bookings through a business’s own booking system.</p>'}
+    <p class="empty" style="margin-top:8px">Bookings where we take the payment ourselves keep our 15% before paying the business, so nobody owes us for those. Full detail is on the <a href="/admin/dashboard/banker">Banker</a> page.</p></div>`;
+}
+
+// From Banker lines (both sites): what each reseller business owes us, by business and visit month. Practice lines left out.
+function bookAllOwed(rows, split) {
+  const by = new Map(); let total = 0;
+  for (const b of rows || []) {
+    if (b.practice) continue;
+    const s = split(b); if (!s.owedToUs) continue;
+    const month = String(b.visit_date || '').slice(0, 7); const k = `${b.site}|${b.business}|${month}`;
+    const x = by.get(k) || { business: b.business, site: b.site, month, cents: 0, count: 0 };
+    x.cents += s.owedToUs; x.count += 1; total += s.owedToUs; by.set(k, x);
+  }
+  return { owed: [...by.values()].sort((a, b) => (b.month.localeCompare(a.month)) || (b.cents - a.cents)), total };
 }
 
 function earningsSection(rows, t, now) {
@@ -174,7 +220,7 @@ function earningsSection(rows, t, now) {
 const NOTICES = { saved: ['Saved.', false], deleted: ['Deleted.', false], not_found: ['That line was already gone.', true] };
 
 // sites: [{ key, name, data: siteReport | null, error }], rows: the earnings lines.
-function renderCommissionsPage({ sites, rows, notice = '', now = new Date() }) {
+function renderCommissionsPage({ sites, rows, notice = '', now = new Date(), bookAll = null }) {
   const t = totals(rows, now);
   const sum = (f) => sites.reduce((a, s) => a + (s.data && s.data.clicks ? Object.values(s.data.clicks.programs).reduce((b, c) => b + f(c), 0) : 0), 0);
   const d7 = sum((c) => c.d7); const p7 = sum((c) => c.p7);
@@ -189,6 +235,7 @@ function renderCommissionsPage({ sites, rows, notice = '', now = new Date() }) {
   const body = `${CSS}${n ? `<p class="cm-notice${n[1] ? ' bad' : ''}">${esc(n[0])}</p>` : ''}${errs}${tiles}
     <h2 class="sec">Partners <small>${since ? `taps counted on every page since ${esc(since)}` : 'taps are counted on every page from the next deploy on'}</small></h2>
     <div class="cm-grid">${C.PROGRAMS.map((p) => programCard(p, sites, t)).join('')}</div>
+    ${bookAllSection(bookAll)}
     ${lessonHtml('commission')}
     ${earningsSection(rows, t, now)}`;
   return layout({
@@ -202,7 +249,7 @@ function renderCommissionsPage({ sites, rows, notice = '', now = new Date() }) {
 // For Home and the Monday email: what was entered for this month, as one short text.
 function monthLine(rows, now = new Date()) { const t = totals(rows, now); return { month: monthName(t.month), earned: moneyAll(t.all.month), waiting: moneyAll(t.waiting) }; }
 
-module.exports = { createEarnings, validate, totals, renderCommissionsPage, monthLine, money, moneyAll, ERRORS, CURRENCIES, STATUS_KEYS };
+module.exports = { createEarnings, validate, totals, renderCommissionsPage, bookAllOwed, monthLine, money, moneyAll, ERRORS, CURRENCIES, STATUS_KEYS };
 
 // A small urlencoded form body (the earnings form), capped at 4 KB.
 function readForm(req, max = 4096) {

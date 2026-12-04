@@ -89000,7 +89000,13 @@ const server = http.createServer(async (req, res) => {
           else sites[1].error = r.status === 404 ? 'Whistler Roam doesn’t have the Commissions update yet.' : `Whistler Roam answered ${r.status}.`;
         } catch (e) { sites[1].error = 'Couldn’t reach Whistler Roam right now.'; }
       }
-      return res.end(commissionsPage.renderCommissionsPage({ sites, rows: commissionEarnings.list(), notice: String(query.notice || '').slice(0, 40) }));
+      // Book All businesses that owe us our 10% (Banker lines, both sites, real only). Never breaks the page.
+      let bookAll = null;
+      try {
+        const B = require('./banker'); const remote = await whistlerBookAllLines();
+        bookAll = { ...commissionsPage.bookAllOwed(B.withRemote(banker.list(), remote.rows), B.split), error: remote.error ? `Whistler Roam ${remote.error}` : null };
+      } catch (e) { bookAll = { owed: [], total: 0, error: 'Couldn’t read the Banker lines.' }; }
+      return res.end(commissionsPage.renderCommissionsPage({ sites, rows: commissionEarnings.list(), notice: String(query.notice || '').slice(0, 40), bookAll }));
     }
     // Save or delete an earnings line. Signed-in admin, same site only (like the other dashboard forms); back to the page.
     if ((pathname === '/admin/dashboard/commissions/save' || pathname === '/admin/dashboard/commissions/delete') && method === 'POST') {

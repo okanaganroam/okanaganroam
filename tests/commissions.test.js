@@ -27,8 +27,8 @@ const memDb = () => {
 };
 const put = (d, day, name, n) => d.prepare('INSERT INTO site_event_counts (day, name, n) VALUES (?, ?, ?)').run(day, name, n);
 
-test('programs: five, each with terms; dashboard links are https or blank; Fever only Okanagan, Whistler.com only Whistler', () => {
-  assert.deepEqual(C.PROGRAM_KEYS, ['stay', 'viator', 'discovercars', 'fever', 'whistlercom']);
+test('programs: eight, each with terms; dashboard links are https or blank; Fever only Okanagan, Whistler.com only Whistler', () => {
+  assert.deepEqual(C.PROGRAM_KEYS, ['stay', 'viator', 'discovercars', 'fever', 'whistlercom', 'hotel', 'fareharbor', 'hipcamp']);
   for (const p of C.PROGRAMS) { assert.ok(p.terms && p.name && p.what, p.key); assert.ok(p.dashboard === '' || /^https:\/\//.test(p.dashboard), p.key); }
   assert.deepEqual(C.byKey('fever').sites, ['okanagan']);
   assert.deepEqual(C.byKey('whistlercom').sites, ['whistler']);
@@ -196,4 +196,43 @@ test('privacy page says we count taps on booking partner links, in English and F
   const key = Object.keys(fr).find((k) => k.startsWith('Your favourites, your trip'));
   assert.match(key, /booking partners/);
   assert.match(fr[key], /partenaires de réservation \(hébergement, activités, location de voitures ou billets\)/);
+});
+
+test('Nuitée hotel rooms: off / test / live from the env; FareHarbor and Hipcamp waiting on both sites', () => {
+  assert.equal(C.status('okanagan', {}).hotel.state, 'off');
+  const sand = { TRIP_HOTEL_BOOK: 'on', LITEAPI_KEY: 'sand_0123456789abcdef' };
+  assert.equal(C.status('whistler', sand).hotel.state, 'test'); assert.match(C.status('whistler', sand).hotel.note, /BOOK_ALL_LIVE/);
+  assert.equal(C.status('okanagan', { TRIP_HOTEL_BOOK: 'on', LITEAPI_KEY: 'prod_0123456789abcdef' }).hotel.state, 'off'); // a live key does nothing before launch
+  assert.equal(C.status('okanagan', { TRIP_HOTEL_BOOK: 'on', LITEAPI_KEY: 'prod_0123456789abcdef', BOOK_ALL_LIVE: 'on' }).hotel.state, 'live');
+  for (const site of ['okanagan', 'whistler']) for (const k of ['fareharbor', 'hipcamp']) assert.equal(C.status(site, {})[k].state, 'waiting', `${site} ${k}`);
+});
+
+test('Nuitée hotel rooms: real and test bookings counted apart, guests paid per currency, the card shows rooms not taps', () => {
+  const d = memDb();
+  assert.deepEqual(C.hotelBookings(d, NOW).real, { d7: 0, d30: 0, all: 0, total: {} }); // no table yet
+  d.exec("CREATE TABLE hotel_bookings (ref TEXT PRIMARY KEY, sandbox INTEGER, status TEXT, total REAL, currency TEXT, leave TEXT, created_at TEXT, booked_at TEXT)");
+  const add = (ref, sb, st, total, day, leave) => d.prepare('INSERT INTO hotel_bookings VALUES (?,?,?,?,?,?,?,?)').run(ref, sb, st, total, 'CAD', leave, `${day}T10:00:00Z`, `${day}T10:01:00Z`);
+  add('A', 0, 'booked', 451.05, '2026-11-20', '2026-12-02'); add('B', 0, 'booked', 300, '2026-10-30', '2026-11-02');
+  add('C', 1, 'booked', 532.44, '2026-11-21', '2027-01-17'); add('D', 0, 'failed', 99, '2026-11-21', '2026-12-01');
+  const h = C.hotelBookings(d, NOW);
+  assert.deepEqual(h.real, { d7: 1, d30: 2, all: 2, total: { CAD: 75105 } });
+  assert.equal(h.test.all, 1); assert.equal(h.upcoming, 1);
+  const rep = C.siteReport(d, 'okanagan', { env: { TRIP_HOTEL_BOOK: 'on', LITEAPI_KEY: 'sand_0123456789abcdef' }, now: NOW });
+  const html = P.renderCommissionsPage({ sites: [{ key: 'okanagan', name: 'Okanagan Roam', data: rep }, { key: 'whistler', name: 'Whistler Roam', data: { status: {}, clicks: { programs: {} } } }], rows: [], now: NOW });
+  assert.match(html, /Nuitée \(hotel rooms\)/); assert.match(html, /Real rooms booked/); assert.match(html, /CA\$751\.05/);
+  assert.match(html, /Test mode/); assert.match(html, /Test bookings \(sandbox, no money\): 1/); assert.match(html, /connect\.nuitee\.com/);
+  assert.match(html, /<h3>FareHarbor<\/h3>/); assert.match(html, /<h3>Hipcamp<\/h3>/);
+});
+
+test('Book All businesses that owe us: real reseller lines only, per business and month, total; none says so', () => {
+  const split = require('../banker').split;
+  const line = (o) => ({ site: 'okanagan', business: 'Lakeside Tours', method: 'reseller', visit_date: '2026-11-10', guest_cents: 20000, rate_bp: 1000, status: 'visited', practice: 0, ...o });
+  const rows = [line({}), line({ visit_date: '2026-11-15' }), line({ business: 'Practice Co', practice: 1 }), line({ method: 'direct', rate_bp: 1500 }), line({ status: 'cancelled' }),
+    line({ site: 'whistler', business: 'Peak <Tours>', visit_date: '2026-12-01', remote: true })];
+  const o = P.bookAllOwed(rows, split);
+  assert.equal(o.total, 6000);
+  assert.deepEqual(o.owed.map((x) => [x.business, x.month, x.cents, x.count]), [['Peak <Tours>', '2026-12', 2000, 1], ['Lakeside Tours', '2026-11', 4000, 2]]);
+  const html = P.renderCommissionsPage({ sites: [], rows: [], now: NOW, bookAll: { ...o, error: null } });
+  assert.match(html, /Book All businesses/); assert.match(html, /CA\$60\.00/); assert.match(html, /Peak &lt;Tours&gt;/); assert.match(html, /\/admin\/dashboard\/banker/);
+  assert.match(P.renderCommissionsPage({ sites: [], rows: [], now: NOW, bookAll: { owed: [], total: 0, error: 'Whistler Roam couldn’t be reached right now.' } }), /Whistler Roam couldn’t be reached right now/);
 });

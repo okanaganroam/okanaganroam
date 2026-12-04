@@ -40,6 +40,17 @@ const PROGRAMS = [
   { key: 'whistlercom', name: 'Whistler.com', what: 'Lodging, activities, rentals and lift tickets', sites: ['whistler'],
     terms: '5% on lodging, activities and rentals; 2.5% on lift tickets bundled with lodging. CA$100 minimum.',
     dashboard: '', minimum: { amount: 100, currency: 'CAD' }, applied: '2026-11-21', env: 'WHISTLERCOM_REFERRAL, WHISTLERCOM_REFERRAL_ID' },
+  // 2026-12-04: hotel rooms booked right in the Book my trip sheet (hotel-book.js). Not a link: Nuitée charges the guest
+  // and pays us our margin, so this card counts rooms booked (hotel_bookings) instead of taps.
+  { key: 'hotel', name: 'Nuitée (hotel rooms)', what: 'Hotel rooms booked inside Book my trip (LiteAPI)', sites: SITES,
+    terms: 'Our margin on each room (15% now, LITEAPI_MARGIN). Paid weekly on Mondays after the guest checks out, to the bank linked in Nuitée (Stripe Connect).',
+    dashboard: 'https://connect.nuitee.com/earnings-report/?tab=payouts', minimum: null, env: 'TRIP_HOTEL_BOOK, LITEAPI_KEY, LITEAPI_MARGIN', booked: true },
+  { key: 'fareharbor', name: 'FareHarbor', what: 'Tours and activities sold on FareHarbor', sites: SITES,
+    terms: 'Rate and payout not known yet: they set it when they reply.',
+    dashboard: '', minimum: null, applied: '2026-11-23', env: '' },
+  { key: 'hipcamp', name: 'Hipcamp', what: 'Campsites and farm stays', sites: SITES,
+    terms: 'Ambassador program, about 5% (to confirm with Hipcamp). Paid in cash.',
+    dashboard: '', minimum: null, applied: '2026-11-23', env: '' },
 ];
 const PROGRAM_KEYS = PROGRAMS.map((p) => p.key);
 const byKey = (k) => PROGRAMS.find((p) => p.key === k) || null;
@@ -74,12 +85,27 @@ function status(site, env = process.env) {
     else if (p.key === 'discovercars') state = gettingHere.enabled(env) ? 'live' : 'off';
     else if (p.key === 'fever') state = fever && fever.enabled(env) ? 'live' : 'waiting';
     else if (p.key === 'whistlercom') state = whistlerComOn(env) ? 'live' : 'off';
+    else if (p.key === 'hotel') state = hotelState(env);
+    else if (p.key === 'fareharbor' || p.key === 'hipcamp') state = 'waiting';
     if (state === 'waiting' && p.key === 'fever') note = 'Applied Nov 21, in review. The button stays off until FEVER_AFFILIATE_TEMPLATE is set.';
     if (p.key === 'whistlercom' && state === 'live') note = 'Approved Nov 28. Link: whistler.com/?referralid=whistlerroam, on the places-to-stay pages.';
     if (p.key === 'whistlercom' && state === 'off') note = 'Switched off (WHISTLERCOM_REFERRAL=off).';
+    if (p.key === 'hotel' && state === 'test') note = 'Test mode: sandbox key, test bookings only. Real once the live Nuitée key is in and BOOK_ALL_LIVE=on.';
+    if (p.key === 'hotel' && state === 'off') note = 'Off: needs TRIP_HOTEL_BOOK=on and LITEAPI_KEY.';
+    if (p.key === 'fareharbor' && state === 'waiting') note = 'Applied Nov 23 (one form for both sites). Waiting for their reply at info@okanaganroam.com.';
+    if (p.key === 'hipcamp' && state === 'waiting') note = 'Applied Nov 23 (ambassador form). Waiting for Hipcamp’s reply.';
     out[p.key] = { state, note };
   }
   return out;
+}
+
+// Hotel booking's state from this site's own settings: live (real key + BOOK_ALL_LIVE), test (sandbox key) or off.
+function hotelState(env) {
+  const on = String(env.TRIP_HOTEL_BOOK || '').trim() === 'on';
+  const k = String(env.LITEAPI_KEY || '').trim();
+  if (!on || !/^[A-Za-z0-9_-]{10,200}$/.test(k)) return 'off';
+  if (k.startsWith('sand_')) return 'test';
+  return String(env.BOOK_ALL_LIVE || '').trim() === 'on' ? 'live' : 'off';
 }
 
 const tableExists = (db, t) => { try { return !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t); } catch (e) { return false; } };
@@ -115,9 +141,32 @@ function clicks(db, now = new Date()) {
   return out;
 }
 
+// Hotel rooms booked in Book my trip (hotel_bookings, hotel-book.js): real and test bookings kept apart, for the last 7
+// and 30 days and all time, with what real guests paid (per currency, in cents). Our margin is in Nuitée's own dashboard.
+function hotelBookings(db, now = new Date()) {
+  const today = dayOf(now);
+  const d7 = shift(today, -6); const d30 = shift(today, -29);
+  const blank = () => ({ d7: 0, d30: 0, all: 0, total: {} });
+  const out = { real: blank(), test: blank(), upcoming: 0, last: null };
+  if (!tableExists(db, 'hotel_bookings')) return out;
+  const rows = db.prepare("SELECT sandbox, total, currency, leave, created_at, booked_at FROM hotel_bookings WHERE status = 'booked'").all();
+  for (const r of rows) {
+    const day = String(r.booked_at || r.created_at || '').slice(0, 10);
+    const x = r.sandbox ? out.test : out.real;
+    x.all += 1;
+    if (day >= d7) x.d7 += 1;
+    if (day >= d30) x.d30 += 1;
+    const cur = String(r.currency || 'CAD').toUpperCase();
+    x.total[cur] = (x.total[cur] || 0) + Math.round(Number(r.total || 0) * 100);
+    if (!r.sandbox && String(r.leave || '') >= today) out.upcoming += 1; // guest hasn't checked out yet: Nuitée pays after
+    if (!out.last || day > out.last) out.last = day;
+  }
+  return out;
+}
+
 // What /api/admin/commissions (and the dashboard data) gives the Commissions page for this site.
 function siteReport(db, site, { env = process.env, now = new Date() } = {}) {
-  return { site, status: status(site, env), clicks: clicks(db, now) };
+  return { site, status: status(site, env), clicks: clicks(db, now), hotel: hotelBookings(db, now) };
 }
 
 // Commission taps in a range of days (the weekly summary, whats-changed.js).
@@ -166,4 +215,4 @@ function clientJs(pageType) {
   })();`;
 }
 
-module.exports = { PROGRAMS, PROGRAM_KEYS, SURFACES, SURFACE_KEYS, NAMES, SITES, SITE_NAMES, byKey, status, clicks, siteReport, totalBetween, clientJs };
+module.exports = { PROGRAMS, PROGRAM_KEYS, SURFACES, SURFACE_KEYS, NAMES, SITES, SITE_NAMES, byKey, status, hotelState, clicks, hotelBookings, siteReport, totalBetween, clientJs };
