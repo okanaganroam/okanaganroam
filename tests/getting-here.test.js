@@ -212,3 +212,12 @@ test('RV rentals (2026-11-29): one row after the car, the Vancouver depots, plai
   for (const c of rv.companies) assert.match(c.url, /^https:\/\//);
   assert.equal(gh.rvRow({ data: { rv: { label: { en: 'x' }, companies: [{ key: 'bad', name: 'B', url: 'javascript:alert(1)' }] } } }), '');
 });
+
+test('getting-here page (2026-12-03): the info page is noindex, and the homepage links to it', () => {
+  const fs = require('node:fs');
+  const server = fs.readFileSync(require('node:path').join(__dirname, '..', 'server.js'), 'utf8');
+  assert.match(server, /'\/getting-here': renderGettingHerePage/);
+  assert.match(server, /bodyHtml, noindex: true,/);
+  assert.match(server, /stays: renderHomeGettingHereHTML\(\)/);
+  assert.match(fs.readFileSync(require('node:path').join(__dirname, '..', 'home-simple.js'), 'utf8'), /\$\{stays\}/);
+});
