@@ -205,7 +205,7 @@ test('Typed card: the card form needs a pk_test_ key AND the test secret key, an
   for (const bad of ['pk_live_abc123', 'sk_test_abc', '']) { process.env.BOOK_ALL_STRIPE_PUBLISHABLE_KEY = bad; assert.equal(TBA.publishableKey(), '', bad); }
   for (const [n, v] of [['BOOK_ALL_STRIPE_TEST_KEY', k.s], ['BOOK_ALL_STRIPE_PUBLISHABLE_KEY', k.p]]) { if (v === undefined) delete process.env[n]; else process.env[n] = v; }
   const csp = TBA.stripeCsp("script-src 'self' a; frame-src 'self'; connect-src 'self' b");
-  assert.match(csp, /script-src 'self' https:\/\/js\.stripe\.com a/); assert.match(csp, /frame-src 'self' https:\/\/js\.stripe\.com https:\/\/hooks\.stripe\.com/); assert.match(csp, /connect-src 'self' https:\/\/api\.stripe\.com b/);
+  assert.match(csp, /script-src 'self' https:\/\/js\.stripe\.com https:\/\/\*\.js\.stripe\.com a/); assert.match(csp, /frame-src 'self' https:\/\/js\.stripe\.com https:\/\/\*\.js\.stripe\.com https:\/\/hooks\.stripe\.com/); assert.match(csp, /connect-src 'self' https:\/\/api\.stripe\.com b/);
   const js = TBA.clientScript(false, {});
   assert.doesNotThrow(() => new Function(js.replace(/^<script>/, '').replace(/<\/script>$/, '')), 'the page script is valid JavaScript');
 });
