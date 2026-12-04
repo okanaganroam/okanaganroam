@@ -118,11 +118,22 @@ function parseHours(raw) {
       .map((x) => ({ from: x.from, to: x.to || x.from, note: typeof x.note === 'string' ? x.note : '', ...(x.yearly === true ? { yearly: true } : {}) }));
     if (closures.length) out.closures = closures;
   }
+  // One-day hours (2026-12-03): "_dates", [{ date: 'YYYY-MM-DD', hours: [["10:00","15:00"]], note }], the hours for ONE
+  // calendar date that differ from the usual week (an early close on Dec 24). dayOnDate() reads them; they stop mattering
+  // the day after, with nothing to undo.
+  if (Array.isArray(obj._dates)) {
+    const dates = obj._dates.map((x) => (x && x.date && !x.from ? { ...x, from: x.date, to: x.date } : x))
+      .filter((x) => x && /^\d{4}-\d{2}-\d{2}$/.test(x.from) && /^\d{4}-\d{2}-\d{2}$/.test(x.to || x.from) && Array.isArray(x.hours) && x.hours.length)
+      .map((x) => { const ranges = []; for (const p of x.hours) { const r = parseHoursPeriod(p); if (!r) { ranges.length = 0; break; } ranges.push(r); } ranges.sort((a, b) => a[0] - b[0]); return { from: x.from, to: x.to || x.from, ranges, note: typeof x.note === 'string' ? x.note : '' }; })
+      .filter((x) => x.ranges.length);
+    if (dates.length) out.dates = dates;
+  }
   // Indoor test 11 (2026-11-19): the usual week's own "Open on holidays" (server.js hoursWithExtras, venue_hours_extra.holidays).
   if (obj._holidays === true) out.holidays = true;
   return out;
 }
 
+// (one-day hours: "_dates" may also be a range { from, to, hours, note } -- see dayOnDate)
 // ---- Dates (2026-10-18): which hours apply on a calendar day ----
 // 'YYYY-MM-DD' -> 'mon'..'sun', and the date `offset` days later. UTC arithmetic on the calendar date only, so no
 // timezone is involved (the date itself comes from okanaganClock()).
@@ -144,6 +155,10 @@ function isTemporaryClosure(c) {
 }
 function closureOn(parsed, date) {
   return (parsed && parsed.closures || []).find((c) => date >= c.from && date <= c.to) || null;
+}
+// The one-day hours for a date (see parseHours `_dates`), or null.
+function dateHoursOn(parsed, date) {
+  return (parsed && parsed.dates || []).find((x) => date >= x.from && date <= x.to) || null;
 }
 // The seasonal set covering a date: Nov 1 - Apr 30 runs over New Year.
 function seasonOn(parsed, date) {
@@ -257,7 +272,14 @@ function dayOnDate(parsed, date) {
   const c = closureOn(parsed, date);
   if (c) return { status: 'closed', closure: c };
   if (parsed.gate && gateClosedOn(parsed.gate, date)) return { status: 'closed', closure: { from: date, to: date, note: '' }, placeClosed: true };
+  // One-day hours (2026-12-03) beat a seasonal set, the usual week and a holiday opening; a closure above still wins.
+  // A range (Dec 24-31) changes only the days the usual week has the place open; one date is exact.
+  const dh = dateHoursOn(parsed, date);
   const s = seasonOn(parsed, date);
+  if (dh) {
+    const under = s ? s.days[wd] : parsed.days[wd];
+    if (dh.from === dh.to || (under && under.status === 'open')) return { status: 'open', ranges: dh.ranges, dateHours: { from: dh.from, to: dh.to, note: dh.note } };
+  }
   if (s && s.holidays && s.days[wd] && s.days[wd].status === 'closed' && holidayOn(date)) { var hd = holidayDayOf(s.days); if (hd) return { status: 'open', ranges: hd.ranges, holiday: true }; }
   // Indoor test 11: outside a stretch, the usual week's own "Open on holidays" does the same with the usual week.
   if (!s && parsed.holidays && parsed.days[wd] && parsed.days[wd].status === 'closed' && holidayOn(date)) { var hu = holidayDayOf(parsed.days); if (hu) return { status: 'open', ranges: hu.ranges, holiday: true }; }
@@ -266,7 +288,7 @@ function dayOnDate(parsed, date) {
 // The week as it really runs from `clock.date`: today and the next five days by date, and yesterday (for a night
 // that runs past midnight) in the seventh weekday slot. Without a date, or with nothing extra, it is `parsed`.
 function hoursForClock(parsed, clock) {
-  if (!parsed || !(parsed.seasons || parsed.closures || parsed.gate || parsed.holidays) || !clock || !/^\d{4}-\d{2}-\d{2}$/.test(clock.date || '')) return parsed;
+  if (!parsed || !(parsed.seasons || parsed.closures || parsed.gate || parsed.holidays || parsed.dates) || !clock || !/^\d{4}-\d{2}-\d{2}$/.test(clock.date || '')) return parsed;
   const days = {};
   for (let off = -1; off <= 5; off++) {
     const d = shiftDate(clock.date, off);
@@ -356,7 +378,7 @@ function nextOpeningByDate(parsed, date, now) {
 function statusAt(parsed, clock) {
   const base = { state: 'unknown', closesAt: null, opensAt: null, closedToday: false, allDay: false };
   if (!parsed || !parsed.days || !validClock(clock)) return base;
-  const byDate = !!((parsed.closures || parsed.gate) && clock && /^\d{4}-\d{2}-\d{2}$/.test(clock.date || ''));
+  const byDate = !!((parsed.closures || parsed.gate || parsed.dates) && clock && /^\d{4}-\d{2}-\d{2}$/.test(clock.date || ''));
   const undated = parsed;
   parsed = hoursForClock(parsed, clock);
   const today = clock.weekday;
@@ -368,7 +390,7 @@ function statusAt(parsed, clock) {
 
   if (current && current.status === 'open') {
     for (const [a, b] of current.ranges) {
-      if (now >= a && now < b) return { ...base, state: 'open', closesAt: close(today, b), allDay: isOpenAllDay(current) };
+      if (now >= a && now < b) return { ...base, state: 'open', closesAt: close(today, b), allDay: isOpenAllDay(current), ...(current.dateHours ? { dateHours: current.dateHours } : {}) };
     }
   }
   if (yesterday && yesterday.status === 'open') {
@@ -636,7 +658,7 @@ const HOURS_CLIENT_SRC = [
   // 2026-11-14: happyHourState (copied to the map page on its own) calls parseOpenSeason since café test 2 (#835);
   // without it here every happy hour threw in the browser and Roam Now's Happy hour filter showed 0 places.
   `var WEEKDAYS = ${JSON.stringify(WEEKDAYS)}; var DAY_MINUTES = ${DAY_MINUTES}; var OPEN_SEASON_LAST = ${JSON.stringify(OPEN_SEASON_LAST)};`,
-  ...[hoursTimeToMinutes, parseHoursPeriod, unknownHours, parseHours, dateWeekday, shiftDate, closureOn, isTemporaryClosure, mdInRange, seasonOn, holidayNth, holidayKeyOf, holidayOn, holidayDayOf, gateClosedOn, dayOnDate, hoursForClock, isOpenAllDay, shiftWeekday,
+  ...[hoursTimeToMinutes, parseHoursPeriod, unknownHours, parseHours, dateWeekday, shiftDate, closureOn, isTemporaryClosure, mdInRange, dateHoursOn, seasonOn, holidayNth, holidayKeyOf, holidayOn, holidayDayOf, gateClosedOn, dayOnDate, hoursForClock, isOpenAllDay, shiftWeekday,
     validClock, resolveClose, nextOpening, nextOpeningByDate, statusAt, formatClockMinutes, hoursStatusLabel, happyHourUntilClose, happyHourSlotsOn, parseOpenSeason].map((fn) => fn.toString()),
 ].join('\n');
 
@@ -651,6 +673,7 @@ module.exports = {
   dateWeekday,
   shiftDate,
   dayOnDate,
+  dateHoursOn,
   mdInRange,
   gateClosedOn,
   parseOpenSeason,

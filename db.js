@@ -1316,6 +1316,9 @@ CREATE TABLE IF NOT EXISTS venue_hours_extra (
 // Indoor test 11 (2026-11-19; Kim, a science centre closed Sundays and Mondays but open on long-weekend Mondays): the usual
 // week's own "Open on holidays" (the same choice a stretch of other hours stores as holidays: true). 1 = on.
 if (!db.prepare('PRAGMA table_info(venue_hours_extra)').all().some((c) => c.name === 'holidays')) db.exec('ALTER TABLE venue_hours_extra ADD COLUMN holidays INTEGER');
+// One-day hours (2026-12-03): JSON list of { date: 'YYYY-MM-DD', hours: [["10:00","15:00"]], note } -- an early close or a
+// late open on ONE date (Dec 24), set with POST /admin/set-date-hours. hours.js reads it for that date only.
+if (!db.prepare('PRAGMA table_info(venue_hours_extra)').all().some((c) => c.name === 'date_hours')) db.exec('ALTER TABLE venue_hours_extra ADD COLUMN date_hours TEXT');
 
 // Plan your visit (2026-10-29): what a visitor needs before driving out, from the venue's own site -- for a winery its
 // tastings (price, booking), extras, group rule, on-site restaurant and winter hours. info: canonical JSON
