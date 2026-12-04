@@ -666,7 +666,9 @@ function rowToVenue(row) {
       const closures = upcomingClosures(x.closures);
       if (x.seasons.length) v.hours_seasonal = x.seasons;
       if (closures.length) v.special_closures = closures;
-      if (x.seasons.length || closures.length || x.holidays) v.hours_live = hoursWithExtras(v);
+      const oneDay = upcomingDateHours(x.dates);
+      if (oneDay.length) v.date_hours = oneDay;
+      if (x.seasons.length || closures.length || x.holidays || oneDay.length) v.hours_live = hoursWithExtras(v);
     }
     // Temporary hours (2026-11-21): `hours` is the temporary week until hours_until (Pacific, inclusive), then
     // hours_regular comes back by itself.
@@ -16588,7 +16590,36 @@ function getSeasonStates(now = new Date()) {
     if (cur && (cur.kind === 'closed' || !st.current)) continue;
     map.set(id, st);
   }
+  // One-day hours (2026-12-03): "Closes at 3 PM on Dec 24." from a week ahead through that day, on the card and the venue
+  // page. Never replaces a closed-for-the-season or closure note; the day after, it is simply gone.
+  for (const [id, x] of extras) {
+    if (!(x.dates || []).length) continue;
+    const st = dateHoursStateOn(x.dates, today, dateHoursUsualOpen(id));
+    if (st && !map.has(id)) map.set(id, st);
+  }
   return map;
+}
+// The minute the venue's usual week opens on a date (for "Closes at" versus "Open 12 PM–3 PM"), or null.
+function dateHoursUsualOpen(venueId) {
+  return (date) => {
+    try { const v = db.prepare('SELECT id, hours FROM venues WHERE id = ?').get(venueId); const d = v && v.hours ? hoursModule.parseHours(baseHoursOn(v, date)).days[localWeekdayKey(date)] : null; return d && d.status === 'open' ? d.ranges[0][0] : null; } catch (e) { return null; }
+  };
+}
+const DATE_HOURS_NOTICE_DAYS = 7;
+const DATE_HOURS_NOTE_MAX = 100;
+// -> null | { kind: 'date_hours', text, note, until: null, date, current }
+function dateHoursStateOn(list, today, usualOpen) {
+  if (!parseLocalDate(today)) return null;
+  const next = (list || []).filter((d) => d && parseLocalDate(d.date) && d.date >= today && Array.isArray(d.hours) && d.hours.length)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (!next || next.date > addLocalDays(today, DATE_HOURS_NOTICE_DAYS) || !hoursModule) return null;
+  const parts = next.hours.map((p) => hoursModule.parseHours({ mon: [p] }).days.mon).filter((d) => d && d.status === 'open').flatMap((d) => d.ranges);
+  if (!parts.length) return null;
+  const f = hoursModule.formatClockMinutes;
+  const sameStart = parts.length === 1 && typeof usualOpen === 'function' && usualOpen(next.date) === parts[0][0];
+  const times = sameStart ? `Closes at ${f(parts[0][1])}` : `Open ${parts.map(([a, b]) => `${f(a)}\u2013${f(b)}`).join(', ')}`;
+  const text = `${times} on ${tempClosureDay(next.date)}.${next.note ? ` ${next.note.replace(/[.]+$/, '')}.` : ''}`;
+  return { kind: 'date_hours', text, note: text, until: null, date: next.date, current: today === next.date };
 }
 
 // Temporary closures (2026-10-19, round 7): a venue shut for a few days (Beat Patisserie, Oct 21-28) is a special
@@ -19354,6 +19385,81 @@ function guardedClosureUpdate(id, input, meta, now = new Date()) {
   return { ok: true, changed: true, closures: next, showing: (tempClosureStateOn(next, today) || {}).text || null };
 }
 
+// POST /admin/set-date-hours (2026-12-03): hours for ONE date that differ from the usual week -- "closes at 3 PM on Dec 24",
+// or a late open. Stored in venue_hours_extra.date_hours next to the closures, read by hours.js for that date only
+// (cards, Open Now, the map, Build My Trip, the venue page, the structured data) and gone by itself the day after.
+// input: { date, open, close, note?, remove?, expected_current?: { open, close } | null, allow_closed_day? }
+//   open/close are 'HH:MM' on that day (close after open, same day). expected_current is the compare-and-set: when given,
+//   the venue's stored row for that date must match it (null = none) or nothing is written. Not on a listing the business
+//   manages. By default the usual week must list the venue as open that weekday (a typo on a closed day is refused).
+// Logged in venue_enrichment_log as 'hours_dates'. -> { ok, changed, date_hours, showing } | { ok: false, reason, detail }
+function guardedDateHoursUpdate(id, input, meta, now = new Date()) {
+  const m = meta || {};
+  if (typeof m.reason !== 'string' || !m.reason.trim() || typeof m.batch_id !== 'string' || !m.batch_id.trim()) {
+    return { ok: false, reason: 'invalid_meta', detail: 'reason and batch_id are required' };
+  }
+  const x = input || {};
+  const today = todayLocal(now);
+  const date = typeof x.date === 'string' && parseLocalDate(x.date) ? x.date : null;
+  if (!date) return { ok: false, reason: 'invalid_date_hours', detail: 'date must be a real YYYY-MM-DD date' };
+  const remove = x.remove === true;
+  const t = (v) => (typeof v === 'string' && /^([01]?\d|2[0-3]):[0-5]\d$/.test(v.trim()) ? v.trim().padStart(5, '0') : null);
+  let hours = null;
+  if (!remove) {
+    if (date < today) return { ok: false, reason: 'invalid_date_hours', detail: 'that date has already passed' };
+    if (localDateToDayNumber(date) - localDateToDayNumber(today) > 400) return { ok: false, reason: 'invalid_date_hours', detail: 'dates up to about 13 months ahead' };
+    const open = t(x.open), close = t(x.close);
+    if (!open || !close) return { ok: false, reason: 'invalid_date_hours', detail: 'open and close must be HH:MM times on that day (00:00-23:59)' };
+    if (close <= open) return { ok: false, reason: 'invalid_date_hours', detail: 'close must be after open on the same day' };
+    hours = [[open, close]];
+  }
+  const note = typeof x.note === 'string' ? x.note.trim().replace(/\s+/g, ' ') : '';
+  if (note.length > DATE_HOURS_NOTE_MAX || /[<>&()]/.test(note)) return { ok: false, reason: 'invalid_date_hours', detail: `note: up to ${DATE_HOURS_NOTE_MAX} characters, without < > & or brackets` };
+  const venue = db.prepare('SELECT id, redirect_to, hours FROM venues WHERE id = ?').get(id);
+  if (!venue) return { ok: false, reason: 'venue_not_found' };
+  if (venue.redirect_to) return { ok: false, reason: 'venue_redirected' };
+  if (venueIsClaimed(id)) return { ok: false, reason: 'owner_verified', detail: 'the business manages this listing ("Verified by the business"); its hours are theirs' };
+  const row = db.prepare('SELECT date_hours FROM venue_hours_extra WHERE venue_id = ?').get(id);
+  let prev = [];
+  try { prev = JSON.parse((row && row.date_hours) || '[]') || []; } catch (e) { prev = []; }
+  if (!Array.isArray(prev)) prev = [];
+  const current = prev.find((d) => d && d.date === date) || null;
+  if (x.expected_current !== undefined) {
+    const e = x.expected_current;
+    const same = e === null ? !current : !!(current && e && typeof e === 'object' && current.hours && current.hours[0] && t(e.open) === current.hours[0][0] && t(e.close) === current.hours[0][1]);
+    if (!same) return { ok: false, reason: 'mismatch', detail: 'the stored one-day hours for that date are not what expected_current says', current };
+  }
+  if (!remove && x.allow_closed_day !== true) {
+    if (!venue.hours || !hoursModule) return { ok: false, reason: 'invalid_date_hours', detail: 'the venue has no weekly hours to change for one day' };
+    let base = null;
+    try { base = hoursModule.parseHours(baseHoursOn(venue, date)).days[localWeekdayKey(date)]; } catch (e) { base = null; }
+    if (!base || base.status !== 'open') return { ok: false, reason: 'invalid_date_hours', detail: 'the usual week does not list the venue open that weekday (send allow_closed_day: true to open it for this date)' };
+  }
+  let next = prev.filter((d) => d && d.date !== date && d.date >= addLocalDays(today, -1));
+  if (!remove) next.push({ date, hours, ...(note ? { note } : {}) });
+  next.sort((a, b) => a.date.localeCompare(b.date));
+  if (next.length > HOURS_CLOSURE_MAX) return { ok: false, reason: 'invalid_date_hours', detail: `at most ${HOURS_CLOSURE_MAX} one-day hours` };
+  const before = row && row.date_hours ? row.date_hours : null;
+  const json = next.length ? JSON.stringify(next) : null;
+  const showing = () => (dateHoursStateOn(next, today, dateHoursUsualOpen(id)) || {}).text || null;
+  if (before === json || (!before && !json)) return { ok: true, changed: false, date_hours: next, showing: showing() };
+  db.exec('BEGIN');
+  try {
+    db.prepare('INSERT INTO venue_hours_extra (venue_id, date_hours) VALUES (?, ?) ON CONFLICT(venue_id) DO UPDATE SET date_hours = excluded.date_hours, updated_at = CURRENT_TIMESTAMP').run(id, json);
+    db.prepare(`
+      INSERT INTO venue_enrichment_log
+        (venue_id, field_name, old_value, new_value, source, source_ref, confidence, batch_id, auto_accepted, reviewed_by)
+      VALUES (?, 'hours_dates', ?, ?, 'manual_research', ?, 'high', ?, 0, NULL)
+    `).run(id, before, json, m.reason.trim(), m.batch_id.trim());
+    db.exec('COMMIT');
+  } catch (err) {
+    try { db.exec('ROLLBACK'); } catch (_) { /* nothing to roll back */ }
+    throw err;
+  }
+  clearHoursExtraCache();
+  return { ok: true, changed: true, date_hours: next, showing: showing() };
+}
+
 // Same .chip convention as the Hidden Gem / Local Favourite badges. The
 // official restriction (if any) rides in the title attribute so the label
 // stays short on cards while the exact rule is still one hover/tap away;
@@ -20667,6 +20773,11 @@ function closureSpecialHoursSpecification(venueId, now = new Date()) {
   for (const c of x.closures || []) {
     if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(c.from) || (c.to || c.from) < today) continue;
     out.push({ '@type': 'OpeningHoursSpecification', opens: '00:00', closes: '00:00', validFrom: c.from, validThrough: c.to || c.from });
+  }
+  // One-day hours (2026-12-03): the day's own opens/closes, for that date only.
+  for (const d of x.dates || []) {
+    if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.date) || d.date < today || !Array.isArray(d.hours)) continue;
+    for (const p of d.hours) { if (Array.isArray(p) && p.length === 2) out.push({ '@type': 'OpeningHoursSpecification', opens: p[0], closes: p[1], validFrom: d.date, validThrough: d.date }); }
   }
   return out;
 }
@@ -62033,7 +62144,9 @@ function hoursExtrasMap() {
     const map = new Map();
     try {
       for (const r of db.prepare('SELECT * FROM venue_hours_extra').all()) {
-        let seasons = [], closures = [];
+        let seasons = [], closures = [], dates = [];
+        try { dates = JSON.parse(r.date_hours || '[]') || []; } catch (e) { dates = []; }
+        if (!Array.isArray(dates)) dates = [];
         try { seasons = JSON.parse(r.seasons || '[]') || []; } catch (e) { seasons = []; }
         try { closures = JSON.parse(r.closures || '[]') || []; } catch (e) { closures = []; }
         if (!Array.isArray(seasons)) seasons = [];
@@ -62049,7 +62162,7 @@ function hoursExtrasMap() {
         }
         // Indoor test 11: the usual week's own "Open on holidays" (venue_hours_extra.holidays).
         const holidays = r.holidays === 1;
-        if (seasons.length || closures.length || holidays) map.set(r.venue_id, { seasons, closures, raw, holidays });
+        if (seasons.length || closures.length || holidays || dates.length) map.set(r.venue_id, { seasons, closures, raw, holidays, dates });
       }
     } catch (e) { /* table missing in an old copy: no extras */ }
     hoursExtraCache = { at: Date.now(), map };
@@ -62060,7 +62173,7 @@ function clearHoursExtraCache() { hoursExtraCache = null; tempHoursCache = null;
 // -> { seasons: [...], closures: [...] } (both lists empty when the venue has none).
 function venueHoursExtras(venueId) {
   const x = hoursExtrasMap().get(venueId);
-  return x ? { seasons: x.seasons, closures: x.closures, raw: x.raw || x.closures, holidays: !!x.holidays } : { seasons: [], closures: [], raw: [], holidays: false };
+  return x ? { seasons: x.seasons, closures: x.closures, raw: x.raw || x.closures, holidays: !!x.holidays, dates: x.dates || [] } : { seasons: [], closures: [], raw: [], holidays: false, dates: [] };
 }
 // The closures an owner keeps (café test 2): as stored (a yearly rule stays one row), without dated ones already over.
 function ownerClosuresKept(venueId, today = todayLocal()) {
@@ -62071,6 +62184,11 @@ function upcomingClosures(list, now = new Date()) {
   const from = addLocalDays(todayLocal(now), -1);
   return (list || []).filter((c) => c && (c.to || c.from) >= from);
 }
+// One-day hours that haven't passed (yesterday's is kept for a night that ran past midnight).
+function upcomingDateHours(list, now = new Date()) {
+  const from = addLocalDays(todayLocal(now), -1);
+  return (list || []).filter((d) => d && typeof d.date === 'string' && d.date >= from);
+}
 // The venue's hours JSON with its seasonal set and upcoming closures added, or the stored hours unchanged when it
 // has none (nearly every venue) or no weekly hours at all.
 function hoursWithExtras(v, now = new Date()) {
@@ -62078,13 +62196,15 @@ function hoursWithExtras(v, now = new Date()) {
   const x = v && raw ? hoursExtrasMap().get(v.id) : null;
   if (!x) return raw;
   const closures = upcomingClosures(x.closures, now);
-  if (!x.seasons.length && !closures.length && !x.holidays) return raw;
+  const dates = upcomingDateHours(x.dates, now);
+  if (!x.seasons.length && !closures.length && !x.holidays && !dates.length) return raw;
   let obj;
   try { obj = JSON.parse(raw); } catch (e) { return raw; }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return raw;
   if (x.seasons.length) obj._seasons = x.seasons;
   if (closures.length) obj._closures = closures;
   if (x.holidays) obj._holidays = true;
+  if (dates.length) obj._dates = dates;
   return JSON.stringify(obj);
 }
 
@@ -62252,6 +62372,19 @@ function startExpiryTimer() {
 // The plain week that applies on a date (a seasonal set, or the usual hours), for readers that only know weekdays
 // (Build My Trip). Closures are handled separately (venueClosedOn).
 function weekJsonOn(v, date) {
+  const base = weekJsonOnBase(v, date);
+  // One-day hours (2026-12-03): that weekday's list for that date only (Build My Trip reads plain weekday lists).
+  const x = base && v && v.id && date ? hoursExtrasMap().get(v.id) : null;
+  const dh = x && x.dates ? x.dates.find((d) => d && d.date === String(date).slice(0, 10)) : null;
+  if (dh && Array.isArray(dh.hours) && dh.hours.length) {
+    try {
+      const week = JSON.parse(base);
+      if (week && typeof week === 'object' && !Array.isArray(week)) { week[localWeekdayKey(dh.date)] = dh.hours; return JSON.stringify(week); }
+    } catch (e) { /* the week as it was */ }
+  }
+  return base;
+}
+function weekJsonOnBase(v, date) {
   const s = weekSeasonOn(v, date);
   // Tour test 10: a stretch that is "Open on holidays" opens its closed weekday on a holiday (hours.js holidayOn), with
   // the hours of its Saturday (else Sunday, else its first open day).
@@ -83921,6 +84054,7 @@ const roamAssistant = require('./roam-assistant').createAssistant({
     visitor_photos_tips: listVisitorContributions('pending').length, event_changes: listOwnerEventChanges('pending').length + listEventChecks().length }),
   adminReviewAction: (kind, id, action, body) => adminReviewAction(kind, id, action, body),
   guardedClosureUpdate: (id, input, meta) => guardedClosureUpdate(id, input, meta),
+  guardedDateHoursUpdate: (id, input, meta, now) => guardedDateHoursUpdate(id, input, meta, now),
   extras: [assistantPosts],
 });
 
@@ -86279,6 +86413,31 @@ const server = http.createServer(async (req, res) => {
       }
       indexNowVenueChanged(req, body.id); // IndexNow (2026-10-20, IndexNow)
       return sendJSON(res, 200, { id: body.id, changed: result.changed, closures: result.closures, showing: result.showing });
+    }
+
+    // POST /admin/set-date-hours (2026-12-03): hours for one date only; see guardedDateHoursUpdate.
+    if (pathname === '/admin/set-date-hours' && method === 'POST') {
+      if (!requireAdminToken(req, res)) return;
+      let body;
+      try { body = await readBody(req); } catch (err) { return sendJSON(res, 400, { error: 'Malformed JSON body.' }); }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) return sendJSON(res, 400, { error: 'Body must be a JSON object.' });
+      const unexpectedKeys = Object.keys(body).filter((k) => !['id', 'date', 'open', 'close', 'note', 'remove', 'expected_current', 'allow_closed_day', 'reason', 'batch_id'].includes(k));
+      if (unexpectedKeys.length > 0) return sendJSON(res, 400, { error: `Unexpected field(s): ${unexpectedKeys.join(', ')}` });
+      if (!Number.isInteger(body.id) || body.id <= 0) return sendJSON(res, 400, { error: 'id must be a positive integer.' });
+      if (body.remove !== undefined && typeof body.remove !== 'boolean') return sendJSON(res, 400, { error: 'remove must be a boolean.' });
+      if (body.allow_closed_day !== undefined && typeof body.allow_closed_day !== 'boolean') return sendJSON(res, 400, { error: 'allow_closed_day must be a boolean.' });
+      let result;
+      try {
+        result = guardedDateHoursUpdate(body.id, body, { reason: body.reason, batch_id: body.batch_id });
+      } catch (err) {
+        return sendJSON(res, 500, { error: 'One-day hours update failed and was rolled back.', detail: String(err.message || err) });
+      }
+      if (!result.ok) {
+        const statusMap = { venue_not_found: 404, venue_redirected: 409, owner_verified: 409, mismatch: 409 };
+        return sendJSON(res, statusMap[result.reason] || 400, { error: result.reason, detail: result.detail, current: result.current });
+      }
+      indexNowVenueChanged(req, body.id);
+      return sendJSON(res, 200, { id: body.id, changed: result.changed, date_hours: result.date_hours, showing: result.showing });
     }
 
     // POST /admin/remove-amenities (2026-11-10): turn wrong researched badges off, logged and compare-and-set.
@@ -90201,6 +90360,8 @@ module.exports = {
   advisoryNotOperatingIds,
   legacyTripAdvisoryUnavailable,
   guardedClosureUpdate,
+  guardedDateHoursUpdate,
+  dateHoursStateOn,
   findLikelyDuplicateVenues,
   duplicateNameKey,
   duplicateAddressKey,
