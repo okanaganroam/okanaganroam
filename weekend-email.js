@@ -517,6 +517,7 @@ ${bookHtml(dg.book)}<hr style="border:0;border-top:1px solid #e0d8c3;margin:24px
     started: 'Sending has started. Reload this page to see the count go up.', not_confirmed: 'Nothing sent: tick the box to confirm first.',
     stale: 'Nothing sent: the weekend changed since the page loaded. Check the preview again.',
     blocked: 'Nothing sent. The reason is shown next to the Send button below.',
+    purged: 'Deleted the unconfirmed sign-ups.', purge_not_confirmed: 'Nothing deleted: tick the box first.',
     held: 'This week is on hold: it won’t go out automatically.', released: 'The hold is off: this week goes out automatically on Thursday.',
   };
   function adminPage({ now = new Date(), notice = '', confirmStep = false, autoHtml = '' } = {}) {
@@ -527,6 +528,7 @@ ${bookHtml(dg.book)}<hr style="border:0;border-top:1px solid #e0d8c3;margin:24px
     const waiting = db.prepare(`SELECT COUNT(*) AS n FROM weekend_email_subscribers s WHERE s.confirmed_at IS NOT NULL AND s.unsubscribed_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM weekend_email_sends w WHERE w.weekend = ? AND w.subscriber_id = s.id AND w.status IN ('sent', 'sending'))`).get(dg.weekend).n;
     const noticeText = NOTICES[notice] || '';
+    const stale = staleUnconfirmed();
     const rows = c.bySource.map((r) => `<tr><td>${esc(r.source)}</td><td>${r.confirmed}</td><td>${r.pending}</td><td>${r.unsubscribed}</td></tr>`).join('');
     const sendBox = confirmStep && !blocker
       ? `<form method="post" action="/admin/weekend-email/send" class="box warn"><p><strong>Send “${esc(dg.subject)}” to ${waiting} confirmed subscriber${waiting === 1 ? '' : 's'}?</strong> This can’t be undone. Anyone who already got this weekend’s email is skipped.</p>
@@ -537,9 +539,10 @@ ${bookHtml(dg.book)}<hr style="border:0;border-top:1px solid #e0d8c3;margin:24px
 <body><main>
 <p><a href="/admin/dashboard">← Dashboard</a></p>
 <h1>Weekend email</h1>
-${noticeText ? `<p class="${notice === 'blocked' || notice.endsWith('failed') || notice === 'email_off' ? 'err' : 'ok'}">${esc(noticeText)}</p>` : ''}
+${noticeText ? `<p class="${notice === 'blocked' || notice === 'purge_not_confirmed' || notice.endsWith('failed') || notice === 'email_off' ? 'err' : 'ok'}">${esc(noticeText)}</p>` : ''}
 <div class="box"><strong>${c.total.confirmed}</strong> confirmed · <strong>${c.total.pending}</strong> waiting to confirm · <strong>${c.total.unsubscribed}</strong> unsubscribed
-${rows ? `<table style="margin-top:10px"><tr><th>Signed up on</th><th>Confirmed</th><th>Pending</th><th>Unsubscribed</th></tr>${rows}</table>` : ''}</div>
+${rows ? `<table style="margin-top:10px"><tr><th>Signed up on</th><th>Confirmed</th><th>Pending</th><th>Unsubscribed</th></tr>${rows}</table>` : ''}
+${stale ? `<form method="post" action="/admin/weekend-email/purge" style="margin-top:12px"><p>${stale} sign-up${stale === 1 ? '' : 's'} never confirmed (older than an hour). They never get the email. Deleting them can’t be undone.</p><label><input type="checkbox" name="confirm" value="yes" required> Yes, delete them</label> <button type="submit">Delete ${stale} unconfirmed</button></form>` : ''}</div>
 <div class="box"><p><strong>Weekend of ${esc(dg.weekend)}</strong> (${esc(dg.from || '')} to ${esc(dg.to || '')}): ${dg.count} events in the email${dg.totalFound > dg.count ? ` (of ${dg.totalFound} found)` : ''}. This weekend so far: ${sc.sent} sent${sc.failed ? `, ${sc.failed} failed (Send again retries them)` : ''}${sc.sending ? `, ${sc.sending} under way` : ''}.</p>
 <form method="post" action="/admin/weekend-email/test" style="display:inline"><button type="submit">Send test to ${CONTACT}</button></form>
 ${sendBox}
@@ -552,13 +555,24 @@ ${autoHtml || '<p style="font-size:13px;color:#55646a">Nothing goes out by itsel
 </main></body></html>`;
   }
 
+  // Unconfirmed sign-ups older than an hour (Dec 2026: ~540 addresses bots typed in). They were never emailed the weekend
+  // email; deleting them also stops keeping strangers' addresses. A newer one may be a person about to tap the link.
+  const STALE_SQL = "confirmed_at IS NULL AND unsubscribed_at IS NULL AND COALESCE(confirm_sent_at, created_at) < datetime('now', '-1 hour')";
+  function staleUnconfirmed() { return db.prepare(`SELECT COUNT(*) AS n FROM weekend_email_subscribers WHERE ${STALE_SQL}`).get().n; }
+  function purgeUnconfirmed() {
+    db.prepare(`DELETE FROM weekend_email_sends WHERE subscriber_id IN (SELECT id FROM weekend_email_subscribers WHERE ${STALE_SQL})`).run();
+    const n = db.prepare(`DELETE FROM weekend_email_subscribers WHERE ${STALE_SQL}`).run().changes;
+    console.log(`[weekend-email] deleted ${n} unconfirmed sign-up(s)`);
+    return n;
+  }
+
   async function settle() { while (inflight.size) await Promise.allSettled([...inflight]); }
   function resetLimits() { ipHits.clear(); }
   function setSendDelay(ms) { sendDelayMs = ms; }
 
   return {
     signupBoxHtml, subscribe, confirm, unsubscribe, counts, buildDigest, digestText, digestHtml, messageFor, sendBlocker,
-    sendTest, sendDigest, sendCounts, handleSignup, handleTicket, newTicket, setTicketMinAge: (ms) => { ticketMinAgeMs = ms; }, handlePublic, adminPage, readForm, settle, resetLimits, setSendDelay,
+    sendTest, sendDigest, sendCounts, handleSignup, handleTicket, staleUnconfirmed, purgeUnconfirmed, newTicket, setTicketMinAge: (ms) => { ticketMinAgeMs = ms; }, handlePublic, adminPage, readForm, settle, resetLimits, setSendDelay,
     isSending: () => !!sending, NOINDEX_HEADERS,
   };
 }
