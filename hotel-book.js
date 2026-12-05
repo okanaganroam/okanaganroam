@@ -388,12 +388,12 @@ const addCsp = (csp) => String(csp)
   .replace(/frame-src ([^;]*)/, (m, v) => `frame-src ${v} ${CSP_HOSTS.frame}`);
 
 const CLIENT_T = {
-  en: { loading: 'Checking rooms for your dates…', night: 'night', nightsW: 'nights', manage: 'See or cancel this booking', free: 'Free cancellation until', nonref: 'No refund if cancelled', atHotel: 'Paid at the hotel:',
+  en: { loading: 'Checking rooms for your dates…', night: 'night', nightsW: 'nights', manage: 'See or cancel this booking', mine: 'All my bookings', free: 'Free cancellation until', nonref: 'No refund if cancelled', atHotel: 'Paid at the hotel:',
     book: 'Book this room', or: 'Or', first: 'First name', last: 'Last name', email: 'Email for the confirmation', go: 'Continue to payment', back: 'Back', holding: 'Holding your room…',
     by: 'Booked and charged by Nuitée, our hotel partner. A second charge on your card, apart from any Book All payment.', test: 'Test mode: card 4242 4242 4242 4242, any future date, any CVC. Nothing real is booked.',
     sold: 'That room just went. Here are the rooms left:', expired: 'Prices changed. Here are the latest:', err: 'We couldn’t reach the hotel system. Use the links below.', guest: 'Please fill in your name and a valid email.',
     booked: 'Booked ✓', code: 'Booking code', roomsW: 'rooms', priceNew: 'The price changed to', pay: 'Pay securely' },
-  fr: { loading: 'Recherche des chambres pour vos dates…', night: 'nuit', nightsW: 'nuits', manage: 'Voir ou annuler cette réservation', free: 'Annulation gratuite jusqu’au', nonref: 'Non remboursable', atHotel: 'Payé à l’hôtel :',
+  fr: { loading: 'Recherche des chambres pour vos dates…', night: 'nuit', nightsW: 'nuits', manage: 'Voir ou annuler cette réservation', mine: 'Toutes mes réservations', free: 'Annulation gratuite jusqu’au', nonref: 'Non remboursable', atHotel: 'Payé à l’hôtel :',
     book: 'Réserver cette chambre', or: 'Ou', first: 'Prénom', last: 'Nom', email: 'Courriel pour la confirmation', go: 'Continuer vers le paiement', back: 'Retour', holding: 'Réservation de la chambre…',
     by: 'Réservé et facturé par Nuitée, notre partenaire hôtelier. Un second débit sur votre carte, à part de tout paiement Tout réserver.', test: 'Mode essai : carte 4242 4242 4242 4242, une date future, n’importe quel CVC. Rien de réel n’est réservé.',
     sold: 'Cette chambre vient de partir. Voici les chambres restantes :', expired: 'Les prix ont changé. Voici les plus récents :', err: 'Le système de l’hôtel ne répond pas. Utilisez les liens ci-dessous.', guest: 'Indiquez votre nom et un courriel valide.',
@@ -412,7 +412,8 @@ function clientScript() {
   .rh-pay #st-error-message{color:#9a3412;margin-top:8px}
 </style><script>(function(){
   var T=${JSON.stringify(T).replace(/</g, '\\u003c')};
-  var cache={},ui={},PAID='roam:hotel:paid',SDK=null;
+  var cache={},ui={},PAID='roam:hotel:paid',GK='roam:guest',SDK=null;
+  function guest(){try{var g=JSON.parse(localStorage.getItem(GK)||'{}');return g&&typeof g==='object'?g:{}}catch(e){return{}}}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function money(a,fr){var n=Number(a.amount||0),s=(n%1?n.toFixed(2):n.toFixed(0));return fr?s.replace('.',',')+'\\u00a0$':'$'+s}
   function day(x,fr){var m=/^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{2}):(\\d{2}))?/.exec(x||'');if(!m)return x||'';try{if(m[4]){return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])).toLocaleDateString(fr?'fr-CA':'en-CA',{month:'short',day:'numeric',timeZone:'America/Vancouver'})}return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(fr?'fr-CA':'en-CA',{month:'short',day:'numeric'})}catch(e){return x.slice(0,10)}}
@@ -428,7 +429,7 @@ function clientScript() {
     var note=u.note?'<p class="rh-warn" role="alert">'+esc(u.note)+'</p>':'';
     if(u.step==='paying')return note+'<p class="rh-small">'+esc(t.by)+'</p>'+(c.sandbox?'<p class="rh-small">'+esc(t.test)+'</p>':'')+'<div class="rh-pay" id="rhPay" data-rh-pay></div><div class="rh-btns"><button type="button" class="t3-book-link" data-rh-back>'+esc(t.back)+'</button></div>';
     var o=c.offers.filter(function(x){return x.offerId===u.pick})[0]||c.offers[0];
-    if(u.step==='form'||u.step==='holding'){var g=u.guest||{};return note+'<p><strong>'+esc(money(o.total,fr))+'</strong> · '+esc(o.room)+'</p><div class="rh-form"><div class="rh-row"><div><label for="rhFirst">'+esc(t.first)+'</label><input id="rhFirst" autocomplete="given-name" value="'+esc(g.firstName||'')+'"></div><div><label for="rhLast">'+esc(t.last)+'</label><input id="rhLast" autocomplete="family-name" value="'+esc(g.lastName||'')+'"></div></div><label for="rhEmail">'+esc(t.email)+'</label><input id="rhEmail" type="email" autocomplete="email" inputmode="email" value="'+esc(g.email||'')+'"></div><div class="rh-btns"><button type="button" class="t3-btn t3-book-main" data-rh-go'+(u.step==='holding'?' disabled':'')+'>'+esc(u.step==='holding'?t.holding:t.go)+'</button><button type="button" class="t3-book-link" data-rh-back>'+esc(t.back)+'</button></div><p class="rh-small">'+esc(t.by)+'</p>'}
+    if(u.step==='form'||u.step==='holding'){var g=u.guest||guest();return note+'<p><strong>'+esc(money(o.total,fr))+'</strong> · '+esc(o.room)+'</p><div class="rh-form"><div class="rh-row"><div><label for="rhFirst">'+esc(t.first)+'</label><input id="rhFirst" autocomplete="given-name" value="'+esc(g.firstName||'')+'"></div><div><label for="rhLast">'+esc(t.last)+'</label><input id="rhLast" autocomplete="family-name" value="'+esc(g.lastName||'')+'"></div></div><label for="rhEmail">'+esc(t.email)+'</label><input id="rhEmail" type="email" autocomplete="email" inputmode="email" value="'+esc(g.email||'')+'"></div><div class="rh-btns"><button type="button" class="t3-btn t3-book-main" data-rh-go'+(u.step==='holding'?' disabled':'')+'>'+esc(u.step==='holding'?t.holding:t.go)+'</button><button type="button" class="t3-book-link" data-rh-back>'+esc(t.back)+'</button></div><p class="rh-small">'+esc(t.by)+'</p>'}
     var nights=c.nights||1;
     return note+c.offers.map(function(x,i){var line=[nights+' '+(nights===1?t.night:t.nightsW),q&&q.rooms>1?q.rooms+' '+t.roomsW:'',x.room+(x.board&&!/room only/i.test(x.board)?' · '+x.board:'')].filter(Boolean).join(' · ');
       var canc=x.refundable&&x.freeCancelUntil?'<small class="rh-ok">'+esc(t.free+' '+day(x.freeCancelUntil,fr))+'</small>':'<small>'+esc(t.nonref)+'</small>';
@@ -440,7 +441,7 @@ function clientScript() {
     if(ui[k]&&ui[k].step==='paying'&&ui[k].node&&els[i].contains(ui[k].node))continue;
     els[i].innerHTML=h;if(ui[k]&&ui[k].step==='paying'&&ui[k].node){var slot=els[i].querySelector('[data-rh-pay]');if(slot)slot.parentNode.replaceChild(ui[k].node,slot)}}}
   function box(q,fr){if(!q||!q.stayId||!q.arrive||!q.leave)return '';var k=keyOf(q),p=paid(q.stayId,q.arrive,q.leave),t=T[fr?'fr':'en'];
-    if(p)return '<div class="rh-box rh-done" data-rh-paid><p><strong>'+esc(t.booked)+'</strong> '+esc(p.hotel)+' · '+esc(money({amount:p.total},fr))+'</p><p class="rh-small">'+esc(t.code+': '+p.code)+(p.refundable&&p.freeCancelUntil?' · '+esc(t.free+' '+day(p.freeCancelUntil,fr)):'')+'</p>'+(/^RB[0-9a-f]{18}$/.test(p.ref||'')?'<p class="rh-small"><a href="/trip/hotel/done?ref='+p.ref+'" target="_blank" rel="noopener">'+esc(t.manage)+'</a></p>':'')+'</div>';
+    if(p)return '<div class="rh-box rh-done" data-rh-paid><p><strong>'+esc(t.booked)+'</strong> '+esc(p.hotel)+' · '+esc(money({amount:p.total},fr))+'</p><p class="rh-small">'+esc(t.code+': '+p.code)+(p.refundable&&p.freeCancelUntil?' · '+esc(t.free+' '+day(p.freeCancelUntil,fr)):'')+'</p>'+(/^RB[0-9a-f]{18}$/.test(p.ref||'')?'<p class="rh-small"><a href="/trip/hotel/done?ref='+p.ref+'" target="_blank" rel="noopener">'+esc(t.manage)+'</a> · <a href="'+(fr?'/fr':'')+'/trip/bookings" target="_blank" rel="noopener">'+esc(t.mine)+'</a></p>':'')+'</div>';
     ui[k]=ui[k]||{step:'offers'};ui[k].q=q;ui[k].fr=!!fr;if(!cache[k])load(q,k);
     setTimeout(function(){paint(k)},0);
     var h=inner(k);return '<div class="rh-box" data-rh-box="'+esc(k)+'"'+(h?'':' hidden')+'>'+h+'</div>'}
@@ -452,6 +453,7 @@ function clientScript() {
     if(b.hasAttribute('data-rh-back')){u.step='offers';u.note='';u.node=null;paint(k);return}
     var g={firstName:(document.getElementById('rhFirst')||{}).value||'',lastName:(document.getElementById('rhLast')||{}).value||'',email:(document.getElementById('rhEmail')||{}).value||''};u.guest=g;
     if(!g.firstName.trim()||!g.lastName.trim()||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(g.email.trim())){u.note=t.guest;paint(k);return}
+    try{var sg=guest();sg.firstName=g.firstName.trim();sg.lastName=g.lastName.trim();sg.email=g.email.trim();localStorage.setItem(GK,JSON.stringify(sg))}catch(err){}
     u.step='holding';u.note='';paint(k);
     post('hold',Object.assign({},u.q,{offerId:u.pick,guest:g,lang:u.fr?'fr':'en'})).then(function(j){
       if(!j||!j.ok){if(j&&(j.error==='sold_out'||j.error==='expired')){u.step='offers';u.note=j.error==='sold_out'?t.sold:t.expired;delete cache[k];u.pick=null;load(u.q,k);return}u.step='form';u.note=t.err;paint(k);return}
