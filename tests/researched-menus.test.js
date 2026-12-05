@@ -107,6 +107,18 @@ test('refuses an owner menu, an owner draft, a claimed venue, a non-menu type', 
   assert.equal(r.body.error, 'owner_menu');
   assert.equal((await post({ id: owner.id, expected_current: live.id, remove: true, reason: 'x', batch_id: 'b' })).body.error, 'owner_menu', 'remove never touches an owner menu');
 
+  // replace_upload: an upload on an unclaimed venue can be replaced; a claimed one never.
+  assert.equal((await add(owner, { expected_current: live.id, replace_upload: false })).body.error, 'owner_menu');
+  assert.equal((await post({ id: owner.id, expected_current: live.id, remove: true, replace_upload: true, reason: 'x', batch_id: 'b' })).body.error, 'owner_menu', 'remove still refuses');
+  const swapped = await add(owner, { expected_current: live.id, replace_upload: true });
+  assert.equal(swapped.status, 200);
+  assert.equal((await read(owner.id)).body.menu.source, 'research');
+  const upClaimed = mk({ name: 'Claimed Upload Grill' });
+  db.prepare("INSERT INTO venue_menus (venue_id, status, data, published_at) VALUES (?, 'published', ?, datetime('now'))").run(upClaimed.id, JSON.stringify(DATA));
+  const upLive = (await read(upClaimed.id)).body.menu;
+  db.prepare("INSERT INTO venue_claims (venue_id, name, role, email, phone, verify_method, status) VALUES (?, 'Pat', 'owner', 'pat2@example.com', '250-555-0101', 'call', 'approved')").run(upClaimed.id);
+  assert.equal((await add(upClaimed, { expected_current: upLive.id, replace_upload: true })).body.error, 'owner_menu', 'a claimed venue keeps its upload');
+
   const drafting = mk({ name: 'Drafting Diner' });
   db.prepare("INSERT INTO venue_menus (venue_id, status) VALUES (?, 'pending')").run(drafting.id);
   assert.equal((await add(drafting)).body.error, 'owner_draft');

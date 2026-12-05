@@ -67390,7 +67390,10 @@ function guardedResearchedMenuSet(body) {
     const live = researchedMenuStatus(b.id);
     const liveId = live.menu ? live.menu.id : null;
     if (liveId !== b.expected_current) return fail('mismatch', `the live menu is ${liveId === null ? 'none' : `#${liveId}`}`);
-    if (live.menu && live.menu.source !== 'research') return fail('owner_menu', 'the venue has its own menu');
+    // Audit B10 (2026-12-05): with replace_upload: true, an upload on a venue nobody has claimed (never confirmed by an owner) may be
+    // replaced by a researched menu. Never on a claimed venue, an owner-confirmed menu, or a removal (those checks follow).
+    const replacingUpload = b.replace_upload === true && !remove && live.menu && live.menu.source !== 'research' && !live.claimed;
+    if (live.menu && live.menu.source !== 'research' && !replacingUpload) return fail('owner_menu', 'the venue has its own menu');
     if (live.menu && live.menu.owner_confirmed_at) return fail('owner_confirmed', 'the owner confirmed this menu; it is theirs now');
     if (!remove && live.claimed) return fail('owner_verified', 'the venue is claimed ("Verified by the business")');
     if (!remove && live.owner_draft) return fail('owner_draft', 'the owner is working on a menu');
@@ -86637,7 +86640,7 @@ const server = http.createServer(async (req, res) => {
         let body;
         try { body = await readLimitedJsonBody(req, MENU_MAX_BODY); } catch (err) { return sendJSON(res, err.status === 413 ? 413 : 400, { error: 'Malformed JSON body.' }); }
         if (!body || typeof body !== 'object' || Array.isArray(body)) return sendJSON(res, 400, { error: 'Body must be a JSON object.' });
-        const unexpected = Object.keys(body).filter((k) => !['id', 'expected_current', 'data', 'source_url', 'checked_at', 'reason', 'batch_id', 'remove'].includes(k));
+        const unexpected = Object.keys(body).filter((k) => !['id', 'expected_current', 'data', 'source_url', 'checked_at', 'reason', 'batch_id', 'remove', 'replace_upload'].includes(k));
         if (unexpected.length) return sendJSON(res, 400, { error: `Unexpected field(s): ${unexpected.join(', ')}` });
         let result;
         try { result = guardedResearchedMenuSet(body); } catch (err) {
