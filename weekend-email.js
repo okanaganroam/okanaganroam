@@ -16,7 +16,13 @@ const SOURCES = new Set(['whats-on', 'home']);
 const MAX_EVENTS = 18;
 const IP_LIMIT = 5; // sign-ups per IP per hour
 const IP_WINDOW_MS = 60 * 60 * 1000;
-const CONFIRM_RESEND_MINUTES = 10; // a second sign-up within this time sends no second confirmation email
+const CONFIRM_RESEND_MINUTES = 7 * 24 * 60; // one confirmation email per address per week, however often it is entered
+// Sign-up bombing (Dec 2026: bots typed ~540 strangers' addresses into the homepage box, and each got a confirmation
+// email). Three guards: a signed ticket the box's own script fetches (a bot posting straight to the form has none), a
+// site-wide cap on confirmation emails a day, and the resend window above.
+const TICKET_MIN_AGE_MS = 2000; // a person takes longer than this to type an address
+const TICKET_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+const DAILY_CONFIRM_CAP = 20; // confirmation emails per 24 hours, whole site
 const MAX_BODY_BYTES = 2048;
 const EMAIL_MAX = 254;
 
@@ -34,6 +40,7 @@ const TEXT = {
     thanks: 'Almost done: check your inbox for a link to confirm. (Not there? Look in spam or promotions.)',
     badEmail: 'Please enter a valid email address, like name@example.com.',
     rate: 'Too many sign-ups from here just now. Please try again in an hour.',
+    ticket: 'Sorry, that didn’t go through. Please reload the page and try again.',
     origin: 'Sign-ups are only accepted from the Okanagan Roam website.',
     generic: 'Sorry, something went wrong. Please try again.',
     confirmSubject: 'Confirm your Okanagan Roam weekend email',
@@ -57,6 +64,7 @@ const TEXT = {
     thanks: 'Presque fini : un lien de confirmation vous attend dans votre boîte de réception. (Introuvable? Regardez dans les indésirables ou les promotions.)',
     badEmail: 'Entrez une adresse courriel valide, comme nom@exemple.com.',
     rate: 'Trop d’inscriptions d’ici pour le moment. Réessayez dans une heure.',
+    ticket: 'Désolés, l’inscription n’est pas passée. Rechargez la page et réessayez.',
     origin: 'Les inscriptions ne sont acceptées que depuis le site Okanagan Roam.',
     generic: 'Désolés, une erreur est survenue. Réessayez.',
     confirmSubject: 'Confirmez votre courriel de la fin de semaine Okanagan Roam',
@@ -96,11 +104,12 @@ function signupBoxHtml(source) {
 <input type="email" id="wkEmail-${src}" name="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="Your email" aria-label="Your email">
 <span class="wk-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></span>
 <input type="hidden" name="source" value="${src}">
+<input type="hidden" name="ticket" value="">
 <button type="submit">Sign me up</button>
 </form>
 <p class="wk-note">We’ll email you once a week. Unsubscribe anytime.</p>
 <p class="wk-msg" role="status" aria-live="polite"></p>
-<script>(function(){var s=document.currentScript.parentNode,f=s.querySelector('form'),m=s.querySelector('.wk-msg');if(!f||!window.fetch)return;f.addEventListener('submit',function(e){e.preventDefault();var fr=document.documentElement.lang==='fr',b=f.querySelector('button');b.disabled=true;fetch('/api/weekend-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.email.value,website:f.website.value,source:f.source.value,lang:fr?'fr':'en'})}).then(function(r){return r.json();}).then(function(d){m.textContent=d.message||d.error||'';if(d.ok)f.hidden=true;}).catch(function(){m.textContent=fr?'Désolés, une erreur est survenue. Réessayez.':'Sorry, something went wrong. Please try again.';}).then(function(){b.disabled=false;});});})();</script>
+<script>(function(){var s=document.currentScript.parentNode,f=s.querySelector('form'),m=s.querySelector('.wk-msg');if(!f||!window.fetch)return;var got=null;function ticket(){got=fetch('/api/weekend-email/ticket',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){f.ticket.value=d.ticket||'';}).catch(function(){});return got;}f.email.addEventListener('focus',function(){if(!got)ticket();});function post(){var fr=document.documentElement.lang==='fr';return fetch('/api/weekend-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.email.value,website:f.website.value,source:f.source.value,ticket:f.ticket.value,lang:fr?'fr':'en'})}).then(function(r){return r.json();});}f.addEventListener('submit',function(e){e.preventDefault();var fr=document.documentElement.lang==='fr',b=f.querySelector('button');b.disabled=true;(got||ticket()).then(post).then(function(d){if(d.code==='ticket'){return new Promise(function(ok){setTimeout(ok,2500);}).then(ticket).then(function(){return new Promise(function(ok){setTimeout(ok,2500);});}).then(post);}return d;}).then(function(d){m.textContent=d.message||d.error||'';if(d.ok)f.hidden=true;}).catch(function(){m.textContent=fr?'Désolés, une erreur est survenue. Réessayez.':'Sorry, something went wrong. Please try again.';}).then(function(){b.disabled=false;});});})();</script>
 </section>`;
 }
 
@@ -138,6 +147,21 @@ function create(deps) {
   let sending = null; // { weekend, started } while a send runs
 
   const track = (p) => { inflight.add(p); p.finally(() => inflight.delete(p)); return p; };
+  const ticketKey = String(env.WEEKEND_TICKET_SECRET || '') || crypto.randomBytes(32).toString('hex'); // a restart only makes open pages fetch a new one
+  let ticketMinAgeMs = TICKET_MIN_AGE_MS;
+  const sign = (ts) => crypto.createHmac('sha256', ticketKey).update(`weekend-ticket|${ts}`).digest('hex').slice(0, 32);
+  function newTicket(now = Date.now()) { return `${now}.${sign(now)}`; }
+  function ticketOk(t, now = Date.now()) {
+    const m = /^(\d{13})\.([a-f0-9]{32})$/.exec(String(t || ''));
+    if (!m) return false;
+    const age = now - Number(m[1]);
+    if (age < ticketMinAgeMs || age > TICKET_MAX_AGE_MS) return false;
+    return crypto.timingSafeEqual(Buffer.from(m[2]), Buffer.from(sign(m[1])));
+  }
+  function overDailyCap() {
+    const n = db.prepare("SELECT COUNT(*) AS n FROM weekend_email_subscribers WHERE confirm_sent_at >= datetime('now', '-1 day')").get().n;
+    return n >= DAILY_CONFIRM_CAP;
+  }
   const mailingAddress = () => String(env.NEWSLETTER_MAILING_ADDRESS || '').trim();
 
   function ipLimited(ip, now = Date.now()) {
@@ -165,6 +189,7 @@ function create(deps) {
     const row = db.prepare('SELECT * FROM weekend_email_subscribers WHERE email = ?').get(email);
     const state = statusOf(row);
     if (state === 'confirmed') return { ok: true, action: 'none' };
+    if (overDailyCap()) { console.warn('[weekend-email] daily confirmation cap reached: sign-up not stored'); return { ok: true, action: 'capped' }; }
     let token;
     if (!row) {
       token = newToken();
@@ -435,10 +460,21 @@ ${bookHtml(dg.book)}<hr style="border:0;border-top:1px solid #e0d8c3;margin:24px
     if (!body || typeof body !== 'object' || Array.isArray(body)) return answer(400, false, 'generic');
     if (body.lang === 'fr') lang = 'fr';
     // Honeypot: a bot gets the same answer as a person, and nothing is kept or sent.
-    if (body.website !== undefined && body.website !== '') return answer(200, true, 'thanks');
+    if (body.website !== '') return answer(200, true, 'thanks'); // missing or filled in: our box always sends it empty
+    if (!ticketOk(body.ticket)) {
+      if (asPage) return answer(400, false, 'ticket');
+      res.writeHead(400, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      return res.end(JSON.stringify({ ok: false, code: 'ticket', error: T(lang).ticket }));
+    }
     const r = subscribe(typeof body.email === 'string' ? body.email : '', { source: typeof body.source === 'string' ? body.source : '', lang });
     if (!r.ok) return answer(400, false, r.error);
     return answer(200, true, 'thanks');
+  }
+
+  // GET /api/weekend-email/ticket: the box's script asks for one when the email field gets focus.
+  function handleTicket(req, res) {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(JSON.stringify({ ticket: newTicket() }));
   }
 
   // GET/POST /weekend-email/confirm/<token>, GET/POST /weekend-email/unsubscribe/<token>. Returns true when handled.
@@ -522,7 +558,7 @@ ${autoHtml || '<p style="font-size:13px;color:#55646a">Nothing goes out by itsel
 
   return {
     signupBoxHtml, subscribe, confirm, unsubscribe, counts, buildDigest, digestText, digestHtml, messageFor, sendBlocker,
-    sendTest, sendDigest, sendCounts, handleSignup, handlePublic, adminPage, readForm, settle, resetLimits, setSendDelay,
+    sendTest, sendDigest, sendCounts, handleSignup, handleTicket, newTicket, setTicketMinAge: (ms) => { ticketMinAgeMs = ms; }, handlePublic, adminPage, readForm, settle, resetLimits, setSendDelay,
     isSending: () => !!sending, NOINDEX_HEADERS,
   };
 }

@@ -16,6 +16,7 @@ const app = require('../server.js');
 const db = require('../db.js');
 const wk = app.weekendEmail;
 wk.setSendDelay(0);
+wk.setTicketMinAge(0); // the 2-second wait is checked on its own below
 
 // The next Thursday after today (Okanagan date), at about 10-11 AM local time, and its weekend.
 const TODAY = app.todayLocal();
@@ -51,8 +52,11 @@ async function withServer(fn) {
   try { return await fn(base); } finally { await new Promise((r) => srv.close(r)); }
 }
 let ipN = 1;
-const signup = (base, body, extra = {}) => fetch(`${base}/api/weekend-email`, { method: 'POST',
-  headers: { 'Content-Type': 'application/json', Origin: base, 'X-Real-IP': extra.ip || `10.77.0.${ipN++}`, ...(extra.headers || {}) }, body: JSON.stringify(body) })
+const getTicket = async (base) => (await (await fetch(`${base}/api/weekend-email/ticket`)).json()).ticket;
+// Like the box's own script: the empty honeypot field and a ticket go with every sign-up unless a test says otherwise.
+const signup = async (base, body, extra = {}) => fetch(`${base}/api/weekend-email`, { method: 'POST',
+  headers: { 'Content-Type': 'application/json', Origin: base, 'X-Real-IP': extra.ip || `10.77.0.${ipN++}`, ...(extra.headers || {}) },
+  body: JSON.stringify({ website: '', ...(extra.noTicket ? {} : { ticket: await getTicket(base) }), ...body }) })
   .then(async (r) => ({ status: r.status, body: await r.json(), robots: r.headers.get('x-robots-tag') }));
 const tokenFrom = (m) => (/\/weekend-email\/confirm\/([a-f0-9]{32})/.exec(m.text) || [])[1];
 
@@ -140,11 +144,63 @@ test('honeypot, bad email, other sites and the per-IP limit', async () => {
     for (let i = 0; i < 7; i++) statuses.push((await signup(base, { email: `limit${i}@example.com` }, { ip: '10.88.0.1' })).status);
     assert.deepEqual(statuses, [200, 200, 200, 200, 200, 429, 429]);
     // Without JavaScript the form posts and gets a small noindex page.
-    const form = await fetch(`${base}/api/weekend-email`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: base, 'X-Real-IP': '10.89.0.1' }, body: 'email=form.user%40example.com&source=home&website=' });
+    const form = await fetch(`${base}/api/weekend-email`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: base, 'X-Real-IP': '10.89.0.1' }, body: `email=form.user%40example.com&source=home&website=&ticket=${encodeURIComponent(await getTicket(base))}` });
     assert.equal(form.status, 200); assert.equal(form.headers.get('x-robots-tag'), 'noindex, nofollow');
     assert.match(await form.text(), /<meta name="robots" content="noindex, nofollow">[\s\S]*Check your inbox/);
   });
   await wk.settle();
+});
+
+test('sign-up bombing guards: ticket, honeypot field, one email per address a week, daily cap', async () => {
+  app.setOwnerEmailTransport(transport); sent.length = 0; wk.resetLimits();
+  const count = (e) => db.prepare('SELECT COUNT(*) AS n FROM weekend_email_subscribers WHERE email = ?').get(e).n;
+  await withServer(async (base) => {
+    // The ticket route: no-store, noindex.
+    const t = await fetch(`${base}/api/weekend-email/ticket`);
+    assert.equal(t.status, 200); assert.equal(t.headers.get('cache-control'), 'no-store'); assert.match((await t.json()).ticket, /^\d{13}\.[a-f0-9]{32}$/);
+    // No ticket, a made-up one, or one from another server: refused, nothing stored or sent.
+    for (const [email, extra, ticket] of [['no.ticket@example.com', { noTicket: true }], ['forged@example.com', {}, `${Date.now() - 5000}.${'a'.repeat(32)}`], ['garbage@example.com', {}, 'x']]) {
+      const r = await signup(base, { email, ...(ticket ? { ticket } : {}) }, extra);
+      assert.equal(r.status, 400, email); assert.equal(r.body.code, 'ticket'); assert.match(r.body.error, /reload the page/);
+      assert.equal(count(email), 0);
+    }
+    // Too fast after the ticket (a script, not a person typing).
+    wk.setTicketMinAge(2000);
+    try { assert.equal((await signup(base, { email: 'too.fast@example.com' })).body.code, 'ticket'); } finally { wk.setTicketMinAge(0); }
+    const fresh = wk.newTicket(Date.now() - 3000);
+    wk.setTicketMinAge(2000);
+    try { assert.equal((await signup(base, { email: 'typed.slowly@example.com', ticket: fresh })).body.ok, true); } finally { wk.setTicketMinAge(0); }
+    // French message.
+    assert.match((await signup(base, { email: 'x@example.com', lang: 'fr' }, { noTicket: true })).body.error, /Rechargez la page/);
+    // A bot that leaves out the honeypot field: same answer as a person, nothing kept.
+    const r = await fetch(`${base}/api/weekend-email`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base, 'X-Real-IP': '10.91.0.1' }, body: JSON.stringify({ email: 'no.honeypot@example.com', ticket: await getTicket(base) }) });
+    assert.equal(r.status, 200); assert.equal((await r.json()).ok, true); assert.equal(count('no.honeypot@example.com'), 0);
+    // A form post without the box's script (no ticket) gets a small page saying to reload.
+    const form = await fetch(`${base}/api/weekend-email`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: base, 'X-Real-IP': '10.91.0.2' }, body: 'email=plain.form%40example.com&source=home&website=' });
+    assert.equal(form.status, 400); assert.match(await form.text(), /reload the page/); assert.equal(count('plain.form@example.com'), 0);
+    await wk.settle();
+    assert.deepEqual(sent.map((m) => m.to), ['typed.slowly@example.com']);
+    // The same pending address entered again a day later: still no second email (one a week).
+    sent.length = 0;
+    db.prepare("UPDATE weekend_email_subscribers SET confirm_sent_at = datetime('now', '-1 day') WHERE email = ?").run('typed.slowly@example.com');
+    await signup(base, { email: 'typed.slowly@example.com' }); await wk.settle();
+    assert.equal(sent.length, 0);
+    // ...and again after 8 days: one more.
+    db.prepare("UPDATE weekend_email_subscribers SET confirm_sent_at = datetime('now', '-8 days') WHERE email = ?").run('typed.slowly@example.com');
+    await signup(base, { email: 'typed.slowly@example.com' }); await wk.settle();
+    assert.equal(sent.length, 1);
+    // Daily cap: once 20 confirmation emails went out in 24 hours, new sign-ups are not stored or emailed (same answer).
+    sent.length = 0;
+    const already = db.prepare("SELECT COUNT(*) AS n FROM weekend_email_subscribers WHERE confirm_sent_at >= datetime('now', '-1 day')").get().n;
+    const ins = db.prepare("INSERT INTO weekend_email_subscribers (email, source, confirm_token, unsubscribe_token, confirm_sent_at) VALUES (?, 'home', ?, ?, CURRENT_TIMESTAMP)");
+    for (let i = already; i < 20; i++) ins.run(`cap.filler${i}@example.com`, `c${String(i).padStart(31, '0')}`, `u${String(i).padStart(31, '0')}`);
+    const capped = await signup(base, { email: 'over.cap@example.com' });
+    assert.equal(capped.status, 200); assert.equal(capped.body.ok, true);
+    await wk.settle();
+    assert.equal(sent.length, 0); assert.equal(count('over.cap@example.com'), 0);
+    db.prepare("DELETE FROM weekend_email_subscribers WHERE email LIKE 'cap.filler%'").run();
+  });
+  wk.resetLimits();
 });
 
 test('sending: refused without NEWSLETTER_MAILING_ADDRESS; then once per weekend per subscriber, with unsubscribe headers', async () => {
