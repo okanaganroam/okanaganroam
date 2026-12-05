@@ -142,7 +142,8 @@ test('R11 French: the French page and cards hide an untranslated English descrip
   assert.match(fr, /<details class="event-body-en"><summary>[^<]*<\/summary><p class="event-body" lang="en">R11 edited English/);
   const list = await page('/fr/whats-on');
   const card = (id) => (new RegExp(`id="golf-desc-event-${id}"><p>([^<]*)</p>`).exec(list) || [])[1];
-  assert.equal(card(evNew.id), 'Description en français à venir.');
+  assert.equal(card(evNew.id), undefined, 'no placeholder line on a card without a French description');
+  assert.match(list, new RegExp(`<div class="golf-desc" id="golf-desc-event-${evNew.id}" hidden><p></p></div>`));
   assert.ok(!list.includes('R11 brand new English description'));
   assert.equal(card(evFr.id), frList[translatedEn].replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/&(?!#39;|quot;)/g, '&amp;'));
   // English stays English.

@@ -27086,6 +27086,8 @@ function buildOutdoorThemeStyles() {
      selector, as toggle buttons; pressed = the selector's active (navy)
      treatment with a check mark. */
   body.outdoor-page .outdoor-filter-group { margin: 0 0 14px; }
+  /* Site audit C15 (2026-12-05): a chip with nothing in it stays hidden; the rule below it set display and showed it. */
+  body .outdoor-filter-chip[hidden] { display: none; }
   body.outdoor-page .outdoor-filter-chip {
     display: inline-block; padding: 7px 16px; border-radius: 999px; border: 1px solid rgba(27,43,58,0.18);
     background: var(--paper); color: var(--ink); font: inherit; font-size: 0.86rem; font-weight: 700; letter-spacing: 0.01em;
@@ -49115,9 +49117,11 @@ function englishTwinHtml(html, enPath, search = '') {
 const FR_EVENT_BODY_FALLBACK = 'La description en fran\u00e7ais arrive bient\u00f4t. Les dates, l\u2019heure et le lieu de cette page sont \u00e0 jour.';
 const FR_EVENT_CARD_FALLBACK = 'Description en fran\u00e7ais \u00e0 venir.';
 function frHideEnglishEventCardText(html) {
-  return html.replace(/(<div class="golf-desc" id="golf-desc-event-\d+"><p>)([^<]*)(<\/p><\/div>)/g, (m, a, t, b) => {
+  // Site audit G3 (2026-12-05): an event card with no French description shows no line (it used to repeat the
+  // placeholder "Description en français à venir." on almost every card); the box stays, empty and hidden.
+  return html.replace(/<div class="golf-desc" id="(golf-desc-event-\d+)"><p>([^<]*)<\/p><\/div>/g, (m, id, t) => {
     const plain = frDecode(t).replace(/\s+/g, ' ').trim();
-    return !plain || frText(plain) != null ? m : `${a}${FR_EVENT_CARD_FALLBACK}${b}`;
+    return !plain || frText(plain) != null ? m : `<div class="golf-desc" id="${id}" hidden><p></p></div>`;
   });
 }
 // A card's meta line (escaped HTML text, " &middot; " between parts) with its food types and kind of place in French, or
@@ -52988,8 +52992,12 @@ function renderEventPage(event, hostVenue, opts = {}) {
   <section class="event-dates" aria-labelledby="eventDatesHeading" tabindex="0">
     <h2 id="eventDatesHeading">${comingOccs.length ? 'Upcoming dates' : 'All dates'}</h2>
     <ol class="event-date-list">
-${(comingOccs.length ? comingOccs : occurrences).map(dateItem).join('\n')}
-    </ol>${comingOccs.length && pastOccs.length ? `
+${(() => { const shownOccs = comingOccs.length ? comingOccs : occurrences; return (shownOccs.length > 8 ? shownOccs.slice(0, 5) : shownOccs).map(dateItem).join('\n'); })()}
+    </ol>${(() => { const shownOccs = comingOccs.length ? comingOccs : occurrences; return shownOccs.length > 8 ? `
+    <details class="event-more-dates"><summary>Show ${shownOccs.length - 5} more dates</summary>
+    <ol class="event-date-list" start="6">
+${shownOccs.slice(5).map(dateItem).join('\n')}
+    </ol></details>` : ''; })()}${comingOccs.length && pastOccs.length ? `
     <details class="event-past-dates"><summary>Show ${pastOccs.length} past date${pastOccs.length === 1 ? '' : 's'}</summary>
     <ol class="event-date-list">
 ${pastOccs.map(dateItem).join('\n')}
