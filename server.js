@@ -89478,6 +89478,7 @@ const server = http.createServer(async (req, res) => {
     }
     // "This weekend" email list (2026-11-16, weekend-email.js). The sign-up box posts here; the confirm and unsubscribe
     // links come from the emails. Every page is noindex (header and meta) and in no sitemap.
+    if (pathname === '/api/weekend-email/ticket' && method === 'GET') return weekendEmail.handleTicket(req, res);
     if (pathname === '/api/weekend-email' && method === 'POST') {
       return await weekendEmail.handleSignup(req, res);
     }
