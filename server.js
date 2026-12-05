@@ -56,7 +56,8 @@ const bookAllOffers = getBookings.createOffers(db);
 const bookAllTicketsLib = require('./tickets'); // Book All event tickets (Phase A), same hidden portal
 const bookAllTickets = bookAllTicketsLib.createTickets(db);
 const bookAllDoor = require('./door'); // Book All tickets Phase C: QR ticket page + organizer door check
-const tripBookAll = require('./trip-book-all'); // Book All card in Build My Trip, hidden (TRIP_BOOK_ALL)
+const tripBookAll = require('./trip-book-all');
+const bookAllTerms = require('./book-all-terms'); // Book All guest terms, refund policy, partner agreement; hidden with Book All // Book All card in Build My Trip, hidden (TRIP_BOOK_ALL)
 const hotelBook = require('./hotel-book'); // Hotel booking in the Book my trip sheet, hidden (TRIP_HOTEL_BOOK + LITEAPI_KEY)
 const tripFeedback = require('./trip-feedback'); // "How was it?" ratings: /trip/rate + the thank-you emails
 const splitPay = require('./trip-split'); // Split with friends: each pays their own share of a Book All day (24h, all or nothing)
@@ -87532,6 +87533,14 @@ const server = http.createServer(async (req, res) => {
       const ics = tripBookAll.bookingIcs(o, bookAllCalOpts);
       res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `inline; filename="booking-${o.code.toLowerCase()}.ics"`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
       return res.end(method === 'HEAD' ? '' : ics);
+    }
+    // Book All terms pages (2026-12-05, book-all-terms.js): /book-all/terms|refunds|partners (+ /fr). Hidden with the rest
+    // of Book All: when it is off these fall through to the ordinary 404.
+    { const bt = bookAllTerms.match(pathname);
+      if (bt && (method === 'GET' || method === 'HEAD') && bookAllTerms.enabled()) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex' });
+        return res.end(method === 'HEAD' ? '' : bookAllTerms.render(bt.page, { fr: bt.fr, site: 'okanagan' }));
+      }
     }
     // Guest cancel link (2026-12-01): /book-all/cancel/<secret>. Refunds (Stripe test mode) every stop still inside its
     // business's free-cancellation window and tells each business. The secret link is the guest's key; noindex.
