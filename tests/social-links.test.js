@@ -25,12 +25,17 @@ test('links: posts up to today, newest first, today flagged; nothing from the fu
   assert.equal(linksForDay(POSTS, '2026-12-01', 2).length, 2);
 });
 
+test('links (audit B14): a happy-hour guide path with an underscore is accepted, so those posts show on /links', () => {
+  const posts = [{ date: '2026-12-03', title: 'Happy hour', path: '/guide/vernon/happy_hour' }];
+  assert.equal(linksForDay(posts, '2026-12-03').length, 1);
+});
+
 test('links: the data file is valid and every post has a date, title and site path', () => {
   const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'social-links.json'), 'utf8'));
   assert.ok(data.posts.length >= 14);
   for (const p of data.posts) {
     assert.match(p.date, /^\d{4}-\d{2}-\d{2}$/);
-    assert.match(p.path, /^\/[a-z0-9\-/]*$/, p.path);
+    assert.match(p.path, /^\/[a-z0-9_\-/]*$/, p.path);
     assert.ok(p.title && p.title.trim());
   }
   assert.equal(linksForDay(data.posts, '2099-01-01', 500).length, data.posts.length);
