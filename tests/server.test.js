@@ -33271,3 +33271,11 @@ test('Dashboard SEO page (2026-11-30): in the menu, shows goals, changes with ju
   assert.match(html, /Search Console is not connected/);
   assert.doesNotMatch(renderSeoPage({ goals: null, sc: { error: '<b>x</b>' }, plan, now }), /<b>x<\/b>/, 'errors are escaped');
 });
+
+test('Food & Drink hub: one town chosen names the town in the heading; none or several keep the region heading (audit B9)', () => {
+  const venues = app.getFoodDrinkHubVenues();
+  const h1 = (f) => (/<h1 id="fdHeading">([^<]*)<\/h1>/.exec(app.renderFoodDrinkHubPage(venues, f)) || [])[1];
+  assert.equal(h1({ types: [], features: [], regions: ['kelowna'] }), 'Food &amp; Drink in Kelowna');
+  assert.equal(h1({ types: [], features: [], regions: [] }), 'Food &amp; Drink in the Okanagan');
+  assert.equal(h1({ types: [], features: [], regions: ['kelowna', 'vernon'] }), 'Food &amp; Drink in the Okanagan');
+});

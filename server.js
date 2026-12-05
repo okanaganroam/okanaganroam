@@ -26407,7 +26407,7 @@ const PRO_CARD = CARD_V2_CARD;
 const CARD_V2_CSS = `<style id="card-v2">
   ${CARD_V2_CARD} { position: relative; padding: calc(56.25% + 14px) 18px 14px !important; }
   ${CARD_V2_CARD}::before { height: 0 !important; padding-bottom: 56.25%; border-radius: 13px 13px 0 0 !important; }
-  ${CARD_V2_CARD} > .venue-meta { order: -1; margin: 0 0 4px; font-family: 'Nunito', 'Nunito Fallback', sans-serif; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ref-gold-ink, #8A6A0F); }
+  ${CARD_V2_CARD} > .venue-meta { order: -1; margin: 0 0 4px; font-family: 'Nunito', 'Nunito Fallback', sans-serif; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ref-gold-ink, #8A6A0F); }
   ${CARD_V2_CARD} > h2 { margin: 0 0 4px; font-size: 1.12rem; line-height: 1.22; }
   ${CARD_V2_CARD} .venue-card-cue { display: none !important; }
   ${CARD_V2_CARD} h2 a.venue-card-link { padding: 0 !important; color: var(--ink); }
@@ -26449,7 +26449,7 @@ const CARD_V2_CSS = `<style id="card-v2">
   ${CARD_V2_CARD} > .chips > .chip:not(.hidden-gem-badge, .local-favourite-badge) svg { margin-right: 4px; color: var(--teal, #2A6B67); }
   ${CARD_V2_CARD} > .chips > .chip:not(.hidden-gem-badge, .local-favourite-badge, .chip-more) ~ .chip:not(.hidden-gem-badge, .local-favourite-badge, .chip-more)::before { content: "·"; margin: 0 7px; color: #9AA3A9; font-weight: 800; }
   ${CARD_V2_CARD} > .chips > .chip:first-of-type:not(.hidden-gem-badge, .local-favourite-badge) { flex-shrink: 0; }
-  ${CARD_V2_CARD} > .chips > .chip.chip-more { flex: 0 0 auto; margin-left: 8px !important; padding: 2px 7px !important; border-radius: 999px; background: rgba(31, 42, 48, 0.07) !important; color: #4F5A62 !important; font-size: 0.72rem !important; }
+  ${CARD_V2_CARD} > .chips > .chip.chip-more { flex: 0 0 auto; margin-left: 8px !important; padding: 2px 7px !important; border-radius: 999px; background: rgba(31, 42, 48, 0.07) !important; color: #4F5A62 !important; font-size: 0.75rem !important; }
   /* Tour test 3 (Whistler, 2026-11-17): on a tour card with Complete & Verified the price and the trip length were cut to
      "Fr…" and "U…" beside the badge at 390, 412 and 820px. Tour cards only: the badge takes the first line and the
      price, the length and "+N" the line under it, whole. Restaurant, winery and other cards keep their one line. */
@@ -26493,7 +26493,7 @@ const CARD_V2_CSS = `<style id="card-v2">
      card, so it shows in full in place of the description, which mostly said the same thing. */
   html body.curated-hub-page .card-grid > li.venue-card:has(.card-note) .golf-desc { display: none !important; }
   html body.curated-hub-page .card-grid > li.venue-card .card-note { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; max-height: none !important; margin: 2px 0 0 !important; font-size: 0.94rem !important; line-height: 1.45 !important; color: var(--ink) !important; }
-  html body.curated-hub-page .card-grid > li.venue-card .card-note-label { display: block; margin-bottom: 2px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-deep, #1F5450); }
+  html body.curated-hub-page .card-grid > li.venue-card .card-note-label { display: block; margin-bottom: 2px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-deep, #1F5450); }
   /* Cards line up across a row, without gaps in the middle (Dayton, 2026-10-28): from two columns up the script
      after this style block gives the town, name, open line, price, description and badge line of every card in a row
      the same height, so those start level; the notice and notes then follow each card's own text, and Add to trip
@@ -26539,7 +26539,7 @@ const CARD_V2_CSS = `<style id="card-v2">
   ${PRO_CARD} .card-action.trip-btn:hover { background: var(--teal, #2A6B67); color: #fff; }
   /* The season notice rides on the photo as a pill; any other notice stays under the text. */
   ${PRO_CARD} > .card-slot-notice:has(> .season-tag) { position: absolute; z-index: 2; top: 12px; right: 52px; left: auto; max-width: calc(100% - 70px); margin: 0 !important; padding: 0 !important; order: 0; }
-  ${PRO_CARD} > .card-slot-notice .season-tag { margin: 0; padding: 6px 11px; border-radius: 999px; background: rgba(16, 27, 36, 0.84); color: #fff; font-size: 0.74rem; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; backdrop-filter: blur(4px); }
+  ${PRO_CARD} > .card-slot-notice .season-tag { margin: 0; padding: 6px 11px; border-radius: 999px; background: rgba(16, 27, 36, 0.84); color: #fff; font-size: 0.75rem; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; backdrop-filter: blur(4px); }
   ${PRO_CARD} > .card-slot-notice .season-tag span { display: none; }
   ${PRO_CARD}:has(> .card-slot-notice .season-tag-closed)::before { filter: saturate(0.55) brightness(0.92); }
   @media (max-width: 640px) { ${PRO_CARD} { padding: calc(75% + 20px) 18px 16px !important; } ${PRO_CARD}::before { padding-bottom: 75% !important; } }
@@ -26555,12 +26555,12 @@ const CARD_V2_CSS = `<style id="card-v2">
   ${CARD_V2_CARD} .fd-open-status:is([data-fd-open="open"], [data-fd-open="public"])::before { background: #22a04b !important; box-shadow: none !important; width: 8px; height: 8px; }
   ${CARD_V2_CARD} .fd-open-status[data-fd-open="closed"] { background: #fbeeea; }
   ${CARD_V2_CARD} .fd-open-status:is([data-fd-open="appointment"], [data-fd-open="seasonal"]) { background: #fff4df; }
-  ${CARD_V2_CARD} > .chips > .chip:not(.hidden-gem-badge, .local-favourite-badge, .chip-more) { padding: 3px 9px !important; border: 1px solid rgba(27,43,58,0.14) !important; border-radius: 999px !important; background: #fff !important; color: #3a4b5c !important; font-size: 0.72rem !important; font-weight: 700; }
+  ${CARD_V2_CARD} > .chips > .chip:not(.hidden-gem-badge, .local-favourite-badge, .chip-more) { padding: 3px 9px !important; border: 1px solid rgba(27,43,58,0.14) !important; border-radius: 999px !important; background: #fff !important; color: #3a4b5c !important; font-size: 0.75rem !important; font-weight: 700; }
   ${CARD_V2_CARD} > .chips:not(:empty) { gap: 6px !important; }
   ${CARD_V2_CARD} > .chips > .chip:not(.hidden-gem-badge, .local-favourite-badge, .chip-more) ~ .chip:not(.hidden-gem-badge, .local-favourite-badge, .chip-more)::before { content: none !important; }
   ${CARD_V2_CARD} > .chips > .chip.chip-more { margin-left: 0 !important; padding: 3px 8px !important; }
   ${CARD_V2_CARD} .fd-extra-features { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 0 10px !important; }
-  ${CARD_V2_CARD} .fd-extra-features > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 0 !important; padding: 3px 10px !important; border: 0 !important; border-radius: 999px; background: #f1f4f8 !important; color: #3a4b5c; font-size: 0.74rem; line-height: 1.4; font-weight: 800; cursor: pointer; }
+  ${CARD_V2_CARD} .fd-extra-features > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 0 !important; padding: 3px 10px !important; border: 0 !important; border-radius: 999px; background: #f1f4f8 !important; color: #3a4b5c; font-size: 0.75rem; line-height: 1.4; font-weight: 800; cursor: pointer; }
   ${CARD_V2_CARD} .card-action.trip-btn { border-radius: 999px; }
   ${CARD_V2_CARD} .fd-open-status::after { left: 10px !important; top: 50% !important; margin-top: -4px; }
 </style>
@@ -27173,7 +27173,7 @@ function buildOutdoorThemeStyles() {
 
   /* Chip counts (2026-10-18, review pass 4): every count now follows a real space ("Patio 234", which read and copied
      as "Patio234"), so its margin is 4px smaller to keep the same look. */
-  body.outdoor-page .outdoor-activity-count { display: inline-block; margin-left: 3px; font-size: 0.72rem; font-weight: 700; opacity: 0.78; }
+  body.outdoor-page .outdoor-activity-count { display: inline-block; margin-left: 3px; font-size: 0.75rem; font-weight: 700; opacity: 0.78; }
   body.outdoor-page .outdoor-featured-grid { margin: 0 0 8px; }
   @media (min-width: 900px) { body.outdoor-page .outdoor-featured-grid { grid-template-columns: repeat(3, 1fr); } }
   body.outdoor-page .related-card .related-meta { font-size: 0.82rem; color: rgba(74,52,40,0.8); margin-top: 4px; }
@@ -42944,7 +42944,7 @@ function foodDrinkHubBannerHtml(types) {
   return `<div class="category-banner" id="fdBanner"><img src="${one.src}" alt="${escapeHtml(one.alt)}" width="1600" height="1067" style="object-position: 50% ${one.pos}%" fetchpriority="high"></div>
   <script>
   (function(){
-    var map = ${map}, general = ${general}, text = ${text}, pages = ${JSON.stringify(Object.fromEntries(FOOD_DRINK_TYPES.map((t) => [t, { href: `/${CATEGORY_SLUGS[t]}`, label: CATEGORY_LABELS[t].plural.toLowerCase() }]))).replace(/</g, '\\u003c')};
+    var regionLabels = ${JSON.stringify(REGION_LABELS).replace(/</g, '\\u003c')}, map = ${map}, general = ${general}, text = ${text}, pages = ${JSON.stringify(Object.fromEntries(FOOD_DRINK_TYPES.map((t) => [t, { href: `/${CATEGORY_SLUGS[t]}`, label: CATEGORY_LABELS[t].plural.toLowerCase() }]))).replace(/</g, '\\u003c')};
     var box = document.getElementById('fdBanner'); if (!box) return;
     ${BANNER_SWAP_JS}
     var img = box.querySelector('img');
@@ -42954,7 +42954,10 @@ function foodDrinkHubBannerHtml(types) {
       swapBanner(img, b);
       var t = (on.length === 1 && text[on[0]]) || text.all;
       var h = document.getElementById('fdHeading'), p = document.getElementById('fdIntro');
-      if (h && h.textContent !== t.h) h.textContent = t.h;
+      // Site audit B9 (2026-12-05): one town chosen (and no type): the heading names the town, not the whole region.
+      var rq = (new URLSearchParams(location.search).get('regions') || '').split(',').filter(Boolean), th = t.h;
+      if (on.length === 0 && rq.length === 1 && regionLabels[rq[0]] && !/^fr/.test(document.documentElement.lang)) th = 'Food & Drink in ' + regionLabels[rq[0]];
+      if (h && h.textContent !== th) h.textContent = th;
       if (p && p.textContent !== t.i) p.textContent = t.i;
       var lk = document.getElementById('fdTypePageLink');
       if (lk) { var pg = on.length === 1 && pages[on[0]]; lk.hidden = !pg; if (pg) { var a = lk.querySelector('a'); a.href = pg.href; a.textContent = (/^fr/.test(document.documentElement.lang) ? 'Voir la page des ' + pg.label.toLowerCase() : 'See the ' + pg.label + ' page') + ' \u2192'; } }
@@ -43243,7 +43246,7 @@ ${CATEGORY_BANNER_STYLE}
 ${renderGolfHeaderHtml()}
   <main class="wrap-wide golf-main" id="main">
   ${breadcrumbNavHtml([{ name: 'Home', href: '/' }, { name: 'Food & Drink' }])}
-  ${categoryHeroHtml(foodDrinkHubBannerHtml(f.types), `<h1 id="fdHeading">${escapeHtml(hubText.heading)}</h1>
+  ${categoryHeroHtml(foodDrinkHubBannerHtml(f.types), `<h1 id="fdHeading">${escapeHtml(f.types.length === 0 && f.regions.length === 1 && REGION_LABELS[f.regions[0]] ? `Food & Drink in ${REGION_LABELS[f.regions[0]]}` : hubText.heading)}</h1>
   <p class="outdoor-intro fd-intro" id="fdIntro">${escapeHtml(hubText.intro)}</p>
   <p class="fd-type-page-link"><a href="${PATIO_GUIDE_PATH}">Guide: the best patios in Kelowna &rarr;</a></p>
   <p class="fd-type-page-link" id="fdTypePageLink"${f.types.length === 1 ? '' : ' hidden'}><a href="${f.types.length === 1 ? `/${CATEGORY_SLUGS[f.types[0]]}` : '#'}">See the ${escapeHtml(f.types.length === 1 ? CATEGORY_LABELS[f.types[0]].plural.toLowerCase() : '')} page &rarr;</a></p>`)}
@@ -44805,6 +44808,10 @@ const INFO_FORM_REFRESH_CSS = `<style id="info-form-refresh">
   body.info-page .info-updated { border-top: 1px solid rgba(27,43,58,0.08); padding-top: 14px; }
   @media (max-width: 640px) { body.info-page .info-body { padding: 18px 18px 22px; border-radius: 18px; margin-top: 12px; } }
   /* Forms: the same field look everywhere (cream field, soft border, 14px corners), and a clear focus ring. */
+  /* Site audit F5 (2026-12-05): checkboxes and radios in the list forms are 24 px with a 44 px tall row to tap. */
+  body.list-venue-page .venue-form input[type="checkbox"], body.list-venue-page .venue-form input[type="radio"],
+  body.list-event-page .venue-form input[type="checkbox"], body.list-event-page .venue-form input[type="radio"] { width: 24px; height: 24px; flex: 0 0 auto; margin: 0 8px 0 0; accent-color: var(--ref-navy, #1B2B3A); }
+  body.list-venue-page .venue-form .amenity-check, body.list-event-page .venue-form .amenity-check { display: inline-flex; align-items: center; min-height: 44px; }
   body.list-venue-page .venue-form input:not([type="checkbox"]):not([type="radio"]):not([type=file]), body.list-venue-page .venue-form select, body.list-venue-page .venue-form textarea,
   body.list-event-page .venue-form input:not([type="checkbox"]):not([type="radio"]):not([type=file]), body.list-event-page .venue-form select, body.list-event-page .venue-form textarea,
   body.owner-page .venue-form input:not([type="checkbox"]):not([type="radio"]):not([type=file]), body.owner-page .venue-form select, body.owner-page .venue-form textarea { background: #fffdf7; border: 1px solid rgba(27,43,58,0.22); border-radius: 14px; }
@@ -58996,6 +59003,8 @@ ${banner ? CATEGORY_BANNER_STYLE : ''}
   body.info-page .info-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
   body.info-page .info-cta a, body.info-page .info-cta button { display: inline-block; padding: 10px 18px; border-radius: 999px; font: inherit; font-weight: 800; font-size: 0.95rem; text-decoration: none; border: 0; cursor: pointer; background: var(--ref-navy, #1B2B3A); color: #fff; }
   body.info-page .info-cta a.secondary { background: var(--sand-deep, #ece3d3); color: var(--ink); }
+  /* Site audit F2 (2026-12-05): the page's link colour beat the pill's white text (dark teal on navy, 1.68:1). */
+  body.info-page .info-body .info-cta a:not(.secondary):not([class*="cta"]), body.info-page .info-body .info-cta a:not(.secondary):not([class*="cta"]):visited, body.info-page .info-body .info-cta a:not(.secondary):not([class*="cta"]):hover { color: #fff; }
   body.info-page .info-link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--teal-deep); text-decoration: underline; cursor: pointer; }
 </style>
 </head>
