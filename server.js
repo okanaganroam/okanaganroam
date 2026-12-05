@@ -58,6 +58,7 @@ const bookAllTickets = bookAllTicketsLib.createTickets(db);
 const bookAllDoor = require('./door'); // Book All tickets Phase C: QR ticket page + organizer door check
 const tripBookAll = require('./trip-book-all'); // Book All card in Build My Trip, hidden (TRIP_BOOK_ALL)
 const hotelBook = require('./hotel-book'); // Hotel booking in the Book my trip sheet, hidden (TRIP_HOTEL_BOOK + LITEAPI_KEY)
+const tripFeedback = require('./trip-feedback'); // "How was it?" ratings: /trip/rate + the thank-you emails
 const myBookings = require('./my-bookings'); // /trip/bookings: every hotel stay and Book All day booked on this phone, in one place
 const tripCalendar = require('./trip-calendar'); // Build My Trip: "Add to calendar" (.ics of the plan on screen)
 const TRIP_CALENDAR_SITE = { origin: 'https://okanaganroam.com', brand: require('./trip-site').brand, file: 'okanagan-trip' };
@@ -79254,6 +79255,7 @@ function rejectOwnerChange(id, reviewer, reason) {
 // without it nothing is emailed and owners still see the result in their portal.
 const ADMIN_REVIEW_URL = 'https://okanaganroam.com/admin/review';
 const BOOK_ALL_ORIGIN = 'https://okanaganroam.com';
+const SITE_INBOX_FOR_RATINGS = 'info@okanaganroam.com'; // where low ratings and guest notes go (2026-12-04)
 // Hotel booking helpers (hotel-book.js). Offers priced in the last 30 minutes, by stay/dates/party/offer; a light limit
 // so the page can't be used to hammer Nuitée; the guest-safe view of a booking; and the page Nuitée's form returns to.
 const hotelOfferCache = new Map();
@@ -79264,6 +79266,13 @@ function hotelRateLimited(ip, now = Date.now()) {
   return list.length > 30;
 }
 const BOOK_ALL_ORIGIN_FOR = (req) => { const h = String(req.headers.host || ''); return /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(h) ? `http://${h}` : BOOK_ALL_ORIGIN; };
+// A place's visitor-tips link and town, for the "How was it?" emails and rating page (2026-12-04).
+function tripTipsLink(id, lang = 'en') {
+  try { const v = id > 0 ? db.prepare('SELECT region, type, slug FROM venues WHERE id = ?').get(id) : null; return v && v.slug && CATEGORY_SLUGS[v.type] ? `${BOOK_ALL_ORIGIN}${venuePagePath(v, lang)}#visitor-tips` : null; } catch (e) { return null; }
+}
+function tripTownOf(id) {
+  try { const v = id > 0 ? db.prepare('SELECT region FROM venues WHERE id = ?').get(id) : null; return v && v.region ? (REGION_LABELS[v.region] || '') : ''; } catch (e) { return ''; }
+}
 function hotelBookingPublic(row) {
   return { ok: true, ref: row.ref, status: row.status, hotel: row.hotel_name, arrive: row.arrive, leave: row.leave, rooms: row.rooms, room: row.room, total: row.total, currency: row.currency,
     refundable: !!row.refundable, freeCancelUntil: row.free_cancel_until, code: hotelBook.shortCode(row), stayId: row.venue_id, sandbox: !!row.sandbox };
@@ -87505,6 +87514,28 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, head);
       { const after = tripBookAll.cancelInfo(db, token); return res.end(tripBookAll.cancelPage(after, { result, calendar: after ? bookAllCalButtons(after.door) : '' })); }
     }
+    // "How was it?" rating page (2026-12-04, trip-feedback.js): /trip/rate?k=<key>&s=<1-5>. The page saves the tapped rating
+    // with a POST from the page itself (link checkers that open email links run no scripts, so they can't rate).
+    if ((pathname === '/trip/rate' || pathname === '/fr/trip/rate') && (method === 'GET' || method === 'HEAD')) {
+      const fr = pathname.startsWith('/fr/'); const key = String(query.k || ''); const info = tripFeedback.validKey(key) ? tripFeedback.lookup(db, key) : null;
+      let saved = null; if (info) { try { tripFeedback.ensure(db); saved = db.prepare('SELECT stars, note FROM trip_ratings WHERE key = ?').get(key) || null; } catch (e) { saved = null; } }
+      const stars = /^[1-5]$/.test(String(query.s || '')) ? Number(query.s) : 0;
+      const links = info ? info.places.map((p) => ({ name: p.name, url: tripTipsLink(p.id, fr ? 'fr' : 'en') })).filter((l) => l.url) : [];
+      const next = info ? tripFeedback.nextTrip('', info.date, tripTownOf((info.places[0] || {}).id), fr) : null;
+      res.writeHead(info ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin' });
+      return res.end(method === 'HEAD' ? '' : tripFeedback.page({ key, info, stars, fr, brand: 'Okanagan Roam', links, next, saved }));
+    }
+    if (pathname === '/api/trip/rate' && method === 'POST') {
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { ok: false, error: 'Forbidden.' });
+      let body = null;
+      try { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 4096) throw new Error('big'); } body = JSON.parse(raw); } catch (e) { return sendJSON(res, 400, { ok: false, error: 'bad_input' }); }
+      const key = String(body && body.k || ''); const info = tripFeedback.validKey(key) ? tripFeedback.lookup(db, key) : null;
+      if (!info) return sendJSON(res, 404, { ok: false, error: 'not_found' });
+      const r = tripFeedback.save(db, key, body.s, body.note === undefined ? null : body.note, info);
+      if (!r.ok) return sendJSON(res, 400, { ok: false, error: 'bad_input' });
+      if (r.tell) { const send = ownerDirectEmail(); if (send) { const e = tripFeedback.tellEmail(info, r, 'Okanagan Roam'); send({ to: SITE_INBOX_FOR_RATINGS, subject: e.subject, text: e.text, replyTo: SITE_INBOX_FOR_RATINGS }).catch((err) => console.error('[trip-rate]', err.message)); } }
+      return sendJSON(res, 200, { ok: true, stars: r.stars });
+    }
     // My bookings (2026-12-04, my-bookings.js): one page for every hotel stay and Book All day, keyed by the same secrets
     // the guest's own see-or-cancel links carry. Never by the door code (venues see that one).
     if ((pathname === '/trip/bookings' || pathname === '/fr/trip/bookings') && (method === 'GET' || method === 'HEAD')) {
@@ -90024,11 +90055,13 @@ function startDigestTimer() {
     digestTick().catch((e) => console.error('[digest]', e.message)); healthAlertTick().catch((e) => console.error('[health]', e.message));
     weekendAuto.tick().catch((e) => console.error('[weekend-auto]', e.message)); // only with WEEKEND_EMAIL_AUTO=on
     // Day-before reminders to businesses with a Book All booking (2026-12-02): from 9 AM Pacific, once per stop; test inbox until BOOK_ALL_LIVE=on.
-    if (okanaganHourNow() >= 9) tripBookAll.sendReminders(db, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), { langFor: (st, email) => ownerEmailLang(email), cancelBase: BOOK_ALL_ORIGIN, venueLink: (st, lang) => { try { const v = st.id > 0 ? db.prepare('SELECT region, type, slug FROM venues WHERE id = ?').get(st.id) : null; return v && v.slug && CATEGORY_SLUGS[v.type] ? `${BOOK_ALL_ORIGIN}${venuePagePath(v, lang)}#visitor-tips` : null; } catch (e) { return null; } } }).catch((e) => console.error('[book-all-reminder]', e.message));
+    if (okanaganHourNow() >= 9) tripBookAll.sendReminders(db, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), { langFor: (st, email) => ownerEmailLang(email), cancelBase: BOOK_ALL_ORIGIN, town: (info) => tripTownOf(((info.stops || []).find((x) => !x.cancelled && x.id > 0) || {}).id), venueLink: (st, lang) => { try { const v = st.id > 0 ? db.prepare('SELECT region, type, slug FROM venues WHERE id = ?').get(st.id) : null; return v && v.slug && CATEGORY_SLUGS[v.type] ? `${BOOK_ALL_ORIGIN}${venuePagePath(v, lang)}#visitor-tips` : null; } catch (e) { return null; } } }).catch((e) => console.error('[book-all-reminder]', e.message));
     // Morning-of "today" email for Book All guests (2026-12-04): from 7 AM Pacific; day-before hotel check-in reminder from 9 AM.
     { const placeOf = (id) => { try { return id > 0 ? db.prepare('SELECT name, address, latitude AS lat, longitude AS lng FROM venues WHERE id = ?').get(id) || null : null; } catch (e) { return null; } };
       if (okanaganHourNow() >= 7) tripBookAll.sendMorning(db, ownerDirectEmail(), { base: BOOK_ALL_ORIGIN, place: (st) => placeOf(st.id) }).catch((e) => console.error('[book-all-today]', e.message));
-      if (okanaganHourNow() >= 9) hotelBook.sendReminders(db, ownerDirectEmail(), { origin: BOOK_ALL_ORIGIN, venue: placeOf }).catch((e) => console.error('[hotel-reminder]', e.message)); }
+      if (okanaganHourNow() >= 9) hotelBook.sendReminders(db, ownerDirectEmail(), { origin: BOOK_ALL_ORIGIN, venue: placeOf }).catch((e) => console.error('[hotel-reminder]', e.message));
+      // Hotel "How was it?" the morning after checkout (2026-12-04, trip-feedback.js).
+      if (okanaganHourNow() >= 9) tripFeedback.sendHotelThanks(db, ownerDirectEmail(), { base: BOOK_ALL_ORIGIN, venue: (id) => { try { return id > 0 ? db.prepare('SELECT region FROM venues WHERE id = ?').get(id) || null : null; } catch (e) { return null; } }, town: (r) => REGION_LABELS[r] || '', link: (id, lang) => tripTipsLink(id, lang) }).catch((e) => console.error('[hotel-thanks]', e.message)); }
     // Complete & Verified reminders (2026-11-09): from 10 AM Okanagan time, only with BADGE_REMINDERS=1.
     if (badgeRemindersOn() && okanaganHourNow() >= 10) badgeReminderTick().then((r) => { if (r.sent) console.log(`[badge-reminder] sent ${r.sent}`); }).catch((e) => console.error('[badge-reminder]', e.message));
   }, 15 * 60 * 1000);
