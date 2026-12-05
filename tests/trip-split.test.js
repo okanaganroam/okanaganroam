@@ -220,3 +220,9 @@ test('Book All card: Split with friends shows only for real card payments and 2+
   assert.match(js, /post\(API\+'split-start'/);
   assert.match(BA.clientScript(true), /Partager avec des amis/);
 });
+
+test('Book All card: the test-mode buttons never take over the Split button (it must not run a practice booking)', () => {
+  const js = BA.clientScript(false);
+  assert.match(js, /querySelectorAll\('#baCard \.ba-alt\[data-s\]'\)/);
+  assert.doesNotMatch(js, /querySelectorAll\('#baCard \.ba-alt'\)/);
+});
