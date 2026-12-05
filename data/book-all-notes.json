@@ -3,6 +3,16 @@
  "log": [
   {
    "date": "2026-12-05",
+   "title": "Card statement names: OKANAGAN ROAM and ROAM* WHISTLER",
+   "body": "Stripe now shows OKANAGAN ROAM on guests’ card statements (shortened name ROAM). Both sites share one Stripe account, so every Whistler Roam payment adds “WHISTLER” to the end and shows as ROAM* WHISTLER. Clear names mean fewer “I don’t recognise this charge” disputes. The extra card check (3D Secure) needs no change: Stripe already asks for it whenever the guest’s bank wants it."
+  },
+  {
+   "date": "2026-12-05",
+   "title": "Separate Wise balance for guest money",
+   "body": "A separate CAD balance (a Wise “jar”) now holds guest money. When Book All goes live, guest payments wait there until the business is paid after the visit, and only our commission moves to the main balance. That keeps other businesses’ money apart from ours, which the accountant and Consumer Protection BC are likely to ask about."
+  },
+  {
+   "date": "2026-12-05",
    "title": "Guest terms, refund policy and partner agreement",
    "body": "Three plain-language pages, English and French: /book-all/terms, /book-all/refunds and /book-all/partners. They are linked under the Pay & Book All button, in the confirmation email and on Get bookings, and stay hidden until Book All is turned on. Your three choices are in: a business’s Book All price is never above its own website price; a chargeback costs the business only when the guest really didn’t get the experience; and if a business cancels, the guest gets a full refund and we take no commission. Still to confirm before launch: Consumer Protection BC (how we describe taking payment) and the accountant (whether prices include tax). A lawyer should read them once."
   },
@@ -232,6 +242,10 @@
   {
    "word": "Wise file",
    "means": "A spreadsheet the Banker makes for each approved batch. You upload it in Wise to send every business its money at once. Then tap “Mark as sent” in the Banker."
+  },
+  {
+   "word": "Statement descriptor",
+   "means": "The business name a guest sees on their card statement. Ours: OKANAGAN ROAM, or ROAM* WHISTLER for Whistler bookings."
   }
  ],
  "files": [
