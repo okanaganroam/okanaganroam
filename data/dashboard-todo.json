@@ -212,5 +212,40 @@
   "who": "claude",
   "title": "Build the newsletter bar (turn it on after the Dec 15 SEO read)",
   "say": "Build the newsletter sign-up bar: a small bar at the bottom of the screen, shown only after the visitor scrolls about 60% down, on guides and event pages only. No pop-up over the content, nothing on the homepage, easy to close and not shown again for 30 days, no layout jump. Keep it off until the Dec 15 SEO read says batch 1 did no harm, then turn it on."
+ },
+ {
+  "id": "howling-bluff-2026-12-14",
+  "due": "2026-12-14",
+  "who": "claude",
+  "title": "Howling Bluff: check hours after Dec 13",
+  "say": "Howling Bluff (#280) had Sat+Sun 12-4 winter hours until Dec 13; the listing goes back to Saturday only after that. Check howlingbluff.ca/pages/visit-us and set the right hours (or closed for the season). Notes: drafts/winery-winter-hours-2026-12-05."
+ },
+ {
+  "id": "big-white-hours-2026-12-17",
+  "due": "2026-12-17",
+  "who": "claude",
+  "title": "Big White: re-check Alpine Burger Co. + Moose Lounge hours",
+  "say": "Their early-season 11-4 hours end after Dec 17 and go back to the evening hours. Check the bigwhite.com winter hours page and fix if night hours have not started. Notes: drafts/big-white-opened-2026-12-05."
+ },
+ {
+  "id": "upper-bench-2027-01-01",
+  "due": "2027-01-01",
+  "who": "claude",
+  "title": "Upper Bench: weekday closure in Jan/Feb?",
+  "say": "Upper Bench (#751) home page says it closes weekdays in Jan/Feb and reopens in March, but the visit page says open daily 11-5. Check their site and set temporary hours if they close."
+ },
+ {
+  "id": "chronos-2027-01-03",
+  "due": "2027-01-03",
+  "who": "claude",
+  "title": "Chronos: set its Jan 4-22 closure",
+  "say": "Chronos Winery (#140) is closed Jan 4-22, 2027 and reopens Jan 23. Set a temporary closed week until 2027-01-22 (then its Wed-Sun 2-7 hours come back)."
+ },
+ {
+  "id": "winery-reopen-2027-03-01",
+  "due": "2027-03-01",
+  "who": "claude",
+  "title": "Wineries reopening: check spring hours (Penticton/Naramata)",
+  "say": "15 wineries were set closed for the season on Dec 5 with temporary dates that end Feb 28 to May 19. Check each one's spring hours before it reopens; Little Engine and Kettle Valley's listed hours are pickup hours, not tastings. List: drafts/winery-winter-hours-2026-12-05/fix.js."
  }
 ]
