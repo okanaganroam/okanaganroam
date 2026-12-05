@@ -95,7 +95,7 @@ function totals(rows, now = new Date()) {
 }
 
 // ---- The page ----
-const STATE = { live: ['Live', 'live'], test: ['Test mode', 'wait'], waiting: ['Applied – waiting', 'wait'], off: ['Off', 'off'], na: ['Not on this site', 'na'] };
+const STATE = { live: ['Live', 'live'], test: ['Test mode', 'wait'], approved: ['Approved – not on yet', 'wait'], waiting: ['Applied – waiting', 'wait'], off: ['Off', 'off'], na: ['Not on this site', 'na'] };
 const pill = (siteName, st) => { const s = STATE[st.state] || STATE.off; return `<span class="cm-pill cm-${s[1]}" title="${esc(st.note || '')}"><small>${esc(siteName)}</small> ${esc(s[0])}</span>`; };
 function change(cur, prev) {
   if (!prev && !cur) return '<span class="chip">none yet</span>';
