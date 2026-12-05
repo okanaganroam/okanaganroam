@@ -22048,8 +22048,17 @@ function eventCardPhotoImgHtml(ev, claimHostPhoto = null) {
   const srcset = small !== big ? ` srcset="${escapeHtml(small)} 480w, ${escapeHtml(big)} 960w" sizes="${WHATSON_CARD_PHOTO_SIZES}"` : '';
   return `<img class="whatson-event-img whatson-event-photo" src="${escapeHtml(small)}"${srcset} alt="" loading="lazy" width="800" height="450" data-photo="venue">`;
 }
+// Audit E1 (2026-12-05): a card gets the 800 px copy of an event's own photo (foo.jpg -> foo-800.jpg, which also has a 480 px
+// copy), not the full-size original; the event page itself keeps the original.
+const eventPhoto800Cache = new Map();
+function eventPhoto800(src) {
+  const m = /^(\/images\/events\/[\w-]+)\.jpg$/.exec(String(src || ''));
+  if (!m || /-(?:800|w480)$/.test(m[1])) return src;
+  if (!eventPhoto800Cache.has(src)) eventPhoto800Cache.set(src, fs.existsSync(path.join(__dirname, 'public', `${m[1]}-800.jpg`)) ? `${m[1]}-800.jpg` : src);
+  return eventPhoto800Cache.get(src);
+}
 function homeEventImage(e, used = new Set()) {
-  if (e.image && /^\/(?!\/)/.test(e.image)) return e.image;
+  if (e.image && /^\/(?!\/)/.test(e.image)) return eventPhoto800(e.image);
   const kind = eventKindPhoto(e);
   if (kind) { used.add(kind); return kind; }
   const text = `${e.name || ''} ${e.description || ''}`.toLowerCase();
@@ -51590,7 +51599,10 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
     const seen = new Set([venue.id]);
     // Tour test 12: from the approved meeting spot when there is one (venueCloseByOrigin).
     const closeOrigin = venueCloseByOrigin(venue), movedOrigin = closeOrigin !== venue;
-    const pool = [...nearbyVenues.slice(0, 6), ...relatedVenues].map((v) => {
+    // Audit B11 (2026-12-05): a place that is closed for the season today is not suggested as something to do next.
+    const nearbySeasons = (() => { try { return getSeasonRows(); } catch (err) { return new Map(); } })(), nearbyToday = todayLocal();
+    const closedNow = (v) => { const st = seasonStateOn(nearbySeasons.get(v.id), nearbyToday); return !!st && st.kind === 'closed'; };
+    const pool = [...nearbyVenues.slice(0, 6), ...relatedVenues].filter((v) => !closedNow(v)).map((v) => {
       const km = movedOrigin ? venueDistanceKm(closeOrigin, v) : typeof v.distance_km === 'number' ? v.distance_km : venueDistanceKm(venue, v);
       return km === null || km === undefined ? null : { v, km };
     }).filter((x) => x && x.km <= 15 && x.v.slug && CATEGORY_SLUGS[x.v.type] && !seen.has(x.v.id) && seen.add(x.v.id))
