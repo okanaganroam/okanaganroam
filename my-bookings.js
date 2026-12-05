@@ -11,6 +11,7 @@
 // With no keys, the page reads the bookings saved on this phone (localStorage) and reloads itself with them; with keys,
 // it saves them, so a link opened on a second phone works there from then on.
 
+const tripShare = require('./trip-share');
 const HOTEL_RE = /^RB[0-9a-f]{18}$/;
 const ORDER_RE = /^[a-f0-9]{48}$/;
 const MAX = 12;
@@ -93,7 +94,7 @@ function dayCard(it, L, fr, deps) {
   const tickets = live.some((s) => s.ticketId) ? `<a class="b" href="/t/${esc(o.door)}">${esc(L.tickets)}</a>` : '';
   return `<article class="bk${live.length ? '' : ' gone'}"><p class="when">${esc(niceDate(o.date, fr))}</p>
 <h2><span class="tag">${esc(L.day)}</span> ${esc(L.code)} ${esc(o.code)}</h2><ul>${stops}</ul>
-${live.length ? deps.calendar(o.door) : ''}<p class="btns">${tickets}<a class="b" href="/book-all/cancel/${esc(it.token)}">${esc(L.manageDay)}</a>${it.stops.some((s) => s.id > 0 && !s.ticket && !s.ticketId) ? `<a class="b" href="${fr ? '/fr' : ''}/trip/again?b=${esc(it.token)}">${esc(L.again)}</a>` : ''}</p></article>`;
+${live.length ? deps.calendar(o.door) : ''}<p class="btns">${tickets}<a class="b" href="/book-all/cancel/${esc(it.token)}">${esc(L.manageDay)}</a>${live.length ? tripShare.shareButton(tripShare.dayShareUrl('', { stops: it.stops }, fr), { fr, cls: 'b' }) : ''}${it.stops.some((s) => s.id > 0 && !s.ticket && !s.ticketId) ? `<a class="b" href="${fr ? '/fr' : ''}/trip/again?b=${esc(it.token)}">${esc(L.again)}</a>` : ''}</p></article>`;
 }
 
 // The phone keeps the keys in three places: the hotel sheet's booked list, Book All's paid list, and this page's own list.
@@ -126,7 +127,7 @@ h1{font-size:1.5rem;margin:0 0 2px}.lead{margin:0 0 14px;color:#5b6b73}.bk{backg
 .b.main{background:#1b303c;color:#fff}.keep{font-size:.85rem;color:#5b6b73;margin:6px 0 0}.empty{margin:20px 0}
 </style></head><body><main><h1>${esc(L.title)}</h1><p class="lead">${esc(L.lead)}</p>${body}
 ${items.length ? `<p class="btns"><button type="button" class="b" id="bkCopy">${esc(L.copy)}</button><a class="b" href="${fr ? '/fr' : ''}/trip">${esc(L.back)}</a></p><p class="keep">${esc(L.keep)}</p>` : ''}
-</main>${phoneScript(keys, fr)}</body></html>`;
+</main>${phoneScript(keys, fr)}${items.some((it) => it.kind !== 'hotel') ? tripShare.shareScript(fr) : ''}</body></html>`;
 }
 
 // The shared guest details (2026-12-04): name and email asked once per phone, then filled in on every booking form.

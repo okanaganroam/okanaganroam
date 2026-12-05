@@ -60,6 +60,7 @@ const tripBookAll = require('./trip-book-all'); // Book All card in Build My Tri
 const hotelBook = require('./hotel-book'); // Hotel booking in the Book my trip sheet, hidden (TRIP_HOTEL_BOOK + LITEAPI_KEY)
 const tripFeedback = require('./trip-feedback'); // "How was it?" ratings: /trip/rate + the thank-you emails
 const splitPay = require('./trip-split'); // Split with friends: each pays their own share of a Book All day (24h, all or nothing)
+const tripShare = require('./trip-share'); // "Plan a trip like this" on shared trips; "Share this day" for booked days
 const tripAgain = require('./trip-again'); // /trip/again: rebook a past Book All day or hotel stay in one tap
 const myBookings = require('./my-bookings'); // /trip/bookings: every hotel stay and Book All day booked on this phone, in one place
 const tripCalendar = require('./trip-calendar'); // Build My Trip: "Add to calendar" (.ics of the plan on screen)
@@ -59885,7 +59886,7 @@ ${renderGolfHeaderHtml()}
     <div class="mt-shared" id="mtShared" hidden>
       <strong>${L('Someone shared this trip with you.', 'Quelqu’un a partagé ce voyage avec vous.')}</strong> <span id="mtSharedText"></span>
       ${tripShareContextHtml(shareContext, lang)}
-      <div class="mt-actions" style="margin-top:10px"><button type="button" class="mt-btn primary" id="mtSave">${L('Save to My Trip', 'Enregistrer dans Mon voyage')}</button><a class="mt-btn" id="mtOwn" href="/trip">${L('Plan your own trip in one sentence', 'Planifiez votre propre voyage en une phrase')}</a></div>
+      <div class="mt-actions" style="margin-top:10px"><button type="button" class="mt-btn primary" id="mtSave">${L('Save to My Trip', 'Enregistrer dans Mon voyage')}</button><a class="mt-btn" id="mtOwn" href="${opts.likeUrl ? escapeHtml(opts.likeUrl) : '/trip'}">${opts.likeUrl ? L('Plan a trip like this', 'Planifier un voyage comme celui-ci') : L('Plan your own trip in one sentence', 'Planifiez votre propre voyage en une phrase')}</a></div>
     </div>
     <p class="mt-status" id="mtStatus" role="status" aria-live="polite"></p>
     <div id="mtMap" role="region" aria-label="${T.mapLabel}" hidden></div>
@@ -87575,7 +87576,7 @@ const server = http.createServer(async (req, res) => {
         if (g && g.expired) { await splitPay.expire(db, tripBookAll.stripeCaller()); splitPay.sendClosedEmails(db, ownerDirectEmail()).catch((e) => console.error('[split-closed]', e.message)); g = splitPay.byShare(db, m[2]); }
         const owner = g && String(query.o || '') === g.owner ? g.owner : '';
         let order = null;
-        if (g && g.status === 'booked') { const o = db.prepare('SELECT token FROM book_all_orders WHERE order_id = ?').get(g.group_id); if (o) order = { door: bookAllDoor.doorCode(o.token), token: owner ? o.token : '' }; }
+        if (g && g.status === 'booked') { const o = db.prepare('SELECT token FROM book_all_orders WHERE order_id = ?').get(g.group_id); if (o) order = { door: bookAllDoor.doorCode(o.token), token: owner ? o.token : '', stops: (tripBookAll.cancelInfo(db, o.token) || {}).stops || [] }; }
         const pk = g && g.status === 'open' ? tripBookAll.publishableKey() : '';
         if (pk) res.setHeader('Content-Security-Policy', tripBookAll.stripeCsp(res.getHeader('Content-Security-Policy') || `${CSP_POLICY}; frame-ancestors 'self'`));
         res.writeHead(g ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin' }); // not no-referrer: the POSTs need their Origin header
@@ -88113,7 +88114,11 @@ const server = http.createServer(async (req, res) => {
     if ((pathname === '/my-trip' || pathname === '/my-trip/') && method === 'GET') {
       const tripLang = res.twinLang === 'fr' ? 'fr' : 'en';
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(renderMyTripPage({ lang: tripLang, share: tripShareSummary(query, tripLang), context: tripShareContext(query, tripLang) }));
+      // Plan a trip like this (2026-12-04, trip-share.js): Build My Trip with the shared places pinned to the same days and times.
+      const { refs: shRefs, days: shDays } = tripShareParams(query); const shCtx = tripHonestPlan.parseShareContext(query);
+      const likeStops = tripShare.stopsFromShare(shRefs, shDays, shCtx && shCtx.times).filter((st) => getVenue(st.id)); // only places that exist
+      const likeUrl = likeStops.length ? tripShare.likeThisUrl(likeStops, { town: tripTownOf(likeStops[0].id), fr: tripLang === 'fr' }) : '';
+      return res.end(renderMyTripPage({ lang: tripLang, share: tripShareSummary(query, tripLang), context: tripShareContext(query, tripLang), likeUrl }));
     }
     // GET /api/trip-stops?refs=venue:1,event:2 (2026-10-14): name, type, town,
     // page link, photo, map position and directions query for My Trip.
