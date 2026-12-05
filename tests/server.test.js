@@ -16905,7 +16905,8 @@ test('Season notes: open-until, closed, reopening and expiry are all read from t
   assert.equal(app.seasonStateOn(closedDated, '2026-12-02').kind, 'closed');
   st = app.seasonStateOn(closedDated, '2026-12-03');
   assert.equal(st.kind, 'reopening');
-  assert.match(st.text, /^Reopening for the season December 3\. Check current hours/);
+  assert.match(st.text, /^Reopens for the season today\. Check current hours/);
+  assert.match(app.seasonStateOn(closedDated, '2026-12-10').text, /^Reopened for the season on December 3\. Check current hours/);
   assert.equal(app.seasonStateOn(closedDated, '2026-12-23').kind, 'reopening');
   assert.equal(app.seasonStateOn(closedDated, '2026-12-24'), null, 'the reopening note expires after three weeks');
 
@@ -17392,6 +17393,9 @@ test('Seasonal notices read in French on French pages (2026-10-14)', () => {
   assert.equal(fr('Closed for the season. The reopening date has not been announced yet.'), 'Fermé pour la saison. La date de réouverture n’a pas encore été annoncée.');
   assert.equal(fr('Open for the season until October 1.'), 'Ouvert pour la saison jusqu’au 1er octobre.');
   assert.match(fr('Reopening for the season December 11. Check current hours with the venue before you go.'), /^Réouverture pour la saison le 11 décembre\./);
+  assert.equal(fr('Reopened for the season on November 20. Check current hours with the venue before you go.'), 'Rouvert pour la saison le 20 novembre. Vérifiez les heures auprès de l’établissement avant d’y aller.');
+  assert.equal(fr('Reopened for the season on November 20.'), 'Rouvert pour la saison le 20 novembre.');
+  assert.equal(fr('Reopens for the season today.'), 'Réouverture pour la saison aujourd’hui.');
 });
 
 test('Site icon: real favicon files Google can fetch, and the home page points at them (2026-10-15)', async () => {

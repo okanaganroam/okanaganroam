@@ -72,7 +72,9 @@ test('a Food & Drink page uses the shared layout and says what is recorded', () 
   assert.match(html, /data-track="directions"/);
   assert.match(html, /See the full menu \(2 dishes\)/);
   assert.match(html, /See Orchard Row Test Kitchen’s own menu/);
-  assert.match(html, /class="cta secondary" href="https:\/\/example\.com\/orchard\/book"[^>]*>Book</);
+  // Site audit 2026-12-04 (A2): the reservation link is the solid first button in the top action row.
+  assert.match(html, /aria-label="Book \(opens in a new tab\)" class="cta fd-menu-button" href="https:\/\/example\.com\/orchard\/book"[^>]*>Book/);
+  assert.equal((html.match(/href="https:\/\/example\.com\/orchard\/book"/g) || []).length, 1, 'booking link shows once');
 });
 
 test('the save controls are explained for every venue, in the words asked for', () => {

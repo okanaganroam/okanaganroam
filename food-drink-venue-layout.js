@@ -186,7 +186,9 @@ function renderFoodDrinkVenueLayout(parts) {
   // Main buttons
   const buttons = [];
   if (parts.primaryActionHtml) buttons.push(parts.primaryActionHtml.replace('class="cta secondary"', 'class="cta fd-menu-button"'));
-  if (menu) buttons.push(mw && !parts.menuHtml ? '<a class="cta fd-menu-button" href="#fdMenu">' + (parts.menuIcon || '🍺') + ' ' + esc(mw.label) + '</a>' : '<a class="cta fd-menu-button" href="#fdMenu">' + T('🍽️ Menu &amp; prices') + '</a>');
+  // Site audit 2026-12-04 (A2): with a reservation button leading, the menu button is the outline style.
+  const menuCls = parts.primaryActionHtml ? 'cta secondary' : 'cta fd-menu-button';
+  if (menu) buttons.push(mw && !parts.menuHtml ? '<a class="' + menuCls + '" href="#fdMenu">' + (parts.menuIcon || '🍺') + ' ' + esc(mw.label) + '</a>' : '<a class="' + menuCls + '" href="#fdMenu">' + T('🍽️ Menu &amp; prices') + '</a>');
   // Directions is the main button unless there is a menu button, which leads.
   if (parts.directionsHtml) buttons.push(menu || parts.primaryActionHtml ? parts.directionsHtml.replace('class="cta"', 'class="cta secondary"') : parts.directionsHtml);
   if (hours) buttons.push('<a class="cta secondary" href="#venueHours">' + T('🕒 Hours') + '</a>');
