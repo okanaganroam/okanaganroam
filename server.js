@@ -16287,7 +16287,10 @@ function seasonStateOn(s, today) {
       : 'Closed for the season. The reopening date has not been announced yet.';
   } else if (s.reopens_date && today >= s.reopens_date && today < addLocalDays(s.reopens_date, SEASON_REOPENING_DAYS)) {
     kind = 'reopening';
-    text = `Reopening for the season ${seasonDateText(s.reopens_date, today)}. Check current hours with the venue before you go.`;
+    // Site audit 2026-12-04 (B1): once the date has passed, say "Reopened", not "Reopening" with an old date.
+    text = today === s.reopens_date
+      ? 'Reopens for the season today. Check current hours with the venue before you go.'
+      : `Reopened for the season on ${seasonDateText(s.reopens_date, today)}. Check current hours with the venue before you go.`;
   }
   if (!kind) return null;
   // The golf winter rule: a usual season, never announced: "Usually closed for the season (check before you go)."
@@ -34904,6 +34907,10 @@ const MAP_PAGE_SCRIPT = `  if (!window.L) return;
     $('rnLocationHelp').hidden=false;
     $('rnLocationMessage').textContent=pendingRoute?roamRouteLocationMessage(reason,pendingRoute.name,FR?'fr':'en'):text;
     $('rnChooseTown').hidden=!!pendingRoute;
+    // Site audit 2026-12-04 (A3): with location off, "Get Directions" stopped here with no way on. A route to a place now
+    // offers the phone's own maps app as well.
+    var gmLink=$('rnGoogleMaps'),amLink=$('rnAppleMaps');
+    if(gmLink&&amLink){if(pendingRoute&&isFinite(pendingRoute.lat)&&isFinite(pendingRoute.lng)){var dest=pendingRoute.lat+','+pendingRoute.lng;gmLink.href='https://www.google.com/maps/dir/?api=1&destination='+dest;amLink.href='https://maps.apple.com/?daddr='+dest;gmLink.hidden=false;amLink.hidden=!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);}else{gmLink.hidden=true;amLink.hidden=true;}}
     $('rnChoosePin').textContent=pendingRoute?(FR?'Choisir le départ sur la carte':'Choose a start on map'):(FR?'Choisir sur la carte':'Choose on map');floatGap();
   }
   function cancelPendingLocation(){if(!me){watching=false;stopWatch();nearBtn.classList.remove('is-finding');nearBtn.setAttribute('aria-pressed','false');nearLabel.textContent=T.nearMe;}}
@@ -37286,7 +37293,7 @@ ${renderGolfHeaderHtml()}
         <button type="button" class="pm-chip" data-event-filter="free" aria-pressed="false"><span aria-hidden="true">🎟️</span> ${R('Free','Gratuit')}</button>
       </div>
       <div id="rnSelectedFilters" class="rn-selected-filters" role="group" aria-label="${R('Selected filters','Filtres sélectionnés')}" hidden></div>
-      <div class="rn-location-help" id="rnLocationHelp" hidden><p id="rnLocationMessage" role="status"></p><div><button type="button" id="rnRetryLocation">${R('Try my location','Réessayer ma position')}</button><button type="button" id="rnChooseTown">${R('Choose a town','Choisir une ville')}</button><button type="button" id="rnChoosePin">${R('Choose on map','Choisir sur la carte')}</button></div></div>
+      <div class="rn-location-help" id="rnLocationHelp" hidden><p id="rnLocationMessage" role="status"></p><div><a class="rn-ext-maps" id="rnGoogleMaps" hidden target="_blank" rel="nofollow noopener" data-track="directions">${R('Open in Google Maps','Ouvrir dans Google Maps')} ↗</a><a class="rn-ext-maps rn-ext-alt" id="rnAppleMaps" hidden target="_blank" rel="nofollow noopener" data-track="directions">${R('Apple Maps','Plans d’Apple')} ↗</a><button type="button" id="rnRetryLocation">${R('Try my location','Réessayer ma position')}</button><button type="button" id="rnChooseTown">${R('Choose a town','Choisir une ville')}</button><button type="button" id="rnChoosePin">${R('Choose on map','Choisir sur la carte')}</button></div></div>
       <div class="rn-views" role="group" aria-label="Results view"><button type="button" id="rnList" aria-pressed="true">${R('List','Liste')}</button><button type="button" id="rnMap" aria-pressed="false">${R('Map','Carte')}</button></div>
       <div class="rn-results-toolbar">
         <button type="button" class="pm-chip" id="rnEditSearch" aria-expanded="true">${R('Edit search & filters','Modifier la recherche et les filtres')}</button>
@@ -48207,7 +48214,7 @@ const FR_STATIC_ATTRS = { 'aria-label="Search all places"': 'aria-label="Recherc
 // 26 novembre."), from french-text.js's season patterns; null for any other text.
 function frSeasonText(t) {
   if (t === GOLF_USUAL_CLOSED_TEXT.en) return GOLF_USUAL_CLOSED_TEXT.fr;
-  if (!/^(Closed for the season|Open for the season until|Reopening for the season|Open until |Closed (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d)/.test(t)) return null;
+  if (!/^(Closed for the season|Open for the season until|Reopening for the season|Reopened for the season|Reopens for the season|Open until |Closed (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d)/.test(t)) return null;
   // Only the season patterns (2026-10-16): a notice with a comma in its date
   // ("Reopens May 1, 2027.") also fits the general list pattern, which needs
   // the translate helper -- it crashed the whole French page.
@@ -51831,12 +51838,16 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
     ].filter(Boolean).join(' &middot; ');
     const directionsHtml = ctaEntries.find((action) => action.includes('data-track="directions"')) || '';
     const saveActions = ctaEntries.find((action) => action.includes('fav-btn')) || '';
-    const bookingAction = winery ? ctaEntries.find((action) => action.includes('data-track="booking"')) || '' : '';
+    // Site audit 2026-12-04 (A2): every food & drink place with a reservation link leads with it (it sat 4 to 5 screens
+    // down in "Keep this one handy"); before, only wineries did. A walk-in place's secondary booking link stays put.
+    const bookingAction = ctaEntries.find((action) => action.includes('data-track="booking"') && (winery || !action.includes('data-book-secondary'))) || '';
     // The booking button leads a winery page. Its link is the winery's own booking address; the words it says come from the
     // same record (the Book button, or the Plan your visit box's own label such as "Book a tasting").
     const bookingText = (/>([^<]+)<\/a>$/.exec(bookingAction) || [])[1] || '';
     const primaryActionHtml = bookingAction
-      .replace('<a ', fr ? `<a aria-label="${escapeHtml(bookingText)} sur le site Web de ${escapeHtml(venue.name)} (s’ouvre dans un nouvel onglet)" ` : `<a aria-label="${escapeHtml(bookingText)} on ${escapeHtml(venue.name)}’s website (opens in a new tab)" `)
+      .replace('<a ', !winery ? (fr ? `<a aria-label="${escapeHtml(bookingText.replace(/\s*↗$/, ''))} (s’ouvre dans un nouvel onglet)" ` : `<a aria-label="${escapeHtml(bookingText.replace(/\s*↗$/, ''))} (opens in a new tab)" `)
+        : fr ? `<a aria-label="${escapeHtml(bookingText)} sur le site Web de ${escapeHtml(venue.name)} (s’ouvre dans un nouvel onglet)" ` : `<a aria-label="${escapeHtml(bookingText)} on ${escapeHtml(venue.name)}’s website (opens in a new tab)" `)
+      .replace(/\s*↗<\/a>$/, '</a>')
       .replace('</a>', ' <span class="fd-external-arrow" aria-hidden="true">↗</span></a>');
     const contactActions = ctaEntries.filter((action) => action !== directionsHtml && action !== saveActions && action !== bookingAction);
     const descText = editorial ? editorial.intro : trimVenueTagline(venue.description);

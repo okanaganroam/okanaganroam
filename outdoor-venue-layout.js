@@ -41,7 +41,12 @@ function renderOutdoorLayout(p) {
   // A place you book (a tee time, a tour) leads with its booking button.
   // (A walk-in place's booking link, data-book-secondary, like an arena's ice rentals, stays after Website.)
   const leads = (a) => /data-track="booking"/.test(a) && !/data-book-secondary/.test(a);
-  const main = p.actions.filter((a) => !/fav-btn|trip-btn/.test(a)).sort((a, b) => leads(b) - leads(a));
+  let main = p.actions.filter((a) => !/fav-btn|trip-btn/.test(a)).sort((a, b) => leads(b) - leads(a));
+  // Site audit 2026-12-04 (A1): it was a white outline button beside a solid "Get Directions". The booking button is
+  // now the solid one and every other button is the outline style.
+  if (main.length && leads(main[0])) {
+    main = main.map((a, i) => i === 0 ? a.replace(/class="cta secondary"/, 'class="cta"') : a.replace(/class="cta"/, 'class="cta secondary"'));
+  }
 
   // Before you go: the researched facts except the ones shown elsewhere (the notice, the parking box, the source line).
   const shown = (label) => tiles.some((t) => t.includes(`<small>${label}</small>`));

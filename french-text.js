@@ -1178,6 +1178,9 @@ const FR_PATTERNS = [
   [new RegExp(`^Closed for the season\\. Reopens ${SEASON_DATE}\\.$`), (m) => `Fermé pour la saison. Réouverture le ${seasonDate(m, 1)}.`],
   [new RegExp(`^Open for the season until ${SEASON_DATE}\\.$`), (m) => `Ouvert pour la saison jusqu’au ${seasonDate(m, 1)}.`],
   [new RegExp(`^Reopening for the season ${SEASON_DATE}\\. Check current hours with the venue before you go\\.$`), (m) => `Réouverture pour la saison le ${seasonDate(m, 1)}. Vérifiez les heures auprès de l’établissement avant d’y aller.`],
+  // Site audit 2026-12-04 (B1): "Reopened for the season on November 20." once the date has passed.
+  [new RegExp(`^Reopened for the season on ${SEASON_DATE}\\.( Check current hours with the venue before you go\\.)?$`), (m) => `Rouvert pour la saison le ${seasonDate(m, 1)}.${m[m.length - 1] ? ' Vérifiez les heures auprès de l’établissement avant d’y aller.' : ''}`],
+  [/^Reopens for the season today\.( Check current hours with the venue before you go\.)?$/, (m) => `Réouverture pour la saison aujourd’hui.${m[1] ? ' Vérifiez les heures auprès de l’établissement avant d’y aller.' : ''}`],
   // Temporary closures (2026-10-19, round 7): "Closed Oct 21–28, reopens Oct 29." on cards and the venue page.
   [/^Closed (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(?:–(?:(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )?(\d{1,2}))?, reopens (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(?:, (\d{4}))?\.$/, (m) => {
     const day = (d) => (d === '1' ? '1er' : d);
