@@ -2,6 +2,11 @@
  "_about": "Plain-language notes for the Book All program card on the dashboard. Newest log entry first. Claude adds an entry every time something happens.",
  "log": [
   {
+   "date": "2026-12-05",
+   "title": "Guest terms, refund policy and partner agreement",
+   "body": "Three plain-language pages, English and French: /book-all/terms, /book-all/refunds and /book-all/partners. They are linked under the Pay & Book All button, in the confirmation email and on Get bookings, and stay hidden until Book All is turned on. Your three choices are in: a business’s Book All price is never above its own website price; a chargeback costs the business only when the guest really didn’t get the experience; and if a business cancels, the guest gets a full refund and we take no commission. Still to confirm before launch: Consumer Protection BC (how we describe taking payment) and the accountant (whether prices include tax). A lawyer should read them once."
+  },
+  {
    "date": "2026-12-04",
    "title": "Portal Help no longer says “we never take a cut” flatly",
    "body": "The business portal Help answers about cost and booking now say we never take a cut of the bookings people make with the business directly (own link or phone). That stays true after launch. Once Book All is live, businesses that haven’t joined see the optional offer (15% or 10%), and a business that has joined sees its own line: we keep 15% of Book All bookings and pay the rest weekly after the visit, with a reminder they can pause any time. Both sites; nothing changes until BOOK_ALL_LIVE=on."
