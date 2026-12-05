@@ -90,7 +90,7 @@ test('1. Help: every one of Lorraine’s 26 questions lands on a right answer (o
     [s, "The golf club itself doesn't have a happy hour. Masa's Grill runs its own Friday specials. What should I do on this one?", 'sport-hh-none-specials', /tap <strong>No<\/strong>[\s\S]*Known for<\/strong> or <strong>Good to know/],
     [s, 'Every June the Ladies Charity Tournament closes the course to the public for a day. The date changes every year. How do I put that in?', 'sport-one-off-closure', /Closed for a week or two[\s\S]*Every year/],
     [e, 'Our head professional would like to post the junior camp dates himself. Can he get his own access without using my login?', 'staff', /Create a login/],
-    [e, 'Is there any charge to us if golfers book tee times after finding us on your site?', 'indoor-cost', /No cost, ever/],
+    [e, 'Is there any charge to us if golfers book tee times after finding us on your site?', 'indoor-cost', /costs nothing, ever/],
   ];
   for (const [b, q, id, re] of want) { const r = b.best(q); assert.equal(r.id, id, q); assert.match(b.answer(id), re, id); }
   // French too: the resume and the cost questions.
