@@ -13,7 +13,7 @@ test('tokens and utilities: type pair, three shadows, hover zoom, live dot, redu
 });
 
 test('the block is added to list and town pages, before </head>, exactly once', () => {
-  for (const cls of ['golf-page outdoor-page fd-page', 'golf-page outdoor-page town-page', 'golf-page outdoor-page kelowna-page']) {
+  for (const cls of ['golf-page outdoor-page fd-page', 'golf-page outdoor-page town-page', 'golf-page outdoor-page kelowna-page', 'golf-page outdoor-page big-white-page', 'golf-page outdoor-page ski-resort-page']) {
     const out = polish.apply(page(cls));
     assert.equal(out.split(polish.block).length - 1, 1, cls);
     assert.ok(out.indexOf(polish.block) < out.indexOf('</head>'));

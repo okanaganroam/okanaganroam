@@ -109,21 +109,21 @@ html body.fd-page .rp-filterbar > .fd-search{flex-basis:100%;max-width:none}
 html body.fd-page .category-hero h1{font-size:2rem}
 }
 
-/* ===== 2b. Town pages (body.town-page, body.kelowna-page) ===== */
-body.town-page,body.kelowna-page{font-family:var(--rp-sans);-webkit-font-smoothing:antialiased}
-body.town-page h1,body.town-page h2,body.town-page h3,body.kelowna-page h1,body.kelowna-page h2,body.kelowna-page h3{font-family:var(--rp-serif);font-weight:600;letter-spacing:-.018em}
-body.town-page .bw-hero h1,body.kelowna-page .bw-hero h1{font-size:clamp(2.5rem,4.6vw,4rem);line-height:1.04;text-shadow:0 2px 26px #0e1f2866}
-body.town-page .bw-hero h1,body.town-page .bw-hero p,body.kelowna-page .bw-hero h1,body.kelowna-page .bw-hero p{text-wrap:balance}
-body.town-page .bw-eyebrow,body.kelowna-page .bw-eyebrow{letter-spacing:.22em;font-weight:800}
-body.town-page .bw-tile,body.town-page .bw-pick,body.kelowna-page .bw-tile,body.kelowna-page .bw-pick{overflow:hidden;border-radius:var(--rp-radius);box-shadow:var(--rp-shadow-1);transition:transform .45s var(--rp-ease),box-shadow .45s var(--rp-ease)}
-body.town-page .bw-tile img,body.town-page .bw-pick img,body.kelowna-page .bw-tile img,body.kelowna-page .bw-pick img{transition:transform .9s var(--rp-ease)}
+/* ===== 2b. Town pages (body.town-page, body.kelowna-page, body.big-white-page, body.ski-resort-page) ===== */
+body.town-page,body.kelowna-page,body.big-white-page,body.ski-resort-page{font-family:var(--rp-sans);-webkit-font-smoothing:antialiased}
+body.town-page h1,body.town-page h2,body.town-page h3,body.kelowna-page h1,body.kelowna-page h2,body.kelowna-page h3,body.big-white-page h1,body.ski-resort-page h1,body.big-white-page h2,body.ski-resort-page h2,body.big-white-page h3,body.ski-resort-page h3{font-family:var(--rp-serif);font-weight:600;letter-spacing:-.018em}
+body.town-page .bw-hero h1,body.kelowna-page .bw-hero h1,body.big-white-page .bw-hero h1,body.ski-resort-page .bw-hero h1{font-size:clamp(2.5rem,4.6vw,4rem);line-height:1.04;text-shadow:0 2px 26px #0e1f2866}
+body.town-page .bw-hero h1,body.town-page .bw-hero p,body.kelowna-page .bw-hero h1,body.kelowna-page .bw-hero p,body.big-white-page .bw-hero h1,body.ski-resort-page .bw-hero h1,body.big-white-page .bw-hero p,body.ski-resort-page .bw-hero p{text-wrap:balance}
+body.town-page .bw-eyebrow,body.kelowna-page .bw-eyebrow,body.big-white-page .bw-eyebrow,body.ski-resort-page .bw-eyebrow{letter-spacing:.22em;font-weight:800}
+body.town-page .bw-tile,body.town-page .bw-pick,body.kelowna-page .bw-tile,body.kelowna-page .bw-pick,body.big-white-page .bw-tile,body.ski-resort-page .bw-tile,body.big-white-page .bw-pick,body.ski-resort-page .bw-pick{overflow:hidden;border-radius:var(--rp-radius);box-shadow:var(--rp-shadow-1);transition:transform .45s var(--rp-ease),box-shadow .45s var(--rp-ease)}
+body.town-page .bw-tile img,body.town-page .bw-pick img,body.kelowna-page .bw-tile img,body.kelowna-page .bw-pick img,body.big-white-page .bw-tile img,body.ski-resort-page .bw-tile img,body.big-white-page .bw-pick img,body.ski-resort-page .bw-pick img{transition:transform .9s var(--rp-ease)}
 @media(hover:hover){
-body.town-page .bw-tile:hover,body.town-page .bw-pick:hover,body.kelowna-page .bw-tile:hover,body.kelowna-page .bw-pick:hover{transform:translateY(-4px);box-shadow:var(--rp-shadow-3)}
-body.town-page .bw-tile:hover img,body.town-page .bw-pick:hover img,body.kelowna-page .bw-tile:hover img,body.kelowna-page .bw-pick:hover img{transform:scale(1.06)}
+body.town-page .bw-tile:hover,body.town-page .bw-pick:hover,body.kelowna-page .bw-tile:hover,body.kelowna-page .bw-pick:hover,body.big-white-page .bw-tile:hover,body.ski-resort-page .bw-tile:hover,body.big-white-page .bw-pick:hover,body.ski-resort-page .bw-pick:hover{transform:translateY(-4px);box-shadow:var(--rp-shadow-3)}
+body.town-page .bw-tile:hover img,body.town-page .bw-pick:hover img,body.kelowna-page .bw-tile:hover img,body.kelowna-page .bw-pick:hover img,body.big-white-page .bw-tile:hover img,body.ski-resort-page .bw-tile:hover img,body.big-white-page .bw-pick:hover img,body.ski-resort-page .bw-pick:hover img{transform:scale(1.06)}
 }
-body.town-page .bw-pill,body.kelowna-page .bw-pill{font-family:var(--rp-sans);font-weight:800;transition:transform .25s var(--rp-ease),box-shadow .25s var(--rp-ease)}
-body.town-page .bw-pill:hover,body.kelowna-page .bw-pill:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px #14252e80}
-body.town-page .bw-essentials,body.kelowna-page .bw-essentials{border-radius:var(--rp-radius);box-shadow:var(--rp-shadow-1)}
+body.town-page .bw-pill,body.kelowna-page .bw-pill,body.big-white-page .bw-pill,body.ski-resort-page .bw-pill{font-family:var(--rp-sans);font-weight:800;transition:transform .25s var(--rp-ease),box-shadow .25s var(--rp-ease)}
+body.town-page .bw-pill:hover,body.kelowna-page .bw-pill:hover,body.big-white-page .bw-pill:hover,body.ski-resort-page .bw-pill:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px #14252e80}
+body.town-page .bw-essentials,body.kelowna-page .bw-essentials,body.big-white-page .bw-essentials,body.ski-resort-page .bw-essentials{border-radius:var(--rp-radius);box-shadow:var(--rp-shadow-1)}
 
 /* People who ask for less motion get none. */
 @media(prefers-reduced-motion:reduce){
@@ -250,7 +250,7 @@ const css = TOKENS + GUIDE + VENUE;
 // The block exactly as it is added to a page; server.js swaps it for a <link> to /styles/shared/roam-polish.css.
 const block = `<style>${css}</style>`;
 // Pages the guide template covers: list pages and town pages.
-const COVERED = /<body[^>]*class="(?:[^"]*\s)?(?:fd-page|town-page|kelowna-page|fd-venue-page)(?:\s[^"]*)?"/;
+const COVERED = /<body[^>]*class="(?:[^"]*\s)?(?:fd-page|town-page|kelowna-page|big-white-page|ski-resort-page|fd-venue-page)(?:\s[^"]*)?"/;
 const LIST_PAGE = /<body[^>]*class="(?:[^"]*\s)?fd-page(?:\s[^"]*)?"/;
 const VENUE_PAGE = /<body[^>]*class="(?:[^"]*\s)?fd-venue-page(?:\s[^"]*)?"/;
 // The end (index after the closing tag) of the <div> that starts at \`from\`, or -1.
