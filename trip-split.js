@@ -1,4 +1,5 @@
 'use strict';
+const tripShare = require('./trip-share');
 // Split with friends (2026-12-04, plan: drafts/book-all-one-button-2026-12-04/split-pay-plan.md). Dayton's choices:
 // 24 hours to pay (or until 2 days before the trip if sooner), all or nothing, equal shares per person.
 //
@@ -266,7 +267,7 @@ async function sendFriendEmails(db, send, { now = Date.now(), base = '', siteNam
       if (g.visit_date === today && Date.parse(`${today}T15:00:00Z`) <= now) jobs.push({ role: 'today', e: ba.todayEmail(info, { siteName, contact, place, ticketUrl: tickets, bookingsUrl: page }) });
       if (g.visit_date === yesterday) {
         const links = {}; info.stops.forEach((x) => { links[x.i] = venueLink(x, p.lang) || ''; });
-        jobs.push({ role: 'thanks', e: ba.thanksEmail(info, links, siteName, contact, { next: require('./trip-feedback').nextTrip(base, info.date, town(info), fr) }) });
+        jobs.push({ role: 'thanks', e: ba.thanksEmail(info, links, siteName, contact, { next: require('./trip-feedback').nextTrip(base, info.date, town(info), fr), share: base ? tripShare.dayShareUrl(base, info, fr) : '' }) });
       }
       for (const j of jobs) {
         const role = `split-${j.role}-${p.share_id}`;
@@ -344,10 +345,11 @@ function page(g, { fr = false, brand = 'Okanagan Roam', owner = '', pk = '', ord
   const list = '<div class="box"><p class="big">' + esc(dayName(q.date, fr)) + ' · ' + esc(L.ppl(q.guests)) + '</p><ul>' + q.stops.map((x) => '<li><b>' + esc(x.name) + '</b><em>' + money(x.total, fr) + '</em><span>' + esc(x.item) + (x.ticket && x.time ? ' · ' + esc(x.time) : '') + '</span></li>').join('') + '</ul></div>';
   if (g.status === 'booked' && order) {
     const links = (q.stops.some((x) => x.ticket) ? '<a class="b g" href="/t/' + esc(order.door) + '">' + esc(L.tickets) + '</a>' : '') + '<a class="b g" href="/t/' + esc(order.door) + '/calendar.ics">' + esc(L.cal) + '</a>'
-      + (owner && order.token ? '<a class="b g" href="/book-all/cancel/' + esc(order.token) + '">' + esc(L.manage) + '</a>' : '');
+      + (owner && order.token ? '<a class="b g" href="/book-all/cancel/' + esc(order.token) + '">' + esc(L.manage) + '</a>' : '')
+      + tripShare.shareButton(tripShare.dayShareUrl('', { stops: order.stops || q.stops }, fr), { fr, cls: 'b g' });
     // The organizer's own key goes into their phone's My bookings; friends keep this page.
     const keep = owner && order.token ? '<script>try{var k=JSON.parse(localStorage.getItem("roam:bookings")||"{}");k.b=(k.b||[]).filter(function(x){return x!=="' + order.token + '"}).concat(["' + order.token + '"]).slice(-12);localStorage.setItem("roam:bookings",JSON.stringify(k))}catch(e){}</script>' : '';
-    return head + '<h1>' + esc(L.booked) + '</h1><p class="sub">' + esc(L.code) + ': <b>' + esc(codeOf(g.group_id)) + '</b></p>' + list + '<div class="row">' + links + '</div>' + tail + keep + '</body></html>';
+    return head + '<h1>' + esc(L.booked) + '</h1><p class="sub">' + esc(L.code) + ': <b>' + esc(codeOf(g.group_id)) + '</b></p>' + list + '<div class="row">' + links + '</div>' + tail + keep + tripShare.shareScript(fr) + '</body></html>';
   }
   if (g.status !== 'open' || g.expired) return head + '<h1>' + esc(L.title) + '</h1>' + list + '<p class="bad">' + esc(g.status === 'failed' ? L.failed : L.expired) + '</p><a class="b" href="' + P + '/trip">' + esc(L.plan) + '</a>' + tail + '</body></html>';
   const leftCents = q.total - g.heldCents;
