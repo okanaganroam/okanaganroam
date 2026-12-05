@@ -22886,7 +22886,7 @@ test('Shareable trips: a shared link describes its own trip in the page head, in
   assert.match(head, /Test Trattoria/);
   assert.match(en, /id="langToggle" href="\/fr\/my-trip\?stops=venue:\d+&amp;days=1"/, 'the EN / FR switch keeps the trip');
   assert.match(en, /class="mt-btn primary" id="mtShare" hidden>Share trip</);
-  assert.match(en, /id="mtOwn" href="\/trip">Plan your own trip in one sentence</);
+  assert.match(en, new RegExp(`id="mtOwn" href="/trip\\?q=[^"]*&amp;pin=1-morning:${venue.id}">Plan a trip like this<`)); // 2026-12-04: Plan a trip like this (trip-share.js)
   assert.match(en, /body\.my-trip-page \[hidden\] \{ display: none !important; \}/);
 
   const fr = (await s4request('GET', `/fr/my-trip?${q}`)).text;
@@ -22901,7 +22901,7 @@ test('Shareable trips: a shared link describes its own trip in the page head, in
   assert.match(fr, />Copier le lien du voyage</);
   assert.doesNotMatch(fr, />Copy trip link</);
   assert.match(fr, /"dirDay":"Itin\u00e9raire du jour \{d\} dans Google Maps"/);
-  assert.match(fr, /id="mtOwn" href="\/fr\/trip">Planifiez votre propre voyage en une phrase</);
+  assert.match(fr, new RegExp(`id="mtOwn" href="/fr/trip\\?q=[^"]*&amp;pin=1-morning:${venue.id}">Planifier un voyage comme celui-ci<`));
 
   // A plain /my-trip, and a link with nothing usable in it, keep the ordinary head.
   for (const plain of ['/my-trip', '/my-trip?stops=venue:999999999', '/my-trip?stops=venue:abc,%3Cscript%3E']) {
@@ -22909,6 +22909,7 @@ test('Shareable trips: a shared link describes its own trip in the page head, in
     assert.match(html.split('</head>')[0], /<title>My Trip \| Okanagan Roam<\/title>/, plain);
     assert.match(html, /<meta property="og:image" content="https:\/\/okanaganroam\.com\/og-image\.png">/, plain);
     assert.match(html, /<link rel="canonical" href="https:\/\/okanaganroam\.com\/my-trip">/, plain);
+    assert.match(html, /id="mtOwn" href="\/trip">Plan your own trip in one sentence</, plain);
   }
 });
 

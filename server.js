@@ -88092,7 +88092,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       // Plan a trip like this (2026-12-04, trip-share.js): Build My Trip with the shared places pinned to the same days and times.
       const { refs: shRefs, days: shDays } = tripShareParams(query); const shCtx = tripHonestPlan.parseShareContext(query);
-      const likeStops = tripShare.stopsFromShare(shRefs, shDays, shCtx && shCtx.times);
+      const likeStops = tripShare.stopsFromShare(shRefs, shDays, shCtx && shCtx.times).filter((st) => getVenue(st.id)); // only places that exist
       const likeUrl = likeStops.length ? tripShare.likeThisUrl(likeStops, { town: tripTownOf(likeStops[0].id), fr: tripLang === 'fr' }) : '';
       return res.end(renderMyTripPage({ lang: tripLang, share: tripShareSummary(query, tripLang), context: tripShareContext(query, tripLang), likeUrl }));
     }
