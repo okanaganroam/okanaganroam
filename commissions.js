@@ -36,7 +36,7 @@ const PROGRAMS = [
     dashboard: 'https://discover-car-hire.postaffiliatepro.com/affiliates/login.php', minimum: { amount: 200, currency: 'USD' }, env: 'DISCOVERCARS_AID' },
   { key: 'fever', name: 'Fever', what: 'Kelowna Candlelight concert tickets (through Impact)', sites: ['okanagan'],
     terms: '6% of tickets, 1-day window. Earned in US dollars, paid in Canadian dollars.',
-    dashboard: 'https://app.impact.com/', minimum: null, applied: '2026-11-21', env: 'FEVER_AFFILIATE_TEMPLATE' },
+    dashboard: 'https://app.impact.com/', minimum: null, applied: '2026-11-21', approved: '2026-11-24', env: 'FEVER_AFFILIATE_TEMPLATE' },
   { key: 'whistlercom', name: 'Whistler.com', what: 'Lodging, activities, rentals and lift tickets', sites: ['whistler'],
     terms: '5% on lodging, activities and rentals; 2.5% on lift tickets bundled with lodging. CA$100 minimum.',
     dashboard: '', minimum: { amount: 100, currency: 'CAD' }, applied: '2026-11-21', env: 'WHISTLERCOM_REFERRAL, WHISTLERCOM_REFERRAL_ID' },
@@ -51,6 +51,14 @@ const PROGRAMS = [
   { key: 'hipcamp', name: 'Hipcamp', what: 'Campsites and farm stays', sites: SITES,
     terms: 'Ambassador program, about 5% (to confirm with Hipcamp). Paid in cash.',
     dashboard: '', minimum: null, applied: '2026-11-23', env: '' },
+  // 2026-12-05: Expedia Canada approved us through CJ on Dec 4 (welcome email to info@). No Expedia links on the site yet.
+  { key: 'expedia', name: 'Expedia Canada', what: 'Flights, hotels, packages, cars and activities on Expedia.ca (through CJ)', sites: SITES,
+    terms: 'Up to 4% on air, hotel, package, car, vacation rental and activity bookings on Expedia.ca.',
+    dashboard: 'https://members.cj.com/', minimum: null, applied: '2026-11-30', approved: '2026-12-04', env: '' },
+  // 2026-12-05: OpenTable's affiliate program runs on Partnerize; Dayton signed up Dec 4 (username okanaganroam).
+  { key: 'opentable', name: 'OpenTable', what: 'Restaurant reservations (through Partnerize)', sites: SITES,
+    terms: 'Rate and payout not known yet: OpenTable sets them when it approves us.',
+    dashboard: 'https://console.partnerize.com/', minimum: null, applied: '2026-12-04', env: '' },
 ];
 const PROGRAM_KEYS = PROGRAMS.map((p) => p.key);
 const byKey = (k) => PROGRAMS.find((p) => p.key === k) || null;
@@ -74,7 +82,8 @@ const NAMES = PROGRAM_KEYS.flatMap((p) => SURFACE_KEYS.map((s) => `commission:${
 // Whistler.com referral link (whistler-com.js, Whistler Roam only): on unless WHISTLERCOM_REFERRAL=off.
 const whistlerComOn = (env) => !/^(0|off|false|no)$/i.test(String((env && env.WHISTLERCOM_REFERRAL) || '').trim());
 
-// This site's own state for each program: live, waiting (applied, not switched on yet), off, or na (not on this site).
+// This site's own state for each program: live, approved (signed up and approved, not switched on yet), waiting
+// (applied, no answer yet), off, or na (not on this site).
 function status(site, env = process.env) {
   const out = {};
   for (const p of PROGRAMS) {
@@ -83,17 +92,20 @@ function status(site, env = process.env) {
     else if (p.key === 'stay') { const c = placesToStay.affiliateConfig(env); state = c.provider === 'none' ? 'off' : 'live'; if (c.provider !== 'none' && c.provider !== 'stay22') note = `Going through ${c.provider}, not Stay22.`; }
     else if (p.key === 'viator') state = viator.enabled(env) ? 'live' : 'off';
     else if (p.key === 'discovercars') state = gettingHere.enabled(env) ? 'live' : 'off';
-    else if (p.key === 'fever') state = fever && fever.enabled(env) ? 'live' : 'waiting';
+    else if (p.key === 'fever') state = fever && fever.enabled(env) ? 'live' : 'approved';
     else if (p.key === 'whistlercom') state = whistlerComOn(env) ? 'live' : 'off';
     else if (p.key === 'hotel') state = hotelState(env);
-    else if (p.key === 'fareharbor' || p.key === 'hipcamp') state = 'waiting';
-    if (state === 'waiting' && p.key === 'fever') note = 'Applied Nov 21, in review. The button stays off until FEVER_AFFILIATE_TEMPLATE is set.';
+    else if (p.key === 'fareharbor' || p.key === 'hipcamp' || p.key === 'opentable') state = 'waiting';
+    else if (p.key === 'expedia') state = 'approved';
+    if (state === 'approved' && p.key === 'fever') note = 'Approved Nov 24 (Impact). The button stays off until FEVER_AFFILIATE_TEMPLATE is set, and it only shows on What’s On events matched to a Fever show (data/fever-events.json).';
+    if (p.key === 'expedia') note = 'Approved Dec 4 through CJ. No Expedia links on the site yet.';
+    if (p.key === 'opentable' && state === 'waiting') note = 'Signed up Dec 4 on Partnerize (username okanaganroam). Waiting for OpenTable’s approval at info@okanaganroam.com; then add whistlerroam.com to the same account.';
     if (p.key === 'whistlercom' && state === 'live') note = 'Approved Nov 28. Link: whistler.com/?referralid=whistlerroam, on the places-to-stay pages.';
     if (p.key === 'whistlercom' && state === 'off') note = 'Switched off (WHISTLERCOM_REFERRAL=off).';
     if (p.key === 'hotel' && state === 'test') note = 'Test mode: sandbox key, test bookings only. Real once the live Nuitée key is in and BOOK_ALL_LIVE=on.';
     if (p.key === 'hotel' && state === 'off') note = 'Off: needs TRIP_HOTEL_BOOK=on and LITEAPI_KEY.';
-    if (p.key === 'fareharbor' && state === 'waiting') note = 'Applied Nov 23 (one form for both sites). Waiting for their reply at info@okanaganroam.com.';
-    if (p.key === 'hipcamp' && state === 'waiting') note = 'Applied Nov 23 (ambassador form). Waiting for Hipcamp’s reply.';
+    if (p.key === 'fareharbor' && state === 'waiting') note = 'Enquiry Nov 23, then the FHDN affiliate sign-up Nov 30 (info@okanaganroam.com, both sites). Matt at FareHarbor couldn’t find the sign-up on Dec 3; we confirmed the email the same day. Waiting for his reply.';
+    if (p.key === 'hipcamp' && state === 'waiting') note = 'Applied Nov 23 (ambassador form). No reply, so we followed up by Instagram DM to @hipcamp on Dec 4. Waiting.';
     out[p.key] = { state, note };
   }
   return out;

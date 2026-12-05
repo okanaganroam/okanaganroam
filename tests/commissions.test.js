@@ -27,18 +27,20 @@ const memDb = () => {
 };
 const put = (d, day, name, n) => d.prepare('INSERT INTO site_event_counts (day, name, n) VALUES (?, ?, ?)').run(day, name, n);
 
-test('programs: eight, each with terms; dashboard links are https or blank; Fever only Okanagan, Whistler.com only Whistler', () => {
-  assert.deepEqual(C.PROGRAM_KEYS, ['stay', 'viator', 'discovercars', 'fever', 'whistlercom', 'hotel', 'fareharbor', 'hipcamp']);
+test('programs: ten, each with terms; dashboard links are https or blank; Fever only Okanagan, Whistler.com only Whistler', () => {
+  assert.deepEqual(C.PROGRAM_KEYS, ['stay', 'viator', 'discovercars', 'fever', 'whistlercom', 'hotel', 'fareharbor', 'hipcamp', 'expedia', 'opentable']);
   for (const p of C.PROGRAMS) { assert.ok(p.terms && p.name && p.what, p.key); assert.ok(p.dashboard === '' || /^https:\/\//.test(p.dashboard), p.key); }
   assert.deepEqual(C.byKey('fever').sites, ['okanagan']);
   assert.deepEqual(C.byKey('whistlercom').sites, ['whistler']);
   assert.equal(C.byKey('whistlercom').dashboard, '');
 });
 
-test('status: live from the env, waiting for applied programs, not on the other site', () => {
+test('status: live from the env, approved or waiting for the others, not on the other site', () => {
   const off = C.status('okanagan', {});
   assert.equal(off.stay.state, 'off'); assert.equal(off.viator.state, 'off'); assert.equal(off.discovercars.state, 'off');
-  assert.equal(off.fever.state, 'waiting'); assert.match(off.fever.note, /FEVER_AFFILIATE_TEMPLATE/);
+  assert.equal(off.fever.state, 'approved'); assert.match(off.fever.note, /FEVER_AFFILIATE_TEMPLATE/);
+  assert.equal(off.expedia.state, 'approved'); assert.equal(off.opentable.state, 'waiting'); assert.match(off.opentable.note, /Partnerize/);
+  assert.equal(off.fareharbor.state, 'waiting'); assert.equal(off.hipcamp.state, 'waiting');
   assert.equal(off.whistlercom.state, 'na');
   const env = { STAY_AFFILIATE_PROVIDER: 'stay22', STAY_AFFILIATE_ID: 'abc', VIATOR_PARTNER_ID: 'P00333119', VIATOR_API_KEY: 'k', DISCOVERCARS_AID: 'okanaganroam', FEVER_AFFILIATE_TEMPLATE: 'https://feverup.pxf.io/c/1/2/3?u={url}' };
   const on = C.status('okanagan', env);
