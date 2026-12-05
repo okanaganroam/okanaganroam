@@ -73,7 +73,12 @@ const isViatorUrl = (u) => typeof u === 'string' && VIATOR_HOST_RE.test(u.trim()
 function affiliateUrl(url, cfg = config(), medium = 'link') {
   if (!isViatorUrl(url) || !cfg || !/^P\d{8}$/.test(cfg.pid || '')) return null;
   const u = url.trim();
-  if (/[?&]pid=/.test(u)) return u;
+  // A stored API productUrl already has pid; if it was saved without our campaign tag (audit J1, 2026-12-05) add it.
+  if (/[?&]pid=/.test(u)) {
+    if (!cfg.campaign || /[?&]campaign=/.test(u)) return u;
+    const [h, hs] = u.split('#');
+    return `${h}${h.includes('?') ? '&' : '?'}campaign=${cleanCampaign(cfg.campaign)}${hs !== undefined ? `#${hs}` : ''}`;
+  }
   const params = `pid=${cfg.pid}&mcid=${MCID}&medium=${medium === 'api' ? 'api' : 'link'}${cfg.campaign ? `&campaign=${cleanCampaign(cfg.campaign)}` : ''}`;
   const [head, hash] = u.split('#');
   return `${head}${head.includes('?') ? '&' : '?'}${params}${hash !== undefined ? `#${hash}` : ''}`;

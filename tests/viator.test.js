@@ -301,3 +301,9 @@ test('scripts: viator-match writes the review CSV and destinations (mock API, no
     assert.deepEqual(d.regions, {});
   } finally { fs.rmSync(dir, { recursive: true, force: true }); viator.clearCache(); }
 });
+
+test('a stored API productUrl saved without the campaign tag gets it added (audit J1)', () => {
+  const url = 'https://www.viator.com/tours/X/Y/d1-2ZIP?mcid=42383&pid=P00333119&medium=api&api_version=2.0';
+  assert.equal(viator.affiliateUrl(url, CFG, 'api'), url + '&campaign=okanagan');
+  assert.equal(viator.affiliateUrl(url + '&campaign=other', CFG, 'api'), url + '&campaign=other');
+});
