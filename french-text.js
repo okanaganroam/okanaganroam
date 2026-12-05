@@ -47,6 +47,23 @@ const FR_CUISINE = {
 };
 
 const FR_TEXT = {
+  // Site audit G1 (2026-12-05): English left on French pages.
+  'Live music, markets and little adventures. Find your next good day out.': 'Musique en direct, marchés et petites aventures. Trouvez votre prochaine belle sortie.',
+  'Ticketed': 'Billets requis',
+  '1 · When?': '1 · Quand?',
+  'Any day': 'N’importe quel jour',
+  'More dates': 'Plus de dates',
+  'More event types': 'Plus de types d’événements',
+  'Numbers show matching events. You can choose more than one type.': 'Les chiffres indiquent les événements correspondants. Vous pouvez choisir plus d’un type.',
+  'Same time next week?': 'Même heure la semaine prochaine?',
+  'Weekly favourites 🎤': 'Favoris de la semaine 🎤',
+  'Trivia, karaoke, open mics and familiar local nights.': 'Jeux-questionnaires, karaoké, micros ouverts et soirées locales bien connues.',
+  'Planning further ahead? 🗓️': 'Vous planifiez plus loin? 🗓️',
+  'Find your next favourite tasting, vineyard patio or little wine-country escape. 🍇': 'Trouvez votre prochaine dégustation préférée, terrasse de vignoble ou petite escapade en pays viticole. 🍇',
+  'How Recommended works': 'Comment fonctionne le tri « Recommandés »',
+  'Wineries open now appear first. Within that order, we balance ratings, the number of reviews and useful listing details such as hours. Seasonal closures and notices that a winery is not operating also affect the order.': 'Les vignobles ouverts en ce moment apparaissent en premier. Dans cet ordre, nous tenons compte des notes, du nombre d’avis et de détails utiles comme les heures. Les fermetures saisonnières et les avis indiquant qu’un vignoble n’est pas en activité influencent aussi l’ordre.',
+  'Indoors & Cozy': 'À l’intérieur et au chaud',
+  'Warm ideas for cold days': 'Des idées pour se réchauffer les jours de froid',
   // The weekend email box on What's On and the homepage (2026-11-16, weekend-email.js).
   'Get this weekend’s events every Thursday': 'Recevez les événements de la fin de semaine chaque jeudi',
   'A free email with what’s on Friday to Sunday across the Okanagan.': 'Un courriel gratuit avec tout ce qui se passe du vendredi au dimanche dans l’Okanagan.',
@@ -1149,6 +1166,9 @@ const SEASON_DATE = '(January|February|March|April|May|June|July|August|Septembe
 const seasonDate = (m, i) => `${m[i + 1] === '1' ? '1er' : m[i + 1]} ${MONTHS_LONG[m[i]]}${m[i + 2] ? ` ${m[i + 2]}` : ''}`;
 const INDOOR_EXACT_FR_MAP = new Map(require('./indoor-kinds').INDOOR_EXACT_FR);
 const FR_PATTERNS = [
+  // Site audit G1: "Season ends Dec 31" on a card; "Header photo: <credit>" under a town banner.
+  [/^Season ends (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})$/, (m) => `Fin de la saison : ${m[2]} ${MONTHS[m[1]]}`],
+  [/^Header photo: (.+)$/, (m) => `Photo d’en-tête : ${m[1]}`],
   // Codex outdoor round 8 (2026-11-28): a card price with a child's starting price beside the adults'.
   [/^Adults from \$(\d{1,4}(?:\.\d{2})?) · kids from \$(\d{1,4}(?:\.\d{2})?)$/, (m) => `Adultes dès ${m[1].replace('.', ',')} $ · enfants dès ${m[2].replace('.', ',')} $`],
   [/^Adults \$(\d{1,3}(?:\.\d{2})?) · kids \$(\d{1,3}(?:\.\d{2})?)$/, (m) => `Adultes ${m[1].replace('.', ',')} $ · enfants ${m[2].replace('.', ',')} $`],
@@ -1480,6 +1500,7 @@ FR_PATTERNS.unshift(
     return `${{ Nightly: 'Tous les soirs', Daily: 'Tous les jours', Weekly: 'Chaque semaine' }[m[1]]} ${range}${m[6] ? ` ${m[6]}` : ''}`;
   }],
   [/^next (Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})$/, (m) => `prochaine : ${DAYS[m[1]]} ${m[3] === '1' ? '1er' : m[3]} ${MONTHS[m[2]]}`],
+  [/^Show (\d+) more dates$/, (m) => `Afficher ${m[1]} autres dates`],
   [/^Show (\d+) past dates?$/, (m) => (m[1] === '1' ? 'Afficher 1 date passée' : `Afficher ${m[1]} dates passées`)],
   [/^Event series in (.+), BC$/, (m, tr, c) => (Object.values(c.regions).includes(m[1]) ? `Série d’événements à ${m[1]} (C.-B.)` : null)],
   [/^This event has ended\.$/, () => 'Cet événement est terminé.'],
