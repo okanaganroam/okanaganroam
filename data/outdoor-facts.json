@@ -622,7 +622,7 @@
  },
  "1237": {
   "alerts": "Not open yet; please stay off the trails so grooming can start",
-  "checked_at": "Nov 30, 2026",
+  "checked_at": "Dec 5, 2026",
   "cost": "Day pass adult $23.50, youth (6-18) $13.50, snowshoe $13.50 adult / $7 child; K-9 trail $13; under 6 free",
   "dogs": "K-9 loop always open to dogs; Evening Star, Nighthawk and Speculator Thu and Sun after 1 PM only; leashed until on dog trails",
   "extras": [
@@ -651,7 +651,7 @@
     "text": "CANSI-certified lessons for all levels"
    }
   ],
-  "season": "Tentative opening Saturday, Dec 5, 2026, weather permitting",
+  "season": "Tentative opening Friday, Dec 11, 2026, weather permitting (checked Dec 5, 2026)",
   "source_url": "https://nickelplatenordic.org/",
   "washrooms": "Day lodge with heated washrooms and showers"
  },
@@ -2918,7 +2918,7 @@
   "time_needed": "About 4.5 hours start to finish"
  },
  "1390": {
-  "checked_at": "Nov 30, 2026",
+  "checked_at": "Dec 5, 2026",
   "cost": "2-hour timed ticket $25 at the window, $22.50 online; tots 5 and under free; plus 5% GST and $10 card fee",
   "dogs": "Welcome in the Adventure Park on leash; not on magic carpets or tubes",
   "extras": [
@@ -2936,13 +2936,13 @@
    }
   ],
   "parking": "Free parking in the Happy Valley lot, a short walk to the Adventure Park",
-  "season": "2026/27 opening date to be confirmed; resort targeting Dec 3, 2026, snow permitting",
+  "season": "Opening date to be confirmed (resort page, Dec 5, 2026); hours once open below",
   "source_url": "https://www.bigwhite.com/events-activities/winter-activities/tubing",
   "time_needed": "Tickets are for a 2-hour time slot",
   "washrooms": "Washroom cabin in the Tube Park; heated washrooms in the Happy Valley Day Lodge"
  },
  "1391": {
-  "checked_at": "Nov 30, 2026",
+  "checked_at": "Dec 5, 2026",
   "cost": "Free skating; skate rental $14, helmet $7, stick $7, plus tax",
   "extras": [
    {
@@ -2959,13 +2959,13 @@
    }
   ],
   "parking": "Free parking in the Happy Valley lot, steps from the rink",
-  "season": "Opening winter 2026/27, date not set; resort targeting Dec 3, 2026",
+  "season": "Rink closed for now; opens ice permitting this winter, no date posted (resort page, Dec 5, 2026)",
   "source_url": "https://www.bigwhite.com/events-activities/adventure-activities/ice-skating",
   "washrooms": "Heated washrooms in the Happy Valley Day Lodge"
  },
  "1392": {
-  "alerts": "Opening Day postponed; Big White is targeting Dec 3, conditions permitting. Stay off the mountain until it opens",
-  "checked_at": "Nov 30, 2026",
+  "alerts": "Big White opened for the season Dec 3. Nordic and Wilderness trails open as conditions allow, so check the resort's mountain conditions first",
+  "checked_at": "Dec 5, 2026",
   "cost": "Day trail pass $15, season trail pass $119, plus 5% GST and $10 card fee; included with any lift ticket or season pass",
   "dogs": "Allowed on the Wilderness Trails; in control and on leash",
   "extras": [
@@ -2983,7 +2983,7 @@
    }
   ],
   "parking": "Free parking in the Happy Valley lot, cross the bridge to the Adventure Centre",
-  "season": "Resort now targeting Thursday, Dec 3, 2026 (postponed from Nov 26), snow permitting; season runs to April 4, 2027",
+  "season": "Resort opened Dec 3, 2026 (postponed from Nov 26); trails open as conditions allow; season runs to April 4, 2027",
   "source_url": "https://www.bigwhite.com/events-activities/winter-activities/nordic-trails",
   "washrooms": "Heated washrooms in the Happy Valley Day Lodge"
  },
