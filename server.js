@@ -91,6 +91,7 @@ const bookAllReadiness = require('./book-all-readiness'); // "Ready to launch Bo
 const { renderErrorsPage } = require('./errors-page');
 const { renderFreshnessPage } = require('./freshness-page');
 const freshnessData = require('./freshness-data');
+const staleDates = require('./stale-dates');
 const { renderSeoPage } = require('./seo-page');
 const { renderFunnelsPage } = require('./funnels-page');
 const { renderPagesPage, renderRoamNowPage, renderEventsPage, renderEmailPage, renderHelpPage } = require('./pages-page');
@@ -43755,6 +43756,10 @@ function sportScaleScore(v, note) {
 // accessibility, season, time_needed, alerts, extras: [{label, text}], source_url, checked_at}}). English pages only.
 let OUTDOOR_FACTS = {};
 try { OUTDOOR_FACTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'outdoor-facts.json'), 'utf8')) || {}; } catch (e) { /* none yet: Good to Know keeps its address row */ }
+// Stale dates (2026-12-04): a place's facts may carry "until": "YYYY-MM-DD" (the Heads up line) or { field: date, 'extras:Label': date }
+// (stale-dates.js); OUTDOOR_FACTS is the live view that hides what has ended, OUTDOOR_FACTS_RAW the file as stored (the scan reads it).
+const OUTDOOR_FACTS_RAW = OUTDOOR_FACTS;
+OUTDOOR_FACTS = staleDates.makeLiveFacts(OUTDOOR_FACTS_RAW);
 const OUTDOOR_FACT_ROWS = [['alerts', 'Heads up'], ['cost', 'Cost'], ['parking', 'Parking'], ['dogs', 'Dogs'], ['washrooms', 'Washrooms'], ['accessibility', 'Access'], ['season', 'Season'], ['time_needed', 'Time needed']];
 // -> [[label, html]]: the rows for this place, plus a "Checked" line naming where the facts came from.
 function outdoorFactRows(venue) {
@@ -88901,6 +88906,14 @@ const server = http.createServer(async (req, res) => {
       res.setHeader('Cache-Control', 'no-store');
       return sendJSON(res, 200, freshnessData.collect(db, { site: 'okanagan', claimedIds: claimedVenueIds(), foodDrinkTypes: new Set(FOOD_DRINK_TYPES) }));
     }
+    // Stale dates (2026-12-04). GET /api/admin/stale-dates -> every date-bearing item whose date has passed (read only, admin token). ?all=1 includes the ones the site already hides.
+    if (pathname === '/api/admin/stale-dates' && method === 'GET') {
+      if (!requireAdminToken(req, res)) return;
+      res.setHeader('Cache-Control', 'no-store');
+      const rep = staleDates.collect(db, { site: 'okanagan', siteBase: 'https://okanaganroam.com', outdoorFacts: OUTDOOR_FACTS_RAW, claimedIds: claimedVenueIds(), dataDir: path.join(__dirname, 'data'), fs, path });
+      if (!/[?&]all=1\b/.test(String(req.url || ''))) rep.items = rep.items.filter((i) => !i.auto);
+      return sendJSON(res, 200, rep);
+    }
     // The page: /admin/dashboard/freshness (both sites side by side). Read only.
     if ((pathname === '/admin/dashboard/freshness' || pathname === '/admin/dashboard/freshness/') && (method === 'GET' || method === 'HEAD')) {
       const signedIn = adminSessionValid(req);
@@ -90385,7 +90398,7 @@ module.exports = {
   setOwnerEmailTransport,
   weekendEmail,
   // Weekend email auto-send and items that end by themselves (2026-11-21).
-  weekendAuto, expireTemporaryItems, temporaryItemsList, untilDateError, tempHoursMap, activeTempHours, baseHoursOn, canonicalWeek,
+  staleDates, weekendAuto, expireTemporaryItems, temporaryItemsList, untilDateError, tempHoursMap, activeTempHours, baseHoursOn, canonicalWeek,
   weekendEmailEvents,
   digestTick, sendWeeklyDigest, pacificNow, healthAlertTick, goalsData,
   createOwnerPasswordReset,
