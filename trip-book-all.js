@@ -448,13 +448,16 @@ const tomorrowPacific = (now = Date.now()) => new Date(now - 8 * 3600e3 + 86400e
 // where they can leave a tip or photo. Sent before the guest's email is wiped (same hourly check), once per order, only for
 // stops that weren't cancelled. Test inbox until BOOK_ALL_LIVE. `venueLink(stop)` gives the place's page address or null.
 const yesterdayPacific = (now = Date.now()) => new Date(now - 8 * 3600e3 - 86400e3).toISOString().slice(0, 10);
-function thanksEmail(info, links, siteName = 'Okanagan Roam', contact = 'info@okanaganroam.com') {
+// extra (2026-12-04, trip-feedback.js): { rate: one-tap rating lines, next: { label, url } for the next-season trip }.
+function thanksEmail(info, links, siteName = 'Okanagan Roam', contact = 'info@okanaganroam.com', extra = {}) {
   const fr = info.lang === 'fr';
   const lines = info.stops.filter((s) => !s.cancelled).map((s) => `- ${s.name}${links[s.i] ? `: ${links[s.i]}` : ''}`);
-  if (fr) return { subject: `Comment était votre sortie du ${niceDate(info.date, true)}?`, text: [`Bonjour,`, ``, `Merci d’avoir réservé avec nous. J’espère que votre sortie s’est bien passée!`, ``, `Un petit conseil ou une photo aide le prochain visiteur. Voici la page de chaque endroit (la section « conseils des visiteurs » est plus bas) :`, ``, ...lines, ``, `Un problème? Répondez à ce courriel ou écrivez à ${contact} avec votre code de réservation ${info.code}.`, ``, `Merci,`, siteName].join('\n') };
-  return { subject: `How was your ${niceDate(info.date)} trip?`, text: [`Hi,`, ``, `Thanks for booking with us. I hope it went well!`, ``, `A quick tip or photo helps the next visitor. Here's each place's page (the visitor tips section is further down):`, ``, ...lines, ``, `Something go wrong? Reply to this email or write to ${contact} with your booking code ${info.code}.`, ``, `Thanks,`, siteName].join('\n') };
+  const rate = extra.rate && extra.rate.length ? [...extra.rate, ``] : [];
+  const next = extra.next ? [fr ? `Vous revenez? Planifiez « ${extra.next.label} » : ${extra.next.url}` : `Coming back? Plan "${extra.next.label}": ${extra.next.url}`, ``] : [];
+  if (fr) return { subject: `Comment était votre sortie du ${niceDate(info.date, true)}?`, text: [`Bonjour,`, ``, `Merci d’avoir réservé avec nous. J’espère que votre sortie s’est bien passée!`, ``, ...rate, `Un petit conseil ou une photo aide le prochain visiteur. Voici la page de chaque endroit (la section « conseils des visiteurs » est plus bas) :`, ``, ...lines, ``, ...next, `Un problème? Répondez à ce courriel ou écrivez à ${contact} avec votre code de réservation ${info.code}.`, ``, `Merci,`, siteName].join('\n') };
+  return { subject: `How was your ${niceDate(info.date)} trip?`, text: [`Hi,`, ``, `Thanks for booking with us. I hope it went well!`, ``, ...rate, `A quick tip or photo helps the next visitor. Here's each place's page (the visitor tips section is further down):`, ``, ...lines, ``, ...next, `Something go wrong? Reply to this email or write to ${contact} with your booking code ${info.code}.`, ``, `Thanks,`, siteName].join('\n') };
 }
-async function sendThanks(db, send, { now = Date.now(), siteName = 'Okanagan Roam', contact = 'info@okanaganroam.com', venueLink = () => null } = {}) {
+async function sendThanks(db, send, { now = Date.now(), siteName = 'Okanagan Roam', contact = 'info@okanaganroam.com', venueLink = () => null, base = '', town = () => '' } = {}) {
   ensureOrders(db); ensureEmailLog(db);
   if (!send) return 0;
   let sent = 0;
@@ -462,16 +465,18 @@ async function sendThanks(db, send, { now = Date.now(), siteName = 'Okanagan Roa
     const info = cancelInfo(db, o.token, now);
     if (!info || !info.stops.some((s) => !s.cancelled) || db.prepare('SELECT 1 FROM book_all_emails WHERE order_id = ? AND role = ?').get(info.orderId, 'thanks-guest')) continue;
     const links = {}; info.stops.forEach((s) => { links[s.i] = venueLink(s, info.lang) || ''; });
-    const e = thanksEmail(info, links, siteName, contact); const to = emailLive() ? o.email : testInbox();
+    const fb = require('./trip-feedback'); const fr = info.lang === 'fr';
+    const e = thanksEmail(info, links, siteName, contact, base ? { rate: fb.rateLines(base, o.token, fr), next: fb.nextTrip(base, info.date, town(info), fr) } : {}); const to = emailLive() ? o.email : testInbox();
     const subject = emailLive() ? e.subject : `[TEST] ${e.subject}`; const text = emailLive() ? e.text : `TEST: this would have gone to ${o.email}.\n\n${e.text}`;
     try { await send({ to, subject, text, replyTo: contact }); sent += 1; db.prepare('INSERT OR IGNORE INTO book_all_emails (order_id, role, intended, sent_to, subject, status) VALUES (?, ?, ?, ?, ?, ?)').run(info.orderId, 'thanks-guest', o.email, to, subject, 'sent'); } catch (err) { /* not retried: the address is wiped in this same check */ }
   }
   return sent;
 }
-async function sendReminders(db, send, businessTo, { now = Date.now(), langFor = () => 'en', siteName = 'Okanagan Roam', cancelBase = '', contact = 'info@okanaganroam.com', venueLink = () => null } = {}) {
+async function sendReminders(db, send, businessTo, opts = {}) {
+  const { now = Date.now(), langFor = () => 'en', siteName = 'Okanagan Roam', cancelBase = '', contact = 'info@okanaganroam.com', venueLink = () => null } = opts;
   ensureOrders(db); ensureEmailLog(db);
   if (!send) return 0;
-  let sent = await sendThanks(db, send, { now, siteName, contact, venueLink });
+  let sent = await sendThanks(db, send, { now, siteName, contact, venueLink, base: cancelBase, town: opts.town || (() => '') });
   db.prepare('UPDATE book_all_orders SET email = NULL WHERE email IS NOT NULL AND visit_date < ?').run(new Date(now - 8 * 3600e3).toISOString().slice(0, 10));
   for (const o of db.prepare('SELECT token, email FROM book_all_orders WHERE visit_date = ?').all(tomorrowPacific(now))) {
     const info = cancelInfo(db, o.token, now);
