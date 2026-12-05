@@ -59,6 +59,7 @@ const bookAllDoor = require('./door'); // Book All tickets Phase C: QR ticket pa
 const tripBookAll = require('./trip-book-all'); // Book All card in Build My Trip, hidden (TRIP_BOOK_ALL)
 const hotelBook = require('./hotel-book'); // Hotel booking in the Book my trip sheet, hidden (TRIP_HOTEL_BOOK + LITEAPI_KEY)
 const tripFeedback = require('./trip-feedback'); // "How was it?" ratings: /trip/rate + the thank-you emails
+const splitPay = require('./trip-split'); // Split with friends: each pays their own share of a Book All day (24h, all or nothing)
 const tripAgain = require('./trip-again'); // /trip/again: rebook a past Book All day or hotel stay in one tap
 const myBookings = require('./my-bookings'); // /trip/bookings: every hotel stay and Book All day booked on this phone, in one place
 const tripCalendar = require('./trip-calendar'); // Build My Trip: "Add to calendar" (.ics of the plan on screen)
@@ -87542,6 +87543,44 @@ const server = http.createServer(async (req, res) => {
       if (r.tell) { const send = ownerDirectEmail(); if (send) { const e = tripFeedback.tellEmail(info, r, 'Okanagan Roam'); send({ to: SITE_INBOX_FOR_RATINGS, subject: e.subject, text: e.text, replyTo: SITE_INBOX_FOR_RATINGS }).catch((err) => console.error('[trip-rate]', err.message)); } }
       return sendJSON(res, 200, { ok: true, stars: r.stars });
     }
+    // Split with friends (2026-12-04, trip-split.js): the group page everyone in the group opens, and its two payment steps.
+    { const m = /^(\/fr)?\/trip\/split\/([a-f0-9]{32})$/.exec(pathname);
+      if (m && (method === 'GET' || method === 'HEAD')) {
+        const fr = !!m[1];
+        let g = splitPay.byShare(db, m[2]);
+        if (g && g.expired) { await splitPay.expire(db, tripBookAll.stripeCaller()); splitPay.sendClosedEmails(db, ownerDirectEmail()).catch((e) => console.error('[split-closed]', e.message)); g = splitPay.byShare(db, m[2]); }
+        const owner = g && String(query.o || '') === g.owner ? g.owner : '';
+        let order = null;
+        if (g && g.status === 'booked') { const o = db.prepare('SELECT token FROM book_all_orders WHERE order_id = ?').get(g.group_id); if (o) order = { door: bookAllDoor.doorCode(o.token), token: owner ? o.token : '' }; }
+        const pk = g && g.status === 'open' ? tripBookAll.publishableKey() : '';
+        if (pk) res.setHeader('Content-Security-Policy', tripBookAll.stripeCsp(res.getHeader('Content-Security-Policy') || `${CSP_POLICY}; frame-ancestors 'self'`));
+        res.writeHead(g ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin' }); // not no-referrer: the POSTs need their Origin header
+        return res.end(method === 'HEAD' ? '' : splitPay.page(g, { fr, brand: 'Okanagan Roam', owner, pk, order }));
+      }
+    }
+    if ((pathname === '/api/trip/split/intent' || pathname === '/api/trip/split/complete') && method === 'POST') {
+      if (!tripBookAll.enabledFor({ bookAll: '1' }, adminSessionValid(req)) && !tripBookAll.enabledFor({}, false)) return sendJSON(res, 404, { error: 'Not found.' });
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      if (!tripBookAll.publishableKey()) return sendJSON(res, 503, { ok: false, error: 'no_card_setup' });
+      let body = null;
+      try { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 2048) throw new Error('big'); } body = JSON.parse(raw); } catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
+      const lang = body && body.lang === 'fr' ? 'fr' : 'en'; const stripe = tripBookAll.stripeCaller();
+      if (pathname.endsWith('/intent')) return sendJSON(res, 200, await splitPay.intent(db, body && body.share, { people: body && body.people, shareId: body && body.shareId, lang }, stripe));
+      const r = await splitPay.complete(db, body && body.share, { shareId: body && body.shareId, email: body && body.email }, stripe);
+      if (r.ok && r.status === 'booked' && r.cancelToken) {
+        // The organizer gets the normal Book All emails (with the cancel link); every friend who paid gets theirs without it.
+        const g = splitPay.byShare(db, body.share); const tok = r.cancelToken; const door = bookAllDoor.doorCode(tok);
+        try {
+          await tripBookAll.sendBookingEmails(db, { id: g.group_id, code: r.code, date: g.q.date, guests: g.q.guests, stops: g.q.stops, total: g.q.total, email: g.owner_email, lang: g.lang,
+            cancelUrl: `${BOOK_ALL_ORIGIN}/book-all/cancel/${tok}`, bookingsUrl: `${BOOK_ALL_ORIGIN}${g.lang === 'fr' ? '/fr' : ''}/trip/bookings?b=${tok}`, ticketUrl: g.q.stops.some((st) => st.ticketId) ? `${BOOK_ALL_ORIGIN}/t/${door}` : null, calendarUrl: `${BOOK_ALL_ORIGIN}/t/${door}/calendar.ics` },
+          ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), (st, email) => ownerEmailLang(email));
+          await splitPay.sendFriendEmails(db, ownerDirectEmail(), { base: BOOK_ALL_ORIGIN, only: g.group_id });
+        } catch (err) { console.error('[split-emails]', err.message); }
+      }
+      if (!r.ok && r.error === 'sold_out') splitPay.sendClosedEmails(db, ownerDirectEmail()).catch((e) => console.error('[split-closed]', e.message));
+      delete r.cancelToken; delete r.groupId;
+      return sendJSON(res, 200, r);
+    }
     // Book it again (2026-12-04, trip-again.js): the same places with the Book All checkout under them, or the same
     // hotel's live rooms for new dates. Each part only shows when that booking is switched on; otherwise the places' pages.
     if ((pathname === '/trip/again' || pathname === '/fr/trip/again') && (method === 'GET' || method === 'HEAD')) {
@@ -87653,7 +87692,7 @@ const server = http.createServer(async (req, res) => {
       return res.end();
     }
     // Book All in Build My Trip (2026-12-01): price the bookable stops, and a practice booking into the Banker. Hidden like the card.
-    if (/^\/(api\/trip|admin)\/book-all\/(quote|book|checkout|intent|complete)$/.test(pathname) && method === 'POST') {
+    if (/^\/(api\/trip|admin)\/book-all\/(quote|book|checkout|intent|complete|split-start)$/.test(pathname) && method === 'POST') {
       const adminPath = pathname.startsWith('/admin/');
       if (adminPath && !adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again.' });
       if (!adminPath && !tripBookAll.enabledFor({ bookAll: '1' }, adminSessionValid(req)) && !tripBookAll.enabledFor({}, false)) return sendJSON(res, 404, { error: 'Not found.' });
@@ -87678,6 +87717,11 @@ const server = http.createServer(async (req, res) => {
       if (q.payment === 'card') q.pk = tripBookAll.publishableKey();
       if (pathname.endsWith('/quote')) return sendJSON(res, 200, q);
       const guestEmailAddr = body && tripBookAll.validEmail(body.email) ? String(body.email).trim() : null;
+      // Split with friends (trip-split.js): freeze this quote as a group and hand back the share link and the organizer's key.
+      if (pathname.endsWith('/split-start')) {
+        if (adminPath || q.payment !== 'card') return sendJSON(res, 503, { ok: false, error: 'no_card_setup' });
+        return sendJSON(res, 200, splitPay.start(db, q, { groupId: body && body.id, lang: body && body.lang === 'fr' ? 'fr' : 'en', email: guestEmailAddr }));
+      }
       const emailAfter = async (r) => { if (r && r.ok && !r.repeat) { try { const e = await tripBookAll.sendBookingEmails(db, { id: body.id, code: r.code, date: body.date, guests: q.guests, stops: q.stops, total: q.total, email: guestEmailAddr, lang: body && body.lang === 'fr' ? 'fr' : 'en', cancelUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}/book-all/cancel/${r.cancelToken}` : null, bookingsUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}${body && body.lang === 'fr' ? '/fr' : ''}/trip/bookings?b=${r.cancelToken}` : null, ticketUrl: r.cancelToken && q.stops.some((st) => st.ticketId) ? `${BOOK_ALL_ORIGIN}/t/${bookAllDoor.doorCode(r.cancelToken)}` : null, calendarUrl: r.cancelToken ? `${BOOK_ALL_ORIGIN}/t/${bookAllDoor.doorCode(r.cancelToken)}/calendar.ics` : null }, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), (st, email) => ownerEmailLang(email)); r.emailed = e.sent > 0; } catch (err) { console.error('Book All email', err.message); } } if (r && r.cancelToken) { const o = tripBookAll.orderByDoor(db, bookAllDoor.doorCode(r.cancelToken)); if (o) { r.calendar = { ics: `/t/${o.door}/calendar.ics`, google: tripBookAll.googleCalendarUrl(o, bookAllCalOpts) }; if (o.stops.some((st) => st.ticketId)) r.tickets = `/t/${o.door}`; } } if (r) { if (r.ok && r.cancelToken) r.manage = r.cancelToken; delete r.cancelToken; } return r; }; // manage: the guest's own key for /trip/bookings (same secret as their emailed cancel link)
       if (pathname.endsWith('/intent') || pathname.endsWith('/complete')) {
         if (q.payment !== 'card') return sendJSON(res, 503, { ok: false, error: 'no_card_setup' });
@@ -90085,6 +90129,9 @@ function startDigestTimer() {
     if (okanaganHourNow() >= 9) tripBookAll.sendReminders(db, ownerDirectEmail(), (st) => (st.id > 0 ? (db.prepare('SELECT contact_email FROM venue_owner_links WHERE venue_id = ?').get(st.id) || {}).contact_email || null : null), { langFor: (st, email) => ownerEmailLang(email), cancelBase: BOOK_ALL_ORIGIN, town: (info) => tripTownOf(((info.stops || []).find((x) => !x.cancelled && x.id > 0) || {}).id), venueLink: (st, lang) => { try { const v = st.id > 0 ? db.prepare('SELECT region, type, slug FROM venues WHERE id = ?').get(st.id) : null; return v && v.slug && CATEGORY_SLUGS[v.type] ? `${BOOK_ALL_ORIGIN}${venuePagePath(v, lang)}#visitor-tips` : null; } catch (e) { return null; } } }).catch((e) => console.error('[book-all-reminder]', e.message));
     // Morning-of "today" email for Book All guests (2026-12-04): from 7 AM Pacific; day-before hotel check-in reminder from 9 AM.
     { const placeOf = (id) => { try { return id > 0 ? db.prepare('SELECT name, address, latitude AS lat, longitude AS lng FROM venues WHERE id = ?').get(id) || null : null; } catch (e) { return null; } };
+      // Split with friends: let go of groups whose time ran out (every hold released, "nobody was charged" note), and the friends' emails.
+      splitPay.expire(db, tripBookAll.stripeCaller()).then(() => splitPay.sendClosedEmails(db, ownerDirectEmail())).catch((e) => console.error('[split-expire]', e.message));
+      if (okanaganHourNow() >= 7) splitPay.sendFriendEmails(db, ownerDirectEmail(), { base: BOOK_ALL_ORIGIN, place: (st) => placeOf(st.id), town: (info) => tripTownOf(((info.stops || []).find((x) => !x.cancelled && x.id > 0) || {}).id), venueLink: (st, lang) => tripTipsLink(st.id, lang) }).catch((e) => console.error('[split-emails]', e.message));
       if (okanaganHourNow() >= 7) tripBookAll.sendMorning(db, ownerDirectEmail(), { base: BOOK_ALL_ORIGIN, place: (st) => placeOf(st.id) }).catch((e) => console.error('[book-all-today]', e.message));
       if (okanaganHourNow() >= 9) hotelBook.sendReminders(db, ownerDirectEmail(), { origin: BOOK_ALL_ORIGIN, venue: placeOf }).catch((e) => console.error('[hotel-reminder]', e.message));
       // Hotel "How was it?" the morning after checkout (2026-12-04, trip-feedback.js).
