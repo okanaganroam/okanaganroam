@@ -60,12 +60,12 @@ const T = {
   en: { title: 'My bookings', lead: 'Everything you booked, in one place.', none: 'No bookings on this phone yet.', plan: 'Plan a trip', back: 'Back to my trip',
     copy: 'Copy my bookings link', copied: 'Link copied', keep: 'This link is your key: anyone with it can see and cancel these bookings.', stay: 'Stay', day: 'Booked day',
     nights: (n) => `${n} night${n === 1 ? '' : 's'}`, code: 'Booking code', hotelConf: 'Hotel confirmation', directions: 'Directions', tickets: 'My tickets',
-    manageHotel: 'See or cancel', manageDay: 'See or cancel', cancelled: 'Cancelled', freeUntil: 'Free cancellation until', nonref: 'Non-refundable',
+    manageHotel: 'See or cancel', manageDay: 'See or cancel', again: 'Book again', cancelled: 'Cancelled', freeUntil: 'Free cancellation until', nonref: 'Non-refundable',
     people: (n) => `${n} ${n === 1 ? 'person' : 'people'}`, tix: (n) => `${n} ticket${n === 1 ? '' : 's'}`, checkin: 'Check in', checkout: 'Check out', test: 'Test booking' },
   fr: { title: 'Mes réservations', lead: 'Tout ce que vous avez réservé, au même endroit.', none: 'Aucune réservation sur ce téléphone pour l’instant.', plan: 'Planifier un voyage', back: 'Retour à mon voyage',
     copy: 'Copier le lien de mes réservations', copied: 'Lien copié', keep: 'Ce lien est votre clé : toute personne qui l’a peut voir et annuler ces réservations.', stay: 'Séjour', day: 'Journée réservée',
     nights: (n) => `${n} nuit${n > 1 ? 's' : ''}`, code: 'Code de réservation', hotelConf: 'Confirmation de l’hôtel', directions: 'Itinéraire', tickets: 'Mes billets',
-    manageHotel: 'Voir ou annuler', manageDay: 'Voir ou annuler', cancelled: 'Annulé', freeUntil: 'Annulation gratuite jusqu’au', nonref: 'Non remboursable',
+    manageHotel: 'Voir ou annuler', manageDay: 'Voir ou annuler', again: 'Réserver à nouveau', cancelled: 'Annulé', freeUntil: 'Annulation gratuite jusqu’au', nonref: 'Non remboursable',
     people: (n) => `${n} personne${n > 1 ? 's' : ''}`, tix: (n) => `${n} billet${n > 1 ? 's' : ''}`, checkin: 'Arrivée', checkout: 'Départ', test: 'Réservation test' },
 };
 const nightsOf = (a, b) => Math.max(1, Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5));
@@ -81,7 +81,7 @@ function hotelCard(it, L, fr, deps) {
 ${r.room ? `<p>${esc(r.room)}</p>` : ''}${v && v.address ? `<p class="muted">${esc(v.address)}</p>` : ''}
 <p>${esc(L.code)}: <b>${esc(deps.shortCode(r))}</b>${r.confirmation ? ` · ${esc(L.hotelConf)}: <b>${esc(r.confirmation)}</b>` : ''}${r.sandbox ? ` · <span class="muted">${esc(L.test)}</span>` : ''}</p>
 ${policy ? `<p class="small">${policy}</p>` : ''}
-<p class="btns">${!cancelled && dir ? `<a class="b" href="${esc(dir)}" target="_blank" rel="noopener">${esc(L.directions)}</a>` : ''}<a class="b" href="/trip/hotel/done?ref=${esc(it.ref)}">${esc(L.manageHotel)}</a></p></article>`;
+<p class="btns">${!cancelled && dir ? `<a class="b" href="${esc(dir)}" target="_blank" rel="noopener">${esc(L.directions)}</a>` : ''}<a class="b" href="/trip/hotel/done?ref=${esc(it.ref)}">${esc(L.manageHotel)}</a><a class="b" href="${fr ? '/fr' : ''}/trip/again?h=${esc(it.ref)}">${esc(L.again)}</a></p></article>`;
 }
 function dayCard(it, L, fr, deps) {
   const o = it.order; const live = it.stops.filter((s) => !s.cancelled);
@@ -93,7 +93,7 @@ function dayCard(it, L, fr, deps) {
   const tickets = live.some((s) => s.ticketId) ? `<a class="b" href="/t/${esc(o.door)}">${esc(L.tickets)}</a>` : '';
   return `<article class="bk${live.length ? '' : ' gone'}"><p class="when">${esc(niceDate(o.date, fr))}</p>
 <h2><span class="tag">${esc(L.day)}</span> ${esc(L.code)} ${esc(o.code)}</h2><ul>${stops}</ul>
-${live.length ? deps.calendar(o.door) : ''}<p class="btns">${tickets}<a class="b" href="/book-all/cancel/${esc(it.token)}">${esc(L.manageDay)}</a></p></article>`;
+${live.length ? deps.calendar(o.door) : ''}<p class="btns">${tickets}<a class="b" href="/book-all/cancel/${esc(it.token)}">${esc(L.manageDay)}</a>${it.stops.some((s) => s.id > 0 && !s.ticket && !s.ticketId) ? `<a class="b" href="${fr ? '/fr' : ''}/trip/again?b=${esc(it.token)}">${esc(L.again)}</a>` : ''}</p></article>`;
 }
 
 // The phone keeps the keys in three places: the hotel sheet's booked list, Book All's paid list, and this page's own list.

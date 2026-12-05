@@ -45,11 +45,13 @@ function hotelThanksEmail(row, { brand = 'Okanagan Roam', contact = 'info@okanag
     ...(base ? [...rateLines(base, row.ref, true), ''] : []),
     ...(link ? [`Une photo ou un conseil aide le prochain visiteur : ${link}`, ''] : []),
     ...(next ? [`Vous revenez? Planifiez « ${next.label} » : ${next.url}`, ''] : []),
+    ...(base ? [`Réserver le même hôtel à nouveau : ${require('./trip-again').againUrl(base, row.ref, true)}`, ''] : []),
     `Un problème? Répondez à ce courriel ou écrivez à ${contact}.`, '', `Merci,`, brand]
     : [`Hi ${row.first_name},`, '', `Thanks for booking your stay at ${row.hotel_name} with us.`, '',
       ...(base ? [...rateLines(base, row.ref, false), ''] : []),
       ...(link ? [`A photo or tip helps the next visitor: ${link}`, ''] : []),
       ...(next ? [`Coming back? Plan "${next.label}": ${next.url}`, ''] : []),
+      ...(base ? [`Book the same hotel again: ${require('./trip-again').againUrl(base, row.ref, false)}`, ''] : []),
       `Something go wrong? Reply to this email or write to ${contact}.`, '', `Thanks,`, brand];
   return { subject: fr ? `Comment était votre séjour au ${row.hotel_name}?` : `How was your stay at ${row.hotel_name}?`, text: lines.join('\n') };
 }
@@ -119,9 +121,9 @@ function tellEmail(info, r, brand = 'Okanagan Roam') {
 
 const T = {
   en: { title: 'How was it?', thanks: 'Thank you!', saved: 'Your rating is saved.', stars: 'Your rating', note: 'Anything to tell us? (optional)', send: 'Send', sending: 'Saving…', err: 'That didn’t save. Please try again.',
-    photo: 'Add a photo or tip', photoP: 'It helps the next visitor:', next: 'Coming back?', plan: 'Plan', none: 'This link has expired.', home: 'Back to the site', mine: 'All my bookings' },
+    photo: 'Add a photo or tip', photoP: 'It helps the next visitor:', next: 'Coming back?', plan: 'Plan', none: 'This link has expired.', home: 'Back to the site', mine: 'All my bookings', again: 'Book it again' },
   fr: { title: 'Comment c’était?', thanks: 'Merci!', saved: 'Votre note est enregistrée.', stars: 'Votre note', note: 'Quelque chose à nous dire? (facultatif)', send: 'Envoyer', sending: 'Enregistrement…', err: 'Ça n’a pas fonctionné. Réessayez.',
-    photo: 'Ajouter une photo ou un conseil', photoP: 'Ça aide le prochain visiteur :', next: 'Vous revenez?', plan: 'Planifier', none: 'Ce lien a expiré.', home: 'Retour au site', mine: 'Toutes mes réservations' },
+    photo: 'Ajouter une photo ou un conseil', photoP: 'Ça aide le prochain visiteur :', next: 'Vous revenez?', plan: 'Planifier', none: 'Ce lien a expiré.', home: 'Retour au site', mine: 'Toutes mes réservations', again: 'Réserver à nouveau' },
 };
 // links: [{ name, url }] (each place's visitor tips), next: { label, url } | null, saved: the stored rating row | null.
 function page({ key, info, stars = 0, fr = false, brand = 'Okanagan Roam', links = [], next = null, saved = null, action = '/api/trip/rate' }) {
@@ -142,7 +144,7 @@ body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#
 <label>${esc(L.stars)}</label><div class="stars" role="group">${starBtns}</div>
 <label for="rtN">${esc(L.note)}</label><textarea id="rtN" name="note" maxlength="1000">${esc(saved && saved.note || '')}</textarea>
 <button class="b" type="submit">${esc(L.send)}</button><p id="rtOut" aria-live="polite">${saved && !stars ? `<span class="ok">${esc(L.saved)}</span>` : ''}</p></form>${photo}${nx}
-<a class="b g" href="${P}/trip/bookings">${esc(L.mine)}</a></main>
+<a class="b g" href="${P}/trip/again?${key.startsWith('RB') ? 'h' : 'b'}=${esc(key)}">${esc(L.again)}</a><a class="b g" href="${P}/trip/bookings">${esc(L.mine)}</a></main>
 <script>(function(){var f=document.getElementById('rt'),sI=document.getElementById('rtS'),out=document.getElementById('rtOut');
 function paint(n){Array.prototype.forEach.call(f.querySelectorAll('[data-s]'),function(b){var on=Number(b.getAttribute('data-s'))<=n;b.className=on?'on':'';b.setAttribute('aria-pressed',on)})}
 function save(withNote){var s=Number(sI.value);if(!s)return;out.textContent=${JSON.stringify(L.sending)};var body={k:f.k.value,s:s};if(withNote)body.note=f.note.value;
