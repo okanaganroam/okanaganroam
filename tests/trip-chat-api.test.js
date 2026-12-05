@@ -42,21 +42,28 @@ function bodyFor(plan, message, extra = {}) {
 let ipN = 10;
 const freshIp = () => `10.0.1.${ipN++}`;
 
+// Site audit E2: the page's main script is a versioned file; read it too so the checks see the whole page.
+async function pageWithScript(url) {
+  const html = await (await fetch(url, { headers: { 'User-Agent': UA } })).text();
+  const m = /<script src="(\/scripts\/trip-v3\.[0-9a-f]{12}\.js)"><\/script>/.exec(html);
+  return m ? `${html}\n${await (await fetch(`${base}${m[1]}`, { headers: { 'User-Agent': UA } })).text()}` : html;
+}
+
 test('off by default: no route without TRIP_CHAT or ?chat=1, and /trip has no chat bar', async () => {
   const plan = planNow();
   const r = await post(bodyFor(plan, 'remove the winery'), '?v=4', freshIp());
   assert.notEqual(r.status, 200);
-  const page = await (await fetch(`${base}/trip?v=4`, { headers: { 'User-Agent': UA } })).text();
+  const page = await pageWithScript(`${base}/trip?v=4`);
   assert.doesNotMatch(page, /id="v4Chat"|v4ChatHtml|\/api\/trip\/chat/);
-  const preview = await (await fetch(`${base}/trip?chat=1`, { headers: { 'User-Agent': UA } })).text();
+  const preview = await pageWithScript(`${base}/trip?chat=1`);
   assert.match(preview, /function v4ChatHtml/);
   assert.match(preview, /\/api\/trip\/chat\?stays=1&v=4&chat=1/);
   assert.match(preview, /<meta name="robots" content="noindex/);
   process.env.TRIP_CHAT = 'on'; process.env.TRIP_V4 = 'on';
   try {
-    const on = await (await fetch(`${base}/trip`, { headers: { 'User-Agent': UA } })).text();
+    const on = await pageWithScript(`${base}/trip`);
     assert.match(on, /function v4ChatHtml/);
-    const v3 = await (await fetch(`${base}/trip?v=3`, { headers: { 'User-Agent': UA } })).text();
+    const v3 = await pageWithScript(`${base}/trip?v=3`);
     assert.doesNotMatch(v3, /function v4ChatHtml/, 'the old page never has it');
   } finally { delete process.env.TRIP_CHAT; delete process.env.TRIP_V4; }
 });
