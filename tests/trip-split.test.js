@@ -226,3 +226,30 @@ test('Book All card: the test-mode buttons never take over the Split button (it 
   assert.match(js, /querySelectorAll\('#baCard \.ba-alt\[data-s\]'\)/);
   assert.doesNotMatch(js, /querySelectorAll\('#baCard \.ba-alt'\)/);
 });
+
+test('two friends paying at the same moment: each claims different people, and the shares still add up to the total', async () => {
+  const db = setup(); const stripe = fake();
+  const { share } = S.start(db, quote(), { groupId: gid(11), email: 'maya@x.com', now: NOW });
+  await pay(db, share, 1, 1, stripe, 'maya@x.com');
+  // Both ask before either is saved as held: the second only gets what the first left.
+  const [a, b] = await Promise.all([S.intent(db, share, { people: 2, shareId: sid(2), now: NOW }, stripe), S.intent(db, share, { people: 2, shareId: sid(3), now: NOW }, stripe)]);
+  assert.equal(a.ok, true); assert.equal(b.error, 'too_many', 'only one spot was left for the second');
+  const c = await S.intent(db, share, { people: 1, shareId: sid(4), now: NOW }, stripe);
+  assert.equal(c.amount, 5528, 'the last person carries the leftover cents');
+  await S.complete(db, share, { shareId: sid(4), email: 'jo@x.com', now: NOW }, stripe);
+  const r = await S.complete(db, share, { shareId: sid(2), email: 'sam@x.com', now: NOW }, stripe);
+  assert.equal(r.status, 'booked'); assert.equal(r.charged, 22103);
+  assert.equal([1, 2, 3, 4].reduce((acc, k) => acc + S.slotCents(22103, 4, k - 1), 0), 22103);
+});
+
+test('a group whose holds do not add up to the total is never charged', async () => {
+  const db = setup(); const stripe = fake();
+  const { share } = S.start(db, quote(), { groupId: gid(12), email: 'maya@x.com', now: NOW });
+  await pay(db, share, 1, 3, stripe, 'maya@x.com');
+  await S.intent(db, share, { people: 1, shareId: sid(2), now: NOW }, stripe);
+  db.prepare('UPDATE book_all_shares SET amount = amount - 1 WHERE share_id = ?').run(sid(2)); stripe.pis.get('pi_1').amount -= 1; // off by a cent
+  const r = await S.complete(db, share, { shareId: sid(2), email: 'sam@x.com', now: NOW }, stripe);
+  assert.equal(r.error, 'mismatch');
+  assert.equal(stripe.log.filter((l) => l.includes('capture')).length, 0);
+  assert.deepEqual([...stripe.pis.values()].map((p) => p.status), ['canceled', 'canceled']);
+});

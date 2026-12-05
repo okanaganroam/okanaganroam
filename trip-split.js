@@ -27,7 +27,7 @@ function ensure(db) {
     quote TEXT NOT NULL, lang TEXT NOT NULL DEFAULT 'en', deadline TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', error TEXT,
     owner_email TEXT, created_at TEXT NOT NULL, done_at TEXT)`);
   db.exec(`CREATE TABLE IF NOT EXISTS book_all_shares (share_id TEXT PRIMARY KEY, group_id TEXT NOT NULL, people INTEGER NOT NULL, amount INTEGER NOT NULL,
-    intent_id TEXT, status TEXT NOT NULL DEFAULT 'pending', email TEXT, lang TEXT NOT NULL DEFAULT 'en', created_at TEXT NOT NULL)`);
+    intent_id TEXT, status TEXT NOT NULL DEFAULT 'pending', email TEXT, lang TEXT NOT NULL DEFAULT 'en', created_at TEXT NOT NULL, slots TEXT NOT NULL DEFAULT '[]')`);
   // One row per refund made to one payer for one stop, so a retry days later never refunds the same part twice.
   db.exec('CREATE TABLE IF NOT EXISTS book_all_share_refunds (order_id TEXT NOT NULL, stop INTEGER NOT NULL, share_id TEXT NOT NULL, amount INTEGER NOT NULL, refund_id TEXT, PRIMARY KEY (order_id, stop, share_id))');
 }
@@ -37,9 +37,15 @@ function deadlineFor(date, now = Date.now()) {
   return Math.min(now + PAY_HOURS * 3600e3, dayStart(date) - BEFORE_TRIP_HOURS * 3600e3);
 }
 
-// Shares are equal per person. Every person but the last pays floor(total / guests); whoever covers the last person also
-// pays the few leftover cents, so the shares always add up to exactly the total.
+// Shares are equal per person. The group has one "slot" per person; each share claims its slots the moment the payer asks
+// to pay (before the card is even shown), so two friends paying at once can never both take the same person or be priced
+// off the same count. Every slot is floor(total / guests); the last slot also carries the few leftover cents, so all the
+// slots always add up to exactly the total.
 const perPerson = (total, guests) => Math.floor(total / guests);
+const slotCents = (total, guests, k) => perPerson(total, guests) + (k === guests - 1 ? total - perPerson(total, guests) * guests : 0);
+const slotsOf = (s) => { try { return JSON.parse(s.slots || '[]'); } catch (e) { return []; } };
+const amountFor = (g, n) => g.free.slice(0, n).reduce((a, k) => a + slotCents(g.q.total, g.q.guests, k), 0);
+// (kept for the tests and the page: the price of covering n more people after heldPeople, with the leftover on the last)
 function shareAmount(total, guests, heldPeople, heldCents, people) {
   return heldPeople + people >= guests ? total - heldCents : perPerson(total, guests) * people;
 }
@@ -53,8 +59,9 @@ function groupBy(db, field, value, now = Date.now()) {
   const fresh = (s) => s.status === 'held' || s.status === 'charged' || (s.status === 'pending' && Date.parse(s.created_at) > now - PENDING_MINUTES * 60e3);
   const held = shares.filter((s) => s.status === 'held' || s.status === 'charged');
   const heldPeople = held.reduce((a, s) => a + s.people, 0), heldCents = held.reduce((a, s) => a + s.amount, 0);
-  const takenPeople = shares.filter(fresh).reduce((a, s) => a + s.people, 0);
-  return { ...g, q, shares, heldPeople, heldCents, left: Math.max(0, q.guests - heldPeople), open: Math.max(0, q.guests - takenPeople), expired: g.status === 'open' && Date.parse(g.deadline) <= now };
+  const taken = new Set(shares.filter(fresh).flatMap(slotsOf));
+  const free = []; for (let k = 0; k < q.guests; k += 1) if (!taken.has(k)) free.push(k);
+  return { ...g, q, shares, heldPeople, heldCents, free, left: Math.max(0, q.guests - heldPeople), open: free.length, expired: g.status === 'open' && Date.parse(g.deadline) <= now };
 }
 const byShare = (db, code, now) => (SHARE_RE.test(String(code || '')) ? groupBy(db, 'share', code, now) : null);
 const byOwner = (db, key, now) => (OWNER_RE.test(String(key || '')) ? groupBy(db, 'owner', key, now) : null);
@@ -86,13 +93,15 @@ async function intent(db, code, { people, shareId, lang = 'en', now = Date.now()
   if (!Number.isInteger(n) || n < 1 || n > g.open) return { ok: false, error: 'too_many', open: g.open };
   if (!UUID_RE.test(String(shareId || ''))) return { ok: false, error: 'invalid' };
   if (db.prepare('SELECT 1 FROM book_all_shares WHERE share_id = ?').get(shareId)) return { ok: false, error: 'invalid' };
-  const amount = shareAmount(g.q.total, g.q.guests, g.heldPeople, g.heldCents, n);
+  // Claimed now, in the same step as the count above (nothing waits in between), so nobody else can take these people.
+  const slots = g.free.slice(0, n); const amount = amountFor(g, n);
+  db.prepare('INSERT INTO book_all_shares (share_id, group_id, people, amount, slots, lang, created_at) VALUES (?,?,?,?,?,?,?)').run(shareId, g.group_id, n, amount, JSON.stringify(slots), lang === 'fr' ? 'fr' : 'en', new Date(now).toISOString());
   let pi;
   try {
     pi = await stripe('POST', 'payment_intents', { amount: String(amount), currency: 'cad', capture_method: 'manual', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never',
       'metadata[book_all_group]': g.group_id, 'metadata[book_all_share]': shareId, description: `Book All group ${ba.codeFor(g.group_id)} (share)` }, `${shareId}-intent`);
-  } catch (e) { return { ok: false, error: 'payment_setup' }; }
-  db.prepare('INSERT INTO book_all_shares (share_id, group_id, people, amount, intent_id, lang, created_at) VALUES (?,?,?,?,?,?,?)').run(shareId, g.group_id, n, amount, pi.id, lang === 'fr' ? 'fr' : 'en', new Date(now).toISOString());
+  } catch (e) { db.prepare("UPDATE book_all_shares SET status = 'released' WHERE share_id = ?").run(shareId); return { ok: false, error: 'payment_setup' }; }
+  db.prepare('UPDATE book_all_shares SET intent_id = ? WHERE share_id = ?').run(pi.id, shareId);
   return { ok: true, clientSecret: pi.client_secret, intentId: pi.id, amount, people: n };
 }
 
@@ -105,6 +114,7 @@ async function complete(db, code, { shareId, email, now = Date.now(), failStop =
   const s = g.shares.find((x) => x.share_id === shareId);
   if (!s) return { ok: false, error: 'invalid' };
   if (s.status === 'held' || s.status === 'charged') return { ok: true, repeat: true, status: g.status, left: g.left };
+  if (!s.intent_id || s.status === 'released') return { ok: false, error: 'closed' };
   if (g.status !== 'open' || g.expired) {
     await release(stripe, s);
     db.prepare("UPDATE book_all_shares SET status = 'released' WHERE share_id = ?").run(shareId);
@@ -118,9 +128,11 @@ async function complete(db, code, { shareId, email, now = Date.now(), failStop =
     db.prepare("UPDATE book_all_shares SET status = 'released' WHERE share_id = ?").run(shareId);
     return { ok: false, error: wrong ? 'mismatch' : 'card_declined' };
   }
-  // Someone else covered these people while this card was being held: let this hold go.
+  // Someone else covered these people while this card was being held (a payer who took longer than PENDING_MINUTES can
+  // find their spots given away): let this hold go.
   const now2 = byShare(db, code, now);
-  if (now2.status !== 'open' || now2.heldPeople + s.people > now2.q.guests) {
+  const heldSlots = new Set(now2.shares.filter((x) => x.share_id !== shareId && (x.status === 'held' || x.status === 'charged')).flatMap(slotsOf));
+  if (now2.status !== 'open' || now2.heldPeople + s.people > now2.q.guests || slotsOf(s).some((k) => heldSlots.has(k))) {
     await release(stripe, s);
     db.prepare("UPDATE book_all_shares SET status = 'released' WHERE share_id = ?").run(shareId);
     return { ok: false, error: 'covered' };
@@ -155,6 +167,7 @@ async function finish(db, g, stripe, { now = Date.now(), failStop = -1 } = {}) {
     db.prepare("UPDATE book_all_groups SET status = 'failed', error = ?, done_at = ? WHERE group_id = ?").run(error, new Date(now).toISOString(), g.group_id);
     return { ok: false, error, charged: 0 };
   };
+  if (held.reduce((a, s) => a + s.amount, 0) !== g.q.total) return fail('mismatch'); // never charge a group that doesn't add up
   for (const [i, s] of g.q.stops.entries()) if (i === failStop) return fail('stop_failed'); // the real business confirmation plugs in here, as in Book All
   for (const s of held) {
     let cap;
@@ -341,7 +354,7 @@ function page(g, { fr = false, brand = 'Okanagan Roam', owner = '', pk = '', ord
   const progress = '<div class="box"><p class="big">' + esc(L.paidOf.replace('{p}', g.heldPeople).replace('{n}', q.guests)) + ' · ' + esc(L.toGo.replace('{m}', money(leftCents, fr))) + '</p><div class="bar"><i style="width:' + Math.round(100 * g.heldPeople / q.guests) + '%"></i></div><p class="small">' + esc(L.each.replace('{m}', money(perPerson(q.total, q.guests), fr))) + ' · ' + esc(L.by.replace('{t}', when(g.deadline, fr))) + '</p></div>';
   const shareBox = owner ? '<div class="box"><p class="big">' + esc(L.share) + '</p><div class="row"><button type="button" class="b g" id="spCopy">' + esc(L.copy) + '</button></div></div>' : '';
   // Amount for each choice of people, worked out here so the button shows exactly what the card will be held for.
-  const amounts = {}; for (let n = 1; n <= g.open; n += 1) amounts[n] = shareAmount(q.total, q.guests, g.heldPeople, g.heldCents, n);
+  const amounts = {}; for (let n = 1; n <= g.open; n += 1) amounts[n] = amountFor(g, n);
   const pay = !g.open ? '<p class="ok">' + esc(L.full) + '</p>' : !pk ? '<p class="bad">' + esc(L.noCard) + '</p>' : '<div class="box"><label>' + esc(L.for) + ' <select id="spN">' + Object.keys(amounts).map((n) => '<option value="' + n + '"' + (owner && Number(n) === g.open && g.heldPeople > 0 ? ' selected' : '') + '>' + esc(L.ppl(Number(n))) + '</option>').join('') + '</select></label>'
     + (owner && g.heldPeople > 0 && g.open > 1 ? '<button type="button" class="b g" id="spRest">' + esc(L.rest) + ' · ' + money(amounts[g.open], fr) + '</button><p class="small">' + esc(L.restNote) + '</p>' : '')
     + '<label>' + esc(L.email) + ' <input type="email" id="spEmail" autocomplete="email" inputmode="email" placeholder="you@example.com"></label><div id="spExpress" class="pay" hidden></div><p class="or" id="spOr" hidden>' + esc(L.or) + '</p><div id="spPay" class="pay"></div>'
@@ -382,4 +395,4 @@ function clientScript(g, { fr, pk, amounts, owner }) {
     + '})();</script>';
 }
 
-module.exports = { ensure, deadlineFor, perPerson, shareAmount, byShare, byOwner, start, intent, complete, finish, expire, refundStop, splitParts, payers, sendFriendEmails, sendClosedEmails, closedEmail, groupUrl, page, T, SHARE_RE, OWNER_RE, PAY_HOURS };
+module.exports = { ensure, deadlineFor, perPerson, slotCents, amountFor, shareAmount, byShare, byOwner, start, intent, complete, finish, expire, refundStop, splitParts, payers, sendFriendEmails, sendClosedEmails, closedEmail, groupUrl, page, T, SHARE_RE, OWNER_RE, PAY_HOURS };
