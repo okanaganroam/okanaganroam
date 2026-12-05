@@ -67009,6 +67009,9 @@ function menuPriceLabel(price, lang = 'en') {
     const [a, b] = [range[1], range[2]].map((x) => menuPriceAmount(x, lang));
     return lang === 'fr' ? `${a} - ${b} $` : `$${a} - $${b}`;
   }
+  // Audit B10 (2026-12-05): two bare prices, "20.75 / 27.75" (half / full, small / large), each get the dollar sign.
+  { const two = /^\$?(\d{1,4}(?:\.\d{1,2})?)\s*\/\s*\$?(\d{1,4}(?:\.\d{1,2})?)$/.exec(p);
+    if (two) return lang === 'fr' ? `${two[1].replace('.', ',')} $ / ${two[2].replace('.', ',')} $` : `$${two[1]} / $${two[2]}`; }
   if (!/^\$?\d{1,5}(?:[.,]\d{1,2})?$/.test(p)) return menuPriceWithWords(p, lang);
   const n = menuPriceAmount(p.replace('$', ''), lang);
   return lang === 'fr' ? `${n} $` : `$${n}`;
