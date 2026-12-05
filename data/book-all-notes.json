@@ -3,6 +3,11 @@
  "log": [
   {
    "date": "2026-12-05",
+   "title": "Checkfront and Xola: asked for free test accounts",
+   "body": "Checkfront no longer has a free trial (plans start at $99 a month), but it gives developers a free test account on request, so we emailed code@checkfront.com asking for one (sent from info@, Dec 5). We also followed up our Dec 1 request to Xola (integrations@xola.com), which had no reply. We will not pay for either one. The 23 Checkfront and Xola partner emails stay held until we have tested booking into a test account. Until then, a Checkfront or Xola business can still join through our own portal: it lists its tours and spaces with us, the guest pays in Book All, and the business enters the booking in its own system."
+  },
+  {
+   "date": "2026-12-05",
    "title": "Card statement names: OKANAGAN ROAM and ROAM* WHISTLER",
    "body": "Stripe now shows OKANAGAN ROAM on guests’ card statements (shortened name ROAM). Both sites share one Stripe account, so every Whistler Roam payment adds “WHISTLER” to the end and shows as ROAM* WHISTLER. Clear names mean fewer “I don’t recognise this charge” disputes. The extra card check (3D Secure) needs no change: Stripe already asks for it whenever the guest’s bank wants it."
   },
