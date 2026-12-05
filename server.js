@@ -59,6 +59,7 @@ const bookAllDoor = require('./door'); // Book All tickets Phase C: QR ticket pa
 const tripBookAll = require('./trip-book-all'); // Book All card in Build My Trip, hidden (TRIP_BOOK_ALL)
 const hotelBook = require('./hotel-book'); // Hotel booking in the Book my trip sheet, hidden (TRIP_HOTEL_BOOK + LITEAPI_KEY)
 const tripFeedback = require('./trip-feedback'); // "How was it?" ratings: /trip/rate + the thank-you emails
+const tripAgain = require('./trip-again'); // /trip/again: rebook a past Book All day or hotel stay in one tap
 const myBookings = require('./my-bookings'); // /trip/bookings: every hotel stay and Book All day booked on this phone, in one place
 const tripCalendar = require('./trip-calendar'); // Build My Trip: "Add to calendar" (.ics of the plan on screen)
 const TRIP_CALENDAR_SITE = { origin: 'https://okanaganroam.com', brand: require('./trip-site').brand, file: 'okanagan-trip' };
@@ -87535,6 +87536,19 @@ const server = http.createServer(async (req, res) => {
       if (!r.ok) return sendJSON(res, 400, { ok: false, error: 'bad_input' });
       if (r.tell) { const send = ownerDirectEmail(); if (send) { const e = tripFeedback.tellEmail(info, r, 'Okanagan Roam'); send({ to: SITE_INBOX_FOR_RATINGS, subject: e.subject, text: e.text, replyTo: SITE_INBOX_FOR_RATINGS }).catch((err) => console.error('[trip-rate]', err.message)); } }
       return sendJSON(res, 200, { ok: true, stars: r.stars });
+    }
+    // Book it again (2026-12-04, trip-again.js): the same places with the Book All checkout under them, or the same
+    // hotel's live rooms for new dates. Each part only shows when that booking is switched on; otherwise the places' pages.
+    if ((pathname === '/trip/again' || pathname === '/fr/trip/again') && (method === 'GET' || method === 'HEAD')) {
+      const fr = pathname.startsWith('/fr/');
+      let hotelOk = true; try { hotelBook.ensure(db); } catch (e) { hotelOk = false; }
+      const info = tripAgain.lookup(db, query, { orderInfo: (k) => tripBookAll.cancelInfo(db, k), hotelRow: (ref) => (hotelOk ? hotelBook.bookingByRef(db, ref) : null) });
+      const bookAll = info && info.kind === 'day' && tripBookAll.enabledFor(query, adminSessionValid(req)) ? tripBookAll.clientScript(fr) : '';
+      const hotel = info && info.kind === 'hotel' && hotelBook.enabled() ? hotelBook.clientScript() : '';
+      if (bookAll && tripBookAll.publishableKey()) res.setHeader('Content-Security-Policy', tripBookAll.stripeCsp(res.getHeader('Content-Security-Policy') || `${CSP_POLICY}; frame-ancestors 'self'`));
+      if (hotel) res.setHeader('Content-Security-Policy', hotelBook.addCsp(res.getHeader('Content-Security-Policy') || `${CSP_POLICY}; frame-ancestors 'self'`));
+      res.writeHead(info ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin' }); // not no-referrer: the checkout's POSTs need their Origin header
+      return res.end(method === 'HEAD' ? '' : tripAgain.page(info, { fr, brand: 'Okanagan Roam', bookAll, hotel, link: (id) => tripTipsLink(id, fr ? 'fr' : 'en') }));
     }
     // My bookings (2026-12-04, my-bookings.js): one page for every hotel stay and Book All day, keyed by the same secrets
     // the guest's own see-or-cancel links carry. Never by the door code (venues see that one).
