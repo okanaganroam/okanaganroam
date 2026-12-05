@@ -71394,8 +71394,8 @@ const TOUR_SETUP_HELP_TOPICS = [
     q: 'Can people book through you?', qFr: 'Les gens peuvent-ils réserver par vous?',
     keys: ['book through you', 'book through your site', 'book through the site', 'book through your website', 'through you', 'book on your site', 'book on your website', 'book on the site', 'book on this site', 'do you take bookings', 'do you take the bookings', 'take bookings', 'take the bookings', 'handle bookings', 'handle the bookings', 'booking system', 'can people book', 'can guests book', 'can customers book', 'can they book', 'they book', 'book here', 'book online here', 'sell tickets for us', 'sell our tours', 'book with you'],
     keysFr: ['reserver chez vous', 'reserver par vous', 'reserver sur votre site', 'reserver sur le site', 'prenez les reservations', 'vous prenez les reservations', 'systeme de reservation', 'les gens peuvent reserver', 'peuvent ils reserver', 'peuvent reserver', 'reserver ici'],
-    a: '<p><strong>No.</strong> People don’t book through us: they book with you directly. Your booking link (on the <strong>Booking</strong> screen) puts a <strong>Book</strong> button on your page that opens your own booking page; your phone number is on your page too. We never take a booking fee or a commission.</p><p>No booking link? People call or message you, and the Book button isn’t shown.</p>',
-    aFr: '<p><strong>Non.</strong> Les gens ne réservent pas par nous : ils réservent directement avec vous. Votre lien de réservation (à l’écran <strong>Réservations</strong>) ajoute un bouton <strong>Réserver</strong> sur votre page, qui ouvre votre propre page de réservation; votre numéro de téléphone est aussi sur votre page. Nous ne prenons jamais de frais de réservation ni de commission.</p><p>Pas de lien de réservation? Les gens vous appellent ou vous écrivent, et le bouton Réserver n’est pas affiché.</p>' },
+    a: '<p><strong>No.</strong> People don’t book through us: they book with you directly. Your booking link (on the <strong>Booking</strong> screen) puts a <strong>Book</strong> button on your page that opens your own booking page; your phone number is on your page too. We never take a booking fee or a commission on those bookings.</p><p>No booking link? People call or message you, and the Book button isn’t shown.</p>',
+    aFr: '<p><strong>Non.</strong> Les gens ne réservent pas par nous : ils réservent directement avec vous. Votre lien de réservation (à l’écran <strong>Réservations</strong>) ajoute un bouton <strong>Réserver</strong> sur votre page, qui ouvre votre propre page de réservation; votre numéro de téléphone est aussi sur votre page. Nous ne prenons jamais de frais de réservation ni de commission sur ces réservations.</p><p>Pas de lien de réservation? Les gens vous appellent ou vous écrivent, et le bouton Réserver n’est pas affiché.</p>' },
   { id: 'tour-kinds-pick', pages: ['setup', 'edit'], over: ['tour-kinds-other', 'cuisine', 'cuisine-pick', 'features'],
     q: 'Which kinds do I pick? We do more than one', qFr: 'Quels genres choisir? Nous en faisons plusieurs',
     keys: ['fishing or boat', 'fishing and boat', 'boat or fishing', 'boat and fishing', 'we do both', 'do both', 'both kinds', 'two kinds', 'more than one kind', 'several kinds', 'which kinds', 'what kind do i pick', 'what kinds do i pick', 'whale', 'whales', 'whale watching', 'whale watching too', 'orca', 'orcas', 'seals', 'sea lions', 'bear viewing', 'kinds', 'three kinds', '4th kind', 'fourth kind', 'more kinds', 'treetop', 'tree top', 'treetop course', 'ropes course', 'ropes courses', 'high ropes', 'adventure park', 'aerial park', 'zipline park', 'which kind'],
@@ -71620,8 +71620,8 @@ const TOUR_SETUP_HELP_TOPICS = [
   { id: 'tour-free', pages: ['setup', 'edit'], over: ['cost'], q: 'Is this free? Do you take a booking fee?', qFr: 'Est-ce gratuit? Prenez-vous des frais de réservation?',
     keys: ['free', 'is this free', 'cost me', 'fee', 'fees', 'booking fee', 'commission', 'commissions', 'pay', 'charge', 'subscription', 'how much does this cost', 'catch', 'really free', 'is it really free', 'actually free', 'whats the catch', 'what is the catch', 'hidden fee', 'hidden fees', 'hidden cost', 'hidden costs', 'no catch'],
     keysFr: ['gratuit', 'est ce gratuit', 'frais', 'frais de reservation', 'commission', 'payer', 'abonnement', 'combien ca coute', 'vraiment gratuit', 'c est vraiment gratuit', 'est ce vraiment gratuit', 'attrape', 'c est quoi l attrape', 'quelle est l attrape', 'ou est l attrape', 'piege', 'frais caches', 'couts caches', 'caches', 'une commission', 'commission sur', 'commission sur les reservations', 'chargez plus tard', 'vous chargez'],
-    a: '<p>It’s free, really, and there’s no catch. No cost, ever, and no commission: people book with you directly, through your own booking link or by phone. We never take a cut.</p>',
-    aFr: '<p>C’est gratuit, vraiment, et il n’y a pas d’attrape. Aucuns frais, jamais, et aucune commission : les gens réservent directement chez vous, par votre propre lien de réservation ou par téléphone. Nous ne prenons jamais de pourcentage.</p>' },
+    a: '<p>It’s free, really, and there’s no catch. Your page costs nothing, ever. People book with you directly, through your own booking link or by phone, and we never take a cut of those bookings.</p>',
+    aFr: '<p>C’est gratuit, vraiment, et il n’y a pas d’attrape. Votre page ne coûte rien, jamais. Les gens réservent directement chez vous, par votre propre lien de réservation ou par téléphone, et nous ne prenons jamais de pourcentage sur ces réservations.</p>' },
   // Tour test 2 (Whistler, 2026-11-16; Marc-André, in French): the questions Help missed or answered with food words.
   { id: 'tour-48h', pages: ['setup', 'edit'], over: ['tour-same-day', 'booking-link', 'links'],
     q: 'People must book 48 hours ahead', qFr: 'Il faut réserver 48 heures à l’avance',
@@ -72128,8 +72128,8 @@ const INDOOR_SETUP_HELP_TOPICS = [
       'the catch', 'what is the catch', 'advertising', 'advertise', 'ads', 'sell me', 'selling me', 'sell me advertising', 'sell me ads', 'upsell', 'upselling', 'up sell', 'sales pitch', 'scam', 'is this a scam', 'is it a scam'],
     keysFr: ['est ce gratuit', 'frais', 'frais de reservation', 'commission', 'abonnement', 'combien ca coute', 'vraiment gratuit', 'attrape', 'frais caches', 'vous chargez',
       'l attrape', 'publicite', 'de la publicite', 'me vendre', 'vendre de la publicite', 'arnaque', 'une arnaque', 'est ce une arnaque'],
-    a: '<p>It’s free, really, and there’s no catch. No cost, ever, and no commission: people book or buy tickets with you directly. We never take a cut. It’s a real guide to the Okanagan run by Dayton, and nothing here asks for a credit card.</p>',
-    aFr: '<p>C’est gratuit, vraiment, et il n’y a pas d’attrape. Aucuns frais, jamais, et aucune commission : les gens réservent ou achètent leurs billets directement chez vous. Nous ne prenons jamais de pourcentage. C’est un vrai guide de l’Okanagan tenu par Dayton, et rien ici ne vous demande de carte de crédit.</p>' },
+    a: '<p>It’s free, really, and there’s no catch. Your page costs nothing, ever. People book or buy tickets with you directly, and we never take a cut of those sales. It’s a real guide to the Okanagan run by Dayton, and nothing here asks for a credit card.</p>',
+    aFr: '<p>C’est gratuit, vraiment, et il n’y a pas d’attrape. Votre page ne coûte rien, jamais. Les gens réservent ou achètent leurs billets directement chez vous, et nous ne prenons jamais de pourcentage sur ces ventes. C’est un vrai guide de l’Okanagan tenu par Dayton, et rien ici ne vous demande de carte de crédit.</p>' },
 ];
 // Indoor test 4 (2026-11-19; Lauren, a day spa: Help gave her arcade and escape-room examples, a museum's gift shop, and two
 // price questions got the restaurant "Price range" answer). The indoor answers in the place's own kind's words
@@ -75968,14 +75968,26 @@ const OWNER_HELP_TOPICS = [
 ];
 // Book All (2026-12-01): once Book All is really on (BOOK_ALL_LIVE=on), the "is it free / commission" answers add one
 // line: being listed stays free; Book All is optional and only costs a commission on bookings we send. Until then the
-// answers are exactly as before.
+// answers are exactly as before. 2026-12-04: a business that has joined (accepted the terms on Get bookings) sees its own
+// rate instead of the offer; the answers' own wording ("no cut of the bookings people make with you") stays true for both.
 const BOOK_ALL_HELP_LINE = {
   en: '<p><strong>New: Book All (optional).</strong> If you choose to join, visitors can book you in the same checkout as the rest of their trip. You pay a commission only on bookings we send you: 15% when we take the payment, or 10% when it goes through your own booking system. Not joining changes nothing.</p>',
   fr: '<p><strong>Nouveau : Tout réserver (facultatif).</strong> Si vous choisissez d’y participer, les visiteurs peuvent vous réserver dans le même paiement que le reste de leur voyage. Vous payez une commission seulement sur les réservations que nous vous envoyons : 15 % quand nous encaissons le paiement, ou 10 % quand il passe par votre propre système de réservation. Ne pas participer ne change rien.</p>',
 };
-function withBookAllHelp(topics, live = String(process.env.BOOK_ALL_LIVE || '').trim().toLowerCase() === 'on') {
+const BOOK_ALL_PARTNER_LINE = {
+  en: '<p><strong>You’re in Book All.</strong> On bookings visitors make through Book All, we keep 15% of what they paid and send you the rest each week after the visit. Bookings people make with you directly (your own link or by phone) have no commission. You can pause Book All any time on <strong>Get bookings</strong>.</p>',
+  fr: '<p><strong>Vous participez à Tout réserver.</strong> Sur les réservations faites par Tout réserver, nous gardons 15 % de ce que le visiteur a payé et vous versons le reste chaque semaine après la visite. Les réservations faites directement chez vous (votre propre lien ou par téléphone) sont sans commission. Vous pouvez suspendre Tout réserver en tout temps à l’écran <strong>Recevoir des réservations</strong>.</p>',
+};
+const BOOK_ALL_HELP_IDS = ['tour-book-direct', 'tour-free', 'indoor-cost', 'cost', 'outdoor-book-here'];
+// Has this business joined Book All (accepted the partner terms on Get bookings)? Paused still counts: the rate is theirs.
+function bookAllPartner(venueId) {
+  if (!venueId) return false;
+  try { getBookings.ensure(db); return !!db.prepare('SELECT 1 FROM book_all_offers WHERE venue_id = ? AND terms_accepted_at IS NOT NULL').get(venueId); } catch (e) { return false; }
+}
+function withBookAllHelp(topics, live = String(process.env.BOOK_ALL_LIVE || '').trim().toLowerCase() === 'on', partner = false) {
   if (!live) return topics;
-  return topics.map((t) => (['tour-book-direct', 'tour-free', 'indoor-cost'].includes(t.id) ? { ...t, a: t.a + BOOK_ALL_HELP_LINE.en, aFr: (t.aFr || '') + BOOK_ALL_HELP_LINE.fr } : t));
+  const line = partner ? BOOK_ALL_PARTNER_LINE : BOOK_ALL_HELP_LINE;
+  return topics.map((t) => (BOOK_ALL_HELP_IDS.includes(t.id) ? { ...t, a: (t.a || '') + line.en, aFr: (t.aFr || '') + line.fr } : t));
 }
 // Portal error messages the bot recognises on the page -> the topic that explains them (English and French pages).
 // The French portal's messages (2026-10-18) are matched too.
@@ -76783,7 +76795,7 @@ function ownerHelpWidgetHtml(page, opts = {}) {
     signedIn: !!opts.signedIn,
     start: opts.start || OWNER_HELP_START[page],
     // A page's own topic with the same id as a general one replaces it (cafés' "How does Set up your page work?").
-    topics: withBookAllHelp((opts.extraTopics || []).concat(OWNER_HELP_TOPICS.filter((t) => !(opts.extraTopics || []).some((x) => x.id === t.id)))).filter((t) => (!t.avgSpendOnly || opts.avgSpend) && (!t.completenessOnly || opts.completeness)).map((t) => ({ id: t.id, q: t.q, qFr: typeof t.qFr === 'string' ? OWNER_SETUP_STRINGS.frSpacing(t.qFr) : t.qFr, keys: t.keys, keysFr: t.keysFr, pages: t.pages, over: t.over || [], noRelated: t.noRelated || [], ...(t.allOf ? { allOf: t.allOf } : {}), ...(t.allOf2 ? { allOf2: t.allOf2 } : {}), ...(Array.isArray(t.needs) && t.needs.length ? { needs: t.needs } : {}), ...(Array.isArray(t.bareOff) && t.bareOff.length ? { bareOff: t.bareOff } : {}), ...(Array.isArray(t.notIf) && t.notIf.length ? { notIf: t.notIf } : {}), ...(t.keepHappy ? { keepHappy: true } : {}),
+    topics: ((opts.extraTopics || []).concat(OWNER_HELP_TOPICS.filter((t) => !(opts.extraTopics || []).some((x) => x.id === t.id)))).filter((t) => (!t.avgSpendOnly || opts.avgSpend) && (!t.completenessOnly || opts.completeness)).map((t) => ({ id: t.id, q: t.q, qFr: typeof t.qFr === 'string' ? OWNER_SETUP_STRINGS.frSpacing(t.qFr) : t.qFr, keys: t.keys, keysFr: t.keysFr, pages: t.pages, over: t.over || [], noRelated: t.noRelated || [], ...(t.allOf ? { allOf: t.allOf } : {}), ...(t.allOf2 ? { allOf2: t.allOf2 } : {}), ...(Array.isArray(t.needs) && t.needs.length ? { needs: t.needs } : {}), ...(Array.isArray(t.bareOff) && t.bareOff.length ? { bareOff: t.bareOff } : {}), ...(Array.isArray(t.notIf) && t.notIf.length ? { notIf: t.notIf } : {}), ...(t.keepHappy ? { keepHappy: true } : {}),
       a: helpEditHref(inPortal ? ownerHelpPortalWording(ownerHelpAnswer(t.a, 'en', mode), 'en') : ownerHelpAnswer(t.a, 'en', mode), opts.editHref),
       aFr: helpEditHref(frSpacingHtml(inPortal ? ownerHelpPortalWording(ownerHelpAnswer(t.aFr, 'fr', mode), 'fr') : ownerHelpAnswer(t.aFr, 'fr', mode)), opts.editHref) })),
     rules: OWNER_HELP_ERROR_RULES.map(([re, id]) => [re.source, id]),
@@ -76896,6 +76908,7 @@ function ownerHelpWidgetHtml(page, opts = {}) {
       outdoorHelpModule.apply(cfg, kO, { html: frSpacingHtml, text: OWNER_SETUP_STRINGS.frSpacing });
     }
   } catch (e) { /* as they are */ }
+  cfg.topics = withBookAllHelp(cfg.topics, undefined, bookAllPartner(opts.venueId));
   const u = OWNER_HELP_UI[lang];
   return `<style>${OWNER_HELP_CSS}</style>
 <button type="button" class="ohb-btn" id="ohbBtn" aria-controls="ohbPanel" aria-expanded="false"><span class="ohb-q" aria-hidden="true">?</span>${escapeHtml(u.button)}</button>
@@ -90493,7 +90506,7 @@ module.exports = {
   pubInfoLinesHtml, minorsLineText, pubSportsText, kidFriendlyPublic, pubKidsWelcome, badgeTrueSql, patioPublic, badgeOnPublic, ownerNanpPhone, pubHighlights, PUB_KIDS_WELCOME_POLICIES, guardedAmenityRemoveUpdate, undoAmenityRemoval, clearVenuePubInfoCache,
   eventClosureClash,
   SETUP_STEPS, SETUP_PART1, SETUP_PART2, setupState, setupProgress, saveSetupProgress, setupScore, OWNER_SETUP_LINK_INSTANT_FIELDS, OWNER_EXTRA_BADGES, OWNER_EXTRA_BADGE_LABELS, venueOwnerFeatures, activeMenuDraft, avgSpendPublicText, AVG_SPEND_PUBLIC_TEXT,
-  withBookAllHelp, BOOK_ALL_HELP_LINE, validateAvgSpend, guardedAvgSpendUpdate, currentAvgSpendJson, venueAvgSpend, avgSpendPublic, ownerAvgSpendAmount, OWNER_LINK_INSTANT_FIELDS, OWNER_HELP_TOPICS, OWNER_NONE_WORDS, venueNotOffered, notOfferedBlocked, guardedAmenityCorrectUpdate, OWNER_CUISINES, ownerCuisineSet,
+  withBookAllHelp, BOOK_ALL_HELP_LINE, BOOK_ALL_PARTNER_LINE, bookAllPartner, validateAvgSpend, guardedAvgSpendUpdate, currentAvgSpendJson, venueAvgSpend, avgSpendPublic, ownerAvgSpendAmount, OWNER_LINK_INSTANT_FIELDS, OWNER_HELP_TOPICS, OWNER_NONE_WORDS, venueNotOffered, notOfferedBlocked, guardedAmenityCorrectUpdate, OWNER_CUISINES, ownerCuisineSet,
   validateSpecials, guardedSpecialsUpdate, currentSpecialsJson, venueSpecialsList, specialsTodayFor, specialsShown, specialsStale, venueServesAlcohol,
   specialTimeState, specialsCompact, withTripSpecials, staleVenueSpecials, venueSpecials, venueSpecialsHtml, SPECIALS_STALE_DAYS, SPECIALS_MAX,
   // Verified mark (2026-10-27)
