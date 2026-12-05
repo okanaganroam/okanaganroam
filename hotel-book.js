@@ -318,14 +318,14 @@ function confirmationEmail(row, brand = SITE_BRAND, origin = '') {
     `${row.hotel_name}`, `${niceDate(row.arrive, true)} au ${niceDate(row.leave, true)} (${n} nuit${n > 1 ? 's' : ''}), ${row.rooms} chambre${row.rooms > 1 ? 's' : ''}`, row.room ? `Chambre : ${row.room}` : '',
     `Payé : ${fmtMoney(row.total, row.currency, true)}`, `Code de réservation : ${code}`, row.confirmation ? `Confirmation de l’hôtel : ${row.confirmation}` : '',
     row.refundable && row.free_cancel_until ? `Annulation gratuite jusqu’au ${freeCancelText(row.free_cancel_until, true)} (heure du Pacifique).` : (row.refundable ? '' : 'Non remboursable.'),
-    manage ? `Voir ou annuler votre réservation : ${manage}` : '', '',
+    manage ? `Voir ou annuler votre réservation : ${manage}` : '', manage ? `Toutes vos réservations au même endroit : ${manage.replace(/\/trip\/hotel\/done\?ref=/, '/fr/trip/bookings?h=')}` : '', '',
     `Le paiement a été traité par Nuitée Connect (LiteAPI), notre partenaire hôtelier.`, '', `${brand}`,
   ] : [
     `Hi ${row.first_name},`, '', `Your stay is booked.`, '',
     `${row.hotel_name}`, `${niceDate(row.arrive, false)} to ${niceDate(row.leave, false)} (${n} night${n > 1 ? 's' : ''}), ${row.rooms} room${row.rooms > 1 ? 's' : ''}`, row.room ? `Room: ${row.room}` : '',
     `Paid: ${fmtMoney(row.total, row.currency, false)}`, `Booking code: ${code}`, row.confirmation ? `Hotel confirmation: ${row.confirmation}` : '',
     row.refundable && row.free_cancel_until ? `Free cancellation until ${freeCancelText(row.free_cancel_until, false)} (Pacific time).` : (row.refundable ? '' : 'Non-refundable.'),
-    manage ? `See or cancel your booking: ${manage}` : '', '',
+    manage ? `See or cancel your booking: ${manage}` : '', manage ? `Everything you booked, in one place: ${manage.replace(/\/trip\/hotel\/done\?ref=/, '/trip/bookings?h=')}` : '', '',
     `Payment was handled by Nuitée Connect (LiteAPI), our hotel booking partner.`, '', `${brand}`,
   ];
   return { subject, text: lines.filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n') };
@@ -365,6 +365,51 @@ async function sendCancellation(db, row, send, opts = {}) {
   try { await send({ to, subject: live ? e.subject : `[TEST] ${e.subject}`, text: live ? e.text : `TEST: this would have gone to ${row.email}.\n\n${e.text}`, replyTo: opts.replyTo || SITE_EMAIL }); } catch (err) { status = 'failed'; }
   db.prepare('INSERT OR IGNORE INTO hotel_emails (ref, sent_to, status, at) VALUES (?, ?, ?, ?)').run(key, to, status, new Date().toISOString());
   return status === 'sent';
+}
+
+// Day-before check-in reminder (2026-12-04): the morning before arrival, one short email with the address, directions,
+// codes and the guest's "My bookings" link. Once per booking (key <ref>:remind), test inbox until BOOK_ALL_LIVE=on.
+const tomorrowPacific = (now = Date.now()) => new Date(now - 8 * 3600e3 + 864e5).toISOString().slice(0, 10);
+function reminderEmail(row, { brand = SITE_BRAND, origin = '', venue = null, now = Date.now() } = {}) {
+  const fr = row.lang === 'fr', code = shortCode(row), n = nightsOf(row.arrive, row.leave);
+  const dir = require('./my-bookings').directions(venue || { name: row.hotel_name });
+  const ok = origin && /^https?:\/\/[^/\s]+$/.test(origin);
+  const mine = ok ? `${origin}${fr ? '/fr' : ''}/trip/bookings?h=${row.ref}` : '';
+  const free = row.refundable && row.free_cancel_until && canCancel(row, new Date(now)) ? freeCancelText(row.free_cancel_until, fr) : '';
+  const subject = fr ? `C’est demain : ${row.hotel_name} (${code})` : `Tomorrow: ${row.hotel_name} (${code})`;
+  const lines = fr ? [
+    `Bonjour ${row.first_name},`, '', `Un petit rappel : vous arrivez demain au ${row.hotel_name}.`, '',
+    `${niceDate(row.arrive, true)} au ${niceDate(row.leave, true)} (${n} nuit${n > 1 ? 's' : ''})`, row.room ? `Chambre : ${row.room}` : '',
+    venue && venue.address ? `Adresse : ${venue.address}` : '', dir ? `Itinéraire : ${dir}` : '', '',
+    `Code de réservation : ${code}`, row.confirmation ? `Confirmation de l’hôtel : ${row.confirmation}` : '',
+    free ? `Annulation gratuite jusqu’au ${free} (heure du Pacifique) : ${manageUrl(row, origin)}` : '', '',
+    mine ? `Toutes vos réservations au même endroit : ${mine}` : '', '', `Bon séjour!`, `${brand}`,
+  ] : [
+    `Hi ${row.first_name},`, '', `A quick reminder: you check in at ${row.hotel_name} tomorrow.`, '',
+    `${niceDate(row.arrive, false)} to ${niceDate(row.leave, false)} (${n} night${n > 1 ? 's' : ''})`, row.room ? `Room: ${row.room}` : '',
+    venue && venue.address ? `Address: ${venue.address}` : '', dir ? `Directions: ${dir}` : '', '',
+    `Booking code: ${code}`, row.confirmation ? `Hotel confirmation: ${row.confirmation}` : '',
+    free ? `Free cancellation until ${free} (Pacific time): ${manageUrl(row, origin)}` : '', '',
+    mine ? `Everything you booked, in one place: ${mine}` : '', '', `Enjoy your stay!`, `${brand}`,
+  ];
+  return { subject, text: lines.filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== '')).join('\n') };
+}
+// venue(id) -> { name, address, lat, lng } | null
+async function sendReminders(db, send, { now = Date.now(), brand = SITE_BRAND, origin = '', venue = () => null, testInbox = '', replyTo = '' } = {}) {
+  if (!send) return 0;
+  ensure(db);
+  db.exec('CREATE TABLE IF NOT EXISTS hotel_emails (ref TEXT PRIMARY KEY, sent_to TEXT, status TEXT, at TEXT)');
+  const live = process.env.BOOK_ALL_LIVE === 'on', inbox = String(process.env.BOOK_ALL_EMAIL_TEST_TO || testInbox || SITE_EMAIL).trim();
+  let sent = 0;
+  for (const row of db.prepare("SELECT * FROM hotel_bookings WHERE status = 'booked' AND arrive = ? AND email IS NOT NULL").all(tomorrowPacific(now))) {
+    const key = `${row.ref}:remind`;
+    if (db.prepare('SELECT 1 FROM hotel_emails WHERE ref = ?').get(key)) continue;
+    const e = reminderEmail(row, { brand, origin, venue: venue(row.venue_id), now }); const to = live ? row.email : inbox;
+    try { await send({ to, subject: live ? e.subject : `[TEST] ${e.subject}`, text: live ? e.text : `TEST: this would have gone to ${row.email}.\n\n${e.text}`, replyTo: replyTo || SITE_EMAIL }); } catch (err) { continue; } // retried next check
+    db.prepare('INSERT OR IGNORE INTO hotel_emails (ref, sent_to, status, at) VALUES (?, ?, ?, ?)').run(key, to, 'sent', new Date(now).toISOString());
+    sent += 1;
+  }
+  return sent;
 }
 
 const shortCode = (row) => (row && row.booking_id ? String(row.booking_id).replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase() : '');
@@ -470,5 +515,5 @@ module.exports = {
   clientScript, addCsp, CSP_HOSTS,
   API, BOOK, SDK_URL, MATCH_KM, margin, enabled, apiKey, sandbox, liteCaller,
   nameScore, matchHotel, occupancies, parseRatesInput, offerOf, pickOffers, ratesBody, parseGuest,
-  ensure, cachedMatch, saveMatch, ratesFor, prebook, book, bookingByRef, cancel, canCancel, deadlineMs, freeCancelText, cancellationEmail, sendCancellation, manageUrl, shortCode, nightsOf, confirmationEmail, sendConfirmation, fmtMoney,
+  ensure, cachedMatch, saveMatch, ratesFor, prebook, book, bookingByRef, cancel, canCancel, deadlineMs, freeCancelText, cancellationEmail, sendCancellation, manageUrl, shortCode, nightsOf, confirmationEmail, sendConfirmation, fmtMoney, reminderEmail, sendReminders, tomorrowPacific,
 };
