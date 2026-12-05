@@ -314,6 +314,25 @@ test('admin page: sign-in, counts, preview, test send, confirm step, CASL refusa
     assert.match((await post('/admin/weekend-email/send', `weekend=${weekend}`)).headers.get('location'), /notice=not_confirmed/);
     assert.match((await post('/admin/weekend-email/send', `weekend=${weekend}&confirm=yes`)).headers.get('location'), /notice=blocked/);
     assert.equal(sent.length, 1, 'nothing sent without the mailing address');
+    // Delete unconfirmed sign-ups: only pending ones older than an hour, only after ticking the box.
+    const ins = db.prepare("INSERT INTO weekend_email_subscribers (email, source, confirm_token, unsubscribe_token, confirm_sent_at, created_at, confirmed_at) VALUES (?, 'home', ?, ?, datetime('now', ?), datetime('now', ?), ?)");
+    ins.run('old.pending1@example.com', 'd'.repeat(32), 'e'.repeat(32), '-3 days', '-3 days', null);
+    ins.run('old.pending2@example.com', 'f'.repeat(31) + '1', 'f'.repeat(31) + '2', '-2 hours', '-2 hours', null);
+    ins.run('just.now@example.com', 'f'.repeat(31) + '3', 'f'.repeat(31) + '4', '-5 minutes', '-5 minutes', null);
+    ins.run('old.confirmed@example.com', null, 'f'.repeat(31) + '5', '-9 days', '-9 days', '2026-11-20 10:00:00');
+    const left = (e) => db.prepare('SELECT COUNT(*) AS n FROM weekend_email_subscribers WHERE email = ?').get(e).n;
+    const stale = wk.staleUnconfirmed();
+    assert.ok(stale >= 2);
+    assert.match(await (await fetch(`${base}/admin/weekend-email`, { headers: { Cookie: cookie } })).text(), new RegExp(`Delete ${stale} unconfirmed`));
+    assert.equal((await fetch(`${base}/admin/weekend-email/purge`, { method: 'POST', redirect: 'manual', headers: { Origin: base, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'confirm=yes' })).status, 401);
+    assert.match((await post('/admin/weekend-email/purge')).headers.get('location'), /notice=purge_not_confirmed/);
+    assert.equal(left('old.pending1@example.com'), 1, 'nothing deleted without the tick');
+    assert.match((await post('/admin/weekend-email/purge', 'confirm=yes')).headers.get('location'), /notice=purged/);
+    assert.equal(left('old.pending1@example.com'), 0); assert.equal(left('old.pending2@example.com'), 0);
+    assert.equal(left('just.now@example.com'), 1, 'a sign-up from minutes ago stays'); assert.equal(left('old.confirmed@example.com'), 1, 'confirmed stays');
+    assert.equal(wk.staleUnconfirmed(), 0);
+    assert.doesNotMatch(await (await fetch(`${base}/admin/weekend-email?notice=purged`, { headers: { Cookie: cookie } })).text(), /Delete \d+ unconfirmed/);
+    db.prepare("DELETE FROM weekend_email_subscribers WHERE email IN ('just.now@example.com', 'old.confirmed@example.com')").run();
     const dash = await (await fetch(`${base}/admin/dashboard`, { headers: { Cookie: cookie } })).text();
     assert.match(dash, /Weekend email[\s\S]*href="\/admin\/weekend-email"/);
   });

@@ -89500,6 +89500,17 @@ const server = http.createServer(async (req, res) => {
       if (!adminSessionValid(req)) return res.end(renderAdminReviewLoginPage());
       return res.end(weekendEmail.adminPage({ notice: String(query.notice || ''), confirmStep: query.step === 'confirm', autoHtml: weekendAuto.statusHtml() }));
     }
+    // Delete unconfirmed sign-ups (2026-12-05), from the admin page, after ticking the box.
+    if (pathname === '/admin/weekend-email/purge' && method === 'POST') {
+      if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
+      if (!isSameOriginSubmission(req)) return sendJSON(res, 403, { error: 'Forbidden.' });
+      let form;
+      try { form = await weekendEmail.readForm(req); } catch (e) { form = null; }
+      const back = (q) => { res.writeHead(303, { Location: `/admin/weekend-email?${q}`, 'Cache-Control': 'no-store' }); return res.end(); };
+      if (!form || form.confirm !== 'yes') return back('notice=purge_not_confirmed');
+      weekendEmail.purgeUnconfirmed();
+      return back('notice=purged');
+    }
     // Hold / release this week's automatic send (2026-11-21), from the admin page.
     if (pathname === '/admin/weekend-email/hold' && method === 'POST') {
       if (!adminSessionValid(req)) return sendJSON(res, 401, { error: 'Please sign in again (reload the page).' });
