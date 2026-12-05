@@ -1,6 +1,35 @@
 {
- "updated": "2026-11-21",
+ "updated": "2026-12-05",
  "how": "Our What's On event id -> the Fever page that sells tickets for that same event. Add an event only after checking it is the same show at the same venue on the same date(s) (GET /api/events, then the Fever page). Never create an event from Fever's list. Used only when FEVER_AFFILIATE_TEMPLATE is set (fever.js).",
- "checked": "2026-11-21: none of Fever's 10 Kelowna shows and games (feverup.com/en/kelowna) is in our What's On yet, so no matches.",
- "events": {}
+ "checked": "2026-12-05: 7 Kelowna Candlelight concerts (Dayton OK Nov 21) rechecked on Fever and added to What’s On as events 1166-1172; each matched below by venue, date and time. Christmas Carols on Strings (m/701387) sold out, not added.",
+ "events": {
+  "1166": {
+   "url": "https://feverup.com/m/776198",
+   "matched": "2026-12-06 18:30 Revelry"
+  },
+  "1171": {
+   "url": "https://feverup.com/m/689313",
+   "matched": "2026-12-06 20:45 Revelry"
+  },
+  "1167": {
+   "url": "https://feverup.com/m/135708",
+   "matched": "2026-12-20 18:30 The Laurel Packinghouse"
+  },
+  "1168": {
+   "url": "https://feverup.com/m/142180",
+   "matched": "2027-01-23 18:30 The Laurel Packinghouse"
+  },
+  "1172": {
+   "url": "https://feverup.com/m/160625",
+   "matched": "2027-01-23 20:45 The Laurel Packinghouse"
+  },
+  "1169": {
+   "url": "https://feverup.com/m/147953",
+   "matched": "2027-02-13 18:30 The Laurel Packinghouse"
+  },
+  "1170": {
+   "url": "https://feverup.com/m/134780",
+   "matched": "2027-03-13 20:45 The Laurel Packinghouse"
+  }
+ }
 }
