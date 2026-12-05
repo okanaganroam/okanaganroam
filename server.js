@@ -54611,6 +54611,28 @@ function tripSamplePlan(now = Date.now()) {
 // ?region= from the town pages, campaign tags) is noindex, follow and canonical to /trip, so no new indexable page.
 const TRIP_PAGE_TITLE = 'Okanagan Trip Planner: Free Day-by-Day Itinerary | Okanagan Roam';
 const TRIP_PAGE_DESCRIPTION = 'Plan an Okanagan trip in one sentence: a free day-by-day itinerary for Kelowna, Penticton, Vernon and wine country, built from places open on your dates.';
+// Site audit E2 (2026-12-05): the Build My Trip page carried its 670 kB main script inline on every visit. On the English
+// page that script is now a versioned file (/scripts/trip-v3.<hash>.js, kept in memory, cached for a year); the page
+// tag sits exactly where the inline script was, so the order of the other scripts is unchanged. The French twin keeps
+// it inline: its wording is translated inside the page text (frenchTwinHtml), which a separate file would skip.
+const tripV3Scripts = new Map();
+function externalizeTripScript(html, lang) {
+  if (lang === 'fr' || typeof html !== 'string' || process.env.TRIP_SCRIPT_INLINE === 'on') return html;
+  let from = 0;
+  for (;;) {
+    const open = html.indexOf('<script>', from);
+    if (open < 0) return html;
+    const close = html.indexOf('</script>', open);
+    if (close < 0) return html;
+    const body = html.slice(open + 8, close);
+    if (body.length > 300000 && body.includes("getElementById('t3Form')") && !body.includes('</script')) {
+      const hash = crypto.createHash('md5').update(body).digest('hex').slice(0, 12);
+      if (!tripV3Scripts.has(hash)) { if (tripV3Scripts.size >= 8) tripV3Scripts.delete(tripV3Scripts.keys().next().value); tripV3Scripts.set(hash, body); }
+      return `${html.slice(0, open)}<script src="/scripts/trip-v3.${hash}.js"></script>${html.slice(close + 9)}`;
+    }
+    from = close + 9;
+  }
+}
 function renderTripPlannerV3Page({ preview = false, noindex = false, stays = null, viator: viatorOn = false, v4 = null, chat = null } = {}) {
   if (!tripPlannerV3PageModule) return renderTripPlannerPage(isTripPlannerV2Enabled());
   const canonical = 'https://okanaganroam.com/trip';
@@ -87919,6 +87941,16 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
       return res.end(fs.readFileSync(require('path').join(__dirname, 'trip-booking-pilot.html')));
     }
+    {
+      const tv = (method === 'GET' || method === 'HEAD') ? /^\/scripts\/trip-v3\.([0-9a-f]{12})\.js$/.exec(pathname) : null;
+      if (tv) {
+        const js = tripV3Scripts.get(tv[1]);
+        // An address from a page served before this server started: not found, and never cached (a cached 404 would stick).
+        if (!js) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('Not found'); }
+        res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=31536000, immutable' });
+        return res.end(method === 'HEAD' ? undefined : js);
+      }
+    }
     if (pathname === '/trip' && method === 'GET') {
       // Build My Trip V3 preview opt-in/opt-out (only while TRIP_PLANNER_V3
       // is 'preview' or 'on'; with it off these parameters are ignored).
@@ -87967,9 +87999,9 @@ const server = http.createServer(async (req, res) => {
               location.assign('/trip/booking-pilot?' + params);
             }, true);
           </script>`;
-          return res.end(html.replace('</body>', groupChat + pilot + '</body>'));
+          return res.end(externalizeTripScript(html.replace('</body>', groupChat + pilot + '</body>'), res.twinLang));
         }
-        return res.end(groupChat || bookAllHtml || hotelHtml ? html.replace('</body>', () => groupChat + hotelHtml + bookAllHtml + '</body>') : html);
+        return res.end(externalizeTripScript(groupChat || bookAllHtml || hotelHtml ? html.replace('</body>', () => groupChat + hotelHtml + bookAllHtml + '</body>') : html, res.twinLang));
       }
       let html = renderTripPlannerPage(isTripPlannerV2Enabled());
       if (tripHasQuery && !/<meta name="robots"/.test(html.split('</head>')[0])) html = html.replace(/(<link rel="canonical" href="[^"]*">\n?)/, '<meta name="robots" content="noindex, follow">\n$1');
@@ -90091,14 +90123,22 @@ function installShutdownHandlers() {
     if (stopping) return;
     stopping = true;
     serverStopping = true;
-    console.log(`[shutdown] ${signal} received, closing`);
+    // Site audit H1 (2026-12-05): the platform can keep sending visitors to the old server for a few seconds after it
+    // signals it to stop (502s on every deploy). So it keeps answering normally for SHUTDOWN_DRAIN_MS (default 6 s, 0 to
+    // turn off, at most 20 s; /healthz already says "stopping"), then stops taking connections, lets requests in flight
+    // finish (8 s at most), closes the database and exits 0.
+    const drainRaw = Number(process.env.SHUTDOWN_DRAIN_MS);
+    const drain = Number.isFinite(drainRaw) && drainRaw >= 0 ? Math.min(drainRaw, 20000) : 6000;
+    console.log(`[shutdown] ${signal} received, draining ${drain} ms then closing`);
     const finish = () => {
       try { db.close(); } catch (e) { /* already closed */ }
       process.exit(0);
     };
-    setTimeout(finish, 8000).unref();
-    server.close(finish);
-    if (typeof server.closeIdleConnections === 'function') server.closeIdleConnections();
+    setTimeout(() => {
+      setTimeout(finish, 8000).unref();
+      server.close(finish);
+      if (typeof server.closeIdleConnections === 'function') server.closeIdleConnections();
+    }, drain);
   };
   process.once('SIGTERM', () => stop('SIGTERM'));
   process.once('SIGINT', () => stop('SIGINT'));
@@ -91223,6 +91263,8 @@ module.exports = {
   tripPlannerV3Mode,
   tripPlannerV3ActiveFor,
   renderTripPlannerV3Page,
+  externalizeTripScript,
+  tripV3Scripts,
   withPlanShareButton,
   TRIP_V3_REGION_IMAGES,
   renderHomeThisWeekendHTML,
