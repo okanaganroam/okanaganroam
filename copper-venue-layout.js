@@ -7,7 +7,7 @@ function renderCopperVenueLayout(parts) {
     const options = [];
     if (/gluten[- ]free.*option/i.test(item.description || '')) options.push('Gluten-free option');
     if (/vegan.*option/i.test(item.description || '')) options.push('Vegan option');
-    if (!options.length) options.push(...item.dietary);
+    if (!options.length) options.push(...item.dietary.map((d) => ({ vegan: 'Vegan', vegetarian: 'Vegetarian', gluten_free: 'Gluten-free', dairy_free: 'Dairy-free', spicy: 'Spicy' }[d] || String(d).replace(/_/g, ' '))));
     return '<div><strong>' + escapeHtml(item.name) + '</strong><span>' + escapeHtml(parts.formatPrice(item.price)) + '</span>'
       + (options.length ? '<small>' + escapeHtml(options.join(' · ')) + '</small>' : '') + '</div>';
   }).join('');

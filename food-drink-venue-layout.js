@@ -115,6 +115,7 @@ function renderFoodDrinkVenueLayout(parts) {
   // T(label, { x: ... }) gives the label in the page's language, with its {x} parts filled in.
   const dict = parts.t || null;
   const T = (label, vars) => { let out = dict && Object.prototype.hasOwnProperty.call(dict, label) ? dict[label] : label; if (vars) for (const k of Object.keys(vars)) out = out.split('{' + k + '}').join(vars[k]); return out; };
+  const DIET_LABELS = { vegan: 'Vegan', vegetarian: 'Vegetarian', gluten_free: 'Gluten-free', dairy_free: 'Dairy-free', spicy: 'Spicy' };
   const profile = parts.profile || {};
   const venue = parts.venue;
   const name = esc(venue.name);
@@ -127,7 +128,8 @@ function renderFoodDrinkVenueLayout(parts) {
     const options = [];
     if (/gluten[- ]free.*option/i.test(item.description || '')) options.push(T('Gluten-free option'));
     if (/vegan.*option/i.test(item.description || '')) options.push(T('Vegan option'));
-    if (!options.length) options.push(...(item.dietary || []));
+    // Site audit 2026-12-04 (B10): the saved keys (gluten_free, dairy_free…) print as words, not database keys.
+    if (!options.length) options.push(...(item.dietary || []).map((d) => DIET_LABELS[d] ? T(DIET_LABELS[d]) : String(d).replace(/_/g, ' ')));
     const price = String(item.price || '').trim() ? '<span>' + esc(parts.formatPrice(item.price)) + '</span>' : '';
     return '<div><strong>' + esc(item.name) + '</strong>' + price
       + (options.length ? '<small>' + esc(options.join(' · ')) + '</small>' : '') + '</div>';

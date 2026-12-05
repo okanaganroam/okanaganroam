@@ -212,3 +212,12 @@ test('menu examples and price helpers', () => {
 test.after(() => {
   try { db.close && db.close(); } catch (e) { /* already closed */ }
 });
+
+test('menu examples (audit B10): saved dietary keys print as words in English and French, never as database keys', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'food-drink-venue-layout.js'), 'utf8');
+  assert.match(src, /gluten_free: 'Gluten-free'/);
+  assert.match(src, /dairy_free: 'Dairy-free'/);
+  assert.ok(!/options\.push\(\.\.\.\(item\.dietary \|\| \[\]\)\)/.test(src), 'raw keys are no longer pushed straight in');
+  const fr = require('../food-drink-venue-layout-fr.js');
+  for (const k of ['Vegan', 'Vegetarian', 'Gluten-free', 'Dairy-free', 'Spicy']) assert.ok(fr[k], `French label for ${k}`);
+});
