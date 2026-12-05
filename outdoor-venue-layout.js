@@ -40,8 +40,14 @@ function renderOutdoorLayout(p) {
   const save = p.actions.filter((a) => /fav-btn|trip-btn/.test(a));
   // A place you book (a tee time, a tour) leads with its booking button.
   // (A walk-in place's booking link, data-book-secondary, like an arena's ice rentals, stays after Website.)
-  const leads = (a) => /data-track="booking"/.test(a) && !/data-book-secondary/.test(a);
+  // Site audit 2026-12-04 (A4, Phase 1 item 3): a place whose notice says "Closed for the season" no longer leads with
+  // "Book a tee time". Its booking link steps back to the outline style and reads "Check booking for next season".
+  const seasonClosed = /(?:Closed for the season|Ferm(?:é|&eacute;|\u00e9) pour la saison)/i.test(String(p.advisoryHtml || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+  const isBooking = (a) => /data-track="booking"/.test(a) && !/data-book-secondary/.test(a);
+  const leads = (a) => !seasonClosed && isBooking(a);
   let main = p.actions.filter((a) => !/fav-btn|trip-btn/.test(a)).sort((a, b) => leads(b) - leads(a));
+  if (seasonClosed) main = main.map((a) => isBooking(a)
+    ? a.replace(/class="cta"/, 'class="cta secondary"').replace(/>([^<]*?)(\s*↗)?<\/a>$/, (m, label, arrow) => `>${T('Check booking for next season')}${arrow || ''}</a>`) : a);
   // Site audit 2026-12-04 (A1): it was a white outline button beside a solid "Get Directions". The booking button is
   // now the solid one and every other button is the outline style.
   if (main.length && leads(main[0])) {

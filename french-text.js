@@ -1482,6 +1482,8 @@ FR_PATTERNS.unshift(
   [/^next (Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})$/, (m) => `prochaine : ${DAYS[m[1]]} ${m[3] === '1' ? '1er' : m[3]} ${MONTHS[m[2]]}`],
   [/^Show (\d+) past dates?$/, (m) => (m[1] === '1' ? 'Afficher 1 date passée' : `Afficher ${m[1]} dates passées`)],
   [/^Event series in (.+), BC$/, (m, tr, c) => (Object.values(c.regions).includes(m[1]) ? `Série d’événements à ${m[1]} (C.-B.)` : null)],
+  [/^This event has ended\.$/, () => 'Cet événement est terminé.'],
+  [/^See what['’]s on in (.+) now$/, (m, tr, c) => (Object.values(c.regions).includes(m[1]) ? `Voir ce qui se passe maintenant à ${m[1]}` : null)],
   [/^More events in (.+)$/, (m, tr, c) => (Object.values(c.regions).includes(m[1]) ? `Plus d’événements à ${m[1]}` : null)],
   [/^See what['’]s on in (.+)$/, (m, tr, c) => (Object.values(c.regions).includes(m[1]) ? `Voir ce qui se passe à ${m[1]}` : null)],
   [/^Explore all of (.+)$/, (m, tr, c) => (Object.values(c.regions).includes(m[1]) ? `Tout explorer à ${m[1]}` : null)],

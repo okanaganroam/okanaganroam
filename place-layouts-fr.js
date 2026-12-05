@@ -19,6 +19,7 @@ module.exports = {
   'Information from {s}, checked {d}': 'Renseignements tirés de {s}, vérifiés le {d}',
   'the source': 'la source',
   'Before you go 🌞': 'Avant de partir 🌞',
+  'Check booking for next season': 'Voir les réservations pour la saison prochaine',
   'Before you go': 'Avant de partir',
   'Start on the right foot': 'Pour bien commencer',
   'Getting there 📍': 'S’y rendre 📍',

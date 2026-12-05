@@ -4852,6 +4852,7 @@ test('renderEventPage DOES add noindex for an expired event, while still renderi
   const html = app.renderEventPage(event, null);
   assert.match(html, /name="robots" content="noindex"/);
   assert.match(html, /<h1>Test Past Market<\/h1>/, 'expired event page must still fully render, not be blanked');
+  assert.match(html, /class="event-ended"[^>]*>.*This event has ended\..*href="\/kelowna\/events">See what&rsquo;s on in /s, 'ended banner points to what is on now');
 });
 
 test('renderEventPage shows the recurrence rule when present', () => {

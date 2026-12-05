@@ -53118,6 +53118,9 @@ ${renderAnalyticsHeadHtml('event')}
   .event-hero-example { position: absolute; right: 14px; bottom: 12px; font-family: 'Nunito', 'Nunito Fallback', sans-serif; font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,0.88); background: rgba(16,27,36,0.45); padding: 3px 8px; border-radius: 999px; }
   .event-status { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px; font-family: 'Nunito', 'Nunito Fallback', sans-serif; font-weight: 800; font-size: 0.98rem; color: var(--teal, #2A6B67); }
   .event-status::before { content: ""; width: 9px; height: 9px; border-radius: 999px; background: currentColor; }
+  /* Phase 1 item 2 (2026-12-05, audit B5): an ended event says so in a banner and points to what is on now. */
+  .event-ended { margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: #fdf3df; border: 1px solid #e6cf9a; color: #4a3a12; font-size: 1rem; line-height: 1.45; }
+  .event-ended a { color: #1b2b3a; font-weight: 800; text-decoration: underline; margin-left: 4px; }
   .event-body { font-size: 1.06rem; line-height: 1.65; max-width: 68ch; }
   .event-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 12px; }
   .event-cta-row .cta { margin: 0; }
@@ -53188,6 +53191,7 @@ ${renderGolfHeaderHtml()}
   ${imageHtml}
   <div class="event-layout">
   <div class="event-main">
+  ${expired ? `<div class="event-ended" role="status"><strong>This event has ended.</strong> <a href="/${encodeURIComponent(full.region)}/events">See what&rsquo;s on in ${escapeHtml(regionLabel)} now</a></div>` : ''}
   <h1>${escapeHtml(full.name)}</h1>
   <p class="subtitle">${isSeries ? 'Event series' : 'Event'} in ${escapeHtml(regionLabel)}, BC${statusNote}</p>
   ${statusText ? `<p class="event-status">${escapeHtml(statusText)}</p>` : ''}
