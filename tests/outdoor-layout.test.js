@@ -25,10 +25,10 @@ const visit = (v, info) => {
   const r = app.guardedVisitInfoUpdate(v.id, null, { source_url: 'https://www.example.com/visit', checked_at: '2026-11-01', ...info }, meta);
   assert.equal(r.ok, true, JSON.stringify(r));
 };
-const layoutOf = (html) => { const i = html.indexOf('<div id="klLayout"'); return i < 0 ? '' : html.slice(i, html.indexOf('<footer', i) < 0 ? undefined : html.indexOf('<footer', i)); };
+const layoutOf = (html) => { let i = html.indexOf('<div class="fd-layout kl-generic"'); if (i < 0) i = html.indexOf('<div id="klLayout"'); return i < 0 ? '' : html.slice(i, html.indexOf('<footer', i) < 0 ? undefined : html.indexOf('<footer', i)); };
 const anchors = (html) => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({ attrs: m[1], href: (/href="([^"]*)"/.exec(m[1]) || [])[1], text: m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() }))
   .filter((a) => a.href !== undefined);
-const tabs = (html) => [...((/<nav class="kl-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html) || [])[1] || '').matchAll(/<a href="#([^"]+)">([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]);
+const tabs = (html) => [...((/<nav class="(?:fd-section-nav )?kl-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html) || [])[1] || '').matchAll(/<a href="#([^"]+)"(?: aria-current="location")?>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]);
 
 const trail = mk({ name: 'Ridge Lookout Trail', slug: 'ridge-lookout-trail', hours: open('06:00', '21:00'), phone: '+12505550123', website: 'https://www.example-parks.example/ridge',
   address: 'Ridge Road, Kelowna, BC', image_url: '/images/outdoors/outdoors.jpg', free_entry: 1, dog_friendly: 1,
@@ -47,10 +47,16 @@ const kalamalka = mk({ region: 'coldstream', slug: 'kalamalka-lake-provincial-pa
 
 test('an Outdoors page uses the shared layout, built from its own facts', () => {
   const html = page(trail);
-  assert.match(html, /<body[^>]*outdoor-venue-page/);
+  assert.match(html, /<body[^>]*outdoor-venue-page fd-venue-page/); // Phase 2 (2026-12-05): on the food & drink page's shell
   assert.match(html, /href="\/outdoor-venue\.css\?v=[0-9a-f]{12}"/);
+  assert.match(html, /href="\/food-drink-venue\.css\?v=[0-9a-f]{12}"/);
+  assert.match(html, /<script src="\/food-drink-venue\.js\?v=[0-9a-f]{12}"><\/script>/);
   const body = layoutOf(html);
-  assert.deepEqual(tabs(body).map((t) => t[1]), ['Overview', 'About', 'Before you go', 'Getting there', 'Hours']);
+  // Its description fits the opening under the name, so there is no separate About card (as on a food & drink page).
+  assert.deepEqual(tabs(body).map((t) => t[1]), ['Overview', 'Before you go', 'Getting there', 'Hours']);
+  assert.match(body, /<h2>Your visit, made easy<\/h2>/);
+  assert.match(body, /<h2>Keep this one handy 💛<\/h2>/);
+  assert.equal((body.match(/<section class="fd-nearby"/g) || []).length <= 1, true, 'at most one nearby block');
   for (const [id] of tabs(body)) assert.ok(html.includes(`id="${id}"`), `tab target #${id} exists`);
   assert.match(body, /Trail closed past the second bridge/); // the "Heads up" fact is the notice
   assert.match(body, /<strong>Free<\/strong><small>To visit<\/small>/);
@@ -65,31 +71,33 @@ test('an Outdoors page uses the shared layout, built from its own facts', () => 
 
 test('the first button is Directions; Favorite and Add to trip say what they do', () => {
   const body = layoutOf(page(trail));
-  const primary = /<div class="kl-primary">([\s\S]*?)<\/div>/.exec(body)[1];
+  const primary = /<div class="venue-cta-row"[^>]*>([\s\S]*?)<\/div>/.exec(body)[1];
   const first = anchors(primary)[0];
   assert.match(first.text, /Get Directions|Open in Google Maps/);
-  assert.match(body, /Favorite saves this place for later\. Add to trip puts it on your trip list\./);
-  assert.match(body, /class="kl-save"[^>]*data-venue-id="\d+"/);
+  assert.match(body, /<strong>Favorite<\/strong> saves this place for later\./);
+  assert.match(body, /<strong>Add to trip<\/strong> puts this place on your trip list\./);
+  assert.match(body, /class="fd-actions fd-save-actions"[^>]*data-venue-id="\d+"/);
 });
 
 test('a Sports & Recreation page uses the same layout', () => {
   const body = layoutOf(page(skate));
   assert.match(body, /🏅 Sports &amp; Recreation · <a href="\/vernon">Vernon<\/a>/);
-  assert.deepEqual(tabs(body).map((t) => t[1]), ['Overview', 'About', 'Getting there', 'Hours']);
+  assert.deepEqual(tabs(body).map((t) => t[1]), ['Overview', 'Getting there', 'Hours']);
   assert.match(body, /A concrete skate park with a bowl/);
-  assert.match(body, /href="\/vernon\/sports"/); // the nearby heading's link goes to the category page
+  assert.doesNotMatch(body, /kl-nearby|Nearby adventures|More to do nearby|Near the course/, 'no second nearby block under another name');
 });
 
 test('a place with almost nothing recorded shows only what it has, and invents nothing', () => {
   for (const v of [bare, courts]) {
     const html = page(v);
     const body = layoutOf(html);
-    assert.deepEqual(tabs(body).map((t) => t[1]), ['Overview', 'About', 'Getting there']);
+    assert.deepEqual(tabs(body).map((t) => t[1]), [], 'one section to move to is no reason for tabs');
     assert.doesNotMatch(body, /id="klBefore"/);
     assert.doesNotMatch(body, /kl-quick|kl-notice|Hours/);
-    assert.match(html, /<body[^>]*outdoor-no-photo/);
-    assert.doesNotMatch(html, /<h1 class="venue-mobile-title"/, 'the banner that takes the photo\'s place already carries the name');
-    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'the banner that takes the photo\'s place carries the only h1');
+    assert.match(html, /<body[^>]*outdoor-no-photo fd-no-photo/);
+    assert.doesNotMatch(html, /<div class="venue-hero venue-hero-fallback/, 'no stand-in banner: a place with no photo shows its name, as a food & drink page does');
+    assert.doesNotMatch(html, /<h1 class="venue-mobile-title"/);
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'the name is the only h1');
   }
 });
 
@@ -109,11 +117,12 @@ test('only the Kalamalka page has the mapped route and the two parking entrances
 
 test('French pages use the layout with its labels in French (2026-11-20); a redirected listing keeps its own', () => {
   const fr = page(trail, 'fr');
-  assert.match(fr, /id="klLayout"/);
-  assert.match(fr, /À propos de cet endroit/);
-  assert.doesNotMatch(fr, /About this place|Spotted something that needs updating/);
+  assert.match(fr, /<div class="fd-layout kl-generic"/);
+  assert.match(fr, /Votre visite, en toute simplicité/);
+  assert.match(fr, /Gardez cette adresse sous la main/);
+  assert.doesNotMatch(fr, /Your visit, made easy|Keep this one handy|About this place|Spotted something that needs updating/);
   const redirected = { ...app.getVenue(trail.id), redirect_to: bare.id };
-  assert.doesNotMatch(app.renderVenuePage(redirected, [], [], [], { now: NOW }), /id="klLayout"/);
+  assert.doesNotMatch(app.renderVenuePage(redirected, [], [], [], { now: NOW }), /id="klLayout"|kl-generic/);
 });
 
 test('every clickable link goes where its words say', () => {

@@ -125,6 +125,9 @@ test('2. every sport kind names what its booking link is for; a walk-in place’
   // After Website in the main buttons, never first.
   const primary = /<div class="kl-primary">([\s\S]*?)<\/div>/.exec(en);
   if (primary) assert.ok(primary[1].indexOf('data-track="website"') < primary[1].indexOf('data-track="booking"'), 'Website before the ice rentals');
+  // Phase 2 (2026-12-05): on the food & drink shell the ice rentals link is in "Keep this one handy", not the main buttons.
+  const row = /<div class="venue-cta-row"[^>]*>([\s\S]*?)<\/div>/.exec(en);
+  if (row) assert.doesNotMatch(row[1], /data-book-secondary/, 'the ice rentals never lead');
   const prices = await getText(`${pagePath(v)}/prices`);
   assert.match(prices, /data-track="booking">Rent the ice ↗/);
   const pricesFr = await getText(`${pagePath(v, true)}/prices`);
