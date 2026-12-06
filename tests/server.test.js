@@ -68,6 +68,12 @@ const app = require('../server.js');
 // groups. Returns [whole, row attributes, every action] like the older single-row match did.
 function placeActions(html) {
   const m = html.match(/<div class="venue-cta-row"([^>]*)>([\s\S]*?)<\/div>/);
+  // Phase 2 of the Dec 4 site audit (2026-12-05): an outdoor-layout page is on the food & drink shell; its actions are the
+  // main row plus "Keep this one handy" (call, website, a walk-in booking link, Favorite, Add to trip).
+  if (m && html.includes('<div class="fd-layout kl-generic"')) {
+    const more = [...html.matchAll(/<div class="fd-actions (?:fd-contact-actions|fd-save-actions)"[^>]*>([\s\S]*?)<\/div>/g)].map((x) => x[1]).join('');
+    return [m[0], m[1], m[2] + more];
+  }
   if (m) return m;
   const main = html.match(/<div class="kl-primary">([\s\S]*?)<\/div>/), save = html.match(/<div class="kl-save"([^>]*)>([\s\S]*?)<\/div>/);
   return main || save ? [null, save ? save[1] : '', (main ? main[1] : '') + (save ? save[2] : '')] : null;
@@ -6918,7 +6924,7 @@ test('Golf venue page: hero is the title treatment, header does not repeat it, i
   const course = app.renderVenuePage(app.findVenueBySlug('kelowna', 'golf', 'test-golf-course'), [], [], []);
   assert.match(course, /<div class="venue-hero venue-hero-fallback venue-hero-golf">\s*<span class="venue-hero-type">Golf Course<\/span>\s*<h1>Test Golf Course<\/h1>\s*<\/div>/);
   assert.equal((course.match(/<h1[\s>]/g) || []).length, 1, 'exactly one <h1> on the page');
-  assert.match(course, /<p class="kl-eyebrow">⛳ Golf Course &middot; <a href="\/kelowna">Kelowna<\/a><\/p>/, 'header opens with the meta line, not a second title');
+  assert.match(course, /<p class="venue-at-a-glance">⛳ Golf Course &middot; <a href="\/kelowna">Kelowna<\/a><\/p>/, 'header opens with the meta line, not a second title');
   assert.doesNotMatch(course, /<span class="venue-hero-name">/, 'hero name span replaced by the <h1> on golf pages');
   assert.match(course, /<style>\s*\/\* Hero: same per-type gradient/, 'themed polish styles present');
   assert.match(course, /body\.golf-page \.venue-hero-fallback h1 \{/);
@@ -6989,7 +6995,7 @@ test('Beach venue page: hero carries the <h1>, header opens with "Beach · Regio
   const beach = app.renderVenuePage(app.findVenueBySlug('kelowna', 'beach', 'test-beach-park'), [], [], []);
   assert.match(beach, /<div class="venue-hero venue-hero-fallback venue-hero-beach">\s*<span class="venue-hero-type">Beach<\/span>\s*<h1>Test Beach Park<\/h1>\s*<\/div>/);
   assert.equal((beach.match(/<h1[\s>]/g) || []).length, 1, 'exactly one <h1> on the page');
-  assert.match(beach, /<p class="kl-eyebrow">🏖️ Beach &middot; <a href="\/kelowna">Kelowna<\/a><\/p>/);
+  assert.match(beach, /<p class="venue-at-a-glance">🏖️ Beach &middot; <a href="\/kelowna">Kelowna<\/a><\/p>/);
   assert.doesNotMatch(beach, /<span class="venue-hero-name">/);
   assert.match(beach, /<style>\s*\/\* Hero: same per-type gradient/, 'themed polish styles present on beach pages');
   assert.match(beach, /body\.golf-page \.venue-hero-fallback\.venue-hero-beach \{ box-shadow/);
@@ -7537,9 +7543,11 @@ test('Advisories: the collection is bootstrapped, memberships render a "Check be
   const page = app.renderVenuePage(b, [], [], []);
   // Batch 2 (2026-11-20): on the Outdoors-layout place page the notice opens the overview, ahead of the buttons and the
   // description.
-  assert.match(page, /<section class="kl-overview" id="klOverview">\s*<aside class="venue-advisory" role="note" aria-label="Check before you go">/, 'notice opens the overview');
-  assert.ok(page.indexOf('<aside class="venue-advisory"') < page.indexOf('<div class="kl-save"'), 'and comes before the buttons');
-  assert.ok(page.indexOf('<div class="kl-save"') < page.indexOf('<p class="venue-description"'));
+  // Phase 2 of the Dec 4 site audit (2026-12-05): on the food & drink shell the notice follows the name line, ahead of the
+  // description and the buttons, as on a restaurant page.
+  assert.match(page, /<section class="fd-summary" id="fdOverview">\s*<div class="venue-header">[\s\S]*?<\/div>\s*<aside class="venue-advisory" role="note" aria-label="Check before you go">/, 'notice right after the name line');
+  assert.ok(page.indexOf('<aside class="venue-advisory"') < page.indexOf('<div class="venue-cta-row"'), 'and comes before the buttons');
+  assert.ok(page.indexOf('<aside class="venue-advisory"') < page.indexOf('<p class="venue-description"'));
   assert.match(page, /\.venue-advisory \{/);
   // Permanent facts are untouched: the description text is identical.
   assert.match(page, /<p class="venue-description">A fixture public beach with a swim area, playground and washrooms, used only by the automated test suite\.<\/p>/);
@@ -7968,7 +7976,7 @@ test('Outdoor venue page: hero carries the H1 (exactly one), themed CTA row, can
   assert.match(html, /<title>Test Canyon Regional Park/);
   assert.match(html, /<meta property="og:title" content="Test Canyon Regional Park/);
   assert.match(html, /"@type":"TouristAttraction"/);
-  assert.match(html, /<body class="golf-page outdoor-page outdoor-venue-page outdoor-no-photo">/); // the shared Outdoors layout (2026-11-08)
+  assert.match(html, /<body class="golf-page outdoor-page outdoor-venue-page fd-venue-page outdoor-no-photo fd-no-photo">/); // the shared Outdoors layout (2026-11-08)
   assert.match(html, /Outdoor page theme \(2026-09-20\)/);
   assert.match(html, /body\.golf-page \.venue-hero-fallback\.venue-hero-outdoor \{ box-shadow/);
   assert.match(html, /<a class="category-back-link" href="\/kelowna\/outdoors">← Kelowna Outdoors<\/a>/);

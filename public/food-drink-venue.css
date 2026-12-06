@@ -52,7 +52,10 @@ body.fd-venue-page .venue-desktop-title {display:none!important}
 body.fd-venue-page .vg-mosaic .venue-hero-photo,body.fd-venue-page .vg-mosaic .venue-hero-photo img {height:180px!important}
 body.fd-venue-page .vg-mosaic .vg-strip {display:flex!important;height:52px!important;gap:6px;margin-top:6px}
 body.fd-venue-page .vg-mosaic .vg-thumb {height:52px;max-width:none}
-body.fd-venue-page .venue-top-links {display:none!important}
+body.fd-venue-page .venue-top-links .category-back-link {display:none!important}
+  body.fd-venue-page .venue-top-links:not(:has(.venue-lang-switch)) {display:none!important}
+  body.fd-venue-page .venue-top-links {justify-content:flex-end!important}
+  body.fd-venue-page .venue-top-links .venue-lang-switch {margin:-6px 0 8px!important}
 body.fd-venue-page .venue-topbar {margin-bottom:14px}
 body.fd-venue-page .fd-summary>.venue-description {font-size:14px;line-height:1.5;margin:8px 0 14px}
 body.fd-venue-page .venue-header .venue-at-a-glance {font-size:13px;margin:0 0 7px}

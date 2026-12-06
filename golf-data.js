@@ -418,9 +418,9 @@ function golfFeesSectionHtml(detail, today = todayIso()) {
     : '';
   const rows = detail.rates.map((r) => `<tr${r.is_comparison ? ' class="is-comparison"' : ''}>
           <th scope="row">${esc(CATEGORY_LABELS[r.category] || r.category)}${r.conditions ? `<span class="golf-fee-cond">${esc(r.conditions)}</span>` : ''}</th>
-          <td>${esc(holesText(r.holes) || '—')}</td>
-          <td>${esc(whenText(r) || 'All season')}${includesText(r) ? `<span class="golf-fee-cond">${esc(includesText(r))}</span>` : ''}</td>
-          <td class="golf-fee-amount">${esc(priceText(r))}</td>
+          <td data-label="Holes">${esc(holesText(r.holes) || '—')}</td>
+          <td data-label="When">${esc(whenText(r) || 'All season')}${includesText(r) ? `<span class="golf-fee-cond">${esc(includesText(r))}</span>` : ''}</td>
+          <td class="golf-fee-amount" data-label="Price (CAD)">${esc(priceText(r))}</td>
         </tr>`).join('');
   const meta = [seasonNote(f, today), TAX_TEXT[f.tax] || null].filter(Boolean).join(' · ');
   return `<div class="venue-section golf-fees" id="green-fees">

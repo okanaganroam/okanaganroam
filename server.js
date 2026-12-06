@@ -50885,6 +50885,9 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
   // Batch 2 (2026-11-20): beaches, golf courses, tours and shops use the Outdoors layout too, with their own content kept.
   const placeLayout = !venue.redirect_to && !golfboxLayout && !indoorLayout && ['beach', 'golf', 'tour', 'shop'].includes(venue.type);
   const outdoorLayout = !venue.redirect_to && (venue.type === 'outdoor' || venue.type === 'sport' || placeLayout);
+  // Site audit 2026-12-04 (Phase 2, C1): every outdoor-layout page but the Kalamalka park page is on the food & drink
+  // page's shell (its CSS, script, photo block and body class), so it gets the same header, buttons and side card.
+  const outdoorFd = outdoorLayout && !parkLayout;
   const wineryPage = !fr && !venue.redirect_to && venue.type === 'winery';
   // French Food & Drink pages (2026-11-20) use the layout too, with its labels in French (food-drink-venue-layout-fr.js).
   // French winery pages use it as well, without the tastings card (written in English): their tastings stay in the
@@ -51393,7 +51396,7 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
   // <h1> falls back into the header.
   const themedShell = usesThemedVenueShell(venue.type);
   // The Food & Drink layout has no photo-less hero block: the name is its own <h1> (mobile title above the photos).
-  const themedHeroTitle = themedShell && !venue.image_url && !fdLayout;
+  const themedHeroTitle = themedShell && !venue.image_url && !fdLayout && !outdoorFd;
   const heroPhoto = themedHeroTitle ? venueHeroPhoto(venue) : null;
   const photoCredit = venue.image_url ? (ownerPhotoCreditFor(venue.image_url) || visitorPhotoCreditFor(venue.image_url, L) || require('./data/venue-photo-credits.json')[venue.image_url.split('?')[0]]) : null;
   // Gallery (2026-10-16): with two or more photos the hero gets a "See all"
@@ -51442,7 +51445,7 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
     : '';
   const heroPhotoHtml = venue.image_url ? `<div class="venue-hero venue-hero-photo"><img src="${escapeHtml(venue.image_url)}"${heroSrcset}${imgDimsAttr(venue.image_url)} alt="${escapeHtml(venue.name)}"${heroPosY === null ? '' : ` style="object-position: 50% ${heroPosY}%"`} fetchpriority="high">${galleryHtml ? `<button type="button" class="vg-all" data-vg-open="0">${L(`See all ${galleryPhotos.length} photos`, `Voir les ${galleryPhotos.length} photos`)}</button>` : ''}${creditOverlay}</div>` : '';
   const creditHtml = creditText && galleryHtml ? `<p class="venue-photo-credit" style="margin:-18px 2px 14px;font-size:0.72rem;color:#6B5E55;text-align:right">${L('Photo: ', 'Photo : ')}${escapeHtml(creditText)}</p>` : '';
-  const imageHtml = fdLayout && !venue.image_url ? '' : venue.image_url
+  const imageHtml = (fdLayout || outdoorFd) && !venue.image_url ? '' : venue.image_url
     ? (galleryHtml ? `<div class="vg-mosaic">${heroPhotoHtml}${galleryHtml.strip}</div>${creditHtml}${galleryHtml.viewer}` : heroPhotoHtml)
     : themedHeroTitle
       ? `<div class="venue-hero venue-hero-fallback venue-hero-${venue.type}${heroPhoto ? ' venue-hero-has-photo' : ''}">${heroPhoto ? `
@@ -51967,12 +51970,14 @@ function renderVenuePageBody(venue, relatedVenues, nearbyVenues, venueGuidePages
   const outdoorBody = outdoorLayout ? require('./outdoor-venue-layout').renderOutdoorLayout({
     venue, escapeHtml, facts:fr ? null : OUTDOOR_FACTS[String(venue.id)], factRows:fr ? [] : outdoorFactRows(venue), visitInfo:visitInfoRaw && sportSetupType(venue) ? indoorStaleRows(venue, visitInfoRaw) : visitInfoRaw, advisoryHtml:venueAdvisoryHtml,
     actions:ctaEntries, ctaRowAttrs, guideLinks, nearbyCards:fdNearbyCards,
-    visitorHtml:visitorSectionHtml(venue, fr ? 'fr' : 'en'), gallery:galleryHtml ? galleryHtml.phone(creditHtml) : '',
+    visitorHtml:visitorSectionHtml(venue, fr ? 'fr' : 'en'), gallery:galleryHtml && parkLayout ? galleryHtml.phone(creditHtml) : '',
     park:parkLayout, regionLabel, categorySlug:catSlug, openStatusHtml: fr ? openStatusHtml : `${openStatusHtml}${happyHourHtml}`, glanceHtml:hikeGlanceHtml,
     // Sport test 3: "Near the course" only on a golf course's page.
     ...(venue.type === 'golf' && sportHubPlural(venue) ? { nearbyHeading: 'More to do nearby ✨' } : {}),
     chipsHtml:`${cvChipHtml}${hiddenGemChip}${attributeChipsFor(!!happyHourHtml)}`, descriptionHtml:fr ? frDescBlockHtml : '<p class="venue-description">' + escapeHtml((placeLayout && editorial ? editorial.intro : trimVenueTagline(venue.description)) || '') + '</p>',
-    locationHtml, detailRows, hoursHtml:showDatesHtml || hoursHtml, visitHtml, eventsHtml:venueEventsHtml, ownerCtaHtml,
+    locationHtml: parkLayout ? locationHtml : venueMapCardHtml(venue, mapsUrl, fr) + locationHtml, detailRows, hoursHtml:showDatesHtml || hoursHtml, visitHtml, eventsHtml:venueEventsHtml, ownerCtaHtml,
+    // The short opening under the name, as on a food & drink page (English; the French page shows its own paragraph).
+    introText: fr ? '' : require('./food-drink-venue-layout').introFrom((placeLayout && editorial ? editorial.intro : trimVenueTagline(venue.description)) || '').intro,
     // Indoor test 5 (2026-11-19): an outdoor or sport place's own typed prices too (the French page already shows them).
     // A place on the shared place layout (golf, beaches, tours, shops) shows its list in moreHtml instead.
     menuHtml: venueMenu && !placeLayout && !fr ? venueMenuPreviewHtml(venue, venueMenu, 'en') : '',
@@ -51998,9 +52003,9 @@ ${golfEngagementHeadHtml(venue.type, true, 'venue')}${venueMenu ? `
 ${VENUE_MENU_CSS}` : ''}
 ${golfboxLayout || indoorLayout ? '<link rel="stylesheet" href="/indoor-venue.css?v=' + crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, 'public', 'indoor-venue.css'))).digest('hex').slice(0, 12) + '">' : ''}
 ${outdoorLayout ? '<link rel="stylesheet" href="/outdoor-venue.css?v=' + crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, 'public', 'outdoor-venue.css'))).digest('hex').slice(0, 12) + '">' : ''}
-${fdLayout ? '<link rel="stylesheet" href="/food-drink-venue.css?v=' + crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, 'public', 'food-drink-venue.css'))).digest('hex').slice(0, 12) + '">' : ''}
+${fdLayout || outdoorFd ? '<link rel="stylesheet" href="/food-drink-venue.css?v=' + crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, 'public', 'food-drink-venue.css'))).digest('hex').slice(0, 12) + '">' : ''}
 </head>
-<body${golfboxLayout || indoorLayout ? themedBodyClassAttr(venue.type, themedShell).replace(/"$/, ` indoor-venue-page${golfboxLayout ? ' golfbox-page' : ''}"`) : outdoorLayout ? (themedBodyClassAttr(venue.type, themedShell) || ' class=""').replace(/"$/, ` outdoor-venue-page${parkLayout ? ' kalamalka-page' : ''}${venue.image_url ? '' : ' outdoor-no-photo'}"`).replace('class=" ', 'class="') : fdLayout ? themedBodyClassAttr(venue.type, themedShell).replace(/"$/, ` fd-venue-page${wineryPage ? ' winery-venue-page' : ''}${venue.image_url ? '' : ' fd-no-photo'}"`) || ' class="fd-venue-page fd-no-photo"' : themedBodyClassAttr(venue.type, themedShell)}>
+<body${golfboxLayout || indoorLayout ? themedBodyClassAttr(venue.type, themedShell).replace(/"$/, ` indoor-venue-page${golfboxLayout ? ' golfbox-page' : ''}"`) : outdoorLayout ? (themedBodyClassAttr(venue.type, themedShell) || ' class=""').replace(/"$/, ` outdoor-venue-page${parkLayout ? ' kalamalka-page' : ' fd-venue-page'}${venue.image_url ? '' : parkLayout ? ' outdoor-no-photo' : ' outdoor-no-photo fd-no-photo'}"`).replace('class=" ', 'class="') : fdLayout ? themedBodyClassAttr(venue.type, themedShell).replace(/"$/, ` fd-venue-page${wineryPage ? ' winery-venue-page' : ''}${venue.image_url ? '' : ' fd-no-photo'}"`) || ' class="fd-venue-page fd-no-photo"' : themedBodyClassAttr(venue.type, themedShell)}>
   ${themedShell ? renderGolfTripTrayHtml() + '\n<div id="floatingTooltip"></div>\n' + renderGolfHeaderHtml() + '\n  <main class="wrap-wide golf-main" id="main">' : siteHeader('https://okanaganroam.com/', 'Explore the full directory \u2192')}
   <div class="venue-topbar">${breadcrumbNavHtml([
     { name: L('Home', 'Accueil'), href: '/' },
@@ -52065,7 +52070,7 @@ ${fdLayout ? '<link rel="stylesheet" href="/food-drink-venue.css?v=' + crypto.cr
   ${renderHomeFooterHTML(true)}
   ${themedShell ? GOLF_APP_SCRIPT_TAG : ''}
   ${golfVenueEngagementScriptHtml(venue)}
-${fdLayout ? '<script src="/food-drink-venue.js?v=' + crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, 'public', 'food-drink-venue.js'))).digest('hex').slice(0, 12) + '"></script>' : ''}
+${fdLayout || outdoorFd ? '<script src="/food-drink-venue.js?v=' + crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, 'public', 'food-drink-venue.js'))).digest('hex').slice(0, 12) + '"></script>' : ''}
 ${ROAM_RETURN_SCRIPT}
 </body>
 </html>`;

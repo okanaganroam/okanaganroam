@@ -18,7 +18,7 @@ function renderOutdoorLayout(p) {
   if (p.park) return require('./kalamalka-venue-layout').renderKalamalkaLayout(p);
   const e = p.escapeHtml, v = p.venue, facts = p.facts || {};
   // p.t (2026-11-20): the French page hands in a map of this file's own labels (place-layouts-fr.js).
-  const dict = p.t || null;
+  const dict = p.t ? Object.assign({}, require('./food-drink-venue-layout-fr'), p.t) : null;
   const T = (label, vars) => { let out = dict && Object.prototype.hasOwnProperty.call(dict, label) ? dict[label] : label; if (vars) for (const k of Object.keys(vars)) out = out.split('{' + k + '}').join(vars[k]); return out; };
   const rows = p.factRows || []; // [[label, html]], from the researched facts (Outdoors only)
   const row = (label) => (rows.find((r) => r[0] === label) || [])[1] || '';
@@ -69,36 +69,76 @@ function renderOutdoorLayout(p) {
 
   const parking = row('Parking');
   const hasWhere = !!(parking || p.locationHtml || p.detailRows);
+
+  // Site audit 2026-12-04 (Phase 2, C1/C16/F4): the page uses the food & drink page's shell (fd-layout): the same
+  // header, action row, section tabs, cards, "Your visit, made easy" side card, "Keep this one handy" card and one
+  // "A little more to explore" block. The place's own content (quick facts, Before you go, golf blocks, prices) is unchanged.
   const where = hasWhere
-    ? `<aside class="kl-card kl-parking" id="klParking"><p class="kl-eyebrow">${T('Start on the right foot')}</p><h2>${T('Getting there 📍')}</h2>${parking ? `<p>${parking}</p>` : ''}${p.detailRows ? `<div class="venue-key-info">${p.detailRows}</div>` : ''}${p.locationHtml || ''}</aside>` : '';
+    ? `<div class="venue-section venue-key-info" id="klParking"><h2>${T('Your visit, made easy')}</h2>${parking ? `<p class="kl-parking-note"><strong>${T('Getting there')}</strong> ${parking}</p>` : ''}${p.detailRows || ''}\n</div>` : '';
+  const plainDesc = plain(p.descriptionHtml);
+  const intro = p.introText || '';
+  // The summary shows the short opening (or, with none, the description itself); About holds the full text only when it is longer.
+  const fullDesc = intro && plain(intro).length < plainDesc.length - 2 ? (p.descriptionHtml || '') : '';
+  const aboutInner = `${fullDesc}${p.aboutExtraHtml || ''}${p.guideLinks || ''}`;
+  const about = plain(aboutInner) || /<(img|table|iframe)/.test(aboutInner) ? `<section class="fd-card kl-about" id="klAbout"><h2>${T('About this place')}</h2>${aboutInner}</section>` : '';
+  const before2 = before.replace('<section class="kl-card" id="klBefore">', '<section class="fd-card kl-before" id="klBefore">');
+  const hours = p.hoursHtml ? `<div class="venue-section venue-hours" id="venueHours">${p.hoursHtml}</div>` : '';
+  const prices = p.menuHtml ? `<section class="fd-card kl-prices" id="klPrices">${p.menuHtml}</section>` : '';
+  const visit = p.visitHtml ? `<div class="fd-card fd-visit">${p.visitHtml}</div>` : '';
 
-  const about = `<section class="kl-card" id="klAbout"><h2>${T('About this place')}</h2>${p.descriptionHtml || ''}${p.whyHtml || ''}${p.aboutExtraHtml || ''}${p.guideLinks || ''}</section>`;
-  const hours = p.hoursHtml ? `<section class="kl-card kl-hours" id="venueHours">${p.hoursHtml}</section>` : '';
+  // The action row: the booking button leads when there is one; otherwise Directions does, then the website. Hours jumps
+  // to the side card. Everything else (call, a walk-in place's booking link) is in "Keep this one handy".
+  const isDir = (a) => /data-track="directions"/.test(a);
+  const isWeb = (a) => /data-track="website"/.test(a) || />\s*Website\b|>\s*Site Web\b/.test(a);
+  const lead = main.length && leads(main[0]) ? main[0] : '';
+  const dir = main.find(isDir) || '';
+  const web = !lead ? main.find((a) => a !== dir && isWeb(a)) || '' : '';
+  const second = (a) => a.replace(/class="cta"/, 'class="cta secondary"');
+  const actionRow = [lead, lead ? (dir ? second(dir) : '') : dir.replace(/class="cta secondary"/, 'class="cta"'), web ? second(web) : '', hours ? `<a class="cta secondary" href="#venueHours">${T('🕒 Hours')}</a>` : ''].filter(Boolean);
+  const rest = main.filter((a) => a !== lead && a !== dir && a !== web);
+  const ctaRow = actionRow.length ? `<div class="venue-cta-row"${p.ctaRowAttrs}>${actionRow.join('')}</div>` : '';
 
-  const nav = [['klOverview', T('Overview')], ['klAbout', T('About')], before && ['klBefore', T('Before you go')], where && ['klParking', T('Getting there')], hours && ['venueHours', T('Hours')]]
-    .filter(Boolean).map(([id, label]) => `<a href="#${id}">${label}</a>`).join('');
+  const who = T('this place');
+  const hasWeb = main.some(isWeb), hasCall = main.some((a) => /^<a[^>]*href="tel:/.test(a));
+  const clauses = [hasWeb ? T('visit their website') : '', hasCall ? T('give them a call') : ''].filter(Boolean);
+  const saveText = clauses.length
+    ? T('{a}, or save {w} for your next outing.', { a: clauses[0].charAt(0).toUpperCase() + clauses[0].slice(1) + (clauses[1] ? ', ' + clauses[1] : ''), w: who })
+    : T('Save {w} for your next outing.', { w: who });
+  const saveCard = rest.length || save.length ? `<section class="fd-card fd-save-card"><h2>${T('Keep this one handy 💛')}</h2><p>${saveText}</p>`
+    + (rest.length ? `<div class="fd-actions fd-contact-actions"${p.ctaRowAttrs}>${rest.map((a) => a.replace(/class="cta"/, 'class="cta secondary"')).join('')}</div>` : '')
+    + (save.length ? `<div class="fd-actions fd-save-actions"${p.ctaRowAttrs}>${save.join('')}</div><p class="fd-save-help"><span>${T('<strong>Favorite</strong> saves {w} for later.', { w: who })}</span> <span>${T('<strong>Add to trip</strong> puts {w} on your trip list.', { w: who })}</span></p>` : '')
+    + '</section>' : '';
+
+  const tabs = [about && ['klAbout', T('About')], before && ['klBefore', T('Before you go')], prices && ['klPrices', T('Prices')], where && ['klParking', T('Getting there')], hours && ['venueHours', T('Hours')]].filter(Boolean);
+  const nav = tabs.length >= 2
+    ? `<nav class="fd-section-nav kl-nav" aria-label="${T('Page sections')}"><a href="#fdOverview" aria-current="location">${T('Overview')}</a>${tabs.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')}</nav>` : '';
+
+  const fold = (label, html, extra = '') => html ? `<details class="fd-details ${extra}"><summary>${label}</summary>${html}</details>` : '';
+  const nearbyList = (cards) => cards.length ? `<ul class="nearby-list">${cards.join('')}</ul>` : '';
+  const cards = p.nearbyCards || [];
+  const nearby = cards.length || p.relatedHtml || p.nearbyHtml
+    ? `<section class="fd-nearby" data-from-venue="${Number(v.id)}"><div class="fd-section-title"><div><div class="fd-eyebrow">${T('While you’re in the neighbourhood')}</div><h2>${T('A little more to explore 🌿')}</h2></div>`
+      + `<a href="/${e(v.region)}">${T('Explore {r} →', { r: e(p.regionLabel) })}</a></div>`
+      + nearbyList(cards.slice(0, 3)) + fold(T('More nearby places'), nearbyList(cards.slice(3, p.nearbyLimit || 12)) + (p.relatedHtml || '') + (p.nearbyHtml || '')) + '</section>' : '';
 
   const category = CATEGORY_EYEBROW[v.type] || 'Outdoors';
-  return `<div id="klLayout" class="kl-generic">
-    <section class="kl-overview" id="klOverview">${p.advisoryHtml || ''}
-      <p class="kl-eyebrow">${CATEGORY_ICON[v.type] || '🌿'} ${p.eyebrowHtml || `${e(category)} · <a href="/${e(v.region)}">${e(p.regionLabel)}</a>`}</p>
-      ${v.image_url ? `<h1 class="kl-desktop-title">${e(v.name)}</h1>` : ''}
-      ${p.glanceHtml || ''}${p.openStatusHtml || ''}${p.verifiedHtml || ''}
-      ${p.chipsHtml ? `<p class="chips">${p.chipsHtml}</p>` : ''}
-      ${tiles.length >= 2 ? `<div class="kl-quick kl-quick-${tiles.length}" aria-label="${T('Quick facts')}">${tiles.join('')}</div>` : ''}
-      ${heads ? `<aside class="kl-notice"><strong>${T('🌲 Heads up')}</strong><p>${heads[1]}</p></aside>` : ''}
-      ${main.length ? `<div class="kl-primary">${main.join('')}</div>` : ''}
-      ${save.length ? `<div class="kl-save"${p.ctaRowAttrs}>${save.join('')}</div><p class="kl-save-help">${T('♡ Favorite saves this place for later. Add to trip puts it on your trip list.')}</p>` : ''}
-    </section>
-    <nav class="kl-nav" aria-label="${T('Page sections')}">${nav}</nav>
-    <div class="kl-grid">
-      <div class="kl-main">${about}${p.moreHtml || ''}${before}${p.menuHtml ? `<section class="kl-card kl-prices">${p.menuHtml}</section>` : ''}${hours}${p.visitHtml || ''}${p.gallery || ''}</div>
-      ${where}
-    </div>
-    ${p.visitorHtml || ''}${p.eventsHtml || ''}
-    ${p.nearbyCards.length ? `<section class="kl-nearby"><div class="kl-nearby-head"><div><p class="kl-eyebrow">${T('Make a day of it')}</p><h2>${T(p.nearbyHeading || NEARBY_HEADING[v.type] || 'Nearby adventures ✨')}</h2></div><a href="${p.categoryHref || `/${e(v.region)}/${e(p.categorySlug)}`}">${T('See more {c} →', { c: e(p.categoryPlural || category.toLowerCase()) })}</a></div><ul class="nearby-list">${p.nearbyCards.slice(0, p.nearbyLimit || 3).join('')}</ul></section>` : ''}
-    ${p.relatedHtml || ''}${p.nearbyHtml || ''}${p.ownerCtaHtml || ''}
-    <p class="kl-update">${T('Spotted something that needs updating?')} <a href="${p.contactHref || '/contact'}" data-contact-open>${T('Suggest an update →')}</a></p>
-  </div>`;
+  const glanceLine = `${CATEGORY_ICON[v.type] || '🌿'} ${p.eyebrowHtml || `${e(category)} · <a href="/${e(v.region)}">${e(p.regionLabel)}</a>`}`;
+  return [
+    '<div class="fd-layout kl-generic"><div class="fd-content"><section class="fd-summary" id="fdOverview">',
+    `<div class="venue-header"><h1 class="venue-desktop-title">${e(v.name)}</h1><p class="venue-at-a-glance">${glanceLine}</p>${p.glanceHtml || ''}${p.openStatusHtml || ''}</div>`,
+    p.advisoryHtml || '',
+    intro ? `<p class="venue-description">${e(intro)}</p>` : (p.descriptionHtml || ''), p.whyHtml || '',
+    ctaRow,
+    p.chipsHtml ? `<p class="chips">${p.chipsHtml}</p>` : '',
+    tiles.length >= 2 ? `<div class="kl-quick kl-quick-${tiles.length}" aria-label="${T('Quick facts')}">${tiles.join('')}</div>` : '',
+    heads ? `<aside class="kl-notice"><strong>${T('🌲 Heads up')}</strong><p>${heads[1]}</p></aside>` : '',
+    p.verifiedHtml || '', '</section>',
+    nav, about, p.moreHtml || '', before2, prices, visit,
+    fold(T('Upcoming events at {x}', { x: e(v.name) }), p.eventsHtml || '', 'fd-card'),
+    '</div><aside class="fd-aside">', where, p.locationHtml || '', hours, saveCard, '</aside>',
+    p.visitorHtml ? `<div class="fd-after">${p.visitorHtml}</div>` : '', '</div>', nearby,
+    p.ownerCtaHtml || '',
+    `<p class="kl-update">${T('Spotted something that needs updating?')} <a href="${p.contactHref || '/contact'}" data-contact-open>${T('Suggest an update →')}</a></p>`,
+  ].join('\n');
 }
 module.exports = { renderOutdoorLayout };
